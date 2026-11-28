@@ -20,7 +20,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib-calendar
 
-- The Create calendar event dialog's link reads "Add to calendar" instead of "Bookmarklet", so the bookmark dragged from it has a clear name ([#1807](https://github.com/iamharryliu/vigilant-broccoli/pull/1807)).
+- The Create calendar event dialog's link reads "Add event - Calendar" instead of "Bookmarklet", so the bookmark dragged from it has a clear name ([#1807](https://github.com/iamharryliu/vigilant-broccoli/pull/1807)).
 
 ### react-lib
 
@@ -38,6 +38,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
+- Manage tasks has two tabs, Recurring tasks and Import/Export; Export and Import (file or pasted JSON) now sit inline in the second tab instead of a nested dialog ([#1809](https://github.com/iamharryliu/vigilant-broccoli/pull/1809)).
 - The whiteboard editor toggles between editing and markdown preview with Cmd/Ctrl+Shift+V on the home, activity notes, kitchen notes and whiteboard pages, through the shared preview pane now used by every notepad; the toggle button's tooltip shows the shortcut ([#1801](https://github.com/iamharryliu/vigilant-broccoli/pull/1801)).
 - The user menu's Sign out has a logout icon and the menu's normal color instead of red ([#1800](https://github.com/iamharryliu/vigilant-broccoli/pull/1800)).
 - The whiteboard and notepad text editors support Cmd/Ctrl+Shift+K to delete the selected lines (or the caret's line), keeping the caret in the same column on the line that takes its place ([#1778](https://github.com/iamharryliu/vigilant-broccoli/pull/1778)).
@@ -81,7 +82,8 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### job-hunt-next
 
-- The new application and search-results bookmarklet links are named "Job Hunt: Save posting" and "Job Hunt: Scan postings" (Swedish "Job Hunt: Spara annons" and "Job Hunt: Skanna annonser"), so the bookmarks dragged to the bar read clearly ([#1807](https://github.com/iamharryliu/vigilant-broccoli/pull/1807)).
+- The application and search-results bookmarklet links are named "Save job posting - Job Hunt" and "Scan job postings - Job Hunt" (Swedish "Spara jobbannons - Job Hunt" and "Skanna jobbannonser - Job Hunt"), so the bookmarks dragged to the bar say what they do and which app they belong to ([#1807](https://github.com/iamharryliu/vigilant-broccoli/pull/1807)).
+- Matches is renamed Job postings, now at `/job-postings` (old `/matches` links and installed bookmarklets redirect there), and each posting's ellipsis menu gets Create application, which starts the tailored resume and cover letter run and marks the posting applied once it starts; it is hidden when the posting already has an application ([#1808](https://github.com/iamharryliu/vigilant-broccoli/pull/1808)).
 - Notes and the Career experience editor toggle their markdown preview with Cmd/Ctrl+Shift+V as well as the corner eye/pencil button, which replaces the career editor's Edit/Preview switch; the career preview now renders like Notes ([#1801](https://github.com/iamharryliu/vigilant-broccoli/pull/1801)).
 - Matches and Applications use tabs that end in Settings, where Clear all sits in a red danger card (it soft-deletes with an Undo toast: Matches postings stay restorable from Deleted and application folders go to the trash for 7 days). Matches splits into Matches, Applied, Archived and Deleted tabs (Deleted lists soft-deleted postings with a Restore action), the card shows a labelled summary with a More information section, and Redo matching and the brief's Regenerate become one Regenerate matching action ([#1796](https://github.com/iamharryliu/vigilant-broccoli/pull/1796)).
 - Applications also lists postings marked as applied that have no generated application, with a "No resume or letter" badge, disabled Resume and Cover letter tabs and a Generate resume and cover letter action, and the expand caret moves to the right ([#1796](https://github.com/iamharryliu/vigilant-broccoli/pull/1796)).
@@ -230,7 +232,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### local-manager-next
 
-- The Create calendar event link is named "Add to calendar" and the Event calendars link "Subscribe to calendar", so the bookmarks dragged to the bar are told apart ([#1807](https://github.com/iamharryliu/vigilant-broccoli/pull/1807)).
+- The Create calendar event link is named "Add event - Calendar" and the Event calendars link "Subscribe - Calendar", so the bookmarks dragged to the bar are told apart ([#1807](https://github.com/iamharryliu/vigilant-broccoli/pull/1807)).
 - The notepad (its page, dialog and home tab) has an eye button, and Cmd/Ctrl+Shift+V, that toggles a rendered markdown preview ([#1801](https://github.com/iamharryliu/vigilant-broccoli/pull/1801)).
 - The Kanban page frames the board from Tasks, signed in with the manager's own session, so it shows the same boards and no longer has a separate native board ([#1779](https://github.com/iamharryliu/vigilant-broccoli/pull/1779)).
 - The embedded calendar now shows event times in your current timezone instead of always Copenhagen time ([#1751](https://github.com/iamharryliu/vigilant-broccoli/pull/1751)).

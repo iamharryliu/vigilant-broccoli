@@ -9,6 +9,10 @@ import {
   DialogContent,
   DialogTitle,
   Input,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   Text,
   Textarea,
 } from '@vigilant-broccoli/react-lib';
@@ -23,6 +27,8 @@ import { TaskScheduleFields } from '@vigilant-broccoli/react-lib-tasks/task-sche
 import { RecurringTask, toDefaultTask } from './tasks.utils';
 
 const RECURRING_TASKS_FILENAME = 'recurring-tasks.json';
+
+const TAB = { RECURRING: 'recurring', IMPORT_EXPORT: 'import-export' } as const;
 
 export type TaskDraft = Omit<RecurringTask, 'id'> & { id: string | null };
 
@@ -66,7 +72,7 @@ export function TaskManagerDialog({
   onImport,
 }: Props) {
   const [draft, setDraft] = useState<TaskDraft | null>(null);
-  const [importOpen, setImportOpen] = useState(false);
+  const [tab, setTab] = useState<string>(TAB.RECURRING);
   const [importText, setImportText] = useState('');
   const [importError, setImportError] = useState<string | null>(null);
   const importFileRef = useRef<HTMLInputElement>(null);
@@ -90,16 +96,20 @@ export function TaskManagerDialog({
     URL.revokeObjectURL(url);
   };
 
-  const closeImport = () => {
-    setImportOpen(false);
-    setImportText('');
-    setImportError(null);
+  const handleOpenChange = (next: boolean) => {
+    if (!next) {
+      setTab(TAB.RECURRING);
+      setImportText('');
+      setImportError(null);
+    }
+    onOpenChange(next);
   };
 
   const importJson = (json: string) => {
     try {
       onImport(JSON.parse(json));
-      closeImport();
+      setImportText('');
+      setImportError(null);
     } catch {
       setImportError('Not valid JSON.');
     }
@@ -119,7 +129,7 @@ export function TaskManagerDialog({
 
   return (
     <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
+      <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent
           aria-describedby={undefined}
           fullScreenOnMobile
@@ -129,114 +139,107 @@ export function TaskManagerDialog({
             Manage tasks
           </DialogTitle>
 
-          <Button
-            variant="outline"
-            className="mb-3 w-full"
-            onClick={() => setDraft(createEmptyDraft())}
-          >
-            <Plus size={14} />
-            Add task
-          </Button>
+          <Tabs value={tab} onValueChange={setTab}>
+            <TabsList>
+              <TabsTrigger value={TAB.RECURRING}>Recurring tasks</TabsTrigger>
+              <TabsTrigger value={TAB.IMPORT_EXPORT}>Import/Export</TabsTrigger>
+            </TabsList>
+            <div className="pt-4">
+              <TabsContent value={TAB.RECURRING}>
+                <Button
+                  variant="outline"
+                  className="mb-3 w-full"
+                  onClick={() => setDraft(createEmptyDraft())}
+                >
+                  <Plus size={14} />
+                  Add task
+                </Button>
 
-          <div className="mb-3 flex gap-2">
-            <Button variant="outline" className="flex-1" onClick={handleExport}>
-              <Download size={14} />
-              Export
-            </Button>
-            <Button
-              variant="outline"
-              className="flex-1"
-              onClick={() => setImportOpen(true)}
-            >
-              <Upload size={14} />
-              Import
-            </Button>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            {tasks.map(task => (
-              <div
-                key={task.id}
-                className="flex items-center gap-2 rounded px-2 py-1.5 hover:bg-muted"
-              >
-                <div className="flex min-w-0 flex-1 items-center gap-2">
-                  <Text size="2" className="max-w-full truncate">
-                    {task.title}
-                  </Text>
-                  <Badge size="1" color={isDaily(task) ? 'blue' : 'purple'}>
-                    {describeDays(task)}
-                  </Badge>
+                <div className="flex flex-col gap-1">
+                  {tasks.map(task => (
+                    <div
+                      key={task.id}
+                      className="flex items-center gap-2 rounded px-2 py-1.5 hover:bg-muted"
+                    >
+                      <div className="flex min-w-0 flex-1 items-center gap-2">
+                        <Text size="2" className="max-w-full truncate">
+                          {task.title}
+                        </Text>
+                        <Badge
+                          size="1"
+                          color={isDaily(task) ? 'blue' : 'purple'}
+                        >
+                          {describeDays(task)}
+                        </Badge>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Edit ${task.title}`}
+                        onClick={() => setDraft(task)}
+                      >
+                        <Pencil size={14} />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Delete ${task.title}`}
+                        onClick={() => onDelete(task.id)}
+                      >
+                        <Trash2 size={14} />
+                      </Button>
+                    </div>
+                  ))}
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Edit ${task.title}`}
-                  onClick={() => setDraft(task)}
-                >
-                  <Pencil size={14} />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Delete ${task.title}`}
-                  onClick={() => onDelete(task.id)}
-                >
-                  <Trash2 size={14} />
-                </Button>
-              </div>
-            ))}
-          </div>
-        </DialogContent>
-      </Dialog>
+              </TabsContent>
 
-      <Dialog open={importOpen} onOpenChange={open => !open && closeImport()}>
-        <DialogContent
-          aria-describedby={undefined}
-          fullScreenOnMobile
-          className="block max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto"
-        >
-          <DialogTitle className="mb-3 text-xl font-bold">
-            Import tasks
-          </DialogTitle>
-          <div className="flex flex-col gap-3">
-            <Button
-              variant="outline"
-              onClick={() => importFileRef.current?.click()}
-            >
-              <Upload size={14} />
-              Upload file
-            </Button>
-            <input
-              ref={importFileRef}
-              type="file"
-              accept=".json"
-              onChange={handleImportFile}
-              className="hidden"
-            />
-            <Text size="1" color="gray">
-              Or paste JSON
-            </Text>
-            <Textarea
-              rows={8}
-              value={importText}
-              placeholder='[{ "title": "Morning dog walk", "days": [0, 1, 2, 3, 4, 5, 6] }]'
-              onChange={e => {
-                setImportText(e.target.value);
-                setImportError(null);
-              }}
-            />
-            {importError && (
-              <Text size="1" color="red">
-                {importError}
-              </Text>
-            )}
-            <Button
-              disabled={!importText.trim()}
-              onClick={() => importJson(importText)}
-            >
-              Import text
-            </Button>
-          </div>
+              <TabsContent value={TAB.IMPORT_EXPORT}>
+                <div className="flex flex-col gap-3">
+                  <Button variant="outline" onClick={handleExport}>
+                    <Download size={14} />
+                    Export
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => importFileRef.current?.click()}
+                  >
+                    <Upload size={14} />
+                    Upload file
+                  </Button>
+                  <input
+                    ref={importFileRef}
+                    type="file"
+                    accept=".json"
+                    onChange={handleImportFile}
+                    className="hidden"
+                  />
+                  <Text size="1" color="gray">
+                    Or paste JSON
+                  </Text>
+                  <Textarea
+                    rows={8}
+                    value={importText}
+                    placeholder='[{ "title": "Morning dog walk", "days": [0, 1, 2, 3, 4, 5, 6] }]'
+                    onChange={e => {
+                      setImportText(e.target.value);
+                      setImportError(null);
+                    }}
+                  />
+                  {importError && (
+                    <Text size="1" color="red">
+                      {importError}
+                    </Text>
+                  )}
+                  <Button
+                    disabled={!importText.trim()}
+                    onClick={() => importJson(importText)}
+                  >
+                    Import text
+                  </Button>
+                </div>
+              </TabsContent>
+            </div>
+          </Tabs>
         </DialogContent>
       </Dialog>
 
