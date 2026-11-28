@@ -34,7 +34,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
-- Manage tasks has two tabs, Recurring tasks and Import/Export; Export and Import (file or pasted JSON) now sit inline in the second tab instead of a nested dialog (PR: pending).
+- Manage tasks has two tabs, Recurring tasks and Import/Export; Export and Import (file or pasted JSON) now sit inline in the second tab instead of a nested dialog ([#1809](https://github.com/iamharryliu/vigilant-broccoli/pull/1809)).
 - The whiteboard editor toggles between editing and markdown preview with Cmd/Ctrl+Shift+V on the home, activity notes, kitchen notes and whiteboard pages, through the shared preview pane now used by every notepad; the toggle button's tooltip shows the shortcut ([#1801](https://github.com/iamharryliu/vigilant-broccoli/pull/1801)).
 - The user menu's Sign out has a logout icon and the menu's normal color instead of red ([#1800](https://github.com/iamharryliu/vigilant-broccoli/pull/1800)).
 - The whiteboard and notepad text editors support Cmd/Ctrl+Shift+K to delete the selected lines (or the caret's line), keeping the caret in the same column on the line that takes its place ([#1778](https://github.com/iamharryliu/vigilant-broccoli/pull/1778)).
