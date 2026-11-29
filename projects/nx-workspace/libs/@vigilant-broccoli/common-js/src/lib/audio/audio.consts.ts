@@ -30,3 +30,15 @@ export const ELEVENLABS_VOICE_OPTIONS = [
 ] as const;
 
 export const DEFAULT_VOICE_ID = 'JBFqnCBsd6RMkjVDRZzb';
+
+export const TTS_PROVIDER = {
+  ELEVENLABS: 'elevenlabs',
+  CARTESIA: 'cartesia',
+} as const;
+
+export type TtsProvider = (typeof TTS_PROVIDER)[keyof typeof TTS_PROVIDER];
+
+export const TTS_PROVIDER_OPTIONS = [
+  { label: 'ElevenLabs', value: TTS_PROVIDER.ELEVENLABS },
+  { label: 'Cartesia', value: TTS_PROVIDER.CARTESIA },
+] as const;

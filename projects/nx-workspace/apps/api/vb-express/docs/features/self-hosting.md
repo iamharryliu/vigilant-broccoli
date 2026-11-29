@@ -31,6 +31,7 @@ The container is stateless and runs as a non-root user; users, sessions and API 
 | Variable | Purpose |
 | --- | --- |
 | `BETTER_AUTH_SECRET` | Session signing and OAuth token encryption secret. Required in production; changing it signs every user out and invalidates stored Google tokens. |
+| `CARTESIA_API_KEY` | Optional text-to-speech fallback used when ElevenLabs reports its quota exhausted. Optional `CARTESIA_VOICE_ID` overrides the voice. |
 | `CONTACT_FORM_RECIPIENT` | Address that receives `POST /contact/send-message` messages. Unset, messages go to the maintainer's address. |
 | `CONTACT_FORM_SENDER` | `From` header for contact-form email, e.g. `Me <noreply@example.com>`. |
 | `DATABASE_URL` | Postgres connection string for the auth tables. Unset, it connects to the maintainer's Supabase pooler with `SUPABASE_DB_PASSWORD`. |
