@@ -2,7 +2,7 @@
 
 One collapsible section per month, newest first. Agentic pull requests add their own bullet when they change behavior, and `cron-agentic-pr-create-changelog` folds each week's merged pull requests into the current month, tidying those bullets and covering the rest; review entries in its PR and never edit the markers. Months before 2026-07 were reconstructed from commit history, from before work landed through pull requests.
 
-<!-- changelog-through: 624f1fd35087132489e93aa3241d2cdfe80e06ea -->
+<!-- changelog-through: fc29d6bd6fafc2a5bf3aab04dd9e5865e5828a7f -->
 <!-- changelog-entries -->
 
 <details>
@@ -125,11 +125,9 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The home page's Monitoring section now links to the repository's open pull requests and GitHub Actions runs on GitHub, between Status and Deployments ([#1753](https://github.com/iamharryliu/vigilant-broccoli/pull/1753)).
 - The projects site app is now called Project Overview (`project-overview`, formerly `pages-index`), and its staging build publishes to a new `staging-project-overview` Cloudflare Pages project behind the same staging-projects address; the public sites and their pages are unchanged ([#1742](https://github.com/iamharryliu/vigilant-broccoli/pull/1742)).
 
-### pages-index
-
 - Pressing `/` or clicking the search icon at the right of the header on the projects site opens a fuzzy-search dialog to jump to any page, app, game, Docker image, npm package or API service, and the site now uses plain paths such as `/status` instead of `#/status` (old `#/` links redirect) ([#1741](https://github.com/iamharryliu/vigilant-broccoli/pull/1741)).
 - The Project Graph page draws the public apps and the libs they depend on, like nx graph, and also shows which apps embed or call other apps, including local-manager and mobile-manager, with a toggle per dependency kind; each app README lists these under App Dependencies ([#1718](https://github.com/iamharryliu/vigilant-broccoli/pull/1718), [#1725](https://github.com/iamharryliu/vigilant-broccoli/pull/1725)).
-- Pages Index now also deploys to Cloudflare Pages: an Access-gated staging site at staging-projects.vigilant-broccoli.app on every main push, and a production project on promotion. The live hostnames still serve from GitHub Pages until they move over ([#1722](https://github.com/iamharryliu/vigilant-broccoli/pull/1722)).
+- Project Overview now also deploys to Cloudflare Pages: an Access-gated staging site at staging-projects.vigilant-broccoli.app on every main push, and production through the staging-to-production release. The live hostnames still serve from GitHub Pages until they move over ([#1722](https://github.com/iamharryliu/vigilant-broccoli/pull/1722)).
 - The Games page moved to games.vigilant-broccoli.app and the Upptime history site to uptime.vigilant-broccoli.app; the old harryliu.dev hosts no longer resolve ([#1694](https://github.com/iamharryliu/vigilant-broccoli/pull/1694)).
 - The projects site moved to projects.vigilant-broccoli.app. Old projects.harryliu.dev links redirect there and keep their page ([#1684](https://github.com/iamharryliu/vigilant-broccoli/pull/1684)).
 - New Changelog page lists these entries, linked from the home page, with each month as a collapsible section titled like November 2026, newest open and animated as it toggles ([#1586](https://github.com/iamharryliu/vigilant-broccoli/pull/1586), [#1660](https://github.com/iamharryliu/vigilant-broccoli/pull/1660)).
@@ -298,7 +296,12 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### vb-express
 
 - Calendar parsing now works out each time's UTC offset from the place where it happens, including daylight saving, so a Copenhagen to Keflavík flight no longer shifts by an hour, from pasted text or a screenshot. Repeated legs and invented whole-trip events are dropped ([#1700](https://github.com/iamharryliu/vigilant-broccoli/pull/1700), [#1701](https://github.com/iamharryliu/vigilant-broccoli/pull/1701)).
-- The API is now served at api.vigilant-broccoli.app, with staging at staging-api.vigilant-broccoli.app; the old harryliu.dev hosts keep working until they are retired ([#1712](https://github.com/iamharryliu/vigilant-broccoli/pull/1712)).
+- The API is now served at api.vigilant-broccoli.app, with staging at staging-api.vigilant-broccoli.app; the old harryliu.dev API hosts are now removed ([#1712](https://github.com/iamharryliu/vigilant-broccoli/pull/1712), [#1714](https://github.com/iamharryliu/vigilant-broccoli/pull/1714)).
+- The production API at api.vigilant-broccoli.app stops returning 525 errors after its Fly certificate validation DNS records were added ([#1747](https://github.com/iamharryliu/vigilant-broccoli/pull/1747)).
+
+### personal-website-react
+
+- The email signatures end with a Best regards closing ([#1795](https://github.com/iamharryliu/vigilant-broccoli/pull/1795)).
 
 ### sandbox
 
@@ -332,13 +335,16 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - `cheatsheet` and `pnpm cheatsheet` open an interactive picker: arrow keys browse header groups, typing filters every command, Enter runs the pick (asking for arguments first when it takes any), and Esc or Ctrl-C quits ([#1659](https://github.com/iamharryliu/vigilant-broccoli/pull/1659)).
 - New `/svenska` skill turns Swedish practice replies on and off per conversation, and `/serve-local` checks out a PR and serves its app after freeing the port ([#1703](https://github.com/iamharryliu/vigilant-broccoli/pull/1703), [#1732](https://github.com/iamharryliu/vigilant-broccoli/pull/1732)).
 - `pnpm deploy:local` starts Docker Desktop and waits up to 2 minutes when Docker is not running, so the job-hunt-next rebuild no longer fails after the PM2 reloads ([#1745](https://github.com/iamharryliu/vigilant-broccoli/pull/1745)).
+- The Hammerspoon Space grid has named Spaces, a name chooser and a shortcut cheatsheet ([#1774](https://github.com/iamharryliu/vigilant-broccoli/pull/1774)).
+- New `/local-session-cleanup` skill removes worktrees, branches and tmux sessions of finished PRs ([#1769](https://github.com/iamharryliu/vigilant-broccoli/pull/1769)).
 
 ### infrastructure
 
 - The local k3s cluster serves `docs.vigilant-broccoli.internal`, proxied to the editable Docs MD container on port 4400 (add its line from `infrastructure/local/hosts` to `/etc/hosts`) ([#1811](https://github.com/iamharryliu/vigilant-broccoli/pull/1811)).
-- Terraform now manages the `iamharryliu/iamharryliu` profile repo's settings and gives it a description, so the pages-index GitHub page no longer shows "No description provided." for it ([#1731](https://github.com/iamharryliu/vigilant-broccoli/pull/1731)).
+- Terraform now manages the `iamharryliu/iamharryliu` profile repo's settings and gives it a description, so the Project Overview GitHub page no longer shows "No description provided." for it ([#1731](https://github.com/iamharryliu/vigilant-broccoli/pull/1731)).
 - The RabbitMQ management UI moved to `queue.vigilant-broccoli.app`, and Grafana and Loki moved to `vigilant-broccoli.app`, with no redirect from `harryliu.dev` ([#1705](https://github.com/iamharryliu/vigilant-broccoli/pull/1705), [#1707](https://github.com/iamharryliu/vigilant-broccoli/pull/1707)).
 - Production now deploys on its own after a green staging deploy, once every staging site answers and the staging e2e and security suites pass, and notes, agent context and Grind 75 changes now go through that same staging-to-production release instead of separate staging-only workflows, and each release deploys only what changed since the last one; the unused `production` branch, its promotion setup and the manual promote workflow are gone ([#1756](https://github.com/iamharryliu/vigilant-broccoli/pull/1756), [#1764](https://github.com/iamharryliu/vigilant-broccoli/pull/1764)).
+- Vault is served at vault.vigilant-broccoli.app with CI pointed at it, and the old harryliu.dev Vault, nx-cache and API hosts are removed ([#1711](https://github.com/iamharryliu/vigilant-broccoli/pull/1711), [#1714](https://github.com/iamharryliu/vigilant-broccoli/pull/1714)).
 
 ### cron-backup
 
@@ -353,6 +359,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - Agent runs no longer fail at start-up when GitHub rate-limits the shared runner address: the firewall's GitHub meta fetch is authenticated and fails fast when it errors, and any reply from api.github.com counts as reachable ([#1630](https://github.com/iamharryliu/vigilant-broccoli/pull/1630), [#1720](https://github.com/iamharryliu/vigilant-broccoli/pull/1720)).
 - A finished agent run is no longer failed for touching backlog rows: agents declare follow-up `TODO.md` rows in their metadata and the runner adds them with fresh ids, while any other backlog line the agent changed is put back and flagged in the run summary and the PR's Concerns ([#1743](https://github.com/iamharryliu/vigilant-broccoli/pull/1743)).
+
+### arduino
+
+- New Zelda Song of Storms sketch for an Uno, with a macOS setup guide ([#1786](https://github.com/iamharryliu/vigilant-broccoli/pull/1786)).
 
 ### calendars
 
