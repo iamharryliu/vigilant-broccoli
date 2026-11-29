@@ -9,7 +9,7 @@ import {
   useRef,
 } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { Eye } from 'lucide-react';
+import { DoorOpen, Eye, Package } from 'lucide-react';
 import {
   Text,
   Badge,
@@ -25,6 +25,7 @@ import {
   CRUDItemList,
 } from '@vigilant-broccoli/react-lib-crud-list';
 import { FORM_TYPE } from '@vigilant-broccoli/common-js';
+import { useTranslation } from '../i18n';
 import { useAuth } from '../providers/auth-provider';
 import { useHome } from '../providers/home-provider';
 import { WhereIsItem, WhereIsRoom } from '../../lib/types';
@@ -64,26 +65,23 @@ const DEFAULT_FORM: WhereIsFormValues = {
   images: [],
 };
 
-const LIST_TITLE = 'Storage Areas';
-const EMPTY_LIST_MESSAGE = 'No storage areas yet.';
-const CREATE_LABEL = 'Create Storage Area';
-const VIEW_DETAILS_LABEL = 'View details';
-const SEARCH_PLACEHOLDER = 'Search items (e.g. scissors, batteries)...';
 const TAB = { STORAGE_AREAS: 'storage-areas', ROOMS: 'rooms' } as const;
-const TAB_LABEL = { STORAGE_AREAS: 'Storage Areas', ROOMS: 'Rooms' } as const;
+type Translate = ReturnType<typeof useTranslation>['t'];
 
-const COPY = {
-  LIST: { TITLE: LIST_TITLE, EMPTY_MESSAGE: EMPTY_LIST_MESSAGE },
+const getCopy = (t: Translate) => ({
+  LIST: {
+    TITLE: t('TABS.STORAGE_AREAS'),
+    EMPTY_MESSAGE: t('WHERE_IS.EMPTY'),
+  },
   [FORM_TYPE.CREATE]: {
-    TITLE: 'Add Storage Area',
-    DESCRIPTION:
-      'Add details manually, or upload photos and analyze them to suggest tags.',
+    TITLE: t('WHERE_IS.FORM_CREATE_TITLE'),
+    DESCRIPTION: t('WHERE_IS.FORM_CREATE_DESCRIPTION'),
   },
   [FORM_TYPE.UPDATE]: {
-    TITLE: 'Update Storage Area',
+    TITLE: t('WHERE_IS.FORM_UPDATE_TITLE'),
     DESCRIPTION: '',
   },
-};
+});
 
 const fuzzyMatch = (
   query: string,
@@ -140,6 +138,8 @@ const ListSkeleton = () => (
 );
 
 function WhereIsPageContent() {
+  const { t } = useTranslation();
+  const COPY = getCopy(t);
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -319,10 +319,14 @@ function WhereIsPageContent() {
     <Tabs value={tab} onValueChange={setTab}>
       <div className="flex items-center justify-between gap-2">
         <TabsList>
-          <TabsTrigger value={TAB.STORAGE_AREAS}>
-            {TAB_LABEL.STORAGE_AREAS}
+          <TabsTrigger value={TAB.STORAGE_AREAS} className="gap-2">
+            <Package size={16} />
+            {t('TABS.STORAGE_AREAS')}
           </TabsTrigger>
-          <TabsTrigger value={TAB.ROOMS}>{TAB_LABEL.ROOMS}</TabsTrigger>
+          <TabsTrigger value={TAB.ROOMS} className="gap-2">
+            <DoorOpen size={16} />
+            {t('TABS.ROOMS')}
+          </TabsTrigger>
         </TabsList>
         {tab === TAB.STORAGE_AREAS ? (
           <CRUDItemFormDialog<WhereIsFormValues>
@@ -334,7 +338,7 @@ function WhereIsPageContent() {
               setItems(prev => [...prev, created as never]);
             }}
             copy={COPY}
-            createLabel={CREATE_LABEL}
+            createLabel={t('WHERE_IS.CREATE')}
             showCloseButton
           />
         ) : (
@@ -358,7 +362,7 @@ function WhereIsPageContent() {
             search={{
               value: query,
               onChange: setQuery,
-              placeholder: SEARCH_PLACEHOLDER,
+              placeholder: t('WHERE_IS.SEARCH_PLACEHOLDER'),
             }}
             getItemImages={(item: WhereIsFormValues) =>
               item.thumbnailUrl ? [item.thumbnailUrl] : []
@@ -367,7 +371,7 @@ function WhereIsPageContent() {
             onItemClick={onItemClick}
             leadingItemActions={item => [
               {
-                label: VIEW_DETAILS_LABEL,
+                label: t('WHERE_IS.VIEW_DETAILS'),
                 icon: <Eye size={16} />,
                 onSelect: () => onItemClick(item),
               },

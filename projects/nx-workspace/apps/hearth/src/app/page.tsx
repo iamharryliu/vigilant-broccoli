@@ -16,6 +16,8 @@ import {
   cn,
 } from '@vigilant-broccoli/react-lib';
 import { useAuth } from './providers/auth-provider';
+import { useTranslation } from './i18n';
+import { TAB_LABEL_KEYS } from './i18n/tab-labels';
 import { useHome } from './providers/home-provider';
 import { CalendarEvent } from '../lib/types';
 import { CalendarView } from './calendar/components/CalendarView';
@@ -38,7 +40,6 @@ import { ROUTES } from '../lib/routes';
 import {
   CALENDAR_TAB,
   DESKTOP_HOME_TABS,
-  HOME_TAB_LABELS,
   HOME_TAB_PARAM,
   MOBILE_HOME_TABS,
   TASKS_TAB,
@@ -64,6 +65,7 @@ const MOBILE_TAB_STORAGE_KEY = 'home:mobile-active-tab';
 
 function HomeDashboard({ isMobile }: { isMobile: boolean }) {
   usePageTitle(PAGE_TITLES.HOME);
+  const { t } = useTranslation();
   const session = useAuth();
   const { selectedHomeId: homeId } = useHome();
   const [events, setEvents] = useState<CalendarEvent[]>([]);
@@ -192,7 +194,7 @@ function HomeDashboard({ isMobile }: { isMobile: boolean }) {
               return (
                 <TabsTrigger key={tab} value={tab} className="gap-2">
                   <Icon size={16} />
-                  {HOME_TAB_LABELS[tab]}
+                  {t(TAB_LABEL_KEYS[tab])}
                 </TabsTrigger>
               );
             })}

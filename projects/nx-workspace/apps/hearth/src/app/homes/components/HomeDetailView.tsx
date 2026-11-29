@@ -184,7 +184,7 @@ export const HomeDetailView = ({ homeId, section }: Props) => {
     });
   };
 
-  if (!loaded) return <HomeDetailSkeleton />;
+  if (!loaded) return <HomeDetailSkeleton section={section} />;
 
   const showGeneral = !section || section === HOME_SECTION.GENERAL;
   const showMembers = !section || section === HOME_SECTION.MEMBERS;

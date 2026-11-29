@@ -32,6 +32,7 @@ import {
   EllipsisCTA,
 } from '@vigilant-broccoli/react-lib';
 import { CalendarEvent, LeisureActivity } from '../../../lib/types';
+import { useTranslation } from '../../i18n';
 import {
   CalendarEventForm,
   CalendarEventFormData,
@@ -52,19 +53,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   Other: 'gray',
 };
 
-const MORE_INFO_LABEL = 'More info';
-const ADD_TO_CALENDAR_LABEL = 'Add to calendar';
-const EDIT_LABEL = 'Edit';
-const DELETE_LABEL = 'Delete';
-const DELETE_CONFIRM_TITLE = 'Delete Activity';
-const DELETE_CONFIRM_DESCRIPTION =
-  'Are you sure you want to delete this activity?';
-const ADD_TO_CALENDAR_DIALOG_TITLE = 'Add to calendar';
 const EVENT_DEFAULT_DURATION_MS = 60 * 60 * 1000;
-const ADDED_BY_PREFIX = 'Added by';
-const SCHEDULED_SUFFIX = 'scheduled';
-const EMPTY_TEXT = 'No activities yet. Add one to get started.';
-const REORDER_LABEL = 'Reorder';
 
 type ModalState =
   { type: 'create' } | { type: 'edit'; activity: LeisureActivity } | null;
@@ -99,6 +88,7 @@ export function LeisureList({
   addSignal,
   onItemClick,
 }: Props) {
+  const { t } = useTranslation();
   const linkedEventCount = (activityId: string) =>
     calendarEvents.filter(e => e.leisureActivityId === activityId).length;
   const listRef = useRef<HTMLDivElement>(null);
@@ -170,23 +160,26 @@ export function LeisureList({
 
   const rowActions = (activity: LeisureActivity): EllipsisAction[] =>
     [
-      { label: MORE_INFO_LABEL, onSelect: () => setInfoActivity(activity) },
+      {
+        label: t('LEISURE.MORE_INFO'),
+        onSelect: () => setInfoActivity(activity),
+      },
       onAddToCalendar && {
-        label: ADD_TO_CALENDAR_LABEL,
+        label: t('LEISURE.ADD_TO_CALENDAR'),
         onSelect: () => setCalendarActivity(activity),
       },
       {
-        label: EDIT_LABEL,
+        label: t('COMMON.EDIT'),
         onSelect: () => setModal({ type: 'edit', activity }),
       },
       {
-        label: DELETE_LABEL,
+        label: t('COMMON.DELETE'),
         color: 'red' as const,
         onSelect: () => onDelete(activity.id),
         confirm: {
-          title: DELETE_CONFIRM_TITLE,
-          description: DELETE_CONFIRM_DESCRIPTION,
-          confirmLabel: DELETE_LABEL,
+          title: t('LEISURE.DELETE_CONFIRM_TITLE'),
+          description: t('LEISURE.DELETE_CONFIRM_DESCRIPTION'),
+          confirmLabel: t('COMMON.DELETE'),
         },
       },
     ].filter(Boolean) as EllipsisAction[];
@@ -196,20 +189,20 @@ export function LeisureList({
       {!hideTitle && (
         <div className="flex justify-between items-center">
           <Text size="4" weight="bold">
-            Activity List
+            {t('LEISURE.TITLE')}
           </Text>
           <Button
             onClick={() => setModal({ type: 'create' })}
             className="cursor-pointer"
           >
-            + Add
+            {t('ACTIVITY_PLANNER.ADD')}
           </Button>
         </div>
       )}
 
       {!hideDragHint && (
         <Text size="1" color="gray">
-          Drag any activity onto the calendar to schedule it.
+          {t('LEISURE.DRAG_HINT')}
         </Text>
       )}
 
@@ -222,7 +215,7 @@ export function LeisureList({
           {activities.length === 0 && (
             <div className="py-4">
               <Text align="center" color="gray" size="3">
-                {EMPTY_TEXT}
+                {t('LEISURE.EMPTY')}
               </Text>
             </div>
           )}
@@ -267,7 +260,7 @@ export function LeisureList({
                         size="1"
                         className="shrink-0"
                       >
-                        {count} {SCHEDULED_SUFFIX}
+                        {t('LEISURE.SCHEDULED', { count })}
                       </Badge>
                     )}
                   </div>
@@ -297,7 +290,9 @@ export function LeisureList({
           style={{ maxWidth: 440 }}
         >
           <DialogTitle className="mb-3 text-xl font-bold leading-7 tracking-normal">
-            {modal?.type === 'edit' ? 'Edit Activity' : 'Add Activity'}
+            {modal?.type === 'edit'
+              ? t('LEISURE.EDIT_TITLE')
+              : t('LEISURE.ADD_TITLE')}
           </DialogTitle>
 
           {modal?.type === 'create' && (
@@ -356,11 +351,15 @@ export function LeisureList({
               )}
               {infoActivity.createdByEmail && (
                 <Text size="1" color="gray" as="p">
-                  {ADDED_BY_PREFIX} {infoActivity.createdByEmail}
+                  {t('LEISURE.ADDED_BY', {
+                    email: infoActivity.createdByEmail,
+                  })}
                 </Text>
               )}
               <Text size="1" color="gray" as="p">
-                {linkedEventCount(infoActivity.id)} {SCHEDULED_SUFFIX}
+                {t('LEISURE.SCHEDULED', {
+                  count: linkedEventCount(infoActivity.id),
+                })}
               </Text>
             </div>
           )}
@@ -383,7 +382,7 @@ export function LeisureList({
           style={{ maxWidth: 460 }}
         >
           <DialogTitle className="mb-3 text-xl font-bold leading-7 tracking-normal">
-            {ADD_TO_CALENDAR_DIALOG_TITLE}
+            {t('LEISURE.ADD_TO_CALENDAR')}
           </DialogTitle>
           {calendarActivity && (
             <CalendarEventForm
@@ -420,6 +419,7 @@ function SortableActivityRow({
   onItemClick?: () => void;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
   const {
     attributes,
     listeners,
@@ -445,7 +445,7 @@ function SortableActivityRow({
           type="button"
           {...attributes}
           {...listeners}
-          aria-label={`${REORDER_LABEL} ${title}`}
+          aria-label={t('LEISURE.REORDER', { title })}
           className="shrink-0 cursor-grab touch-none opacity-50 hover:opacity-100 active:cursor-grabbing"
           onPointerDown={event => event.stopPropagation()}
           onClick={event => event.stopPropagation()}
