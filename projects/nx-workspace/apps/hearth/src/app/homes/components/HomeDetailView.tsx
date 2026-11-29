@@ -19,14 +19,20 @@ import { HomeForm, SaveStatus } from './HomeForm';
 import { MemberList } from './MemberList';
 import { InviteLinkControls } from './InviteLinkControls';
 
+export const HOME_SECTION = { GENERAL: 'general', MEMBERS: 'members' } as const;
+
+type HomeSection = (typeof HOME_SECTION)[keyof typeof HOME_SECTION];
+
 type Props = {
   homeId: string;
+  // Omit to render every section.
+  section?: HomeSection;
 };
 
 const SAVE_DEBOUNCE_MS = 700;
 const SAVED_VISIBLE_MS = 1500;
 
-export const HomeDetailView = ({ homeId }: Props) => {
+export const HomeDetailView = ({ homeId, section }: Props) => {
   const session = useAuth();
   const jsonHeaders = useJsonAuthHeaders();
   const [name, setName] = useState('');
@@ -180,32 +186,41 @@ export const HomeDetailView = ({ homeId }: Props) => {
 
   if (!loaded) return <HomeDetailSkeleton />;
 
+  const showGeneral = !section || section === HOME_SECTION.GENERAL;
+  const showMembers = !section || section === HOME_SECTION.MEMBERS;
+
   return (
     <div className="space-y-5">
-      <div className="space-y-4">
-        <HomeForm
-          name={name}
-          description={description}
-          onNameChange={handleNameChange}
-          onDescriptionChange={handleDescriptionChange}
-          status={status}
-          disabled={!isOwner && !isAdmin}
-        />
-      </div>
-      <MemberList
-        loading={!membersLoaded}
-        members={members}
-        setMembers={setMembers}
-        isOwner={isOwner || isAdmin}
-        isAdmin={isAdmin}
-        onInvite={inviteMember}
-        onDelete={deleteMember}
-        onRoleChange={updateMemberRole}
-        onApproveRequest={approveRequest}
-        onRejectRequest={rejectRequest}
-      />
-      {membersLoaded && (isOwner || isAdmin) && (
-        <InviteLinkControls homeId={homeId} />
+      {showGeneral && (
+        <div className="space-y-4">
+          <HomeForm
+            name={name}
+            description={description}
+            onNameChange={handleNameChange}
+            onDescriptionChange={handleDescriptionChange}
+            status={status}
+            disabled={!isOwner && !isAdmin}
+          />
+        </div>
+      )}
+      {showMembers && (
+        <>
+          <MemberList
+            loading={!membersLoaded}
+            members={members}
+            setMembers={setMembers}
+            isOwner={isOwner || isAdmin}
+            isAdmin={isAdmin}
+            onInvite={inviteMember}
+            onDelete={deleteMember}
+            onRoleChange={updateMemberRole}
+            onApproveRequest={approveRequest}
+            onRejectRequest={rejectRequest}
+          />
+          {membersLoaded && (isOwner || isAdmin) && (
+            <InviteLinkControls homeId={homeId} />
+          )}
+        </>
       )}
     </div>
   );

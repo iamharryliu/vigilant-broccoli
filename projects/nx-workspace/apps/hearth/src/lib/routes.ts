@@ -1,9 +1,13 @@
+import { HOME_SETTINGS_TAB_PARAM } from './home-settings-tabs';
+import { HOME_TAB_PARAM } from './home-tabs';
+
 export const WHERE_IS_ITEM_PARAM = 'item';
 export const WHERE_IS_ENDPOINT = '/api/where-is';
 export const WHERE_IS_ROOMS_ENDPOINT = '/api/where-is/rooms';
 
 export const ROUTES = {
   HOME: '/',
+  HOME_TAB: (tab: string) => `/?${HOME_TAB_PARAM}=${tab}`,
   LOGIN: '/login',
   SIGNUP: '/signup',
   HOMES: '/homes',
@@ -44,6 +48,8 @@ export const ROUTES = {
   FOOD_CALENDAR: '/food-calendar',
   DOCS: '/docs',
   DOCS_DETAIL: (id: string) => `/docs/${id}`,
-  SETTINGS: '/settings',
+  HOME_SETTINGS: '/home-settings',
+  HOME_SETTINGS_TAB: (tab: string) =>
+    `/home-settings?${HOME_SETTINGS_TAB_PARAM}=${tab}`,
   USER_SETTINGS: '/user-settings',
 } as const;

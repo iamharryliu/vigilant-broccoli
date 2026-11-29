@@ -3,7 +3,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Store, Trash2 } from 'lucide-react';
-import { Badge, Button, Input, Text } from '@vigilant-broccoli/react-lib';
+import {
+  Badge,
+  Button,
+  Input,
+  TABS_VARIANT,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  Text,
+} from '@vigilant-broccoli/react-lib';
 import {
   CONTENT_TYPE_HEADER,
   HTTP_METHOD,
@@ -16,6 +25,7 @@ import { Receipt } from '../../lib/types';
 import { ROUTES } from '../../lib/routes';
 import { PAGE_TITLES, usePageTitle } from '../../lib/page-title';
 import ReceiptScanner from './ReceiptScanner';
+import { ReceiptSettings } from './ReceiptSettings';
 import {
   formatDate,
   formatPrice,
@@ -24,7 +34,11 @@ import {
   RECEIPTS_API,
 } from './receipt-utils';
 
-const TAB = { RECEIPTS: 'receipts', ITEMS: 'items' } as const;
+const TAB = {
+  RECEIPTS: 'receipts',
+  ITEMS: 'items',
+  SETTINGS: 'settings',
+} as const;
 
 type Tab = (typeof TAB)[keyof typeof TAB];
 
@@ -193,123 +207,128 @@ export default function ReceiptsPage() {
         />
       )}
 
-      <div className="flex gap-2 border-b border-gray-200 dark:border-gray-700">
-        {[
-          { id: TAB.RECEIPTS, label: `Receipts (${filteredReceipts.length})` },
-          { id: TAB.ITEMS, label: `Item History (${itemHistory.length})` },
-        ].map(t => (
-          <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
-            className={`px-3 py-2 text-sm bg-transparent border-none cursor-pointer border-b-2 ${
-              tab === t.id
-                ? 'border-b-blue-500 text-blue-600 font-medium'
-                : 'border-b-transparent text-muted-foreground'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        value={tab}
+        onValueChange={value => setTab(value as Tab)}
+        variant={TABS_VARIANT.UNDERLINE}
+      >
+        <TabsList>
+          <TabsTrigger value={TAB.RECEIPTS}>
+            Receipts ({filteredReceipts.length})
+          </TabsTrigger>
+          <TabsTrigger value={TAB.ITEMS}>
+            Item History ({itemHistory.length})
+          </TabsTrigger>
+          <TabsTrigger value={TAB.SETTINGS}>Settings</TabsTrigger>
+        </TabsList>
+      </Tabs>
 
-      <div className="flex flex-col sm:flex-row gap-2">
-        <Input
-          placeholder={
-            tab === TAB.RECEIPTS
-              ? 'Search receipts, companies, items...'
-              : 'Search items...'
-          }
-          value={query}
-          onChange={e => setQuery(e.target.value)}
-        />
-        <select
-          value={merchantFilter}
-          onChange={e => setMerchantFilter(e.target.value)}
-          className="h-9 px-2 rounded border border-gray-200 dark:border-gray-700 bg-transparent text-sm"
-        >
-          <option value={ALL_MERCHANTS}>All companies</option>
-          {merchants.map(name => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {!loaded ? null : tab === TAB.RECEIPTS ? (
-        <div className="space-y-2">
-          <Button onClick={() => setScanning(true)}>
-            <Plus size={15} /> Add Receipt
-          </Button>
-          {filteredReceipts.length === 0 ? (
-            <Text size="2" color="gray">
-              No receipts yet. Add one to get started.
-            </Text>
-          ) : (
-            <>
-              <Text size="1" color="gray">
-                {filteredReceipts.length} receipts
-                {totalSpend ? ` · ${totalSpend} total` : ''}
-              </Text>
-              {filteredReceipts.map(receipt => (
-                <ReceiptRow
-                  key={receipt.id}
-                  receipt={receipt}
-                  onOpen={() => router.push(ROUTES.RECEIPTS_DETAIL(receipt.id))}
-                  onDelete={() => deleteReceipt(receipt.id)}
-                />
-              ))}
-            </>
-          )}
-        </div>
+      {tab === TAB.SETTINGS ? (
+        <ReceiptSettings />
       ) : (
-        <div className="space-y-2">
-          {itemHistory.length === 0 ? (
-            <Text size="2" color="gray">
-              No items yet.
-            </Text>
-          ) : (
-            itemHistory.map(item => (
-              <button
-                key={item.id}
-                onClick={() =>
-                  router.push(ROUTES.RECEIPTS_DETAIL(item.receiptId))
-                }
-                className="w-full flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-gray-700 text-left bg-transparent cursor-pointer"
-              >
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <Text size="2" weight="medium">
-                      {item.name}
-                    </Text>
-                    {item.category && (
-                      <Badge variant="soft" size="1" color="blue">
-                        {item.category}
-                      </Badge>
-                    )}
-                  </div>
-                  <Text size="1" color="gray" as="p">
-                    <Store size={11} className="inline mr-1" />
-                    {item.merchantName ?? 'Unknown'} ·{' '}
-                    {formatDate(item.purchasedAt)}
-                  </Text>
-                </div>
-                <div className="text-right shrink-0">
-                  <Text size="2" weight="bold" as="p">
-                    {formatPrice(item.totalPrice, item.currency)}
-                  </Text>
+        <>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Input
+              placeholder={
+                tab === TAB.RECEIPTS
+                  ? 'Search receipts, companies, items...'
+                  : 'Search items...'
+              }
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+            />
+            <select
+              value={merchantFilter}
+              onChange={e => setMerchantFilter(e.target.value)}
+              className="h-9 px-2 rounded border border-gray-200 dark:border-gray-700 bg-transparent text-sm"
+            >
+              <option value={ALL_MERCHANTS}>All companies</option>
+              {merchants.map(name => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {!loaded ? null : tab === TAB.RECEIPTS ? (
+            <div className="space-y-2">
+              <Button onClick={() => setScanning(true)}>
+                <Plus size={15} /> Add Receipt
+              </Button>
+              {filteredReceipts.length === 0 ? (
+                <Text size="2" color="gray">
+                  No receipts yet. Add one to get started.
+                </Text>
+              ) : (
+                <>
                   <Text size="1" color="gray">
-                    {item.quantity}
-                    {item.unit ? ` ${item.unit}` : '×'}
-                    {item.unitPrice
-                      ? ` @ ${formatPrice(item.unitPrice, item.currency)}`
-                      : ''}
+                    {filteredReceipts.length} receipts
+                    {totalSpend ? ` · ${totalSpend} total` : ''}
                   </Text>
-                </div>
-              </button>
-            ))
+                  {filteredReceipts.map(receipt => (
+                    <ReceiptRow
+                      key={receipt.id}
+                      receipt={receipt}
+                      onOpen={() =>
+                        router.push(ROUTES.RECEIPTS_DETAIL(receipt.id))
+                      }
+                      onDelete={() => deleteReceipt(receipt.id)}
+                    />
+                  ))}
+                </>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {itemHistory.length === 0 ? (
+                <Text size="2" color="gray">
+                  No items yet.
+                </Text>
+              ) : (
+                itemHistory.map(item => (
+                  <button
+                    key={item.id}
+                    onClick={() =>
+                      router.push(ROUTES.RECEIPTS_DETAIL(item.receiptId))
+                    }
+                    className="w-full flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-gray-700 text-left bg-transparent cursor-pointer"
+                  >
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <Text size="2" weight="medium">
+                          {item.name}
+                        </Text>
+                        {item.category && (
+                          <Badge variant="soft" size="1" color="blue">
+                            {item.category}
+                          </Badge>
+                        )}
+                      </div>
+                      <Text size="1" color="gray" as="p">
+                        <Store size={11} className="inline mr-1" />
+                        {item.merchantName ?? 'Unknown'} ·{' '}
+                        {formatDate(item.purchasedAt)}
+                      </Text>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <Text size="2" weight="bold" as="p">
+                        {formatPrice(item.totalPrice, item.currency)}
+                      </Text>
+                      <Text size="1" color="gray">
+                        {item.quantity}
+                        {item.unit ? ` ${item.unit}` : '×'}
+                        {item.unitPrice
+                          ? ` @ ${formatPrice(item.unitPrice, item.currency)}`
+                          : ''}
+                      </Text>
+                    </div>
+                  </button>
+                ))
+              )}
+            </div>
           )}
-        </div>
+        </>
       )}
     </div>
   );

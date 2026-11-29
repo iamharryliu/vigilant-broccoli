@@ -1,6 +1,6 @@
 # Export Data
 
-`/settings` exports the selected home's data as JSON, one file per selected option.
+The Data tab of `/home-settings` exports the selected home's data as JSON, one file per selected option.
 
 - Table-backed data is grouped in `src/lib/export-groups.ts` and served by `/api/home-data/export?group=<key>&homeId=<id>`. Child rows (price entries, receipt items/taxes/images, doc files) are nested via the group's `select`.
 - Where Is and Kitchen Planner keep their own `/api/<key>/export` routes and are the only options with an import route; Where Is exports image bytes.

@@ -40,7 +40,7 @@ export const PAGE_TITLES = {
   PROJECT_DETAIL: 'Project',
   RESOURCES: 'Resources',
   RESOURCE_DETAIL: 'Resource',
-  SETTINGS: 'Settings',
+  HOME_SETTINGS: 'Home Settings',
   TASKS: 'Tasks',
   USER: 'User',
   WHERE_IS: 'Where Is',

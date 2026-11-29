@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   CardContainer,
   Text,
@@ -33,6 +34,16 @@ import { TaskList } from './components/TaskList';
 import { PAGE_TITLES, usePageTitle } from '../lib/page-title';
 import { PAGE_BODY_HEIGHT_CLASS, PAGE_PADDING_CLASS } from '../lib/page-layout';
 import { useMobileReady } from '../lib/use-mobile-view';
+import { ROUTES } from '../lib/routes';
+import {
+  CALENDAR_TAB,
+  DESKTOP_HOME_TABS,
+  HOME_TAB_LABELS,
+  HOME_TAB_PARAM,
+  MOBILE_HOME_TABS,
+  TASKS_TAB,
+  WHITEBOARD_TAB,
+} from '../lib/home-tabs';
 import { useAuthHeader, useJsonAuthHeaders } from './hooks/use-auth-headers';
 
 type ModalState =
@@ -42,17 +53,10 @@ type ModalState =
 
 const EVENTS_ENDPOINT = '/api/calendar/events';
 
-const WHITEBOARD_TAB = 'whiteboard';
-const TASKS_TAB = 'tasks';
-const CALENDAR_TAB = 'calendar';
-// The first tab is the default. Desktop keeps the calendar beside the tabs;
-// mobile folds it in as a tab so the page fits one column.
-const DESKTOP_TABS = [WHITEBOARD_TAB, TASKS_TAB];
-const MOBILE_TABS = [TASKS_TAB, WHITEBOARD_TAB, CALENDAR_TAB];
-const TAB_LABELS: Record<string, { label: string; Icon: LucideIcon }> = {
-  [WHITEBOARD_TAB]: { label: 'Whiteboard', Icon: PenLine },
-  [TASKS_TAB]: { label: 'Tasks', Icon: ListTodo },
-  [CALENDAR_TAB]: { label: 'Calendar', Icon: CalendarIcon },
+const TAB_ICONS: Record<string, LucideIcon> = {
+  [WHITEBOARD_TAB]: PenLine,
+  [TASKS_TAB]: ListTodo,
+  [CALENDAR_TAB]: CalendarIcon,
 };
 // Separate keys so a mobile-only Calendar choice never lands on desktop.
 const TAB_STORAGE_KEY = 'home:active-tab';
@@ -68,19 +72,27 @@ function HomeDashboard({ isMobile }: { isMobile: boolean }) {
     null,
   );
 
-  const tabs = isMobile ? MOBILE_TABS : DESKTOP_TABS;
+  const tabs = isMobile ? MOBILE_HOME_TABS : DESKTOP_HOME_TABS;
   const tabStorageKey = isMobile ? MOBILE_TAB_STORAGE_KEY : TAB_STORAGE_KEY;
   const [activeTab, setActiveTab] = useState(tabs[0]);
+  const router = useRouter();
+  const tabParam = useSearchParams().get(HOME_TAB_PARAM);
 
+  const handleTabChange = useCallback(
+    (value: string) => {
+      setActiveTab(value);
+      localStorage.setItem(tabStorageKey, value);
+    },
+    [tabStorageKey],
+  );
+
+  // A `?tab=` link (sidebar search) wins over the remembered tab, and also
+  // applies when the search navigates while this page is already mounted.
   useEffect(() => {
     const stored = localStorage.getItem(tabStorageKey);
     if (stored && tabs.includes(stored)) setActiveTab(stored);
-  }, [tabs, tabStorageKey]);
-
-  const handleTabChange = (value: string) => {
-    setActiveTab(value);
-    localStorage.setItem(tabStorageKey, value);
-  };
+    if (tabParam && tabs.includes(tabParam)) handleTabChange(tabParam);
+  }, [tabs, tabStorageKey, tabParam, handleTabChange]);
 
   const token = session?.access_token ?? '';
   const authHeader = useAuthHeader();
@@ -166,16 +178,21 @@ function HomeDashboard({ isMobile }: { isMobile: boolean }) {
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <Tabs
           value={activeTab}
-          onValueChange={handleTabChange}
+          onValueChange={value => {
+            handleTabChange(value);
+            // Drop the link's param so searching for the same tab again is a
+            // URL change and re-applies it.
+            if (tabParam) router.replace(ROUTES.HOME);
+          }}
           className={cn('flex min-h-0 flex-col', PAGE_BODY_HEIGHT_CLASS)}
         >
           <TabsList className="self-start">
             {tabs.map(tab => {
-              const { label, Icon } = TAB_LABELS[tab];
+              const Icon = TAB_ICONS[tab];
               return (
                 <TabsTrigger key={tab} value={tab} className="gap-2">
                   <Icon size={16} />
-                  {label}
+                  {HOME_TAB_LABELS[tab]}
                 </TabsTrigger>
               );
             })}
@@ -280,5 +297,9 @@ function HomeDashboard({ isMobile }: { isMobile: boolean }) {
 export default function HomePage() {
   const { ready, isMobile } = useMobileReady();
   if (!ready) return null;
-  return <HomeDashboard isMobile={isMobile} />;
+  return (
+    <Suspense>
+      <HomeDashboard isMobile={isMobile} />
+    </Suspense>
+  );
 }

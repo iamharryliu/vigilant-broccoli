@@ -20,3 +20,4 @@ Desktop-only dashboards render their mobile default child in place on mobile (`u
 ## Sidebar
 
 - On mobile at a parent URL (`/kitchen-planner`), the default child (Grocery List) shows active in `Sidebar.tsx` `isLinkActive`, since that URL shows its content
+- Sidebar search also lists the Home tabs as `Home` results (`searchEntries` in `Sidebar.tsx`): Whiteboard and Tasks on desktop, Tasks, Whiteboard and Calendar on mobile (`DESKTOP_HOME_TABS`/`MOBILE_HOME_TABS` in `src/lib/home-tabs.ts`). Each links to `/?tab=<tab>`; the dashboard applies `?tab=` over the remembered tab, then drops the param on the next manual tab change so searching for the same tab again still navigates. The Home Settings tabs (General, Members, Data; `src/lib/home-settings-tabs.ts`) work the same way as `Home Settings` results linking to `/home-settings?tab=<tab>`
