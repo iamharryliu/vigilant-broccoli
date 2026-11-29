@@ -16,6 +16,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The Feature Sandbox text-to-speech panel has a provider selector (ElevenLabs or Cartesia) to compare the two voices ([#1823](https://github.com/iamharryliu/vigilant-broccoli/pull/1823)).
 
+### public-links
+
+- The browser quick links include Cartesia's subscription and API keys pages ([#1823](https://github.com/iamharryliu/vigilant-broccoli/pull/1823)).
+
 ### vb-express
 
 - Text-to-speech falls back to Cartesia when ElevenLabs runs out of quota, and the request can choose either provider ([#1823](https://github.com/iamharryliu/vigilant-broccoli/pull/1823)).
