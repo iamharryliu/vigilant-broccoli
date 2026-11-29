@@ -2,6 +2,11 @@
 // plain `prose`: `prose-sm sm:prose-base` is not identical, because a size
 // modifier's `code` rule outranks base `prose`'s `pre code { font-size: inherit }`
 // and shrinks code blocks (hence the explicit inherit below).
+// Tables scroll sideways instead of widening the page. Every note view adds
+// this so the same table renders the same in Markdown and Checklist.
+export const TABLE_PROSE_CLS =
+  'prose-th:align-middle prose-td:align-middle prose-table:block prose-table:overflow-x-auto';
+
 export const COMPACT_PROSE_CLS = [
   'prose max-sm:prose-sm dark:prose-invert max-w-none max-sm:break-words',
   'max-sm:prose-h1:text-2xl max-sm:prose-h2:text-lg max-sm:prose-h3:text-base',

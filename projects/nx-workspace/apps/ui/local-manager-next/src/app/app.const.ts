@@ -54,6 +54,10 @@ export const SIDEBAR_ROUTE = {
     title: 'Music',
     path: '/music',
   },
+  DOCS: {
+    title: 'Docs',
+    path: '/docs',
+  },
   JOB_HUNT: {
     title: 'Job Hunt',
     path: '/job-hunt',

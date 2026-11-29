@@ -16,6 +16,7 @@ Local k3s cluster, run by k3d, for self-hosted services (photos, logs, dashboard
 - [headlamp.vigilant-broccoli.internal](https://headlamp.vigilant-broccoli.internal) - Kubernetes dashboard
 - [argocd.vigilant-broccoli.internal](https://argocd.vigilant-broccoli.internal) - GitOps sync of the cluster manifests
 - [job-hunt.vigilant-broccoli.internal](https://job-hunt.vigilant-broccoli.internal) - Job Hunt app (proxied to the [job-hunt-next](../../projects/nx-workspace/apps/ui/job-hunt-next/) container via `host.k3d.internal:4300`)
+- [docs.vigilant-broccoli.internal](https://docs.vigilant-broccoli.internal) - Editable Docs MD (proxied to the [docs-md](../../projects/nx-workspace/apps/ui/docs-md/) container via `host.k3d.internal:4400`)
 - [images.vigilant-broccoli.internal](https://images.vigilant-broccoli.internal) - Immich photo management (proxied to the standalone [immich stack](../immich/) via `host.k3d.internal:2283`)
 
 ## Observability

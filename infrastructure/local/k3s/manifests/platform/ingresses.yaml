@@ -142,3 +142,27 @@ spec:
                 name: job-hunt-next
                 port:
                   number: 4300
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: docs-md
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: local-platform-redirect-https@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - docs.vigilant-broccoli.internal
+      secretName: local-tls
+  rules:
+    - host: docs.vigilant-broccoli.internal
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: docs-md
+                port:
+                  number: 4400

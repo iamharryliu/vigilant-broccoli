@@ -18,6 +18,10 @@ export const LOCAL_HOST_URL = {
     NAME: 'Headlamp (Local)',
     URL: 'https://headlamp.vigilant-broccoli.internal',
   },
+  DOCS_MD: {
+    NAME: 'Docs (Local)',
+    URL: 'https://docs.vigilant-broccoli.internal',
+  },
   JOB_HUNT: {
     NAME: 'Job Hunt (Local)',
     URL: 'https://job-hunt.vigilant-broccoli.internal',
