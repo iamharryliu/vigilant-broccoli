@@ -391,8 +391,14 @@ const parseDelimited = (text, delimiter) => {
   return rows.filter(r => r.some(cell => cell.trim()));
 };
 
+// Backslashes first: an escaped pipe after an unescaped backslash (`x\|`)
+// would otherwise read as a literal backslash plus a column break.
 const escapeCell = cell =>
-  cell.trim().replace(/\|/g, '\\|').replace(/\n/g, '<br>');
+  cell
+    .trim()
+    .replace(/\\/g, '\\\\')
+    .replace(/\|/g, '\\|')
+    .replace(/\n/g, '<br>');
 
 const delimitedToMarkdown = (text, delimiter, title) => {
   const rows = parseDelimited(text, delimiter);
