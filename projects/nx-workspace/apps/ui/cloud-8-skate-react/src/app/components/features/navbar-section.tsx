@@ -97,7 +97,6 @@ export function NavbarSection() {
             ))}
           </div>
         </div>
-        <hr />
       </nav>
 
       <div
