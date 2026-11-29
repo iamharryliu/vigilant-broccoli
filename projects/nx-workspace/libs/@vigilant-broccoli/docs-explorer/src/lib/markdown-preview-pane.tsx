@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { Eye, Pencil } from 'lucide-react';
 import { cn, SegmentedControl } from '@vigilant-broccoli/react-lib';
-import { MarkdownViewer } from '@vigilant-broccoli/docs-explorer';
+import { MarkdownViewer } from './markdown-viewer';
 
 const PREVIEW_SHORTCUT_LABEL = 'Cmd+Shift+V';
 const PREVIEW_TOGGLE_CODE = 'KeyV';

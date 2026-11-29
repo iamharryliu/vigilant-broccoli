@@ -57,6 +57,7 @@ export * from './ScrollTimeline';
 export * from './Switch';
 export * from './SpeechToTextButton';
 export * from './ChatSendButton';
+export * from './DocumentAssistantDialog';
 export * from './ThemeProvider';
 export * from './ThemePreferenceControl';
 export * from './DarkModeIconButton';

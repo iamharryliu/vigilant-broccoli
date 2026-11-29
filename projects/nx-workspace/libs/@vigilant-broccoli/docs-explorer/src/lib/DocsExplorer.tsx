@@ -5,19 +5,25 @@ import {
   ChevronRight,
   Copy,
   File,
+  FilePlus,
   FileText,
   Folder,
+  Network,
   Pencil,
   Search as SearchIcon,
   Share2,
   SquareCheckBig,
 } from 'lucide-react';
 import {
+  createContext,
+  type DragEvent as ReactDragEvent,
   Fragment,
   KeyboardEvent,
   ReactNode,
   useCallback,
+  useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -25,13 +31,16 @@ import {
   Button,
   Card,
   ClearableInput,
+  ContextMenu,
   DeleteItemConfirmationDialog,
   DropdownMenu,
   HighlightMatch,
   IconButton,
+  SegmentedControl,
   shouldIgnoreShortcutKeystroke,
   useFocusSearchShortcut,
 } from '@vigilant-broccoli/react-lib';
+import { toast } from '@vigilant-broccoli/react-lib/toaster';
 
 import { ShareDialog } from './share-dialog';
 
@@ -63,6 +72,7 @@ const withShortcut = (label: string, key: string) => `${label} (${key})`;
 const SEARCH_DEBOUNCE_MS = 300;
 const SEARCH_RESULT_ITEM_ATTR = 'data-search-result-index';
 const NODE_TYPE_DIRECTORY = 'directory';
+const GRAPH_VIEW_VALUE = 'graph';
 const MATCH_TYPE_FILENAME = 'filename';
 const INDENT_PX = 16;
 const INDENT_BASE_PX = 8;
@@ -80,6 +90,10 @@ const HASH_SEP = '#';
 const MULTI_SELECT_STORAGE_KEY = 'docs-md:multi-select';
 const MULTI_SELECT_PATHS_STORAGE_KEY = 'docs-md:multi-select-paths';
 const MULTI_SELECT_ON = 'on';
+// Whether the graph was open over a note, so a refresh brings it back.
+const GRAPH_OPEN_STORAGE_KEY = 'docs-md:graph-open';
+const GRAPH_OPEN_ON = 'on';
+const GRAPH_OPEN_OFF = 'off';
 // Matches IconButton's default glyph size.
 const MULTI_SELECT_ICON_SIZE = 16;
 // A row shows the selected colour while pressed, since the click that selects
@@ -227,11 +241,34 @@ export interface ViewModeOption {
   icon?: ReactNode;
 }
 
+export const ACTION_KIND = {
+  CREATE: 'create',
+  READ: 'read',
+  UPDATE: 'update',
+  DELETE: 'delete',
+} as const;
+export type DocsActionKind = (typeof ACTION_KIND)[keyof typeof ACTION_KIND];
+
+// Menus list actions in this order with a divider between groups.
+const ACTION_KIND_ORDER: DocsActionKind[] = [
+  ACTION_KIND.CREATE,
+  ACTION_KIND.READ,
+  ACTION_KIND.UPDATE,
+  ACTION_KIND.DELETE,
+];
+
 export interface DocsExplorerAction {
   label: string;
   onSelect: () => void;
   icon?: ReactNode;
+  /** Where the action sits in a menu; defaults to `update`. */
+  kind?: DocsActionKind;
 }
+
+const groupActionsByKind = (actions: DocsExplorerAction[]) =>
+  ACTION_KIND_ORDER.map(kind =>
+    actions.filter(action => (action.kind ?? ACTION_KIND.UPDATE) === kind),
+  ).filter(group => group.length > 0);
 
 interface DocsExplorerProps {
   nodes: DocsNode[];
@@ -249,6 +286,24 @@ interface DocsExplorerProps {
   onEdit?: () => void;
   onCreate?: () => void;
   extraActions?: (path: string) => DocsExplorerAction[];
+  /**
+   * Right-click (or long-press) menu of the sidebar tree: the row's node, or
+   * `null` on empty space below the tree.
+   */
+  getNodeActions?: (node: DocsNode | null) => DocsExplorerAction[];
+  /**
+   * Enables dragging a file onto a folder (or a file's folder, or empty space
+   * for the root) in the sidebar tree. `directory` is `''` or ends with `/`.
+   * A rejection shows as a toast, so the host mounts react-lib's `Toaster`.
+   */
+  onMoveFile?: (path: string, directory: string) => Promise<void>;
+  /**
+   * Folders open on mount, and the callback that reports changes. A host that
+   * remounts the explorer after a change keeps the tree as it was by feeding
+   * the reported paths back.
+   */
+  initialExpandedPaths?: string[];
+  onExpandedPathsChange?: (paths: string[]) => void;
   sidebarActions?: DocsExplorerAction[];
   enableMultiSelect?: boolean;
   onDeleteSelected?: (paths: string[]) => Promise<void>;
@@ -286,6 +341,9 @@ const COPY = {
   SHOW_GRAPH: 'Graph view',
   HIDE_GRAPH: 'Close graph view',
   GRAPH_TITLE: 'Graph',
+  VIEW: 'View',
+  NEW_FILE: 'New file',
+  MOVE_FAILED: 'Could not move the file',
   HIDE_SIDEBAR: 'Hide sidebar',
   SHOW_SIDEBAR: 'Show sidebar',
 } as const;
@@ -308,6 +366,10 @@ export const DocsExplorer = ({
   onEdit,
   onCreate,
   extraActions,
+  getNodeActions,
+  onMoveFile,
+  initialExpandedPaths,
+  onExpandedPathsChange,
   sidebarActions,
   enableMultiSelect = false,
   onDeleteSelected,
@@ -318,16 +380,43 @@ export const DocsExplorer = ({
   getShareUrl,
 }: DocsExplorerProps) => {
   const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [expandedPaths, setExpandedPaths] = useState<Set<string>>(
+    () => new Set(initialExpandedPaths),
+  );
+  const setDirectoryExpanded = useCallback(
+    (path: string, expanded: boolean) =>
+      setExpandedPaths(prev => {
+        if (prev.has(path) === expanded) return prev;
+        const next = new Set(prev);
+        if (expanded) next.add(path);
+        else next.delete(path);
+        return next;
+      }),
+    [],
+  );
+  const treeExpansion = useMemo(
+    () => ({ expanded: expandedPaths, setExpanded: setDirectoryExpanded }),
+    [expandedPaths, setDirectoryExpanded],
+  );
+  useEffect(
+    () => onExpandedPathsChange?.([...expandedPaths]),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [expandedPaths],
+  );
   const [showGraph, setShowGraph] = useState(false);
   const hasInitializedGraph = useRef(false);
 
   useEffect(() => {
     if (hasInitializedGraph.current) return;
     hasInitializedGraph.current = true;
+    // With no file in the URL the graph is the root view on desktop; with one,
+    // the graph returns only if it was open when the page was last used.
     setShowGraph(
       Boolean(renderGraph) &&
-        !urlSync?.get() &&
-        window.matchMedia(DESKTOP_MEDIA_QUERY).matches,
+        (urlSync?.get()
+          ? window.localStorage.getItem(GRAPH_OPEN_STORAGE_KEY) ===
+            GRAPH_OPEN_ON
+          : window.matchMedia(DESKTOP_MEDIA_QUERY).matches),
     );
   }, [renderGraph, urlSync]);
   const [selectedPath, setSelectedPath] = useState<string | null>(null);
@@ -384,12 +473,20 @@ export const DocsExplorer = ({
   const hasSidebarActions = Boolean(sidebarActions?.length);
   const hasSelection = selectedPaths.length > 0;
   const showSelection = hasSelection && viewingSelection;
-  const hasNote = Boolean(selectedPath) || showSelection;
-  // The root graph view stays open: there is no note to toggle back to.
+  const hasNote = Boolean(selectedPath) || showSelection; // The root graph view stays open: there is no note to toggle back to.
   const toggleGraph = useCallback(
     () => setShowGraph(prev => !prev || !hasNote),
     [hasNote],
   );
+  // Saved only over a note: with none open the graph is forced on, which says
+  // nothing about the view the user prefers.
+  useEffect(() => {
+    if (!hasNote || !renderGraph) return;
+    window.localStorage.setItem(
+      GRAPH_OPEN_STORAGE_KEY,
+      showGraph ? GRAPH_OPEN_ON : GRAPH_OPEN_OFF,
+    );
+  }, [showGraph, hasNote, renderGraph]);
   const isAggregate = showSelection && selectedPaths.length > 1;
   // In the combined view the highlight follows the section jumped to, not the
   // last note opened on its own.
@@ -641,9 +738,10 @@ export const DocsExplorer = ({
   const openFile = useCallback(
     async (
       pathWithHash: string,
-      { recordHistory = true, syncUrl = true } = {},
+      { recordHistory = true, syncUrl = true, keepGraph = false } = {},
     ) => {
-      setShowGraph(false);
+      // The first file of a page load keeps the view restored from storage.
+      if (!keepGraph) setShowGraph(false);
       const [path, hash] = pathWithHash.split(HASH_SEP);
       const previous = selectedPathRef.current;
       if (recordHistory && previous !== path) {
@@ -801,10 +899,10 @@ export const DocsExplorer = ({
     hasSyncedInitialUrl.current = true;
     const initial = urlSync?.get();
     if (initial) {
-      selectFile(initial);
+      openFile(initial, { keepGraph: true });
       setMobilePanel('content');
     }
-  }, [urlSync, selectFile]);
+  }, [urlSync, openFile]);
 
   // Ticked files are restored once the tree has loaded, keeping only paths
   // that still exist. Declared after the initial URL open so that, when both
@@ -949,22 +1047,130 @@ export const DocsExplorer = ({
       />
     </span>
   );
-  const showGraphButton = renderGraph && (
-    <IconButton
-      variant={showGraph ? 'default' : 'ghost'}
-      icon="graph"
-      aria-label={showGraph ? COPY.HIDE_GRAPH : COPY.SHOW_GRAPH}
-      title={withShortcut(
-        showGraph ? COPY.HIDE_GRAPH : COPY.SHOW_GRAPH,
-        KEY_TOGGLE_GRAPH,
-      )}
-      onClick={toggleGraph}
+  // The graph is one more segment after the note view modes (Markdown,
+  // Checklist, Graph); the `g` shortcut still toggles it.
+  const viewOptions = [
+    ...(viewModes ?? []),
+    ...(renderGraph
+      ? [
+          {
+            value: GRAPH_VIEW_VALUE,
+            label: COPY.GRAPH_TITLE,
+            icon: <Network size={MENU_ICON_SIZE} />,
+          },
+        ]
+      : []),
+  ];
+  const viewSwitcher = viewOptions.length > 0 && (
+    <SegmentedControl
+      label={COPY.VIEW}
+      size="sm"
+      value={
+        showGraph && renderGraph
+          ? GRAPH_VIEW_VALUE
+          : (currentViewMode ?? viewOptions[0].value)
+      }
+      options={viewOptions}
+      onChange={value => {
+        if (value === GRAPH_VIEW_VALUE) {
+          setShowGraph(true);
+          return;
+        }
+        // With no note open the graph is the whole pane, so it stays.
+        setShowGraph(!hasNote && hasGraph);
+        onViewModeChange?.(value);
+      }}
     />
   );
   // Note actions picked from the graph view swap back to the note they act on.
   const showNote = (action: () => void) => () => {
     setShowGraph(false);
     action();
+  };
+  // Right-click menu of a tree row: the host's actions plus Share for a file.
+  const moveFile = onMoveFile
+    ? async (path: string, directory: string) => {
+        try {
+          await onMoveFile(path, directory);
+        } catch (err) {
+          toast.error(err instanceof Error ? err.message : COPY.MOVE_FAILED);
+        }
+      }
+    : undefined;
+  const getTreeMenuActions = (node: DocsNode | null): DocsExplorerAction[] => {
+    const url = node?.type === 'file' ? getShareUrl?.(node.path) : null;
+    return [
+      ...(getNodeActions?.(node) ?? []),
+      ...(url
+        ? [
+            {
+              label: COPY.SHARE,
+              icon: <Share2 size={MENU_ICON_SIZE} />,
+              kind: ACTION_KIND.READ,
+              onSelect: () => setShareUrl(url),
+            },
+          ]
+        : []),
+    ];
+  };
+  // Create, Read, Update, Delete: `groupActionsByKind` puts a divider between
+  // the groups. Only edits swap the graph back to the note.
+  const getNoteActions = (): DocsExplorerAction[] => {
+    if (!hasNote) return [];
+    const canActOnNote = !isAggregate && Boolean(selectedPath);
+    const shareUrlTarget =
+      canActOnNote && selectedPath ? getShareUrl?.(selectedPath) : null;
+    const noteChanging = (kind: DocsActionKind) =>
+      kind === ACTION_KIND.UPDATE || kind === ACTION_KIND.DELETE;
+    return [
+      ...(onCreate
+        ? [
+            {
+              label: COPY.NEW_FILE,
+              icon: <FilePlus size={MENU_ICON_SIZE} />,
+              kind: ACTION_KIND.CREATE,
+              onSelect: onCreate,
+            },
+          ]
+        : []),
+      ...(shareUrlTarget
+        ? [
+            {
+              label: COPY.SHARE,
+              icon: <Share2 size={MENU_ICON_SIZE} />,
+              kind: ACTION_KIND.READ,
+              onSelect: () => setShareUrl(shareUrlTarget),
+            },
+          ]
+        : []),
+      {
+        label: COPY.COPY_MARKDOWN,
+        icon: <Copy size={MENU_ICON_SIZE} />,
+        kind: ACTION_KIND.READ,
+        onSelect: () =>
+          navigator.clipboard.writeText(
+            showSelection ? aggregateContent : content,
+          ),
+      },
+      ...(onEdit && canActOnNote
+        ? [
+            {
+              label: COPY.EDIT,
+              icon: <Pencil size={MENU_ICON_SIZE} />,
+              kind: ACTION_KIND.UPDATE,
+              onSelect: showNote(onEdit),
+            },
+          ]
+        : []),
+      ...(extraActions && canActOnNote && selectedPath
+        ? extraActions(selectedPath).map(action => ({
+            ...action,
+            onSelect: noteChanging(action.kind ?? ACTION_KIND.UPDATE)
+              ? showNote(action.onSelect)
+              : action.onSelect,
+          }))
+        : []),
+    ];
   };
   // The scroll-driven heading and its refs only exist in the note view.
   const renderContentBar = (isGraphView: boolean) => (
@@ -993,7 +1199,7 @@ export const DocsExplorer = ({
         )}
       </div>
       <div className="flex items-center gap-1">
-        {(!isGraphView || hasNote) && showGraphButton}
+        {(!isGraphView || hasNote) && viewSwitcher}
         <DropdownMenu.Root>
           {/* Without a note the menu only holds the mobile "Back to files". */}
           <DropdownMenu.Trigger className={hasNote ? undefined : 'md:hidden'}>
@@ -1004,84 +1210,39 @@ export const DocsExplorer = ({
             />
           </DropdownMenu.Trigger>
           <DropdownMenu.Content>
-            {hasNote && viewModes && viewModes.length > 0 && (
+            {hasNote && isAggregate && (
               <>
-                {viewModes.map(mode => (
-                  <DropdownMenu.Item
-                    key={mode.value}
-                    onSelect={showNote(() => onViewModeChange?.(mode.value))}
-                    className={
-                      currentViewMode === mode.value ? 'font-semibold' : ''
-                    }
-                  >
-                    {mode.icon}
-                    {mode.label}
-                  </DropdownMenu.Item>
-                ))}
+                <DropdownMenu.RadioGroup
+                  value={aggregateMode}
+                  onValueChange={value =>
+                    updateAggregateMode(value as AggregateMode)
+                  }
+                >
+                  {(Object.values(AGGREGATE_MODE) as AggregateMode[]).map(
+                    mode => (
+                      <DropdownMenu.RadioItem key={mode} value={mode}>
+                        {AGGREGATE_MODE_LABEL[mode]}
+                      </DropdownMenu.RadioItem>
+                    ),
+                  )}
+                </DropdownMenu.RadioGroup>
                 <DropdownMenu.Separator />
               </>
             )}
-            {hasNote && (
-              <>
-                {onEdit && !isAggregate && (
-                  <DropdownMenu.Item onSelect={showNote(onEdit)}>
-                    <Pencil size={MENU_ICON_SIZE} />
-                    {COPY.EDIT}
+            {groupActionsByKind(getNoteActions()).map((group, index) => (
+              <Fragment key={group[0].kind ?? ACTION_KIND.UPDATE}>
+                {index > 0 && <DropdownMenu.Separator />}
+                {group.map(action => (
+                  <DropdownMenu.Item
+                    key={action.label}
+                    onSelect={action.onSelect}
+                  >
+                    {action.icon}
+                    {action.label}
                   </DropdownMenu.Item>
-                )}
-                {extraActions &&
-                  !isAggregate &&
-                  selectedPath &&
-                  extraActions(selectedPath).map(action => (
-                    <DropdownMenu.Item
-                      key={action.label}
-                      onSelect={showNote(action.onSelect)}
-                    >
-                      {action.icon}
-                      {action.label}
-                    </DropdownMenu.Item>
-                  ))}
-                {isAggregate && (
-                  <>
-                    <DropdownMenu.RadioGroup
-                      value={aggregateMode}
-                      onValueChange={value =>
-                        updateAggregateMode(value as AggregateMode)
-                      }
-                    >
-                      {(Object.values(AGGREGATE_MODE) as AggregateMode[]).map(
-                        mode => (
-                          <DropdownMenu.RadioItem key={mode} value={mode}>
-                            {AGGREGATE_MODE_LABEL[mode]}
-                          </DropdownMenu.RadioItem>
-                        ),
-                      )}
-                    </DropdownMenu.RadioGroup>
-                    <DropdownMenu.Separator />
-                  </>
-                )}
-                {!isAggregate &&
-                  selectedPath &&
-                  getShareUrl?.(selectedPath) && (
-                    <DropdownMenu.Item
-                      onSelect={() => setShareUrl(getShareUrl(selectedPath))}
-                    >
-                      <Share2 size={MENU_ICON_SIZE} />
-                      {COPY.SHARE}
-                    </DropdownMenu.Item>
-                  )}
-                <DropdownMenu.Item
-                  onSelect={() =>
-                    navigator.clipboard.writeText(
-                      showSelection ? aggregateContent : content,
-                    )
-                  }
-                >
-                  <Copy size={MENU_ICON_SIZE} />
-                  {COPY.COPY_MARKDOWN}
-                </DropdownMenu.Item>
-              </>
-            )}
+                ))}
+              </Fragment>
+            ))}
             {hasNote && <DropdownMenu.Separator className="md:!hidden" />}
             <DropdownMenu.Item
               onSelect={showSidebarOnMobile}
@@ -1256,42 +1417,55 @@ export const DocsExplorer = ({
                 </div>
               )}
             </div>
-            <div className="flex-1 overflow-auto">
-              {isSearchMode ? (
-                <div
-                  ref={resultsContainerRef}
-                  className="px-1 pb-2"
-                  onKeyDown={handleResultsKeyDown}
+            <TreeExpansionContext.Provider value={treeExpansion}>
+              <TreeMoveContext.Provider
+                value={isSearchMode ? undefined : moveFile}
+              >
+                <SidebarContextMenu
+                  nodes={nodes}
+                  getNodeActions={
+                    isSearchMode || !(getNodeActions || getShareUrl)
+                      ? undefined
+                      : getTreeMenuActions
+                  }
                 >
-                  {isSearching ? (
-                    <div className="text-muted-foreground text-center py-2">
-                      {COPY.SEARCHING}
+                  {isSearchMode ? (
+                    <div
+                      ref={resultsContainerRef}
+                      className="px-1 pb-2"
+                      onKeyDown={handleResultsKeyDown}
+                    >
+                      {isSearching ? (
+                        <div className="text-muted-foreground text-center py-2">
+                          {COPY.SEARCHING}
+                        </div>
+                      ) : (
+                        <SearchResultList
+                          results={searchResults}
+                          onResultClick={selectSidebarFile}
+                          selectedPath={highlightedPath || undefined}
+                          query={searchQuery}
+                          selectedPaths={selectedPaths}
+                          onToggleSelect={toggleSelectPath}
+                          multiSelectMode={multiSelectMode}
+                        />
+                      )}
                     </div>
                   ) : (
-                    <SearchResultList
-                      results={searchResults}
-                      onResultClick={selectSidebarFile}
-                      selectedPath={highlightedPath || undefined}
-                      query={searchQuery}
-                      selectedPaths={selectedPaths}
-                      onToggleSelect={toggleSelectPath}
-                      multiSelectMode={multiSelectMode}
-                    />
+                    <div className="px-2 pb-2">
+                      <FileTree
+                        nodes={nodes}
+                        onFileSelect={selectSidebarFile}
+                        selectedPath={highlightedPath || undefined}
+                        selectedPaths={selectedPaths}
+                        onToggleSelect={toggleSelectPath}
+                        multiSelectMode={multiSelectMode}
+                      />
+                    </div>
                   )}
-                </div>
-              ) : (
-                <div className="px-2 pb-2">
-                  <FileTree
-                    nodes={nodes}
-                    onFileSelect={selectSidebarFile}
-                    selectedPath={highlightedPath || undefined}
-                    selectedPaths={selectedPaths}
-                    onToggleSelect={toggleSelectPath}
-                    multiSelectMode={multiSelectMode}
-                  />
-                </div>
-              )}
-            </div>
+                </SidebarContextMenu>
+              </TreeMoveContext.Provider>
+            </TreeExpansionContext.Provider>
           </Card>
         </div>
 
@@ -1312,9 +1486,9 @@ export const DocsExplorer = ({
                   {showSidebarButton}
                 </div>
               )}
-              {showGraphButton && (
+              {viewSwitcher && (
                 <div className={`absolute ${CONTENT_BAR_INSET_RIGHT_CLS} z-10`}>
-                  {showGraphButton}
+                  {viewSwitcher}
                 </div>
               )}
               <CenteredMessage>{emptyMessage}</CenteredMessage>
@@ -1389,6 +1563,102 @@ const CenteredMessage = ({
   </div>
 );
 
+const NODE_PATH_ATTR = 'data-node-path';
+
+// Drag and drop moves a file by path. The custom type keeps files, text and
+// links dragged in from elsewhere from being mistaken for a tree row.
+const DRAG_MIME = 'application/x-docs-explorer-path';
+const DROP_TARGET_CLS = 'bg-blue-100 dark:bg-blue-900 ring-1 ring-blue-400';
+type MoveFile = (path: string, directory: string) => Promise<void>;
+// Absent outside CRUD mode, which leaves every row non-draggable.
+const TreeMoveContext = createContext<MoveFile | undefined>(undefined);
+
+const isTreeDrag = (event: ReactDragEvent) =>
+  event.dataTransfer.types.includes(DRAG_MIME);
+
+interface TreeExpansion {
+  expanded: ReadonlySet<string>;
+  setExpanded: (path: string, expanded: boolean) => void;
+}
+const TreeExpansionContext = createContext<TreeExpansion>({
+  expanded: new Set(),
+  setExpanded: () => undefined,
+});
+
+const parentDirectory = (path: string) =>
+  path.includes('/') ? path.slice(0, path.lastIndexOf('/') + 1) : '';
+
+const findNode = (nodes: DocsNode[], path: string): DocsNode | null => {
+  for (const node of nodes) {
+    if (node.path === path) return node;
+    const inChild = findNode(node.children ?? [], path);
+    if (inChild) return inChild;
+  }
+  return null;
+};
+
+// One menu for the whole tree rather than one per row: nested Radix context
+// menus would both open. The row under the pointer is read from its
+// `data-node-path` just before the menu opens.
+const SidebarContextMenu = ({
+  nodes,
+  getNodeActions,
+  children,
+}: {
+  nodes: DocsNode[];
+  getNodeActions?: (node: DocsNode | null) => DocsExplorerAction[];
+  children: ReactNode;
+}) => {
+  const [target, setTarget] = useState<DocsNode | null>(null);
+  const move = useContext(TreeMoveContext);
+  const container = (
+    <div
+      className="flex-1 overflow-auto"
+      // Rows handle their own drops; this catches the space around them,
+      // which means the root folder.
+      onDragOver={event => {
+        if (move && isTreeDrag(event)) event.preventDefault();
+      }}
+      onDrop={event => {
+        if (!move || !isTreeDrag(event)) return;
+        event.preventDefault();
+        void move(event.dataTransfer.getData(DRAG_MIME), '');
+      }}
+      onContextMenu={event => {
+        const row = (event.target as HTMLElement).closest(
+          `[${NODE_PATH_ATTR}]`,
+        );
+        const path = row?.getAttribute(NODE_PATH_ATTR);
+        setTarget(path ? findNode(nodes, path) : null);
+      }}
+    >
+      {children}
+    </div>
+  );
+  if (!getNodeActions) return container;
+  const groups = groupActionsByKind(getNodeActions(target));
+
+  return (
+    <ContextMenu.Root>
+      <ContextMenu.Trigger>{container}</ContextMenu.Trigger>
+      {/* Empty space has no actions on a site that only offers Share. */}
+      <ContextMenu.Content className={groups.length ? undefined : 'hidden'}>
+        {groups.map((group, index) => (
+          <Fragment key={group[0].kind ?? ACTION_KIND.UPDATE}>
+            {index > 0 && <ContextMenu.Separator />}
+            {group.map(action => (
+              <ContextMenu.Item key={action.label} onSelect={action.onSelect}>
+                {action.icon}
+                {action.label}
+              </ContextMenu.Item>
+            ))}
+          </Fragment>
+        ))}
+      </ContextMenu.Content>
+    </ContextMenu.Root>
+  );
+};
+
 const FileTree = ({
   nodes,
   onFileSelect,
@@ -1396,6 +1666,7 @@ const FileTree = ({
   selectedPaths,
   onToggleSelect,
   multiSelectMode,
+  onDirectorySelect,
 }: {
   nodes: DocsNode[];
   onFileSelect: (path: string) => void;
@@ -1403,6 +1674,8 @@ const FileTree = ({
   selectedPaths: string[];
   onToggleSelect: (path: string) => void;
   multiSelectMode: boolean;
+  /** Turns the tree into a folder picker: files are hidden, a click selects. */
+  onDirectorySelect?: (path: string) => void;
 }) => (
   <div className="w-full">
     {directoriesFirst(nodes).map(node => (
@@ -1414,10 +1687,74 @@ const FileTree = ({
         selectedPaths={selectedPaths}
         onToggleSelect={onToggleSelect}
         multiSelectMode={multiSelectMode}
+        onDirectorySelect={onDirectorySelect}
       />
     ))}
   </div>
 );
+
+const ROOT_LABEL = 'Notes (top level)';
+const DIRECTORY_TREE_CLS =
+  'max-h-56 overflow-auto rounded border border-border p-1';
+
+/** The explorer's tree with only folders, for choosing where a file goes. */
+export const DirectoryTree = ({
+  nodes,
+  selectedDirectory,
+  onSelect,
+}: {
+  nodes: DocsNode[];
+  /** `''` is the top level. */
+  selectedDirectory: string;
+  onSelect: (directory: string) => void;
+}) => {
+  // Its own expansion state: opening folders here must not change the sidebar.
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  const expansion = useMemo(
+    () => ({
+      expanded,
+      setExpanded: (path: string, open: boolean) =>
+        setExpanded(prev => {
+          if (prev.has(path) === open) return prev;
+          const next = new Set(prev);
+          if (open) next.add(path);
+          else next.delete(path);
+          return next;
+        }),
+    }),
+    [expanded],
+  );
+
+  return (
+    <TreeExpansionContext.Provider value={expansion}>
+      <div className={DIRECTORY_TREE_CLS}>
+        <div
+          role="button"
+          tabIndex={0}
+          className={`flex items-center gap-1 px-2 py-1 cursor-pointer hover:bg-muted rounded ${
+            selectedDirectory === '' ? 'bg-blue-100 dark:bg-blue-900' : ''
+          }`}
+          onClick={() => onSelect('')}
+          onKeyDown={event => {
+            if (event.key === KEY_ENTER) onSelect('');
+          }}
+        >
+          <Folder className="w-4 h-4 flex-shrink-0" />
+          <span className="text-sm truncate">{ROOT_LABEL}</span>
+        </div>
+        <FileTree
+          nodes={nodes}
+          onFileSelect={() => undefined}
+          selectedPath={selectedDirectory || undefined}
+          selectedPaths={[]}
+          onToggleSelect={() => undefined}
+          multiSelectMode={false}
+          onDirectorySelect={onSelect}
+        />
+      </div>
+    </TreeExpansionContext.Provider>
+  );
+};
 
 const FileTreeNode = ({
   node,
@@ -1426,6 +1763,7 @@ const FileTreeNode = ({
   selectedPaths,
   onToggleSelect,
   multiSelectMode,
+  onDirectorySelect,
   depth = 0,
 }: {
   node: DocsNode;
@@ -1434,29 +1772,70 @@ const FileTreeNode = ({
   selectedPaths: string[];
   onToggleSelect: (path: string) => void;
   multiSelectMode: boolean;
+  onDirectorySelect?: (path: string) => void;
   depth?: number;
 }) => {
   const shouldBeExpanded = selectedPath
     ? selectedPath.startsWith(`${node.path}/`) || selectedPath === node.path
     : false;
-  const [isExpanded, setIsExpanded] = useState(false);
-  const [hasExpanded, setHasExpanded] = useState(false);
+  const expansion = useContext(TreeExpansionContext);
+  const isExpanded = expansion.expanded.has(node.path);
+  // Children mount on first expand, or at once when the folder starts open.
+  const [hasExpanded, setHasExpanded] = useState(isExpanded);
   const isSelected = selectedPath === node.path;
-
-  const expand = (next: boolean) => {
-    if (next) setHasExpanded(true);
-    setIsExpanded(next);
-  };
+  const move = useContext(TreeMoveContext);
+  const [isDropTarget, setIsDropTarget] = useState(false);
+  const isDirectory = node.type === NODE_TYPE_DIRECTORY;
+  // A folder takes the file in; a file's row means its own folder.
+  const dropDirectory = isDirectory
+    ? `${node.path}/`
+    : parentDirectory(node.path);
+  const dragProps = move
+    ? {
+        draggable: !isDirectory,
+        onDragStart: (event: ReactDragEvent) => {
+          event.dataTransfer.setData(DRAG_MIME, node.path);
+          event.dataTransfer.effectAllowed = 'move';
+        },
+        onDragOver: (event: ReactDragEvent) => {
+          if (!isTreeDrag(event)) return;
+          event.preventDefault();
+          event.stopPropagation();
+          event.dataTransfer.dropEffect = 'move';
+          if (isDirectory) setIsDropTarget(true);
+        },
+        onDragLeave: (event: ReactDragEvent) => {
+          // Moving between the row's own children also fires a leave.
+          if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+            setIsDropTarget(false);
+          }
+        },
+        onDrop: (event: ReactDragEvent) => {
+          if (!isTreeDrag(event)) return;
+          event.preventDefault();
+          event.stopPropagation();
+          setIsDropTarget(false);
+          void move(event.dataTransfer.getData(DRAG_MIME), dropDirectory);
+        },
+      }
+    : {};
 
   useEffect(() => {
-    if (!shouldBeExpanded) return;
-    setHasExpanded(true);
-    setIsExpanded(true);
+    if (isExpanded) setHasExpanded(true);
+  }, [isExpanded]);
+
+  useEffect(() => {
+    if (shouldBeExpanded) expansion.setExpanded(node.path, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shouldBeExpanded]);
 
+  // A folder picker selects on click (the selection opens it); the chevron
+  // alone opens and closes.
   const handleClick = () => {
-    if (node.type === NODE_TYPE_DIRECTORY) {
-      expand(!isExpanded);
+    if (onDirectorySelect) {
+      onDirectorySelect(node.path);
+    } else if (node.type === NODE_TYPE_DIRECTORY) {
+      expansion.setExpanded(node.path, !isExpanded);
     } else {
       // In multi-select mode only the checkbox changes the selection, so a
       // row click still opens the note.
@@ -1464,12 +1843,16 @@ const FileTreeNode = ({
     }
   };
 
+  if (onDirectorySelect && node.type !== NODE_TYPE_DIRECTORY) return null;
+
   return (
     <div>
       <div
+        {...{ [NODE_PATH_ATTR]: node.path }}
+        {...dragProps}
         className={`flex items-center gap-1 px-2 py-1 cursor-pointer hover:bg-muted dark:hover:bg-muted ${ROW_PRESSED_CLS} rounded ${
           isSelected ? 'bg-blue-100 dark:bg-blue-900' : ''
-        }`}
+        } ${isDropTarget ? DROP_TARGET_CLS : ''}`}
         style={{ paddingLeft: `${depth * INDENT_PX + INDENT_BASE_PX}px` }}
         onClick={handleClick}
       >
@@ -1477,6 +1860,14 @@ const FileTreeNode = ({
           <>
             <ChevronRight
               className={`${CHEVRON_CLS} ${isExpanded ? 'rotate-90' : ''}`}
+              onClick={
+                onDirectorySelect
+                  ? event => {
+                      event.stopPropagation();
+                      expansion.setExpanded(node.path, !isExpanded);
+                    }
+                  : undefined
+              }
             />
             <Folder className="w-4 h-4 flex-shrink-0" />
           </>
@@ -1514,6 +1905,7 @@ const FileTreeNode = ({
                   selectedPaths={selectedPaths}
                   onToggleSelect={onToggleSelect}
                   multiSelectMode={multiSelectMode}
+                  onDirectorySelect={onDirectorySelect}
                   depth={depth + 1}
                 />
               ))}

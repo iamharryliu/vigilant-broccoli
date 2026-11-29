@@ -170,6 +170,10 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   job-hunt:docker:up  Build job-hunt-next and start its container with the Claude token from Vault and this repo's resume and career notes mounted
   job-hunt:docker:down  Stop the job-hunt-next container
   job-hunt:docker:logs  Tail the job-hunt-next container logs
+  docs-md:docker:up  Build the editable Docs MD and start its container on 127.0.0.1:4400 (docs.vigilant-broccoli.internal, embedded by local-manager-next) with notes/ mounted read-write and the gateway key from Vault
+  docs-md:docker:down  Stop the editable Docs MD container
+  docs-md:docker:logs  Tail the editable Docs MD container logs
+  docs-md:serve-editable  Build and serve Docs MD at localhost:3000 with create, edit, delete and AI edit writing straight to notes/, the gateway key coming from Vault
   local-manager-next:start       Start local-manager-next via PM2 and save the process list
   event-calendars:sync        Sync every event calendar with sources from Facebook to Google Calendar (exits non-zero on failure, 3 when Facebook login is required; logs to ~/.vb-manager/event-calendars-sync.log)
   deploy:local                Pull latest (ff-only), install nx-workspace deps, then reload cloud-services-next, local-services-next, music-next and local-manager-next via PM2 and save the process list, then rebuild the job-hunt-next container (starting Docker first if needed)
