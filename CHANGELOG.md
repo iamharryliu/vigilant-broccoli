@@ -24,7 +24,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib
 
-- New `DocumentAssistantDialog`, the AI chat dialog with a line diff and Apply that Hearth's whiteboard used, now shared so other editors can use it (PR: pending).
+- New `DocumentAssistantDialog`, the AI chat dialog with a line diff and Apply that Hearth's whiteboard used, now shared so other editors can use it ([#1811](https://github.com/iamharryliu/vigilant-broccoli/pull/1811)).
 - `SyncedTextEditor` fills its container's height again inside the markdown preview pane, so the Notepad in local-manager, mobile-manager and the Notepad app is no longer stuck at a short textarea ([#1805](https://github.com/iamharryliu/vigilant-broccoli/pull/1805)).
 - `SignOutButton` now reads "Sign out", and a new `SignOutLabel` gives menus and sidebars the same logout icon and label, so every app's sign-out control looks alike ([#1800](https://github.com/iamharryliu/vigilant-broccoli/pull/1800)).
 - `DangerCard` takes Hearth's delete-home design (a red border with a filled red action button) and can hold its confirmation dialog as children; Hearth's Delete home card now uses it ([#1798](https://github.com/iamharryliu/vigilant-broccoli/pull/1798)).
@@ -39,7 +39,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
-- The whiteboard's AI edit dialog now uses the shared `DocumentAssistantDialog`; its chat bubbles take the app's neutral colours (PR: pending).
+- The whiteboard's AI edit dialog now uses the shared `DocumentAssistantDialog`; its chat bubbles take the app's neutral colours ([#1811](https://github.com/iamharryliu/vigilant-broccoli/pull/1811)).
 - Manage tasks has two tabs, Recurring tasks and Import/Export; Export and Import (file or pasted JSON) now sit inline in the second tab instead of a nested dialog ([#1809](https://github.com/iamharryliu/vigilant-broccoli/pull/1809)).
 - The whiteboard editor toggles between editing and markdown preview with Cmd/Ctrl+Shift+V on the home, activity notes, kitchen notes and whiteboard pages, through the shared preview pane now used by every notepad; the toggle button's tooltip shows the shortcut ([#1801](https://github.com/iamharryliu/vigilant-broccoli/pull/1801)).
 - The user menu's Sign out has a logout icon and the menu's normal color instead of red ([#1800](https://github.com/iamharryliu/vigilant-broccoli/pull/1800)).
@@ -136,7 +136,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### docs-md
 
-- A local, editable Docs MD (`pnpm docs-md:docker:up`, or `docs-md:serve-editable` on the host) lets you create, rename or move (with a folder picker), delete and drag notes between folders in `notes/`, edit a note in an autosaving dialog, create a note from an uploaded CSV or text file, and ask AI to edit a note; the deployed sites stay read-only (PR: pending).
+- A local, editable Docs MD (`pnpm docs-md:docker:up`, or `docs-md:serve-editable` on the host) lets you create, rename or move (with a folder picker), delete and drag notes between folders in `notes/`, edit a note in an autosaving dialog, create a note from an uploaded CSV or text file, and ask AI to edit a note; the deployed sites stay read-only ([#1811](https://github.com/iamharryliu/vigilant-broccoli/pull/1811)).
 - Long documents keep a sticky action bar with a title that fades in on scroll. The in-app back button retraces file navigation, and browser back and forward work too ([#1594](https://github.com/iamharryliu/vigilant-broccoli/pull/1594)).
 - Several files can be selected at once, and the graph has settings for scope, hop count and forces ([#1594](https://github.com/iamharryliu/vigilant-broccoli/pull/1594)).
 - On desktop the sidebar slides away for full-width reading, from its panel icon or `f`. The graph opens from the content bar or `g` and shares its top bar and menu, whose items now have icons ([#1650](https://github.com/iamharryliu/vigilant-broccoli/pull/1650)).
@@ -235,7 +235,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### local-manager-next
 
-- A Docs page and a "Docs (Local)" quick link open the editable Docs MD, served by the local cluster at `docs.vigilant-broccoli.internal`, inside the manager (PR: pending).
+- A Docs page and a "Docs (Local)" quick link open the editable Docs MD, served by the local cluster at `docs.vigilant-broccoli.internal`, inside the manager ([#1811](https://github.com/iamharryliu/vigilant-broccoli/pull/1811)).
 - The Create calendar event link is named "Calendar - Add event" and the Event calendars link "Calendar - Subscribe", so the bookmarks dragged to the bar are told apart ([#1807](https://github.com/iamharryliu/vigilant-broccoli/pull/1807)).
 - The notepad (its page, dialog and home tab) has an eye button, and Cmd/Ctrl+Shift+V, that toggles a rendered markdown preview ([#1801](https://github.com/iamharryliu/vigilant-broccoli/pull/1801)).
 - The Kanban page frames the board from Tasks, signed in with the manager's own session, so it shows the same boards and no longer has a separate native board ([#1779](https://github.com/iamharryliu/vigilant-broccoli/pull/1779)).
@@ -303,9 +303,9 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### docs-explorer
 
-- A Markdown, Checklist and Graph view control sits where the graph button was, and the ellipsis menu no longer lists the view modes; its actions run in create, read, update, delete order, and the sidebar has a right-click menu with Share (PR: pending).
-- The graph reopens after a refresh if it was open over a note, the checklist's "checked / Reset" summary (with a reset icon) floats as a translucent card at the top right on desktop, and a checklist's tables now render like the Markdown view's (PR: pending).
-- When a host turns editing on, the sidebar can create files, rename or move them from a dialog with a folder picker, delete files and folders, and drag files between folders without collapsing the open folders (PR: pending).
+- A Markdown, Checklist and Graph view control sits where the graph button was, and the ellipsis menu no longer lists the view modes; its actions run in create, read, update, delete order, and the sidebar has a right-click menu with Share ([#1811](https://github.com/iamharryliu/vigilant-broccoli/pull/1811)).
+- The graph reopens after a refresh if it was open over a note, the checklist's "checked / Reset" summary (with a reset icon) floats as a translucent card at the top right on desktop, and a checklist's tables now render like the Markdown view's ([#1811](https://github.com/iamharryliu/vigilant-broccoli/pull/1811)).
+- When a host turns editing on, the sidebar can create files, rename or move them from a dialog with a folder picker, delete files and folders, and drag files between folders without collapsing the open folders ([#1811](https://github.com/iamharryliu/vigilant-broccoli/pull/1811)).
 - Opening a note from the sidebar closes the graph, like clicking a graph node, so the graph acts as its own view; reopen it from the toggle or `g` ([#1806](https://github.com/iamharryliu/vigilant-broccoli/pull/1806)).
 - Markdown and checklists read more compactly on phones: smaller text and headings, tighter spacing and narrower padding, with long links and code wrapping instead of running off the screen; tablets and desktops look the same as before ([#1755](https://github.com/iamharryliu/vigilant-broccoli/pull/1755)).
 - Notes in the Docs Explorer can be shared: a Share item in the note's ellipsis menu (when the host supplies a link) opens a dialog with a copyable link and a QR code ([#1726](https://github.com/iamharryliu/vigilant-broccoli/pull/1726)).
@@ -331,7 +331,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### infrastructure
 
-- The local k3s cluster serves `docs.vigilant-broccoli.internal`, proxied to the editable Docs MD container on port 4400 (add its line from `infrastructure/local/hosts` to `/etc/hosts`) (PR: pending).
+- The local k3s cluster serves `docs.vigilant-broccoli.internal`, proxied to the editable Docs MD container on port 4400 (add its line from `infrastructure/local/hosts` to `/etc/hosts`) ([#1811](https://github.com/iamharryliu/vigilant-broccoli/pull/1811)).
 - Terraform now manages the `iamharryliu/iamharryliu` profile repo's settings and gives it a description, so the pages-index GitHub page no longer shows "No description provided." for it ([#1731](https://github.com/iamharryliu/vigilant-broccoli/pull/1731)).
 - The RabbitMQ management UI moved to `queue.vigilant-broccoli.app`, and Grafana and Loki moved to `vigilant-broccoli.app`, with no redirect from `harryliu.dev` ([#1705](https://github.com/iamharryliu/vigilant-broccoli/pull/1705), [#1707](https://github.com/iamharryliu/vigilant-broccoli/pull/1707)).
 - Production now deploys on its own after a green staging deploy, once every staging site answers and the staging e2e and security suites pass, and notes, agent context and Grind 75 changes now go through that same staging-to-production release instead of separate staging-only workflows, and each release deploys only what changed since the last one; the unused `production` branch, its promotion setup and the manual promote workflow are gone ([#1756](https://github.com/iamharryliu/vigilant-broccoli/pull/1756), [#1764](https://github.com/iamharryliu/vigilant-broccoli/pull/1764)).
