@@ -11,7 +11,6 @@
 - Boards, lane order, active board and per-list sort modes are the `google` row of Supabase `app_kanban_boards` (one row per user email and store), written by tasks-next's `/api/kanban/boards`
 - This app has no board route of its own; `supabase/migrations/20261125000200_ensure_app_kanban_boards.sql` only ensures the shared table exists
 - Last-write-wins: each change overwrites the whole user row, so two open tabs or apps overwrite each other's boards
-- The earlier MongoDB `kanban_boards` copy and `localStorage` boards are no longer read
 
 ## Constraints
 
