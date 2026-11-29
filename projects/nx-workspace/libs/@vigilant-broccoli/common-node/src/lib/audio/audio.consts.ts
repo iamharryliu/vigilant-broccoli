@@ -58,3 +58,21 @@ export const ELEVENLABS_LANGUAGES = {
   KOREAN: 'ko',
   SWEDISH: 'sv',
 } as const;
+
+export const ELEVENLABS_QUOTA_EXCEEDED_STATUS = 'quota_exceeded';
+
+export const CARTESIA_ENDPOINTS = {
+  TEXT_TO_SPEECH: 'https://api.cartesia.ai/tts/bytes',
+} as const;
+
+export const CARTESIA_API_VERSION = '2025-04-16';
+
+export const CARTESIA_TTS_MODELS = {
+  // Pinned model ids get sunset (sonic-2 already is); the alias tracks the current one.
+  SONIC_LATEST: 'sonic-latest',
+} as const;
+
+// "Skylar - Friendly Guide", a public Cartesia voice; override with CARTESIA_VOICE_ID.
+export const CARTESIA_DEFAULT_VOICE_ID = 'db6b0ed5-d5d3-463d-ae85-518a07d3c2b4';
+
+export const CARTESIA_DEFAULT_LANGUAGE = 'en';

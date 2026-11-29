@@ -2,6 +2,7 @@ import { FastifyPluginAsync } from 'fastify';
 import { Readable } from 'stream';
 import { AudioService } from '@vigilant-broccoli/common-node';
 import {
+  TtsProvider,
   CONTENT_TYPE_HEADER,
   HTTP_STATUS_CODES,
 } from '@vigilant-broccoli/common-js';
@@ -16,11 +17,13 @@ type TextToSpeechBody = {
   text?: string;
   voiceId?: string;
   languageCode?: string;
+  provider?: TtsProvider;
 };
 
 const textToSpeechRoutes: FastifyPluginAsync = async app => {
   app.post('/', async (req, reply) => {
-    const { text, voiceId, languageCode } = req.body as TextToSpeechBody;
+    const { text, voiceId, languageCode, provider } =
+      req.body as TextToSpeechBody;
 
     if (!text?.trim()) {
       return reply
@@ -32,6 +35,7 @@ const textToSpeechRoutes: FastifyPluginAsync = async app => {
       const audioStream = await AudioService.streamTextToSpeech(text.trim(), {
         ...(voiceId?.trim() && { voiceId: voiceId.trim() }),
         ...(languageCode?.trim() && { languageCode: languageCode.trim() }),
+        ...(provider && { provider }),
       });
 
       reply.header(CONTENT_TYPE_HEADER, AUDIO_CONTENT_TYPE);

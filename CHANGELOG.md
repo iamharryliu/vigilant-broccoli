@@ -12,8 +12,13 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - Inner pages and the home page's About and Calendar sections match the hero card's 800px maximum width, and the stray light line under the desktop top bar is gone ([#1812](https://github.com/iamharryliu/vigilant-broccoli/pull/1812)).
 
+### local-manager-next
+
+- The Feature Sandbox text-to-speech panel has a provider selector (ElevenLabs or Cartesia) to compare the two voices (PR: pending).
+
 ### vb-express
 
+- Text-to-speech falls back to Cartesia when ElevenLabs runs out of quota, and the request can choose either provider (PR: pending).
 - A daily `cron-check-elevenlabs-quota` workflow emails when the ElevenLabs character quota reaches 80% and again when it runs out, once per level per quota cycle ([#1802](https://github.com/iamharryliu/vigilant-broccoli/pull/1802)).
 
 ### notepad-react

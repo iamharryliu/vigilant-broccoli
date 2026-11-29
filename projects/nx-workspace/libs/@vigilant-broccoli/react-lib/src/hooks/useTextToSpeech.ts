@@ -1,7 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { HTTP_HEADERS, HTTP_METHOD } from '@vigilant-broccoli/common-js';
+import {
+  HTTP_HEADERS,
+  HTTP_METHOD,
+  TtsProvider,
+} from '@vigilant-broccoli/common-js';
 
 const TEXT_TO_SPEECH_ENDPOINT = '/api/text-to-speech';
 const ERROR_EMPTY_TEXT = 'Please enter text to convert';
@@ -12,7 +16,7 @@ type UseTextToSpeechOptions = {
     input: RequestInfo | URL,
     init?: RequestInit,
   ) => Promise<Response>;
-  // The route must answer `{ text, voiceId?, languageCode? }` with audio.
+  // The route must answer `{ text, voiceId?, languageCode?, provider? }` with audio.
   endpoint?: string;
   autoPlay?: boolean;
   voiceId?: string;
@@ -22,6 +26,7 @@ type SpeakOptions = {
   voiceId?: string;
   playbackRate?: number;
   languageCode?: string;
+  provider?: TtsProvider;
 };
 
 export type UseTextToSpeechResult = {
@@ -94,6 +99,7 @@ export const useTextToSpeech = ({
           body: JSON.stringify({
             text: trimmedText,
             voiceId: speakOptions?.voiceId || voiceId,
+            ...(speakOptions?.provider && { provider: speakOptions.provider }),
             ...(speakOptions?.languageCode && {
               languageCode: speakOptions.languageCode,
             }),

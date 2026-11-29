@@ -1,3 +1,4 @@
+import { TTS_PROVIDER, TtsProvider } from '@vigilant-broccoli/common-js';
 import {
   ELEVENLABS_ENDPOINTS,
   ELEVENLABS_VOICES,
@@ -5,9 +6,16 @@ import {
   ELEVENLABS_TTS_OUTPUT_FORMATS,
   ELEVENLABS_STT_MODELS,
   ELEVENLABS_LANGUAGES,
+  ELEVENLABS_QUOTA_EXCEEDED_STATUS,
+  CARTESIA_ENDPOINTS,
+  CARTESIA_API_VERSION,
+  CARTESIA_TTS_MODELS,
+  CARTESIA_DEFAULT_VOICE_ID,
+  CARTESIA_DEFAULT_LANGUAGE,
 } from './audio.consts';
 
 interface TextToSpeechOptions {
+  provider?: TtsProvider;
   voiceId?: string;
   modelId?: string;
   outputFormat?: string;
@@ -39,6 +47,48 @@ const getApiKey = () => {
   if (!key) throw new Error('ELEVENLABS_API_KEY is not set');
   return key;
 };
+
+const HTTP_TOO_MANY_REQUESTS = 429;
+
+// Cartesia voices are not ElevenLabs voices, so the fallback ignores the
+// requested voiceId and uses CARTESIA_VOICE_ID.
+const streamCartesiaTextToSpeech = async (
+  text: string,
+  languageCode?: string,
+): Promise<ReadableStream> => {
+  const res = await fetch(CARTESIA_ENDPOINTS.TEXT_TO_SPEECH, {
+    method: 'POST',
+    headers: {
+      'X-API-Key': process.env.CARTESIA_API_KEY as string,
+      'Cartesia-Version': CARTESIA_API_VERSION,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model_id: CARTESIA_TTS_MODELS.SONIC_LATEST,
+      transcript: text,
+      voice: {
+        mode: 'id',
+        id: process.env.CARTESIA_VOICE_ID ?? CARTESIA_DEFAULT_VOICE_ID,
+      },
+      language: languageCode ?? CARTESIA_DEFAULT_LANGUAGE,
+      output_format: { container: 'mp3', sample_rate: 44100, bit_rate: 128000 },
+    }),
+  });
+
+  if (!res.ok) {
+    throw new Error(
+      `Cartesia text to speech failed: ${res.status} ${await res.text()}`,
+    );
+  }
+  return res.body as ReadableStream;
+};
+
+const isElevenLabsQuotaError = (status: number, detail: unknown) =>
+  status === HTTP_TOO_MANY_REQUESTS ||
+  (typeof detail === 'object' &&
+    detail !== null &&
+    (detail as { status?: string }).status ===
+      ELEVENLABS_QUOTA_EXCEEDED_STATUS);
 
 export const AudioService = {
   getTranscriptText: async (
@@ -72,7 +122,10 @@ export const AudioService = {
     text: string,
     options: TextToSpeechOptions = {},
   ): Promise<ReadableStream> => {
-    const { languageCode } = options;
+    const { languageCode, provider } = options;
+    if (provider === TTS_PROVIDER.CARTESIA) {
+      return streamCartesiaTextToSpeech(text, languageCode);
+    }
     const { voiceId, modelId, outputFormat } = {
       ...DEFAULT_TTS_OPTIONS,
       ...(languageCode && { modelId: ELEVENLABS_TTS_MODELS.TURBO_V2_5 }),
@@ -96,8 +149,14 @@ export const AudioService = {
     );
 
     if (!res.ok) {
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       const detail = data.detail;
+      if (
+        process.env.CARTESIA_API_KEY &&
+        isElevenLabsQuotaError(res.status, detail)
+      ) {
+        return streamCartesiaTextToSpeech(text, languageCode);
+      }
       const message =
         typeof detail === 'string' ? detail : JSON.stringify(detail);
       throw new Error(message ?? 'Text to speech failed');

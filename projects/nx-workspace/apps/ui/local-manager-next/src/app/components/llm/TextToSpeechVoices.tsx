@@ -10,6 +10,8 @@ import {
 import {
   ELEVENLABS_FREE_VOICE_OPTIONS,
   DEFAULT_VOICE_ID,
+  TTS_PROVIDER,
+  TTS_PROVIDER_OPTIONS,
 } from '@vigilant-broccoli/common-js';
 import { useState } from 'react';
 import { Volume2 } from 'lucide-react';
@@ -20,6 +22,7 @@ const DEFAULT_TEXT =
   'Hello! This is a text to speech demo. How does my voice sound?';
 const PLACEHOLDER_TEXT = 'Enter text to speak...';
 const PLACEHOLDER_VOICE = 'Select voice';
+const PLACEHOLDER_PROVIDER = 'Select provider';
 const AUDIO_TYPE = 'audio/mpeg';
 const LABEL_GENERATING = 'Generating...';
 const LABEL_SPEAK = 'Speak';
@@ -30,9 +33,15 @@ const DEFAULT_VOICE =
   ELEVENLABS_FREE_VOICE_OPTIONS.find(v => v.value === DEFAULT_VOICE_ID) ??
   ELEVENLABS_FREE_VOICE_OPTIONS[0];
 
+type ProviderOption = (typeof TTS_PROVIDER_OPTIONS)[number];
+
+const DEFAULT_PROVIDER = TTS_PROVIDER_OPTIONS[0];
+
 export const TextToSpeechVoices = () => {
   const [text, setText] = useState(DEFAULT_TEXT);
   const [voice, setVoice] = useState<VoiceOption>(DEFAULT_VOICE);
+  const [provider, setProvider] = useState<ProviderOption>(DEFAULT_PROVIDER);
+  const isElevenLabs = provider.value === TTS_PROVIDER.ELEVENLABS;
   const { audioUrl, error, isLoading, speak } = useTextToSpeech({
     authFetch,
     endpoint: API_ENDPOINTS.TEXT_TO_SPEECH,
@@ -50,16 +59,32 @@ export const TextToSpeechVoices = () => {
 
       <div className="flex gap-2 items-center">
         <Select
-          options={ELEVENLABS_FREE_VOICE_OPTIONS as unknown as VoiceOption[]}
-          value={voice}
-          onValueChange={setVoice}
+          options={TTS_PROVIDER_OPTIONS as unknown as ProviderOption[]}
+          value={provider}
+          onValueChange={setProvider}
           optionDisplayKey="label"
           optionIdentifier="value"
-          placeholder={PLACEHOLDER_VOICE}
+          placeholder={PLACEHOLDER_PROVIDER}
         />
 
+        {isElevenLabs && (
+          <Select
+            options={ELEVENLABS_FREE_VOICE_OPTIONS as unknown as VoiceOption[]}
+            value={voice}
+            onValueChange={setVoice}
+            optionDisplayKey="label"
+            optionIdentifier="value"
+            placeholder={PLACEHOLDER_VOICE}
+          />
+        )}
+
         <Button
-          onClick={() => speak(text, { voiceId: voice.value })}
+          onClick={() =>
+            speak(text, {
+              provider: provider.value,
+              ...(isElevenLabs && { voiceId: voice.value }),
+            })
+          }
           disabled={isLoading || !text.trim()}
           loading={isLoading}
         >
