@@ -1,11 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  HTTP_HEADERS,
-  HTTP_METHOD,
-  TtsProvider,
-} from '@vigilant-broccoli/common-js';
+import { TtsProvider } from '@vigilant-broccoli/audio';
+import { HTTP_HEADERS, HTTP_METHOD } from '@vigilant-broccoli/common-js';
 
 const TEXT_TO_SPEECH_ENDPOINT = '/api/text-to-speech';
 const ERROR_EMPTY_TEXT = 'Please enter text to convert';

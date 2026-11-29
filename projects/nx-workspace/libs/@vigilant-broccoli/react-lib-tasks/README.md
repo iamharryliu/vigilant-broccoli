@@ -26,3 +26,4 @@ Google Tasks list (`GoogleTasksComponent`), task capture and its dialog, task so
   - `google-workspace`
   - `react-lib`
   - `react-lib-checklist`
+  - `react-lib-speech`

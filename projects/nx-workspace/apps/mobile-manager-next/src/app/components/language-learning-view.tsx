@@ -12,8 +12,8 @@ import {
   DeleteItemConfirmationDialog,
   ToggleGroup,
   ToggleGroupItem,
-  useTextToSpeech,
 } from '@vigilant-broccoli/react-lib';
+import { useTextToSpeech } from '@vigilant-broccoli/react-lib-speech';
 import {
   ArrowLeftRight,
   Loader2,

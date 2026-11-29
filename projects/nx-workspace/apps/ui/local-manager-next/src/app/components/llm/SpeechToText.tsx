@@ -4,8 +4,8 @@ import {
   Textarea,
   Text,
   SpeechToTextToggleButton,
-  useSpeechToText,
 } from '@vigilant-broccoli/react-lib';
+import { useSpeechToText } from '@vigilant-broccoli/react-lib-speech';
 import { useState } from 'react';
 import { authFetch } from '../../../../libs/auth';
 
