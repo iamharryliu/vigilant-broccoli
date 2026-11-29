@@ -9,6 +9,7 @@ import {
 
 const ERROR_TEXT_REQUIRED = 'Text is required';
 const ERROR_TTS_FAILED = 'Failed to generate speech';
+const ERROR_VOICES_FAILED = 'Failed to list voices';
 const AUDIO_CONTENT_TYPE = 'audio/mpeg';
 const CACHE_CONTROL_HEADER = 'Cache-Control';
 const NO_STORE = 'no-store';
@@ -21,6 +22,17 @@ type TextToSpeechBody = {
 };
 
 const textToSpeechRoutes: FastifyPluginAsync = async app => {
+  app.get('/voices', async (_req, reply) => {
+    try {
+      return await AudioService.getCartesiaVoices();
+    } catch (err) {
+      console.error(ERROR_VOICES_FAILED, err);
+      return reply
+        .code(HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR)
+        .send({ error: ERROR_VOICES_FAILED });
+    }
+  });
+
   app.post('/', async (req, reply) => {
     const { text, voiceId, languageCode, provider } =
       req.body as TextToSpeechBody;

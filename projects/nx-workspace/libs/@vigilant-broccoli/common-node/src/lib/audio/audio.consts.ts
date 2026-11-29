@@ -63,7 +63,10 @@ export const ELEVENLABS_QUOTA_EXCEEDED_STATUS = 'quota_exceeded';
 
 export const CARTESIA_ENDPOINTS = {
   TEXT_TO_SPEECH: 'https://api.cartesia.ai/tts/bytes',
+  VOICES: 'https://api.cartesia.ai/voices',
 } as const;
+
+export const CARTESIA_VOICES_PAGE_SIZE = 100;
 
 export const CARTESIA_API_VERSION = '2025-04-16';
 

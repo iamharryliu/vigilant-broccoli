@@ -12,6 +12,7 @@ import {
   CARTESIA_TTS_MODELS,
   CARTESIA_DEFAULT_VOICE_ID,
   CARTESIA_DEFAULT_LANGUAGE,
+  CARTESIA_VOICES_PAGE_SIZE,
 } from './audio.consts';
 
 interface TextToSpeechOptions {
@@ -50,25 +51,66 @@ const getApiKey = () => {
 
 const HTTP_TOO_MANY_REQUESTS = 429;
 
-// Cartesia voices are not ElevenLabs voices, so the fallback ignores the
-// requested voiceId and uses CARTESIA_VOICE_ID.
+const cartesiaHeaders = () => ({
+  'X-API-Key': process.env.CARTESIA_API_KEY as string,
+  'Cartesia-Version': CARTESIA_API_VERSION,
+});
+
+export interface CartesiaVoice {
+  id: string;
+  name: string;
+  language: string;
+  gender?: string;
+  description?: string;
+}
+
+let cartesiaVoicesCache: CartesiaVoice[] | undefined;
+
+const fetchCartesiaVoices = async (): Promise<CartesiaVoice[]> => {
+  const voices: CartesiaVoice[] = [];
+  let startingAfter: string | undefined;
+  do {
+    const url = new URL(CARTESIA_ENDPOINTS.VOICES);
+    url.searchParams.set('limit', String(CARTESIA_VOICES_PAGE_SIZE));
+    if (startingAfter) url.searchParams.set('starting_after', startingAfter);
+    const res = await fetch(url, { headers: cartesiaHeaders() });
+    if (!res.ok) {
+      throw new Error(
+        `Cartesia voice list failed: ${res.status} ${await res.text()}`,
+      );
+    }
+    const page = await res.json();
+    voices.push(
+      ...page.data.map((voice: CartesiaVoice) => ({
+        id: voice.id,
+        name: voice.name,
+        language: voice.language,
+        gender: voice.gender,
+        description: voice.description,
+      })),
+    );
+    startingAfter = page.has_more ? page.next_page : undefined;
+  } while (startingAfter);
+  return voices;
+};
+
+// Cartesia voices are not ElevenLabs voices, so the quota fallback passes no
+// voiceId and uses CARTESIA_VOICE_ID.
 const streamCartesiaTextToSpeech = async (
   text: string,
   languageCode?: string,
+  voiceId?: string,
 ): Promise<ReadableStream> => {
   const res = await fetch(CARTESIA_ENDPOINTS.TEXT_TO_SPEECH, {
     method: 'POST',
-    headers: {
-      'X-API-Key': process.env.CARTESIA_API_KEY as string,
-      'Cartesia-Version': CARTESIA_API_VERSION,
-      'Content-Type': 'application/json',
-    },
+    headers: { ...cartesiaHeaders(), 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model_id: CARTESIA_TTS_MODELS.SONIC_LATEST,
       transcript: text,
       voice: {
         mode: 'id',
-        id: process.env.CARTESIA_VOICE_ID ?? CARTESIA_DEFAULT_VOICE_ID,
+        id:
+          voiceId ?? process.env.CARTESIA_VOICE_ID ?? CARTESIA_DEFAULT_VOICE_ID,
       },
       language: languageCode ?? CARTESIA_DEFAULT_LANGUAGE,
       output_format: { container: 'mp3', sample_rate: 44100, bit_rate: 128000 },
@@ -118,13 +160,18 @@ export const AudioService = {
     return data.text as string;
   },
 
+  getCartesiaVoices: async (): Promise<CartesiaVoice[]> => {
+    cartesiaVoicesCache ??= await fetchCartesiaVoices();
+    return cartesiaVoicesCache;
+  },
+
   streamTextToSpeech: async (
     text: string,
     options: TextToSpeechOptions = {},
   ): Promise<ReadableStream> => {
     const { languageCode, provider } = options;
     if (provider === TTS_PROVIDER.CARTESIA) {
-      return streamCartesiaTextToSpeech(text, languageCode);
+      return streamCartesiaTextToSpeech(text, languageCode, options.voiceId);
     }
     const { voiceId, modelId, outputFormat } = {
       ...DEFAULT_TTS_OPTIONS,

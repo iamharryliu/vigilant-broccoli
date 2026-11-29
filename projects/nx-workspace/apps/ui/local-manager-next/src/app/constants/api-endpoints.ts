@@ -24,6 +24,7 @@ export const API_ENDPOINTS = {
   LLM_TEST: '/api/llm-test',
   SPEECH_TO_TEXT: '/api/speech-to-text',
   TEXT_TO_SPEECH: '/api/text-to-speech',
+  TEXT_TO_SPEECH_VOICES: '/api/text-to-speech/voices',
   VOICE_LIST: '/api/voice-list',
 
   RECIPE_SCRAPE: '/api/recipe/scrape',
