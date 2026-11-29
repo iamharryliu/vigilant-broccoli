@@ -8,6 +8,7 @@ import {
 } from '@vigilant-broccoli/infrastructure';
 import {
   ANTHROPIC_LINK,
+  CARTESIA_LINK,
   CLAUDE_LINK,
   CLOUDFLARE_LINK,
   DEEPSEEK_LINK,
@@ -143,6 +144,8 @@ export const GENERIC_DEV_LINKS: QuickLink[] = [
     STRIPE_LINK.STATUS,
     ELEVENLABS_LINK.DASHBOARD,
     ELEVENLABS_LINK.API_KEYS,
+    CARTESIA_LINK.SUBSCRIPTION,
+    CARTESIA_LINK.API_KEYS,
     {
       NAME: 'Spotify Developer Dashboard',
       URL: 'https://developer.spotify.com/dashboard',

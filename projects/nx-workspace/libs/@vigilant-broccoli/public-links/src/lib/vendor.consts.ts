@@ -485,6 +485,17 @@ export const STRIPE_LINK = {
   },
 } as const;
 
+export const CARTESIA_LINK = {
+  SUBSCRIPTION: {
+    NAME: 'Cartesia Subscription',
+    URL: 'https://play.cartesia.ai/settings/subscription',
+  },
+  API_KEYS: {
+    NAME: 'Cartesia API Keys',
+    URL: 'https://play.cartesia.ai/keys',
+  },
+} as const;
+
 export const ELEVENLABS_LINK = {
   DASHBOARD: {
     NAME: 'ElevenLabs Dashboard',
