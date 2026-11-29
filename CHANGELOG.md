@@ -14,11 +14,11 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### local-manager-next
 
-- The Feature Sandbox text-to-speech panel has a provider selector (ElevenLabs or Cartesia) to compare the two voices (PR: pending).
+- The Feature Sandbox text-to-speech panel has a provider selector (ElevenLabs or Cartesia) to compare the two voices ([#1823](https://github.com/iamharryliu/vigilant-broccoli/pull/1823)).
 
 ### vb-express
 
-- Text-to-speech falls back to Cartesia when ElevenLabs runs out of quota, and the request can choose either provider (PR: pending).
+- Text-to-speech falls back to Cartesia when ElevenLabs runs out of quota, and the request can choose either provider ([#1823](https://github.com/iamharryliu/vigilant-broccoli/pull/1823)).
 - A daily `cron-check-elevenlabs-quota` workflow emails when the ElevenLabs character quota reaches 80% and again when it runs out, once per level per quota cycle ([#1802](https://github.com/iamharryliu/vigilant-broccoli/pull/1802)).
 
 ### notepad-react
