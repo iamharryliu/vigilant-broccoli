@@ -28,6 +28,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib
 
+- `Tabs` takes a `variant` prop: the default sliding pill or a new underline style. `SearchDialog` also matches a result's description, so a query can name its context, such as "home settings data" (PR: pending).
 - New `DocumentAssistantDialog`, the AI chat dialog with a line diff and Apply that Hearth's whiteboard used, now shared so other editors can use it ([#1811](https://github.com/iamharryliu/vigilant-broccoli/pull/1811)).
 - `SyncedTextEditor` fills its container's height again inside the markdown preview pane, so the Notepad in local-manager, mobile-manager and the Notepad app is no longer stuck at a short textarea ([#1805](https://github.com/iamharryliu/vigilant-broccoli/pull/1805)).
 - `SignOutButton` now reads "Sign out", and a new `SignOutLabel` gives menus and sidebars the same logout icon and label, so every app's sign-out control looks alike ([#1800](https://github.com/iamharryliu/vigilant-broccoli/pull/1800)).
@@ -43,6 +44,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
+- Settings is now Home Settings at `/home-settings` (the old URL redirects), with General (name, description, delete home), Members (list and invites) and Data (export and import) tabs. The receipt rename options moved to a Settings tab on Receipts, and the sidebar search jumps straight to the Home tabs (Whiteboard, Tasks and, on phones, Calendar) and to each Home Settings tab, matching queries such as "home settings data" (PR: pending).
 - The whiteboard's AI edit dialog now uses the shared `DocumentAssistantDialog`; its chat bubbles take the app's neutral colours ([#1811](https://github.com/iamharryliu/vigilant-broccoli/pull/1811)).
 - Manage tasks has two tabs, Recurring tasks and Import/Export; Export and Import (file or pasted JSON) now sit inline in the second tab instead of a nested dialog ([#1809](https://github.com/iamharryliu/vigilant-broccoli/pull/1809)).
 - The whiteboard editor toggles between editing and markdown preview with Cmd/Ctrl+Shift+V on the home, activity notes, kitchen notes and whiteboard pages, through the shared preview pane now used by every notepad; the toggle button's tooltip shows the shortcut ([#1801](https://github.com/iamharryliu/vigilant-broccoli/pull/1801)).

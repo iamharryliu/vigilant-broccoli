@@ -44,6 +44,18 @@ export type SearchDialogProps<T extends SearchDialogItem> = {
   maxResults?: number;
 };
 
+// A query can also name the item's context ("home settings data"), so the
+// description is matched joined to the title. The title alone still ranks
+// first when it matches, since the description-prefixed path loses the
+// start-of-string bonus.
+const matchItem = (query: string, { title, description }: SearchDialogItem) => {
+  const byTitle = fuzzyMatch(query, title);
+  if (!description) return byTitle;
+  const byPath = fuzzyMatch(query, `${description} ${title}`);
+  if (!byPath.matched) return byTitle;
+  return byTitle.matched && byTitle.score >= byPath.score ? byTitle : byPath;
+};
+
 export const SearchDialog = <T extends SearchDialogItem>({
   open,
   onOpenChange,
@@ -64,7 +76,7 @@ export const SearchDialog = <T extends SearchDialogItem>({
     const trimmed = query.trim();
     if (!trimmed) return items.slice(0, maxResults);
     return items
-      .map(item => ({ item, ...fuzzyMatch(trimmed, item.title) }))
+      .map(item => ({ item, ...matchItem(trimmed, item) }))
       .filter(result => result.matched)
       .sort((a, b) => b.score - a.score)
       .slice(0, maxResults)

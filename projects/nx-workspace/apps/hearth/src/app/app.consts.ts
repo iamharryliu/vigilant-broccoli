@@ -94,5 +94,5 @@ export const NAV_LINKS: NavLink[] = [
   },
   { label: 'Find Members', href: ROUTES.LOCATOR, icon: MapPin },
   ...(IS_DEV ? [DEV_FEATURES_LINK] : []),
-  { label: 'Settings', href: ROUTES.SETTINGS, icon: Settings },
+  { label: 'Home Settings', href: ROUTES.HOME_SETTINGS, icon: Settings },
 ];

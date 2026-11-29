@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -9,6 +10,12 @@ import {
 import { NAV_LINKS, NavLink } from '../app.consts';
 import { useIsMobile } from '../../lib/use-is-mobile';
 import { ROUTES } from '../../lib/routes';
+import { HOME_SETTINGS_TABS } from '../../lib/home-settings-tabs';
+import {
+  DESKTOP_HOME_TABS,
+  HOME_TAB_LABELS,
+  MOBILE_HOME_TABS,
+} from '../../lib/home-tabs';
 import { getFirstMobileChildHref } from '../../lib/use-mobile-view';
 
 export const SIDEBAR_POSITION = 'peer fixed top-0 left-0 bottom-0 z-30';
@@ -77,11 +84,29 @@ export default function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
     toSidebarCTA(link, pathname, isMobile),
   );
 
+  // Mobile folds the calendar in as a Home tab, so the set differs by device.
+  const searchEntries = useMemo(
+    () => [
+      ...(isMobile ? MOBILE_HOME_TABS : DESKTOP_HOME_TABS).map(tab => ({
+        label: HOME_TAB_LABELS[tab],
+        href: ROUTES.HOME_TAB(tab),
+        description: 'Home',
+      })),
+      ...HOME_SETTINGS_TABS.map(({ id, label }) => ({
+        label,
+        href: ROUTES.HOME_SETTINGS_TAB(id),
+        description: 'Home Settings',
+      })),
+    ],
+    [isMobile],
+  );
+
   return (
     <SharedSidebar
       items={items}
       LinkComponent={Link}
       searchable
+      searchEntries={searchEntries}
       onNavigate={router.push}
       className={SIDEBAR_POSITION}
       mobileOpen={mobileOpen}
