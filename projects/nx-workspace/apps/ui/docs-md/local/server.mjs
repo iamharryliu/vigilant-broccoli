@@ -184,8 +184,6 @@ const sendJson = (res, status, body) => {
   res.end(JSON.stringify(body));
 };
 
-// --- CRUD -------------------------------------------------------------------
-
 const writeNote = async (relative, content, { createOnly = false } = {}) => {
   const file = resolveNote(relative);
   if (createOnly && (await exists(file))) {
@@ -267,8 +265,6 @@ const renameNote = async (from, to) => {
   await pruneEmptyDirs(path.dirname(source));
   await rebuildSnapshot();
 };
-
-// --- AI ---------------------------------------------------------------------
 
 // The prompt, schema and prompt layout mirror Hearth's whiteboard assistant
 // (apps/hearth/src/app/api/whiteboard/assistant/route.ts); keep them in sync.
@@ -456,8 +452,6 @@ const convertToMarkdown = async ({ filename, dataBase64, targetPath }) => {
   await writeNote(targetPath, markdown.trimEnd() + '\n', { createOnly: true });
   return { path: targetPath };
 };
-
-// --- Routing ----------------------------------------------------------------
 
 const handleApi = async (req, res, pathname) => {
   const route = `${req.method} ${pathname}`;
