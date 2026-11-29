@@ -581,6 +581,7 @@ export function DocsViewer({
             : undefined
         }
         onCreate={crud ? () => setEditDialog({ kind: 'create' }) : undefined}
+        createActionLabel={crud ? COPY.NEW_FILE : undefined}
         onDeleteSelected={
           crud
             ? async paths => {

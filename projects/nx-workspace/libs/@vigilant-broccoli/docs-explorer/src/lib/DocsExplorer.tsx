@@ -285,6 +285,11 @@ interface DocsExplorerProps {
   emptyMessage?: string;
   onEdit?: () => void;
   onCreate?: () => void;
+  /**
+   * Adds a create item with this label to the note's ellipsis menu. Opt-in,
+   * since the host knows what a new item is called (a file, a recipe).
+   */
+  createActionLabel?: string;
   extraActions?: (path: string) => DocsExplorerAction[];
   /**
    * Right-click (or long-press) menu of the sidebar tree: the row's node, or
@@ -342,7 +347,6 @@ const COPY = {
   HIDE_GRAPH: 'Close graph view',
   GRAPH_TITLE: 'Graph',
   VIEW: 'View',
-  NEW_FILE: 'New file',
   MOVE_FAILED: 'Could not move the file',
   HIDE_SIDEBAR: 'Hide sidebar',
   SHOW_SIDEBAR: 'Show sidebar',
@@ -365,6 +369,7 @@ export const DocsExplorer = ({
   emptyMessage = COPY.EMPTY_MESSAGE,
   onEdit,
   onCreate,
+  createActionLabel,
   extraActions,
   getNodeActions,
   onMoveFile,
@@ -1123,10 +1128,10 @@ export const DocsExplorer = ({
     const noteChanging = (kind: DocsActionKind) =>
       kind === ACTION_KIND.UPDATE || kind === ACTION_KIND.DELETE;
     return [
-      ...(onCreate
+      ...(onCreate && createActionLabel
         ? [
             {
-              label: COPY.NEW_FILE,
+              label: createActionLabel,
               icon: <FilePlus size={MENU_ICON_SIZE} />,
               kind: ACTION_KIND.CREATE,
               onSelect: onCreate,
