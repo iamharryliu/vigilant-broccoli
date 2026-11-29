@@ -114,9 +114,13 @@ export function KitchenPlannerMobileView() {
     if (storedList && LISTS.includes(storedList)) setActiveList(storedList);
   }, [tabParam]);
 
-  const handleListChange = (list: { id: string }) => {
-    setActiveList(list.id);
-    localStorage.setItem(LIST_STORAGE_KEY, list.id);
+  const handleListChange = ({ id }: { id: string }) => {
+    // Store the matching constant, not the option's field, so only a known
+    // list id ever reaches localStorage.
+    const list = LISTS.find(known => known === id);
+    if (!list) return;
+    setActiveList(list);
+    localStorage.setItem(LIST_STORAGE_KEY, list);
     if (tabParam) router.replace(pathname);
   };
 
