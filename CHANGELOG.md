@@ -8,6 +8,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 <details>
 <summary>November 2026</summary>
 
+### cloud-8-skate-react
+
+- Inner pages and the home page's About and Calendar sections match the hero card's 800px maximum width, and the stray light line under the desktop top bar is gone ([#1812](https://github.com/iamharryliu/vigilant-broccoli/pull/1812)).
+
 ### vb-express
 
 - A daily `cron-check-elevenlabs-quota` workflow emails when the ElevenLabs character quota reaches 80% and again when it runs out, once per level per quota cycle ([#1802](https://github.com/iamharryliu/vigilant-broccoli/pull/1802)).
