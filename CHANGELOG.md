@@ -50,6 +50,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib
 
+- A theme change now fades in other tabs and same-origin iframes, such as the zone apps embedded in local-manager-next, the same way it does where it was toggled (PR: pending).
 - New `IconTabList` shows icon-only tabs and reveals the label of the selected one, now shared by Hearth and mobile-manager; `useTextToSpeech` (now in `react-lib-speech`) can keep generated audio in memory with `cacheAudio` and prefetch a clip with `prefetch`, so repeating the same text makes no new request ([#1824](https://github.com/iamharryliu/vigilant-broccoli/pull/1824)).
 - `Tabs` takes a `variant` prop: the default sliding pill or a new underline style. `SearchDialog` also matches a result's description, so a query can name its context, such as "home settings data" ([#1822](https://github.com/iamharryliu/vigilant-broccoli/pull/1822)).
 - New `DocumentAssistantDialog`, the AI chat dialog with a line diff and Apply that Hearth's whiteboard used, now shared so other editors can use it ([#1811](https://github.com/iamharryliu/vigilant-broccoli/pull/1811)).

@@ -59,7 +59,9 @@ export function useThemePreference(storageKey = THEME_STORAGE_KEY) {
 
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === storageKey) setOverride(readStoredAppearance(storageKey));
+      if (e.key !== storageKey) return;
+      startThemeTransition();
+      setOverride(readStoredAppearance(storageKey));
     };
     window.addEventListener(STORAGE_EVENT, handleStorageChange);
     return () => window.removeEventListener(STORAGE_EVENT, handleStorageChange);
