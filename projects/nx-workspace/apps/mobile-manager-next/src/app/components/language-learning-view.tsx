@@ -30,13 +30,11 @@ import {
   Settings,
   SkipForward,
   Sparkles,
-  X,
 } from 'lucide-react';
 import { API_ENDPOINTS } from '../constants/api-endpoints';
 import {
   LANGUAGE,
   LANGUAGE_META,
-  LANGUAGE_ORDER,
   WORD_TYPE,
   type Language,
   type SentenceResult,
@@ -69,6 +67,11 @@ const SENTENCE_ID_SUFFIX = `${ID_SEPARATOR}sentence`;
 const SELECTION_ID_SUFFIX = `${ID_SEPARATOR}selection`;
 const ERROR_MESSAGE =
   'Could not load a word. Tap the next button to try again.';
+// Pause between a word and its sentence, and between autoplay languages.
+const SPEECH_GAP_MS = 400;
+
+const wait = (ms: number) =>
+  new Promise<void>(resolve => setTimeout(resolve, ms));
 
 const TAB = {
   LEARN: 'learn',
@@ -135,6 +138,8 @@ export const LanguageLearningView = () => {
     toggle: toggleAutoplay,
   } = useAutoplayLanguages();
   const requestId = useRef(0);
+  // Bumped by each autoplay run and manual playback, so only the latest goes on.
+  const playbackId = useRef(0);
   const listRef = useRef<HTMLUListElement>(null);
   const { speak, prefetch } = useTextToSpeech({
     authFetch,
@@ -223,7 +228,20 @@ export const LanguageLearningView = () => {
       playbackRate: speed,
       languageCode: LANGUAGE_META[language as Language].code,
     });
-    setActiveId(null);
+    // A newer clip that cut this one short keeps its own highlight.
+    setActiveId(current => (current === id ? null : current));
+  };
+
+  // Returns whether the run is still the latest word and playback.
+  const startPlayback = useCallback(() => {
+    const wordId = requestId.current;
+    const id = ++playbackId.current;
+    return () => wordId === requestId.current && id === playbackId.current;
+  }, []);
+
+  const speakManually = (text: string, id: string) => {
+    startPlayback();
+    return handleSpeak(text, id);
   };
 
   // Fetches and shows the sentence without speaking it.
@@ -254,12 +272,13 @@ export const LanguageLearningView = () => {
     handleSpeak(sentence.sentence, `${language}${SENTENCE_ID_SUFFIX}`);
 
   const loadSentence = async (language: Language, word: string) => {
+    startPlayback();
     const loaded = await fetchSentence(language, word);
     if (loaded) await speakSentence(language, loaded);
   };
 
   // Speaks the new word, then its example sentence, in each autoplay language,
-  // one after another; a newer word cancels whatever is left of the previous one.
+  // one after another; a newer word or manual playback cancels the rest.
   const playRef =
     useRef<(word: WordResult, isCurrent: () => boolean) => void>(undefined);
   const playLanguage = async (
@@ -268,10 +287,10 @@ export const LanguageLearningView = () => {
     isCurrent: () => boolean,
   ) => {
     const { word: text } = word.entry[language];
-    // The sentence request runs while the word is spoken, so it is ready to
-    // play the moment the word ends.
+    // The sentence request runs while the word is spoken, so it is usually
+    // ready when the word and the gap after it end.
     const [, sentence] = await Promise.all([
-      handleSpeak(text, language),
+      handleSpeak(text, language).then(() => wait(SPEECH_GAP_MS)),
       fetchSentence(language, text).then(loaded => {
         // Fetch its audio too, so it is cached when the word ends.
         if (loaded)
@@ -284,8 +303,11 @@ export const LanguageLearningView = () => {
     if (sentence && isCurrent()) await speakSentence(language, sentence);
   };
   playRef.current = async (word, isCurrent) => {
+    let isFirst = true;
     for (const language of visibleLanguages) {
       if (!autoplayRef.current.includes(language)) continue;
+      if (!isFirst) await wait(SPEECH_GAP_MS);
+      isFirst = false;
       if (!isCurrent()) return;
       await playLanguage(word, language, isCurrent);
     }
@@ -296,17 +318,15 @@ export const LanguageLearningView = () => {
     const isTurningOn = !autoplay.includes(language);
     toggleAutoplay(language);
     if (!isTurningOn || !result) return;
-    const id = requestId.current;
-    playLanguage(result, language, () => id === requestId.current);
+    playLanguage(result, language, startPlayback());
   };
   useEffect(() => {
     if (!result) return;
-    const id = requestId.current;
-    playRef.current?.(result, () => id === requestId.current);
-  }, [result]);
+    playRef.current?.(result, startPlayback());
+  }, [result, startPlayback]);
 
   useSpeakOnSelect(listRef, (text, language) =>
-    handleSpeak(text, `${language}${SELECTION_ID_SUFFIX}`),
+    speakManually(text, `${language}${SELECTION_ID_SUFFIX}`),
   );
 
   return (
@@ -396,7 +416,7 @@ export const LanguageLearningView = () => {
                         text={word}
                         id={language}
                         activeId={activeId}
-                        onSpeak={handleSpeak}
+                        onSpeak={speakManually}
                       />
                     </span>
                     {copiedLanguage === language && (
@@ -479,7 +499,7 @@ export const LanguageLearningView = () => {
                       text={sentence.sentence}
                       id={`${language}${SENTENCE_ID_SUFFIX}`}
                       activeId={activeId}
-                      onSpeak={handleSpeak}
+                      onSpeak={speakManually}
                     />
                   </div>
                 )}
