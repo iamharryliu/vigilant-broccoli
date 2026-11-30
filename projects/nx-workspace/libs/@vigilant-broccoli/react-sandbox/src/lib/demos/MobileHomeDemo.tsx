@@ -27,7 +27,7 @@ import {
 import { WeatherClockCardUtilityContent } from '@vigilant-broccoli/react-utility';
 import {
   Sidebar,
-  SIDEBAR_TOGGLE_ATTRIBUTE,
+  SIDEBAR_TOGGLE_PROPS,
   type SidebarCTA,
 } from '@vigilant-broccoli/sidebar';
 import {
@@ -449,7 +449,7 @@ export const MobileHomeDemo = () => {
           type="button"
           aria-label="Open menu"
           onClick={() => setDrawerOpen(open => !open)}
-          {...{ [SIDEBAR_TOGGLE_ATTRIBUTE]: '' }}
+          {...SIDEBAR_TOGGLE_PROPS}
           className={MENU_BUTTON_CLASS}
         >
           <Menu size={20} />

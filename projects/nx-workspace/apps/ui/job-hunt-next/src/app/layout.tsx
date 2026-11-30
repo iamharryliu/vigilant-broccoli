@@ -5,7 +5,7 @@ import './global.css';
 import { Menu } from 'lucide-react';
 import { ThemeProvider } from '@vigilant-broccoli/react-lib';
 import { Toaster } from '@vigilant-broccoli/react-lib/toaster';
-import { SIDEBAR_TOGGLE_ATTRIBUTE } from '@vigilant-broccoli/sidebar';
+import { SIDEBAR_TOGGLE_PROPS } from '@vigilant-broccoli/sidebar';
 import { DemoNotice } from './components/demo-notice.component';
 import { AppSidebar } from './components/app-sidebar.component';
 import { RunNotifications } from './components/run-notifications.component';
@@ -40,7 +40,7 @@ const AppShell = ({ children }: { children: React.ReactNode }) => {
             type="button"
             aria-label={t('NAV.OPEN_MENU')}
             onClick={() => setSidebarOpen(open => !open)}
-            {...{ [SIDEBAR_TOGGLE_ATTRIBUTE]: '' }}
+            {...SIDEBAR_TOGGLE_PROPS}
             className="cursor-pointer rounded-md p-1 hover:bg-muted"
           >
             <Menu size={20} />

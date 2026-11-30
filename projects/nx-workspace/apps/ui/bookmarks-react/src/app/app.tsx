@@ -38,7 +38,7 @@ import {
 } from '@vigilant-broccoli/react-lib';
 import {
   Sidebar,
-  SIDEBAR_TOGGLE_ATTRIBUTE,
+  SIDEBAR_TOGGLE_PROPS,
   type SidebarCTA,
 } from '@vigilant-broccoli/sidebar';
 import { QuickLinksPanel } from '@vigilant-broccoli/react-lib-quick-links';
@@ -385,7 +385,7 @@ function BookmarksPage() {
               size="icon"
               aria-label={t('MENU')}
               onClick={() => setIsSidebarOpen(open => !open)}
-              {...{ [SIDEBAR_TOGGLE_ATTRIBUTE]: '' }}
+              {...SIDEBAR_TOGGLE_PROPS}
             >
               <Menu size={ICON_SIZE} />
             </Button>

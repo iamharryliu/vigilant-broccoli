@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Menu } from 'lucide-react';
-import { SIDEBAR_TOGGLE_ATTRIBUTE } from '@vigilant-broccoli/sidebar';
+import { SIDEBAR_TOGGLE_PROPS } from '@vigilant-broccoli/sidebar';
 import { useTranslation } from '../../i18n';
 import {
   LOGO_PATH,
@@ -123,7 +123,7 @@ export function NavbarSection() {
             onClick={() => setIsMobileNavOpen(open => !open)}
             aria-label={t('NAV.TOGGLE_MENU')}
             aria-expanded={isMobileNavOpen}
-            {...{ [SIDEBAR_TOGGLE_ATTRIBUTE]: '' }}
+            {...SIDEBAR_TOGGLE_PROPS}
             className="text-gray-600 dark:text-gray-300 focus:outline-none"
           >
             <Menu size={MENU_ICON_SIZE} aria-hidden="true" />
