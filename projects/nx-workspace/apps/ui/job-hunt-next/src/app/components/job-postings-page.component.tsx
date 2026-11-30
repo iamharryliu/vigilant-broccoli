@@ -57,12 +57,16 @@ import {
 import {
   LEVEL_FILTER_ALL,
   MATCH_LEVEL,
+  EMPLOYMENT_TYPES,
   JOB_POSTINGS_VIEW,
+  POSTED_WITHIN,
   SORT_OPTION,
+  type EmploymentType,
   type JobMatch,
   type LevelFilter,
   type JobPostingsView,
   type MatchLevel,
+  type PostedWithin,
   type SortOption,
   filterMatches,
   matchPosting,
@@ -313,6 +317,12 @@ export const JobPostingsPage = () => {
   const [languages, setLanguages] = useState<string[]>([]);
   const [hideInternships, setHideInternships] = useState(false);
   const [hideGraduate, setHideGraduate] = useState(false);
+  const [postedWithin, setPostedWithin] = useState<PostedWithin>(
+    POSTED_WITHIN.ANY,
+  );
+  const [hiddenEmploymentTypes, setHiddenEmploymentTypes] = useState<
+    EmploymentType[]
+  >([]);
   const [view, setView] = useState<JobPostingsView>(JOB_POSTINGS_VIEW.ACTIVE);
   const [deletedPostings, setDeletedPostings] = useState<SavedPosting[]>([]);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -371,6 +381,16 @@ export const JobPostingsPage = () => {
       setEasyApplyOnly(stored.easyApplyOnly === true);
       setHideInternships(stored.hideInternships === true);
       setHideGraduate(stored.hideGraduate === true);
+      const savedPostedWithin = Object.values(POSTED_WITHIN).find(
+        option => option === stored.postedWithin,
+      );
+      if (savedPostedWithin) setPostedWithin(savedPostedWithin);
+      if (Array.isArray(stored.hiddenEmploymentTypes))
+        setHiddenEmploymentTypes(
+          stored.hiddenEmploymentTypes.filter((type: unknown) =>
+            EMPLOYMENT_TYPES.some(known => known === type),
+          ),
+        );
       const savedView = Object.values(JOB_POSTINGS_VIEW).find(
         option => option === stored.view,
       );
@@ -393,6 +413,8 @@ export const JobPostingsPage = () => {
           easyApplyOnly,
           hideInternships,
           hideGraduate,
+          hiddenEmploymentTypes,
+          postedWithin,
           view,
         }),
       );
@@ -405,6 +427,8 @@ export const JobPostingsPage = () => {
     easyApplyOnly,
     hideInternships,
     hideGraduate,
+    hiddenEmploymentTypes,
+    postedWithin,
     view,
   ]);
 
@@ -600,6 +624,8 @@ export const JobPostingsPage = () => {
         languages,
         hideInternships,
         hideGraduate,
+        hiddenEmploymentTypes,
+        postedWithin,
         view:
           view === JOB_POSTINGS_VIEW.DELETED ||
           view === JOB_POSTINGS_VIEW.SETTINGS
@@ -614,6 +640,8 @@ export const JobPostingsPage = () => {
       languages,
       hideInternships,
       hideGraduate,
+      hiddenEmploymentTypes,
+      postedWithin,
     ],
   );
   const deletedMatches = useMemo(
@@ -632,6 +660,8 @@ export const JobPostingsPage = () => {
     languages.length > 0,
     hideInternships,
     hideGraduate,
+    hiddenEmploymentTypes.length > 0,
+    postedWithin !== POSTED_WITHIN.ANY,
   ].filter(Boolean).length;
   const findPosting = (url: string) =>
     postings.find(posting => posting.url === url);
@@ -753,6 +783,10 @@ export const JobPostingsPage = () => {
           onHideInternshipsChange={setHideInternships}
           hideGraduate={hideGraduate}
           onHideGraduateChange={setHideGraduate}
+          hiddenEmploymentTypes={hiddenEmploymentTypes}
+          onHiddenEmploymentTypesChange={setHiddenEmploymentTypes}
+          postedWithin={postedWithin}
+          onPostedWithinChange={setPostedWithin}
         />
         {!isDeletedView && allMatches.length > 0 && matches.length === 0 && (
           <p className="text-sm text-muted-foreground">

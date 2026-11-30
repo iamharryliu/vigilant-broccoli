@@ -112,6 +112,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### job-hunt-next
 
+- The job postings Filters dialog can hide postings by employment type (part-time, independent contractor, contractor, freelance, fixed term, permanent, full-time) and show only those posted in the past day, week, 2 weeks or month ([#1832](https://github.com/iamharryliu/vigilant-broccoli/pull/1832)).
 - The phone menu drawer closes when you tap outside it ([#1826](https://github.com/iamharryliu/vigilant-broccoli/pull/1826)).
 - The application and search-results bookmarklet links are named "Job Hunt - Save job posting" and "Job Hunt - Scan job postings" (Swedish "Job Hunt - Spara jobbannons" and "Job Hunt - Skanna jobbannonser"), so the bookmarks dragged to the bar say what they do and which app they belong to ([#1807](https://github.com/iamharryliu/vigilant-broccoli/pull/1807)).
 - Matches is renamed Job postings, now at `/job-postings` (old `/matches` links and installed bookmarklets redirect there), and each posting's ellipsis menu gets Create application, which starts the tailored resume and cover letter run and marks the posting applied once it starts; it is hidden when the posting already has an application ([#1808](https://github.com/iamharryliu/vigilant-broccoli/pull/1808)).
