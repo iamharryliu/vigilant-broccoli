@@ -47,6 +47,7 @@ export * from './Heading';
 export * from './Code';
 export * from './SyncedTextEditor';
 export * from './StatusCardList';
+export * from './IconTabList';
 export * from './Tabs';
 export * from './ToggleChipGroup';
 export * from './ToggleGroup';

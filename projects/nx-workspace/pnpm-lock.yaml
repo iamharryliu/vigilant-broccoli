@@ -603,6 +603,9 @@ importers:
       '@supabase/supabase-js':
         specifier: ^2.110.1
         version: 2.110.1
+      '@vigilant-broccoli/audio':
+        specifier: workspace:*
+        version: link:../../../libs/@vigilant-broccoli/audio
       '@vigilant-broccoli/common-js':
         specifier: workspace:*
         version: link:../../../libs/@vigilant-broccoli/common-js
@@ -842,8 +845,13 @@ importers:
         specifier: ^2.8.1
         version: 2.8.1
 
+  libs/@vigilant-broccoli/audio: {}
+
   libs/@vigilant-broccoli/chatbot:
     dependencies:
+      '@vigilant-broccoli/audio':
+        specifier: workspace:*
+        version: link:../audio
       '@vigilant-broccoli/common-js':
         specifier: workspace:*
         version: link:../common-js
@@ -1305,6 +1313,18 @@ importers:
       lucide-react:
         specifier: ^0.513.0
         version: 0.513.0(react@19.2.7)
+      react:
+        specifier: 19.2.7
+        version: 19.2.7
+
+  libs/@vigilant-broccoli/react-lib-speech:
+    dependencies:
+      '@vigilant-broccoli/audio':
+        specifier: workspace:*
+        version: link:../audio
+      '@vigilant-broccoli/common-js':
+        specifier: workspace:*
+        version: link:../common-js
       react:
         specifier: 19.2.7
         version: 19.2.7

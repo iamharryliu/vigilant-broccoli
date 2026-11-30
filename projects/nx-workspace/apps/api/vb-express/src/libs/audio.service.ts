@@ -1,4 +1,4 @@
-import { TTS_PROVIDER, TtsProvider } from '@vigilant-broccoli/common-js';
+import { TTS_PROVIDER, TtsProvider } from '@vigilant-broccoli/audio';
 import {
   ELEVENLABS_ENDPOINTS,
   ELEVENLABS_VOICES,

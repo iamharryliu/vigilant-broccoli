@@ -15,8 +15,8 @@ import {
   TabsList,
   TabsTrigger,
   Text,
-  useTextToSpeech,
 } from '@vigilant-broccoli/react-lib';
+import { useTextToSpeech } from '@vigilant-broccoli/react-lib-speech';
 import {
   GraduationCap,
   Loader2,

@@ -79,12 +79,7 @@ export function App() {
 }
 ```
 
-Reference implementations: `docs-md` and `context-md` (`src/app/app.tsx`); `hearth` adds a toggle. The component is `libs/@vigilant-broccoli/react-lib/src/components/ThemeProvider.tsx`; shared behavior is documented in [theme.md](../../../projects/nx-workspace/libs/@vigilant-broccoli/react-lib/docs/features/theme.md).
-
-Behavior (`useThemePreference`, shared by `ThemeProvider` and apps that own their theme context):
-
-- Without a saved `theme` in `localStorage`, the appearance tracks `prefers-color-scheme` live through a media-query listener. The page is not reloaded, so UI state survives a switch.
-- `toggleTheme` from `useTheme` saves the opposite appearance as an override; toggling back to the system appearance removes it. Cross-tab `storage` updates apply the override everywhere.
+Reference implementations: `docs-md` and `context-md` (`src/app/app.tsx`); `hearth` adds a toggle. The component is `libs/@vigilant-broccoli/react-lib/src/components/ThemeProvider.tsx`; shared behavior (`useThemePreference` system tracking, saved overrides, cross-tab sync) is documented in [theme.md](../../../projects/nx-workspace/libs/@vigilant-broccoli/react-lib/docs/features/theme.md#appearance).
 
 ### Consistency requirements
 

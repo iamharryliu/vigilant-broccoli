@@ -24,6 +24,7 @@ Management dashboard with calendar, notepad and quick links home tabs.
 - Internal libs
   - `@harry/personal`
   - `@harry/private`
+  - `audio`
   - `chatbot`
   - `common-browser`
   - `common-js`
@@ -47,6 +48,7 @@ Management dashboard with calendar, notepad and quick links home tabs.
   - `react-lib-higher-level`
   - `react-lib-media`
   - `react-lib-quick-links`
+  - `react-lib-speech`
   - `react-lib-tasks`
   - `react-utility`
   - `realtime`

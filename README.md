@@ -178,10 +178,11 @@ _Command notation: `/name` for Claude; `$name` for Codex._
 | --- | --- | --- |
 | [@harry/personal](./projects/nx-workspace/libs/@harry/personal) | Contact details, socials, contact-form contract and public calendar sources. | `type:util`, `visibility:public` |
 | [@harry/private](./projects/nx-workspace/libs/@harry/private) | Local paths, private calendar ids and base calendar config. | `type:util`, `visibility:private` |
+| [@vigilant-broccoli/audio](./projects/nx-workspace/libs/@vigilant-broccoli/audio) | Isomorphic ElevenLabs voice options and text-to-speech provider consts. | `type:util` |
 | [@vigilant-broccoli/chatbot](./projects/nx-workspace/libs/@vigilant-broccoli/chatbot) | Chatbot message list, input, history sidebar, settings and streaming hooks. | `type:domain` |
 | [@vigilant-broccoli/common-browser](./projects/nx-workspace/libs/@vigilant-broccoli/common-browser) | Browser locale, location, Google Calendar and Tailwind helpers. | `type:util` |
-| [@vigilant-broccoli/common-js](./projects/nx-workspace/libs/@vigilant-broccoli/common-js) | Isomorphic HTTP, audio, honeypot and quick-link consts, types and utilities. | `type:util` |
-| [@vigilant-broccoli/common-node](./projects/nx-workspace/libs/@vigilant-broccoli/common-node) | Node environment variable, HTTP, date, encryption and audio utilities. | `type:util` |
+| [@vigilant-broccoli/common-js](./projects/nx-workspace/libs/@vigilant-broccoli/common-js) | Isomorphic HTTP, honeypot and quick-link consts, types and utilities. | `type:util` |
+| [@vigilant-broccoli/common-node](./projects/nx-workspace/libs/@vigilant-broccoli/common-node) | Node environment variable, HTTP, date and encryption utilities. | `type:util` |
 | [@vigilant-broccoli/deployment](./projects/nx-workspace/libs/@vigilant-broccoli/deployment) | Deploy notification constants for local-manager-next. | `type:util` |
 | [@vigilant-broccoli/devops-cli](./projects/nx-workspace/libs/@vigilant-broccoli/devops-cli) | Typed wrappers for the aws, gcloud, docker, pm2, flyctl, vercel, wrangler and tailscale CLIs. | `type:util` |
 | [@vigilant-broccoli/docs-explorer](./projects/nx-workspace/libs/@vigilant-broccoli/docs-explorer) | Markdown docs browser with file tree, search, Mermaid diagrams and a note graph. | `type:domain` |
@@ -206,6 +207,7 @@ _Command notation: `/name` for Claude; `$name` for Codex._
 | [@vigilant-broccoli/react-lib-crud-list](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-crud-list) | Generic create, update and delete list with its form dialog. | `type:domain` |
 | [@vigilant-broccoli/react-lib-higher-level](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-higher-level) | Composite React components such as the notepad and the chat room. | `type:higher-level` |
 | [@vigilant-broccoli/react-lib-quick-links](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-quick-links) | Searchable quick-link panel and dialog with favorites. | `type:higher-level` |
+| [@vigilant-broccoli/react-lib-speech](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-speech) | Speech-to-text recording and text-to-speech playback hooks. | `type:primitive` |
 | [@vigilant-broccoli/react-lib-tasks](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-tasks) | Google Tasks list, task capture dialog, the shared `/api/tasks` route handlers and the recurring-schedule picker. | `type:domain` |
 | [@vigilant-broccoli/react-lib-media](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-media) | Audio, image and GitHub Actions badge display components. | `type:domain` |
 | [@vigilant-broccoli/react-music-lib](./projects/nx-workspace/libs/@vigilant-broccoli/react-music-lib) | Metronome component. | `type:higher-level` |

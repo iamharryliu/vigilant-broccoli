@@ -1,6 +1,6 @@
 import { FastifyPluginAsync } from 'fastify';
-import { AudioService } from '@vigilant-broccoli/common-node';
 import { HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
+import { AudioService } from '../libs/audio.service';
 
 const ERROR_NO_AUDIO = 'No audio file provided';
 const ERROR_TRANSCRIPTION_FAILED = 'Transcription failed';

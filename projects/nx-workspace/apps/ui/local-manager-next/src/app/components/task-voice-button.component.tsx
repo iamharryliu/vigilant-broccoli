@@ -1,10 +1,8 @@
 'use client';
 
 import { useRef } from 'react';
-import {
-  useSpeechToText,
-  SpeechToTextToggleButton,
-} from '@vigilant-broccoli/react-lib';
+import { SpeechToTextToggleButton } from '@vigilant-broccoli/react-lib';
+import { useSpeechToText } from '@vigilant-broccoli/react-lib-speech';
 import { authFetch } from '../../../libs/auth';
 
 export const TaskVoiceButton = ({

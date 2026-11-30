@@ -1,18 +1,13 @@
 'use client';
 
-import {
-  Button,
-  Select,
-  Textarea,
-  Text,
-  useTextToSpeech,
-} from '@vigilant-broccoli/react-lib';
+import { Button, Select, Textarea, Text } from '@vigilant-broccoli/react-lib';
+import { useTextToSpeech } from '@vigilant-broccoli/react-lib-speech';
 import {
   ELEVENLABS_FREE_VOICE_OPTIONS,
   DEFAULT_VOICE_ID,
   TTS_PROVIDER,
   TTS_PROVIDER_OPTIONS,
-} from '@vigilant-broccoli/common-js';
+} from '@vigilant-broccoli/audio';
 import { useEffect, useMemo, useState } from 'react';
 import { Volume2 } from 'lucide-react';
 import { API_ENDPOINTS } from '../../constants/api-endpoints';

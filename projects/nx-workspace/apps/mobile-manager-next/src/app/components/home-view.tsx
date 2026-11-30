@@ -320,6 +320,15 @@ export const HomeView = () => {
     replaceTabQueryParam(next);
   };
 
+  // Sidebar search pushes `/?tab=<tab>` while this page is already mounted.
+  const tabParam = findTab(searchParams.get(CALENDAR_TAB_QUERY_PARAM));
+  useEffect(() => {
+    if (!tabParam) return;
+    setTab(tabParam);
+    writeStoredTab(tabParam);
+    replaceTabQueryParam(tabParam);
+  }, [tabParam]);
+
   const tabs: TabbedViewTab<CalendarTab>[] = [
     {
       value: CALENDAR_TAB.CALENDAR,
