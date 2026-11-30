@@ -26,6 +26,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### local-manager-next
 
+- The home page task card and the Kanban page frame tasks-next in Database storage instead of Google Tasks, so their lists are separate from your Google tasks (PR: pending).
 - The Feature Sandbox text-to-speech panel has a provider selector (ElevenLabs or Cartesia) to compare the two voices ([#1823](https://github.com/iamharryliu/vigilant-broccoli/pull/1823)).
 
 ### public-links
