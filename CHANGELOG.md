@@ -8,6 +8,11 @@ One collapsible section per month, newest first. Agentic pull requests add their
 <details>
 <summary>November 2026</summary>
 
+### mobile-manager-next
+
+- The Language tab has Learn new words, Seen and Settings tabs: a word-type select with a shuffle-style next button, per-language autoplay that speaks the word then its example sentence, synonyms as tappable badges, tappable sentence words (with a confirmation) to learn them, Seen words as badges or rows you can tap to learn again, and Settings for the languages shown and the speech speed (0.5x to 2.00x). Repeated speech is cached, so replaying a word costs no extra request (PR: pending).
+- The sidebar has a search that jumps to any home tab (PR: pending).
+
 ### cloud-8-skate-react
 
 - Inner pages and the home page's About and Calendar sections match the hero card's 800px maximum width, and the stray light line under the desktop top bar is gone ([#1812](https://github.com/iamharryliu/vigilant-broccoli/pull/1812)).
@@ -37,6 +42,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib
 
+- New `IconTabList` shows icon-only tabs and reveals the label of the selected one, now shared by Hearth and mobile-manager; `useTextToSpeech` can keep generated audio in memory with `cacheAudio` so repeating the same text makes no new request (PR: pending).
 - `Tabs` takes a `variant` prop: the default sliding pill or a new underline style. `SearchDialog` also matches a result's description, so a query can name its context, such as "home settings data" ([#1822](https://github.com/iamharryliu/vigilant-broccoli/pull/1822)).
 - New `DocumentAssistantDialog`, the AI chat dialog with a line diff and Apply that Hearth's whiteboard used, now shared so other editors can use it ([#1811](https://github.com/iamharryliu/vigilant-broccoli/pull/1811)).
 - `SyncedTextEditor` fills its container's height again inside the markdown preview pane, so the Notepad in local-manager, mobile-manager and the Notepad app is no longer stuck at a short textarea ([#1805](https://github.com/iamharryliu/vigilant-broccoli/pull/1805)).
