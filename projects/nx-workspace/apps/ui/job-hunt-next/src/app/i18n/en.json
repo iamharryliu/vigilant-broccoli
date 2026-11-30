@@ -258,6 +258,8 @@
     "FILTER_LEVEL": "Filter by match level",
     "FILTER_ALL_LEVELS": "All match levels",
     "FILTERS": "Filters",
+    "SHOW_HIDDEN": "Hidden by filters",
+    "NO_HIDDEN": "No postings are hidden by the filters.",
     "FILTERS_TITLE": "Filter postings",
     "FILTERS_DESCRIPTION": "Narrow the postings shown below.",
     "ARCHIVE": "Archive",

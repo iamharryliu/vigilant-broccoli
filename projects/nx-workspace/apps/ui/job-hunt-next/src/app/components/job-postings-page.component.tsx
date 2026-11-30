@@ -9,6 +9,7 @@ import {
   ArrowUpDown,
   CheckCheck,
   CheckCircle2,
+  EyeOff,
   Filter,
   Loader2,
   RefreshCw,
@@ -142,7 +143,7 @@ const JobPostingCard = ({
     >
       <div className="min-h-0 overflow-hidden">
         <Card className="flex shrink-0 flex-col gap-2 p-4">
-          <div className="flex items-start justify-between gap-2">
+          <div className="flex items-start justify-between gap-2 -mx-3 px-3">
             <div className="flex min-w-0 flex-col">
               <a
                 href={match.url}
@@ -270,7 +271,7 @@ const JobPostingCard = ({
           />
           {(match.matched.length > 0 || match.gaps.length > 0) && (
             <div
-              className={`-mx-3 grid gap-2 ${match.matched.length > 0 && match.gaps.length > 0 ? 'sm:grid-cols-2' : ''}`}
+              className={`grid gap-2 ${match.matched.length > 0 && match.gaps.length > 0 ? 'sm:grid-cols-2' : ''}`}
             >
               {match.matched.length > 0 && (
                 <div className={`flex flex-col gap-1 ${BLOCK_CLASS}`}>
@@ -326,6 +327,7 @@ export const JobPostingsPage = () => {
   const [languages, setLanguages] = useState<string[]>([]);
   const [hideInternships, setHideInternships] = useState(false);
   const [hideGraduate, setHideGraduate] = useState(false);
+  const [showHidden, setShowHidden] = useState(false);
   const [postedWithin, setPostedWithin] = useState<PostedWithin>(
     POSTED_WITHIN.ANY,
   );
@@ -693,8 +695,10 @@ export const JobPostingsPage = () => {
       hiddenEmploymentTypes,
       postedWithin,
       view: activeView,
+      showHidden,
     });
   }, [
+    showHidden,
     view,
     allMatches,
     levelFilter,
@@ -824,6 +828,14 @@ export const JobPostingsPage = () => {
               {activeFilterCount > 0 && ` · ${activeFilterCount}`}
             </Button>
             <Button
+              variant={showHidden ? 'default' : 'outline'}
+              aria-pressed={showHidden}
+              onClick={() => setShowHidden(!showHidden)}
+            >
+              <EyeOff />
+              {t('JOB_POSTINGS.SHOW_HIDDEN')}
+            </Button>
+            <Button
               variant={easyApplyOnly ? 'default' : 'outline'}
               aria-pressed={easyApplyOnly}
               onClick={() => setEasyApplyOnly(!easyApplyOnly)}
@@ -872,7 +884,11 @@ export const JobPostingsPage = () => {
         />
         {!isDeletedView && allMatches.length > 0 && matches.length === 0 && (
           <p className="text-sm text-muted-foreground">
-            {t('JOB_POSTINGS.NO_FILTER_MATCHES')}
+            {t(
+              showHidden
+                ? 'JOB_POSTINGS.NO_HIDDEN'
+                : 'JOB_POSTINGS.NO_FILTER_MATCHES',
+            )}
           </p>
         )}
         <RecapturePostingDialog

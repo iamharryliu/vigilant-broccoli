@@ -258,6 +258,8 @@
     "FILTER_LEVEL": "Filtrera på matchningsnivå",
     "FILTER_ALL_LEVELS": "Alla matchningsnivåer",
     "FILTERS": "Filter",
+    "SHOW_HIDDEN": "Dolda av filter",
+    "NO_HIDDEN": "Inga annonser döljs av filtren.",
     "FILTERS_TITLE": "Filtrera annonser",
     "FILTERS_DESCRIPTION": "Begränsa annonserna som visas nedan.",
     "ARCHIVE": "Arkivera",
