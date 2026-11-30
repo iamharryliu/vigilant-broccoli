@@ -10,7 +10,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### cloud-8-skate-react
 
-- The phone menu drawer closes when you tap outside it (PR: pending).
+- The phone menu drawer closes when you tap outside it ([#1826](https://github.com/iamharryliu/vigilant-broccoli/pull/1826)).
 - Inner pages and the home page's About and Calendar sections match the hero card's 800px maximum width, and the stray light line under the desktop top bar is gone ([#1812](https://github.com/iamharryliu/vigilant-broccoli/pull/1812)).
 
 ### local-manager-next
@@ -103,7 +103,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### job-hunt-next
 
-- The phone menu drawer closes when you tap outside it (PR: pending).
+- The phone menu drawer closes when you tap outside it ([#1826](https://github.com/iamharryliu/vigilant-broccoli/pull/1826)).
 - The application and search-results bookmarklet links are named "Job Hunt - Save job posting" and "Job Hunt - Scan job postings" (Swedish "Job Hunt - Spara jobbannons" and "Job Hunt - Skanna jobbannonser"), so the bookmarks dragged to the bar say what they do and which app they belong to ([#1807](https://github.com/iamharryliu/vigilant-broccoli/pull/1807)).
 - Matches is renamed Job postings, now at `/job-postings` (old `/matches` links and installed bookmarklets redirect there), and each posting's ellipsis menu gets Create application, which starts the tailored resume and cover letter run and marks the posting applied once it starts; it is hidden when the posting already has an application ([#1808](https://github.com/iamharryliu/vigilant-broccoli/pull/1808)).
 - Notes and the Career experience editor toggle their markdown preview with Cmd/Ctrl+Shift+V as well as the corner eye/pencil button, which replaces the career editor's Edit/Preview switch; the career preview now renders like Notes ([#1801](https://github.com/iamharryliu/vigilant-broccoli/pull/1801)).
@@ -171,7 +171,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### bookmarks-react
 
-- The phone menu drawer closes when you tap outside it (PR: pending).
+- The phone menu drawer closes when you tap outside it ([#1826](https://github.com/iamharryliu/vigilant-broccoli/pull/1826)).
 - Bookmarks and its staging site moved to `bookmarks.vigilant-broccoli.app` and `staging-bookmarks.vigilant-broccoli.app` with no redirect from the `harryliu.dev` addresses. Saved bookmarks stay in the old address's browser storage, so Export them there and Import them on the new one ([#1666](https://github.com/iamharryliu/vigilant-broccoli/pull/1666)).
 - Bookmarks and Settings sit in hearth's sidebar, which becomes a menu drawer on phones, with Add bookmark and Help as items too. Settings lives at `/settings`, picks System, Light or Dark with the shared theme control, and holds Export, Import, Clear all and Reset to default as icon buttons that confirm in a dialog ([#1665](https://github.com/iamharryliu/vigilant-broccoli/pull/1665), [#1671](https://github.com/iamharryliu/vigilant-broccoli/pull/1671), [#1676](https://github.com/iamharryliu/vigilant-broccoli/pull/1676), [#1681](https://github.com/iamharryliu/vigilant-broccoli/pull/1681)).
 - The Manage tab is folded into Bookmarks: a pencil beside the search field switches the list to rows with edit and delete buttons, a plus button adds a bookmark, and the search filters by label or link. Only the Grouped and Rows views remain, and group headings use one medium weight in every view ([#1667](https://github.com/iamharryliu/vigilant-broccoli/pull/1667), [#1671](https://github.com/iamharryliu/vigilant-broccoli/pull/1671), [#1679](https://github.com/iamharryliu/vigilant-broccoli/pull/1679), [#1699](https://github.com/iamharryliu/vigilant-broccoli/pull/1699)).
@@ -220,7 +220,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### component-library
 
-- The sandbox's phone menu drawer closes when you tap outside it (PR: pending).
+- The sandbox's phone menu drawer closes when you tap outside it ([#1826](https://github.com/iamharryliu/vigilant-broccoli/pull/1826)).
 - The Notepad page shows the editor with the markdown preview toggle off and on ([#1801](https://github.com/iamharryliu/vigilant-broccoli/pull/1801)).
 - The Sign Out Button page adds a menu showing `SignOutLabel`, and the mobile home demo's sidebar uses it ([#1800](https://github.com/iamharryliu/vigilant-broccoli/pull/1800)).
 - New Calendar, Toggle Chip Group and Task Schedule Fields pages; the recurring-schedule picker now lives in `react-lib-tasks` ([#1767](https://github.com/iamharryliu/vigilant-broccoli/pull/1767)).
@@ -280,7 +280,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### mobile-manager-next
 
-- The menu drawer closes when you tap outside it (PR: pending).
+- The menu drawer closes when you tap outside it ([#1826](https://github.com/iamharryliu/vigilant-broccoli/pull/1826)).
 - The home Notepad tab has an eye button, and Cmd/Ctrl+Shift+V, that toggles a rendered markdown preview ([#1801](https://github.com/iamharryliu/vigilant-broccoli/pull/1801)).
 - The sidebar's Sign out row uses the shared sign-out icon and label, still collapsing to its icon on the desktop rail ([#1800](https://github.com/iamharryliu/vigilant-broccoli/pull/1800)).
 - The Language tab's word-type bar is a toggle group with a new Seen option that holds the seen words and Clear all, and the Opposite button is an outline button below the words ([#1797](https://github.com/iamharryliu/vigilant-broccoli/pull/1797)).
@@ -320,7 +320,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### personal-website-react
 
-- The phone menu drawer closes when you tap outside it (PR: pending).
+- The phone menu drawer closes when you tap outside it ([#1826](https://github.com/iamharryliu/vigilant-broccoli/pull/1826)).
 - The email signatures end with a Best regards closing ([#1795](https://github.com/iamharryliu/vigilant-broccoli/pull/1795)).
 
 ### sandbox
