@@ -121,6 +121,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### job-hunt-next
 
+- When a LinkedIn scan finishes, a dismissible banner on Job postings shows how many of the opened postings were captured and how many failed, and the Active, Applied and Archived tabs read "n of total" while the filters hide some of their postings ([#1838](https://github.com/iamharryliu/vigilant-broccoli/pull/1838)).
 - The job postings Filters dialog can hide postings by employment type (part-time, independent contractor, contractor, freelance, fixed term, permanent, full-time) and show only those posted in the past day, week, 2 weeks or month ([#1832](https://github.com/iamharryliu/vigilant-broccoli/pull/1832)).
 - The phone menu drawer closes when you tap outside it ([#1826](https://github.com/iamharryliu/vigilant-broccoli/pull/1826)).
 - The application and search-results bookmarklet links are named "Job Hunt - Save job posting" and "Job Hunt - Scan job postings" (Swedish "Job Hunt - Spara jobbannons" and "Job Hunt - Skanna jobbannonser"), so the bookmarks dragged to the bar say what they do and which app they belong to ([#1807](https://github.com/iamharryliu/vigilant-broccoli/pull/1807)).

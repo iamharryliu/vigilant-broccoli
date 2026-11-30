@@ -233,6 +233,10 @@
   "JOB_POSTINGS": {
     "CAPTURING": "Läser in annonser… {captured} sparade, {seen} öppnade",
     "CAPTURED": "Läste in {count} annonser",
+    "CAPTURE_FINISHED": "Skanningen klar: {captured} av {seen} öppnade annonser inlästa.",
+    "CAPTURE_FINISHED_FAILED": "{count} kunde inte läsas in (se konsolen i LinkedIn-fliken).",
+    "TAB_COUNT_FILTERED": "{shown} av {total}",
+    "CAPTURE_FINISHED_DISMISS": "Stäng",
     "SORT": "Sortera efter",
     "SORT_BEST_MATCH": "Bästa matchning",
     "SORT_FEWEST_GAPS": "Minst luckor",
