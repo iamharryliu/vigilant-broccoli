@@ -90,6 +90,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - Where Is autosaves updates, reorders and confirms photo removal, and reviews suggested tags before adding them ([#1625](https://github.com/iamharryliu/vigilant-broccoli/pull/1625)).
 - The whiteboard AI edit button is hidden on phones ([#1641](https://github.com/iamharryliu/vigilant-broccoli/pull/1641)).
 
+### react-lib-checklist
+
+- Checklist rows now slide to their new position when the list is re-sorted, instead of jumping ([#1834](https://github.com/iamharryliu/vigilant-broccoli/pull/1834)).
+
 ### tasks-next
 
 - Tasks in Local and Database storage can repeat: a task's menu has Repeat, and completing it adds its next occurrence ([#1831](https://github.com/iamharryliu/vigilant-broccoli/pull/1831)).
