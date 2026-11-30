@@ -67,9 +67,9 @@ export type SidebarProps = {
   className?: string;
   mobileOpen?: boolean;
   onMobileClose?: () => void;
-  // Also close the open drawer on a press outside it. Opt in only when the
-  // control that opens the drawer carries `SIDEBAR_TOGGLE_ATTRIBUTE`; otherwise
-  // that control's own press closes the drawer and its click reopens it.
+  // Close the open drawer on a press outside it (default). The control that
+  // opens the drawer must spread `SIDEBAR_TOGGLE_PROPS`; otherwise its own
+  // press closes the drawer and its click reopens it. Pass false to opt out.
   closeOnOutsidePress?: boolean;
   mobileBreakpoint?: SidebarMobileBreakpoint;
   defaultOpenId?: string | null;
@@ -101,6 +101,8 @@ const findActiveKey = (items: SidebarCTA[]): string | null => {
 // Marks the control that opens the drawer, so the outside-press dismissal does
 // not close it just before that control's own click reopens it.
 export const SIDEBAR_TOGGLE_ATTRIBUTE = 'data-sidebar-toggle';
+// Spread onto the control that opens the drawer.
+export const SIDEBAR_TOGGLE_PROPS = { [SIDEBAR_TOGGLE_ATTRIBUTE]: '' };
 const SIDEBAR_TOGGLE_SELECTOR = `[${SIDEBAR_TOGGLE_ATTRIBUTE}]`;
 // The search dialog is portaled out of the drawer but belongs to it.
 const DIALOG_SELECTOR = '[role="dialog"]';
@@ -322,7 +324,7 @@ export const Sidebar = ({
   className,
   mobileOpen,
   onMobileClose,
-  closeOnOutsidePress = false,
+  closeOnOutsidePress = true,
   mobileBreakpoint = 'md',
   defaultOpenId = null,
   expandOn = 'hover',

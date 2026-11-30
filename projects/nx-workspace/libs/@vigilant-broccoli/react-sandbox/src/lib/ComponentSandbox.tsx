@@ -41,7 +41,11 @@ import {
   Heading,
   Text,
 } from '@vigilant-broccoli/react-lib';
-import { Sidebar, SidebarCTA } from '@vigilant-broccoli/sidebar';
+import {
+  Sidebar,
+  SIDEBAR_TOGGLE_PROPS,
+  SidebarCTA,
+} from '@vigilant-broccoli/sidebar';
 import {
   AlarmUtilityContent,
   CalculatorUtilityContent,
@@ -1397,6 +1401,7 @@ const SandboxTopbar = ({ title, onMenuClick }: SandboxTopbarProps) => (
       type="button"
       aria-label={OPEN_MENU_LABEL}
       onClick={onMenuClick}
+      {...SIDEBAR_TOGGLE_PROPS}
       className={MENU_BUTTON_CLASS}
     >
       <Menu size={20} />

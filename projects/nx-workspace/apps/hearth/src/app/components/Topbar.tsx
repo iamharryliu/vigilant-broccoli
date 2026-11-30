@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Popover } from '@vigilant-broccoli/react-lib';
 import { Home, Menu, User } from 'lucide-react';
-import { SIDEBAR_TOGGLE_ATTRIBUTE } from '@vigilant-broccoli/sidebar';
+import { SIDEBAR_TOGGLE_PROPS } from '@vigilant-broccoli/sidebar';
 import { supabase } from '../../../libs/supabase';
 import { useHome } from '../providers/home-provider';
 import { useAuth } from '../providers/auth-provider';
@@ -83,7 +83,7 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
         type="button"
         aria-label={t('TOPBAR.OPEN_MENU')}
         onClick={onMenuClick}
-        {...{ [SIDEBAR_TOGGLE_ATTRIBUTE]: '' }}
+        {...SIDEBAR_TOGGLE_PROPS}
         className="md:hidden shrink-0 cursor-pointer rounded-md p-1 text-gray-500 hover:bg-gray-50 hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
       >
         <Menu size={20} />

@@ -110,7 +110,6 @@ export default function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
       onNavigate={router.push}
       className={SIDEBAR_POSITION}
       mobileOpen={mobileOpen}
-      closeOnOutsidePress
       onMobileClose={onMobileClose}
     />
   );
