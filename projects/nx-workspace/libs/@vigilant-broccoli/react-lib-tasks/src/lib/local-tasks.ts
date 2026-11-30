@@ -1,5 +1,6 @@
 import { HTTP_METHOD, HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
 import type { GoogleTasksAuthAdapter } from './GoogleTasks';
+import type { TaskSchedule } from './recurrence';
 
 type TaskStatus = 'needsAction' | 'completed';
 
@@ -11,11 +12,13 @@ type LocalTask = {
   updated: string;
   completed?: string;
   status: TaskStatus;
+  recurrence?: TaskSchedule | null;
 };
 
 type NewTaskFields = {
   notes?: string;
   due?: string;
+  recurrence?: TaskSchedule | null;
   status?: TaskStatus;
 };
 
@@ -84,6 +87,7 @@ export const createLocalTasksAdapter = ({
       title,
       notes: fields.notes,
       due: fields.due,
+      recurrence: fields.recurrence,
       updated: now,
       completed: status === 'completed' ? now : undefined,
       status,
@@ -135,6 +139,8 @@ export const createLocalTasksAdapter = ({
         notes: body.notes,
         due: body.due,
         status: body.status as TaskStatus | undefined,
+        recurrence: body.recurrence as unknown as
+          TaskSchedule | null | undefined,
       });
       write(store);
       return json({ task });
@@ -157,6 +163,9 @@ export const createLocalTasksAdapter = ({
       ...(body.title !== undefined && { title: body.title }),
       ...(body.notes !== undefined && { notes: body.notes }),
       ...(body.due !== undefined && { due: body.due }),
+      ...(body.recurrence !== undefined && {
+        recurrence: body.recurrence as unknown as TaskSchedule | null,
+      }),
       ...(status && {
         status,
         completed: status === 'completed' ? now : undefined,

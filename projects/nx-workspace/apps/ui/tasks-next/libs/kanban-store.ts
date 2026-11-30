@@ -43,6 +43,11 @@ export const PARENT_SESSION_GOOGLE_KANBAN_STORE = createModeKanbanStore(
   parentSessionTasksAuth.authFetch,
 );
 
+export const PARENT_SESSION_DATABASE_KANBAN_STORE = createModeKanbanStore(
+  STORAGE_MODE.DATABASE,
+  parentSessionTasksAuth.authFetch,
+);
+
 // Module-level so each mode's store keeps one identity: the board reloads when
 // its store changes.
 export const KANBAN_STORE_BY_MODE: Record<StorageMode, KanbanStore> = {

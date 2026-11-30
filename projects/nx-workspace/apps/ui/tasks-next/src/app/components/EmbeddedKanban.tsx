@@ -1,20 +1,50 @@
 'use client';
 
 import { useEffect } from 'react';
+import { EMBED_STORAGE, EmbedStorage } from '@vigilant-broccoli/common-js';
 import {
   GoogleTasksComponent,
   KanbanBoards,
 } from '@vigilant-broccoli/react-lib-tasks';
 import { embedTasksAuth, setSession } from '../../../libs/auth';
+import { withDbStorage } from '../../../libs/db-tasks-auth';
 import {
   GOOGLE_KANBAN_STORE,
+  KANBAN_STORE_BY_MODE,
+  PARENT_SESSION_DATABASE_KANBAN_STORE,
   PARENT_SESSION_GOOGLE_KANBAN_STORE,
 } from '../../../libs/kanban-store';
-import { parentSessionTasksAuth } from '../../../libs/parent-session';
+import {
+  parentSessionDbTasksAuth,
+  parentSessionTasksAuth,
+} from '../../../libs/parent-session';
+import { STORAGE_MODE } from '../../../libs/storage-mode';
 import { listenForPopupSession } from '../../../libs/sign-in-popup';
 
-export function EmbeddedKanban({ parentSession }: { parentSession: boolean }) {
-  const auth = parentSession ? parentSessionTasksAuth : embedTasksAuth;
+const EMBED_DB_TASKS_AUTH = withDbStorage(embedTasksAuth);
+
+export function EmbeddedKanban({
+  parentSession,
+  storage,
+}: {
+  parentSession: boolean;
+  storage: EmbedStorage;
+}) {
+  const isDatabase = storage === EMBED_STORAGE.DATABASE;
+  const auth = parentSession
+    ? isDatabase
+      ? parentSessionDbTasksAuth
+      : parentSessionTasksAuth
+    : isDatabase
+      ? EMBED_DB_TASKS_AUTH
+      : embedTasksAuth;
+  const store = parentSession
+    ? isDatabase
+      ? PARENT_SESSION_DATABASE_KANBAN_STORE
+      : PARENT_SESSION_GOOGLE_KANBAN_STORE
+    : isDatabase
+      ? KANBAN_STORE_BY_MODE[STORAGE_MODE.DATABASE]
+      : GOOGLE_KANBAN_STORE;
   const isSignedIn = auth.useAuthStatus() === 'authenticated';
 
   useEffect(() => {
@@ -25,14 +55,7 @@ export function EmbeddedKanban({ parentSession }: { parentSession: boolean }) {
   return (
     <main className="h-dvh">
       {isSignedIn ? (
-        <KanbanBoards
-          auth={auth}
-          store={
-            parentSession
-              ? PARENT_SESSION_GOOGLE_KANBAN_STORE
-              : GOOGLE_KANBAN_STORE
-          }
-        />
+        <KanbanBoards auth={auth} store={store} />
       ) : (
         // The list's sign-in prompt; the board needs a signed-in store.
         <GoogleTasksComponent

@@ -242,3 +242,17 @@ export const describeDays = ({
   }
   return isEveryDay(days) ? 'Daily' : getWeekdayLabels(days).join(', ');
 };
+
+/** Whether the schedule selects at least one date to occur on. */
+export const isValidSchedule = ({
+  days,
+  monthlyNth,
+  monthlyDates,
+  onceDate,
+  annualDate,
+}: TaskSchedule) =>
+  !!onceDate ||
+  !!annualDate ||
+  (monthlyDates
+    ? monthlyDates.length > 0
+    : days.length > 0 && (!monthlyNth || monthlyNth.length > 0));
