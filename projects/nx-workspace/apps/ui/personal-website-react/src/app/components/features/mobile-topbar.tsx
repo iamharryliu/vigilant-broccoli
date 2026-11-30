@@ -1,4 +1,5 @@
 import { Menu, Moon, Sun } from 'lucide-react';
+import { SIDEBAR_TOGGLE_ATTRIBUTE } from '@vigilant-broccoli/sidebar';
 import { DARK_MODE_LABELS, useTheme } from '../../core/services/theme-context';
 
 const SITE_TITLE = 'harryliu.dev';
@@ -27,6 +28,7 @@ export function MobileTopbar({ onMenuClick }: Props) {
         type="button"
         aria-label="Open menu"
         onClick={onMenuClick}
+        {...{ [SIDEBAR_TOGGLE_ATTRIBUTE]: '' }}
         className={ICON_BUTTON}
       >
         <Menu size={ICON_SIZE} />

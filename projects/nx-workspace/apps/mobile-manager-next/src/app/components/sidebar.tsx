@@ -45,6 +45,7 @@ export const AppSidebar = ({ mobileOpen, onMobileClose }: AppSidebarProps) => {
         className={SIDEBAR_POSITION}
         mobileOpen={mobileOpen}
         onMobileClose={onMobileClose}
+        closeOnOutsidePress
         footer={
           <button
             type="button"
