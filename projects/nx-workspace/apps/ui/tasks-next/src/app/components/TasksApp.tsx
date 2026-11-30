@@ -63,6 +63,8 @@ function TasksList({ mode, view }: { mode: StorageMode; view: ViewMode }) {
       auth={AUTH_BY_MODE[mode]}
       enableDragDrop
       enableVoiceInput={false}
+      // Google Tasks' API cannot store a repeat schedule.
+      enableRecurrence={mode !== STORAGE_MODE.GOOGLE}
       onUseLocally={() => setLocalMode(true)}
     />
   );

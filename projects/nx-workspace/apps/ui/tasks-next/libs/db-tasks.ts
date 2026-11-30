@@ -1,4 +1,5 @@
 import { HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
+import type { TaskSchedule } from '@vigilant-broccoli/react-lib-tasks/recurrence';
 import { getUserEmail } from './server-auth';
 import { supabaseAdmin } from './supabase-admin';
 
@@ -13,6 +14,7 @@ type TaskRow = {
   title: string;
   notes: string | null;
   due: string | null;
+  recurrence: TaskSchedule | null;
   status: string;
   completed_at: string | null;
   position: number;
@@ -24,6 +26,7 @@ type TaskBody = {
   title?: string;
   notes?: string;
   due?: string;
+  recurrence?: TaskSchedule | null;
   status?: string;
   previous?: string | null;
   items?: string[];
@@ -94,6 +97,7 @@ const toTask = (row: TaskRow) => ({
   title: row.title,
   notes: row.notes ?? undefined,
   due: row.due ?? undefined,
+  recurrence: row.recurrence ?? undefined,
   status: row.status,
   updated: row.updated_at,
   completed: row.completed_at ?? undefined,
@@ -143,6 +147,7 @@ const createTask = withUser(async (email, request) => {
         title: body.title ?? '',
         notes: body.notes,
         due: body.due,
+        ...(body.recurrence && { recurrence: body.recurrence }),
         ...statusColumns(body.status),
         position: frontPosition(await getListTasks(email, listId)),
       })
@@ -162,6 +167,7 @@ const updateTask = withUser(async (email, request) => {
         ...(body.title !== undefined && { title: body.title }),
         ...(body.notes !== undefined && { notes: body.notes }),
         ...(body.due !== undefined && { due: body.due }),
+        ...(body.recurrence !== undefined && { recurrence: body.recurrence }),
         ...(body.status && {
           status: body.status,
           completed_at: body.status === STATUS.COMPLETED ? now : null,

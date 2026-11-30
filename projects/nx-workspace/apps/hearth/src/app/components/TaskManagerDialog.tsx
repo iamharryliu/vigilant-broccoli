@@ -29,6 +29,7 @@ import {
   ALL_DAYS,
   describeDays,
   isDaily,
+  isValidSchedule,
   toDateKey,
 } from '@vigilant-broccoli/react-lib-tasks/recurrence';
 import { TaskScheduleFields } from '@vigilant-broccoli/react-lib-tasks/task-schedule-fields';
@@ -49,19 +50,6 @@ const createEmptyDraft = (): TaskDraft => ({
   monthlyDates: null,
   onceDate: toDateKey(new Date()),
 });
-
-const isValidSchedule = ({
-  days,
-  monthlyNth,
-  monthlyDates,
-  onceDate,
-  annualDate,
-}: TaskDraft) =>
-  !!onceDate ||
-  !!annualDate ||
-  (monthlyDates
-    ? monthlyDates.length > 0
-    : days.length > 0 && (!monthlyNth || monthlyNth.length > 0));
 
 type Props = {
   open: boolean;

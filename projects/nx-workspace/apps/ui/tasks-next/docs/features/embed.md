@@ -2,6 +2,11 @@
 
 `/embed` is the task list and `/embed/board` the kanban board (`KanbanBoards` on the Google-mode boards row; signed out it shows the list's sign-in prompt) for iframes in the manager apps; `/` is the standalone page. Both render `GoogleTasksComponent` against this app's `/api/tasks/**` (the shared `google-tasks-server` handlers) with voice input off, since the app has no speech-to-text or AI parse routes.
 
+## Storage
+
+- `/embed` and `/embed/board` keep their tasks in Google Tasks by default. `?storage=database` (`EMBED_STORAGE` in `common-js`) switches the frame to [Database storage](./database-storage.md): the component runs on `/api/db-tasks` via `withDbStorage` over whichever session the frame uses (its own or `?session=parent`), the board reads the database board row, and Repeat is enabled ([recurring tasks](./recurring-tasks.md)).
+- The embedder chooses, because the frame's own storage is partitioned and cannot remember a standalone choice. Google and Database lists are separate: switching an embedder shows the database list, not the Google one. `TasksCard`, `TasksKanbanFrame` (local-manager-next) and `GoogleTasksView` (mobile-manager-next) take an optional `storage` prop that defaults to Google.
+
 ## Sign-in
 
 - A frame cannot sign in itself: Google refuses to be framed, and a cross-site frame's storage is partitioned away from the first-party session.

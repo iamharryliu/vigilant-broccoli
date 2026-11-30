@@ -1,7 +1,11 @@
 'use client';
 
 import { useRef } from 'react';
-import { EMBED_SESSION } from '@vigilant-broccoli/common-js';
+import {
+  EMBED_SESSION,
+  EMBED_STORAGE,
+  EmbedStorage,
+} from '@vigilant-broccoli/common-js';
 import { VB_APP_URL } from '@vigilant-broccoli/infrastructure';
 import { useEmbedSessionProvider } from '@vigilant-broccoli/react-lib-auth';
 import {
@@ -19,12 +23,21 @@ const TASKS_FRAME_TITLE = 'Kanban';
 const TASKS_FRAME_SANDBOX =
   'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox';
 
-const kanbanEmbedUrl = new URL(TASKS_KANBAN_EMBED_PATH, TASKS_URL);
-kanbanEmbedUrl.searchParams.set(EMBED_SESSION.PARAM, EMBED_SESSION.PARENT);
+const getKanbanEmbedUrl = (storage: EmbedStorage) => {
+  const url = new URL(TASKS_KANBAN_EMBED_PATH, TASKS_URL);
+  url.searchParams.set(EMBED_SESSION.PARAM, EMBED_SESSION.PARENT);
+  url.searchParams.set(EMBED_STORAGE.PARAM, storage);
+  return url;
+};
 
 // The frame borrows this app's session, so no second sign-in. The board is
-// the one tasks-next shows in Google mode (same Supabase row).
-export const TasksKanbanFrame = () => {
+// the one tasks-next shows in the chosen storage mode (same Supabase row).
+export const TasksKanbanFrame = ({
+  storage = EMBED_STORAGE.GOOGLE,
+}: {
+  storage?: EmbedStorage;
+}) => {
+  const kanbanEmbedUrl = getKanbanEmbedUrl(storage);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const session = useAuth();
 

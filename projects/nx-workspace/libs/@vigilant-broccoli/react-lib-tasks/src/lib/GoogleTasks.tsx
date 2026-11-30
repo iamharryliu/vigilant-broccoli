@@ -1,5 +1,14 @@
 'use client';
 import { HTTP_METHOD, HTTP_HEADERS } from '@vigilant-broccoli/common-js';
+import { Repeat } from 'lucide-react';
+import {
+  describeDays,
+  fromDateKey,
+  getNextOccurrences,
+  TaskSchedule,
+  toDateKey,
+} from './recurrence';
+import { TaskRepeatDialog } from './TaskRepeatDialog';
 import {
   SORT_MODE,
   SORT_MODE_LABELS,
@@ -81,6 +90,8 @@ interface Task {
   completed?: string;
   status: 'needsAction' | 'completed';
   isRemoving?: boolean;
+  // Set only by adapters that store it (Local and Database); Google Tasks has none.
+  recurrence?: TaskSchedule | null;
 }
 
 const completionTime = (task: Task) => task.completed ?? task.updated ?? '';
@@ -303,6 +314,62 @@ const useTasks = (
     }
   };
 
+  // Completing a repeating task adds its next occurrence, as Google's own apps
+  // do. It starts after today, or after the task's due date when that is later.
+  const createNextOccurrence = async (task: Task) => {
+    if (!task.recurrence) return;
+    const after = new Date();
+    if (task.due && task.due.slice(0, 10) > toDateKey(after)) {
+      after.setTime(fromDateKey(task.due.slice(0, 10)).getTime());
+    }
+    after.setDate(after.getDate() + 1);
+    const [next] = getNextOccurrences(task.recurrence, after, 1);
+    if (!next) return;
+    try {
+      const response = await authFetch(TASKS_ENDPOINT, {
+        method: HTTP_METHOD.POST,
+        headers: { ...HTTP_HEADERS.CONTENT_TYPE.JSON },
+        body: JSON.stringify({
+          taskListId,
+          title: task.title,
+          notes: task.notes,
+          due: `${toDateKey(next)}T00:00:00.000Z`,
+          recurrence: task.recurrence,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to create next occurrence');
+      }
+      setTasks(prevTasks => [
+        { ...data.task, status: data.task.status || 'needsAction' },
+        ...prevTasks,
+      ]);
+    } catch (err) {
+      setError(handleApiError(err, 'Failed to create next occurrence'));
+    }
+  };
+
+  const setTaskRecurrence = async (
+    taskId: string,
+    recurrence: TaskSchedule | null,
+  ) => {
+    try {
+      const response = await authFetch(TASKS_ENDPOINT, {
+        method: HTTP_METHOD.PATCH,
+        headers: { ...HTTP_HEADERS.CONTENT_TYPE.JSON },
+        body: JSON.stringify({ taskListId, taskId, recurrence }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Failed to update task');
+      setTasks(prevTasks =>
+        prevTasks.map(t => (t.id === taskId ? { ...t, recurrence } : t)),
+      );
+    } catch (err) {
+      setError(handleApiError(err, 'Failed to update task'));
+    }
+  };
+
   const toggleTaskComplete = async (task: Task) => {
     if (task.isRemoving) return;
 
@@ -355,6 +422,7 @@ const useTasks = (
             : t,
         ),
       );
+      if (nextStatus === 'completed') await createNextOccurrence(task);
     } catch (err) {
       setTasks(prevTasks =>
         prevTasks.map(t =>
@@ -441,6 +509,7 @@ const useTasks = (
     createTask,
     toggleTaskComplete,
     updateTask,
+    setTaskRecurrence,
     deleteTask,
     moveTask,
     setTasks,
@@ -651,11 +720,43 @@ const useVoiceAddTasks = (
   };
 };
 
+// Owns the draft title, so a keystroke re-renders only this input instead of
+// the whole task list; it mounts only while the form is open, which resets it.
+const AddTaskTextarea = ({
+  isLoading,
+  onSubmit,
+  onCancel,
+}: {
+  isLoading: boolean;
+  onSubmit: (title: string) => void;
+  onCancel: () => void;
+}) => {
+  const [title, setTitle] = useState('');
+  return (
+    <Textarea
+      placeholder="Add a task, or use * item1 > item2 for multiple..."
+      value={title}
+      rows={2}
+      onChange={e => setTitle(e.target.value)}
+      onKeyDown={e => {
+        if (e.key === 'Enter' && !e.shiftKey && !isLoading) {
+          e.preventDefault();
+          onSubmit(title);
+        } else if (e.key === 'Escape') onCancel();
+      }}
+      onBlur={() => {
+        if (!title.trim()) onCancel();
+      }}
+      className="flex-1 min-h-0 resize-none"
+      disabled={isLoading}
+      autoFocus
+    />
+  );
+};
+
 const AddTaskForm = memo(
   ({
     showAddTask,
-    newTaskTitle,
-    onTitleChange,
     onSubmit,
     onCancel,
     onShowForm,
@@ -668,9 +769,7 @@ const AddTaskForm = memo(
     extraActions,
   }: {
     showAddTask: boolean;
-    newTaskTitle: string;
-    onTitleChange: (value: string) => void;
-    onSubmit: () => void;
+    onSubmit: (title: string) => void;
     onCancel: () => void;
     onShowForm: () => void;
     isLoading?: boolean;
@@ -708,23 +807,10 @@ const AddTaskForm = memo(
     return (
       <div className="flex flex-col gap-2">
         <div className="flex flex-col gap-2">
-          <Textarea
-            placeholder="Add a task, or use * item1 > item2 for multiple..."
-            value={newTaskTitle}
-            rows={2}
-            onChange={e => onTitleChange(e.target.value)}
-            onKeyDown={e => {
-              if (e.key === 'Enter' && !e.shiftKey && !isLoading) {
-                e.preventDefault();
-                onSubmit();
-              } else if (e.key === 'Escape') onCancel();
-            }}
-            onBlur={() => {
-              if (!newTaskTitle.trim()) onCancel();
-            }}
-            className="flex-1 min-h-0 resize-none"
-            disabled={isLoading}
-            autoFocus
+          <AddTaskTextarea
+            isLoading={isLoading}
+            onSubmit={onSubmit}
+            onCancel={onCancel}
           />
           <div
             className="flex gap-2 items-center"
@@ -880,6 +966,7 @@ export const GoogleTasksComponent = ({
   addTaskActions,
   enableVoiceInput = true,
   enableSearch = true,
+  enableRecurrence = false,
   titleProps,
   headerActions,
   onUseLocally,
@@ -899,6 +986,9 @@ export const GoogleTasksComponent = ({
   enableVoiceInput?: boolean;
   // Search icon in the header; opens a dialog over the tasks of every list.
   enableSearch?: boolean;
+  // Repeat action and label on each task. Needs an adapter that stores a task's
+  // `recurrence`; Google Tasks' API has none, so leave it off there.
+  enableRecurrence?: boolean;
   // Header slots: `titleProps` makes the title region a drag handle (grip plus
   // listeners), `headerActions` follows the search icon.
   titleProps?: HTMLAttributes<HTMLDivElement>;
@@ -936,6 +1026,7 @@ export const GoogleTasksComponent = ({
     createTask,
     toggleTaskComplete,
     updateTask,
+    setTaskRecurrence,
     deleteTask,
     moveTask,
     setTasks,
@@ -946,6 +1037,8 @@ export const GoogleTasksComponent = ({
     loadOlderCompleted,
     completedLoading,
   } = useTasks(taskListId, authFetch);
+  const [repeatTaskId, setRepeatTaskId] = useState<string | null>(null);
+  const repeatTask = tasks.find(t => t.id === repeatTaskId);
   const isControlledSort = controlledSortMode !== undefined;
   const [localSortMode, setLocalSortMode] = useSortModeStorage(
     taskListId,
@@ -962,7 +1055,6 @@ export const GoogleTasksComponent = ({
     },
     [isControlledSort, onSortModeChange, taskListId, setLocalSortMode],
   );
-  const [newTaskTitle, setNewTaskTitle] = useState('');
   const [showAddTask, setShowAddTask] = useState(false);
   const [isCreatingTask, setIsCreatingTask] = useState(false);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
@@ -1013,33 +1105,34 @@ export const GoogleTasksComponent = ({
     !!error?.includes('Unauthorized') ||
     !!error?.includes('authentication');
 
-  const handleCreateTask = useCallback(async () => {
-    if (isCreatingTask) return;
-    setIsCreatingTask(true);
-    try {
-      if (newTaskTitle.startsWith('*')) {
-        const titles = newTaskTitle
-          .slice(1)
-          .split(/[>\n]/)
-          .map(t => t.trim())
-          .filter(Boolean)
-          .reverse();
-        for (const title of titles) {
-          await createTask(title);
+  const handleCreateTask = useCallback(
+    async (newTaskTitle: string) => {
+      if (isCreatingTask) return;
+      setIsCreatingTask(true);
+      try {
+        if (newTaskTitle.startsWith('*')) {
+          const titles = newTaskTitle
+            .slice(1)
+            .split(/[>\n]/)
+            .map(t => t.trim())
+            .filter(Boolean)
+            .reverse();
+          for (const title of titles) {
+            await createTask(title);
+          }
+        } else {
+          await createTask(newTaskTitle);
         }
-      } else {
-        await createTask(newTaskTitle);
+        setShowAddTask(false);
+      } finally {
+        setIsCreatingTask(false);
       }
-      setNewTaskTitle('');
-      setShowAddTask(false);
-    } finally {
-      setIsCreatingTask(false);
-    }
-  }, [newTaskTitle, createTask, isCreatingTask]);
+    },
+    [createTask, isCreatingTask],
+  );
 
   const handleCancelAddTask = useCallback(() => {
     setShowAddTask(false);
-    setNewTaskTitle('');
   }, []);
 
   const createTasksFromVoice = useCallback(
@@ -1139,8 +1232,44 @@ export const GoogleTasksComponent = ({
     items: checklistItems,
     itemClassName,
     renderItemAccessory,
-    renderItemMeta,
+    renderItemMeta: renderBaseItemMeta,
   } = useTaskChecklistView(rawChecklistItems, sortMode);
+
+  const renderItemMeta = useCallback(
+    (item: CheckListItem) => {
+      const recurrence = tasks.find(t => t.id === item.id)?.recurrence;
+      return (
+        <>
+          {renderBaseItemMeta(item)}
+          {enableRecurrence && recurrence && (
+            <Text
+              size="1"
+              color="gray"
+              className="inline-flex items-center gap-1"
+            >
+              <Repeat size={12} />
+              {describeDays(recurrence)}
+            </Text>
+          )}
+        </>
+      );
+    },
+    [tasks, enableRecurrence, renderBaseItemMeta],
+  );
+
+  const itemActions = useCallback(
+    (item: CheckListItem) =>
+      enableRecurrence && !item.checked
+        ? [
+            {
+              label: 'Repeat',
+              icon: <Repeat size={14} />,
+              onSelect: () => setRepeatTaskId(item.id),
+            },
+          ]
+        : [],
+    [enableRecurrence],
+  );
 
   const handleDragEnd = useCallback(
     (event: DragEndEvent) => {
@@ -1213,8 +1342,6 @@ export const GoogleTasksComponent = ({
 
           <AddTaskForm
             showAddTask={showAddTask}
-            newTaskTitle={newTaskTitle}
-            onTitleChange={setNewTaskTitle}
             onSubmit={handleCreateTask}
             onCancel={handleCancelAddTask}
             onShowForm={() => setShowAddTask(true)}
@@ -1245,6 +1372,7 @@ export const GoogleTasksComponent = ({
         dragOverItem={dragOverTask}
         emptyLabel="No tasks to display"
         onDeleteItem={handleDeleteItem}
+        itemActions={itemActions}
         renderItemAccessory={renderItemAccessory}
         renderItemMeta={renderItemMeta}
         itemClassName={itemClassName}
@@ -1262,6 +1390,18 @@ export const GoogleTasksComponent = ({
           )
         }
       />
+      {repeatTask && (
+        <TaskRepeatDialog
+          key={repeatTask.id}
+          open
+          initial={repeatTask.recurrence ?? null}
+          onSave={schedule => {
+            setTaskRecurrence(repeatTask.id, schedule);
+            setRepeatTaskId(null);
+          }}
+          onClose={() => setRepeatTaskId(null)}
+        />
+      )}
       {enableSearch && (
         <TaskSearchDialog
           open={searchOpen}
