@@ -2,7 +2,16 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { MessageCircle, X } from 'lucide-react';
+import {
+  Calendar,
+  ChefHat,
+  ClipboardList,
+  Hammer,
+  MessageCircle,
+  ShoppingCart,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import {
   Button,
   CardContainer,
@@ -14,7 +23,7 @@ import {
   TabsTrigger,
   Text,
 } from '@vigilant-broccoli/react-lib';
-import { I18nProvider, useTranslation } from '../i18n';
+import { useTranslation } from '../i18n';
 import { InSeasonCard } from '../components/InSeasonCard';
 import {
   GROCERY_STORAGE_KEY_PREFIX,
@@ -32,14 +41,18 @@ import { KitchenEvents } from './KitchenEvents';
 import { KitchenEventCalendar } from './KitchenEventCalendar';
 import { FoodChatPanel } from './FoodChatPanel';
 import { RecipeList } from './RecipeList';
-import { useMobileView } from '../../lib/use-mobile-view';
-import { ROUTES } from '../../lib/routes';
+import { useMobileReady } from '../../lib/use-mobile-view';
+import { KitchenPlannerMobileView } from './KitchenPlannerMobileView';
 import { PAGE_TITLES, usePageTitle } from '../../lib/page-title';
+import {
+  CALENDAR_TAB,
+  DESKTOP_KITCHEN_PLANNER_TABS,
+  KITCHEN_PLANNER_TAB_PARAM,
+  PLANNER_TAB,
+  RECIPES_TAB,
+} from '../../lib/kitchen-planner-tabs';
 
-const PLANNER_TAB = 'planner';
-const RECIPES_TAB = 'recipes';
-const CALENDAR_TAB = 'calendar';
-const TABS = [PLANNER_TAB, RECIPES_TAB, CALENDAR_TAB];
+const TABS = DESKTOP_KITCHEN_PLANNER_TABS;
 const TAB_STORAGE_KEY = 'kitchen-planner:active-tab';
 const GROCERY_LIST_TAB = 'grocery';
 const KITCHEN_CHORES_LIST_TAB = 'kitchen-chores';
@@ -50,7 +63,6 @@ const LIST_TABS = [
   KITCHEN_PROJECTS_LIST_TAB,
 ];
 const LIST_TAB_STORAGE_KEY = 'kitchen-planner:active-list-tab';
-const TAB_PARAM = 'tab';
 const FOOD_CHAT_PARAM = 'foodChat';
 const FOOD_CHAT_OPEN_VALUE = '1';
 
@@ -59,7 +71,7 @@ function KitchenPlannerContent() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const tabParam = searchParams.get(TAB_PARAM);
+  const tabParam = searchParams.get(KITCHEN_PLANNER_TAB_PARAM);
   const [activeTab, setActiveTab] = useState(() =>
     tabParam && TABS.includes(tabParam) ? tabParam : PLANNER_TAB,
   );
@@ -92,8 +104,13 @@ function KitchenPlannerContent() {
 
   const toggleChat = () => (chatOpen ? closeChat() : openChat());
 
+  // A `?tab=` link (sidebar search) wins over the remembered tab, including
+  // when the search navigates while this page is already mounted.
   useEffect(() => {
-    if (tabParam) return;
+    if (tabParam && TABS.includes(tabParam)) {
+      setActiveTab(tabParam);
+      return;
+    }
     const stored = localStorage.getItem(TAB_STORAGE_KEY);
     if (stored && TABS.includes(stored)) setActiveTab(stored);
   }, [tabParam]);
@@ -103,9 +120,12 @@ function KitchenPlannerContent() {
     if (stored && LIST_TABS.includes(stored)) setActiveListTab(stored);
   }, []);
 
+  // Drop the link's param so searching for the same tab again is a URL
+  // change and re-applies it.
   const handleTabChange = (value: string) => {
     setActiveTab(value);
     localStorage.setItem(TAB_STORAGE_KEY, value);
+    if (tabParam) router.replace(pathname);
   };
 
   const handleListTabChange = (value: string) => {
@@ -115,13 +135,16 @@ function KitchenPlannerContent() {
 
   const tabTriggers = (
     <>
-      <TabsTrigger value={PLANNER_TAB}>
+      <TabsTrigger value={PLANNER_TAB} className="gap-2">
+        <ClipboardList size={16} />
         {t('KITCHEN_PLANNER.TABS.PLANNER')}
       </TabsTrigger>
-      <TabsTrigger value={RECIPES_TAB}>
+      <TabsTrigger value={RECIPES_TAB} className="gap-2">
+        <ChefHat size={16} />
         {t('KITCHEN_PLANNER.TABS.RECIPES')}
       </TabsTrigger>
-      <TabsTrigger value={CALENDAR_TAB}>
+      <TabsTrigger value={CALENDAR_TAB} className="gap-2">
+        <Calendar size={16} />
         {t('KITCHEN_PLANNER.TABS.CALENDAR')}
       </TabsTrigger>
     </>
@@ -153,13 +176,22 @@ function KitchenPlannerContent() {
                 className="flex w-full flex-col"
               >
                 <TabsList className="self-start">
-                  <TabsTrigger value={GROCERY_LIST_TAB}>
+                  <TabsTrigger value={GROCERY_LIST_TAB} className="gap-2">
+                    <ShoppingCart size={16} />
                     {t('KITCHEN_PLANNER.LIST_TABS.GROCERY')}
                   </TabsTrigger>
-                  <TabsTrigger value={KITCHEN_CHORES_LIST_TAB}>
+                  <TabsTrigger
+                    value={KITCHEN_CHORES_LIST_TAB}
+                    className="gap-2"
+                  >
+                    <Sparkles size={16} />
                     {t('KITCHEN_PLANNER.LIST_TABS.KITCHEN_CHORES')}
                   </TabsTrigger>
-                  <TabsTrigger value={KITCHEN_PROJECTS_LIST_TAB}>
+                  <TabsTrigger
+                    value={KITCHEN_PROJECTS_LIST_TAB}
+                    className="gap-2"
+                  >
+                    <Hammer size={16} />
                     {t('KITCHEN_PLANNER.LIST_TABS.KITCHEN_PROJECTS')}
                   </TabsTrigger>
                 </TabsList>
@@ -264,14 +296,18 @@ function KitchenPlannerContent() {
 
 export default function KitchenPlannerPage() {
   usePageTitle(PAGE_TITLES.KITCHEN_PLANNER);
-  const { ready, MobileView } = useMobileView(ROUTES.KITCHEN_PLANNER);
+  const { ready, isMobile } = useMobileReady();
   if (!ready) return null;
-  if (MobileView) return <MobileView />;
-  return (
-    <I18nProvider>
+  if (isMobile) {
+    return (
       <Suspense fallback={null}>
-        <KitchenPlannerContent />
+        <KitchenPlannerMobileView />
       </Suspense>
-    </I18nProvider>
+    );
+  }
+  return (
+    <Suspense fallback={null}>
+      <KitchenPlannerContent />
+    </Suspense>
   );
 }

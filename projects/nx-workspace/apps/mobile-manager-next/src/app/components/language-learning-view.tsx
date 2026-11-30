@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSeenWords } from '../hooks/use-seen-words';
+import { useAutoplayLanguages } from '../hooks/use-autoplay-languages';
+import { SPEECH_SPEEDS, useSpeechSpeed } from '../hooks/use-speech-speed';
+import { useVisibleLanguages } from '../hooks/use-visible-languages';
 import {
   SPEECH_LANGUAGE_ATTRIBUTE,
   useSpeakOnSelect,
@@ -9,16 +12,24 @@ import {
 import { HTTP_METHOD } from '@vigilant-broccoli/common-js';
 import { AudioButton } from '@vigilant-broccoli/react-lib-media';
 import {
+  badgeVariants,
   DeleteItemConfirmationDialog,
-  ToggleGroup,
-  ToggleGroupItem,
+  SegmentedControl,
+  Select,
+  IconTabList,
+  Tabs,
 } from '@vigilant-broccoli/react-lib';
 import { useTextToSpeech } from '@vigilant-broccoli/react-lib-speech';
 import {
   ArrowLeftRight,
+  Eye,
   Loader2,
+  type LucideIcon,
   MessageSquareText,
-  RefreshCw,
+  PlayCircle,
+  Settings,
+  SkipForward,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { API_ENDPOINTS } from '../constants/api-endpoints';
@@ -32,9 +43,12 @@ import {
   type WordResult,
   type WordType,
 } from '../constants/language-learning-words';
+import { EntryList, ListViewToggle, useListView } from './entry-list';
+import { LanguagePicker } from './language-picker';
+import { LearnWordDialog } from './learn-word-dialog';
+import { SentenceText } from './sentence-text';
 import { authFetch } from '../providers/auth-provider';
 
-const SPEECH_RATE = 0.75;
 // Caps the prompt size; older seen words stay stored but are no longer sent.
 const EXCLUDE_LIMIT = 300;
 const SEEN_LABEL = 'Seen words';
@@ -44,35 +58,58 @@ const ANTONYM_LABEL = 'Opposite';
 const COPY_LABEL = 'Copy';
 const COPIED_LABEL = 'Copied';
 const COPIED_DURATION_MS = 1500;
+const WORD_TYPE_LABEL = 'Word type';
+const WORD_TYPE_SELECT_ID = 'word-type-select';
+const LEARN_LABEL = 'Learn';
+const AUTOPLAY_LABEL = 'Autoplay';
 const SENTENCE_LABEL = 'Example sentence';
 const ID_SEPARATOR = ':';
 const SENTENCE_ID_SUFFIX = `${ID_SEPARATOR}sentence`;
 // Matches no speaker button, so speaking a selection lights none of them up.
 const SELECTION_ID_SUFFIX = `${ID_SEPARATOR}selection`;
-const ERROR_MESSAGE = 'Could not load a word. Tap refresh to try again.';
+const ERROR_MESSAGE =
+  'Could not load a word. Tap the next button to try again.';
 
-const TAB_ALL = 'All';
-const TAB_SEEN = 'Seen';
-type WordTab = typeof TAB_ALL | WordType;
-type Tab = WordTab | typeof TAB_SEEN;
+const TAB = {
+  LEARN: 'learn',
+  SEEN: 'seen',
+  SETTINGS: 'settings',
+} as const;
+type Tab = (typeof TAB)[keyof typeof TAB];
 
-const TABS: { tab: Tab; label: string }[] = [
-  { tab: TAB_ALL, label: 'All' },
-  { tab: WORD_TYPE.NOUN, label: 'Nouns' },
-  { tab: WORD_TYPE.ADJECTIVE, label: 'Adjectives' },
-  { tab: WORD_TYPE.VERB, label: 'Verbs' },
-  { tab: WORD_TYPE.PHRASE, label: 'Phrases' },
-  { tab: TAB_SEEN, label: 'Seen' },
+const TABS: { tab: Tab; label: string; Icon: LucideIcon }[] = [
+  { tab: TAB.LEARN, label: 'Learn new words', Icon: Sparkles },
+  { tab: TAB.SEEN, label: 'Seen', Icon: Eye },
+  { tab: TAB.SETTINGS, label: 'Settings', Icon: Settings },
 ];
+
+const SPEED_LABEL = 'Speech speed';
+const LANGUAGES_LABEL = 'Languages shown';
+
+const TYPE_ALL = 'All';
+type WordTab = typeof TYPE_ALL | WordType;
+
+const TYPE_LABELS: Record<WordTab, string> = {
+  [TYPE_ALL]: 'All',
+  [WORD_TYPE.NOUN]: 'Nouns',
+  [WORD_TYPE.ADJECTIVE]: 'Adjectives',
+  [WORD_TYPE.VERB]: 'Verbs',
+  [WORD_TYPE.PHRASE]: 'Phrases',
+};
+const TYPE_OPTIONS = Object.keys(TYPE_LABELS) as WordTab[];
 
 export const LanguageLearningView = () => {
   const [result, setResult] = useState<WordResult | null>(null);
-  const [tab, setTab] = useState<Tab>(TAB_ALL);
-  const [wordTab, setWordTab] = useState<WordTab>(TAB_ALL);
+  const [tab, setTab] = useState<Tab>(TAB.LEARN);
+  const [wordTab, setWordTab] = useState<WordTab>(TYPE_ALL);
   const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [isClearing, setIsClearing] = useState(false);
+  const [pendingWord, setPendingWord] = useState<{
+    language: Language;
+    word: string;
+  } | null>(null);
   const [sentences, setSentences] = useState<
     Partial<Record<Language, SentenceResult>>
   >({});
@@ -80,16 +117,34 @@ export const LanguageLearningView = () => {
   const [copiedLanguage, setCopiedLanguage] = useState<Language | null>(null);
   const copiedTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
   const { seen, seenRef, hydrate, add, remove, clear } = useSeenWords();
+  const {
+    visible: visibleLanguages,
+    hydrate: hydrateLanguages,
+    update: updateLanguages,
+  } = useVisibleLanguages();
+  const {
+    speed,
+    hydrate: hydrateSpeed,
+    update: updateSpeed,
+  } = useSpeechSpeed();
+  const {
+    autoplay,
+    autoplayRef,
+    hydrate: hydrateAutoplay,
+    toggle: toggleAutoplay,
+  } = useAutoplayLanguages();
   const requestId = useRef(0);
   const listRef = useRef<HTMLUListElement>(null);
   const { speak } = useTextToSpeech({
     authFetch,
     endpoint: API_ENDPOINTS.TEXT_TO_SPEECH,
+    cacheAudio: true,
   });
 
-  // `word` loads that specific English word instead of a random one.
+  // `word` loads that specific word instead of a random one; `wordLanguage`
+  // says which language it is in when it is not English (a clicked synonym).
   const loadWord = useCallback(
-    async (nextTab: WordTab, word?: string) => {
+    async (nextTab: WordTab, word?: string, wordLanguage?: Language) => {
       const id = ++requestId.current;
       setIsLoading(true);
       setHasError(false);
@@ -97,9 +152,10 @@ export const LanguageLearningView = () => {
         const res = await authFetch(API_ENDPOINTS.LANGUAGE_LEARNING_WORD, {
           method: HTTP_METHOD.POST,
           body: JSON.stringify({
-            type: nextTab === TAB_ALL ? undefined : nextTab,
+            type: nextTab === TYPE_ALL ? undefined : nextTab,
             exclude: seenRef.current.slice(-EXCLUDE_LIMIT),
             word,
+            wordLanguage,
           }),
         });
         if (!res.ok) throw new Error(String(res.status));
@@ -120,12 +176,21 @@ export const LanguageLearningView = () => {
   // Hydrate before the first load so the stored list reaches the LLM.
   useEffect(() => {
     hydrate();
-    loadWord(TAB_ALL);
-  }, [hydrate, loadWord]);
+    hydrateLanguages();
+    hydrateAutoplay();
+    hydrateSpeed();
+    loadWord(TYPE_ALL);
+  }, [hydrate, hydrateLanguages, hydrateAutoplay, hydrateSpeed, loadWord]);
 
-  const selectTab = (next: Tab) => {
-    setTab(next);
-    if (next === TAB_SEEN) return;
+  const { view, changeView } = useListView();
+
+  // Leaves the Seen tab to study the word again, under the current type filter.
+  const learnAgain = (word: string) => {
+    setTab(TAB.LEARN);
+    loadWord(wordTab, word);
+  };
+
+  const selectWordTab = (next: WordTab) => {
     setWordTab(next);
     loadWord(next);
   };
@@ -145,13 +210,14 @@ export const LanguageLearningView = () => {
     setActiveId(id);
     const [language] = id.split(ID_SEPARATOR);
     await speak(text, {
-      playbackRate: SPEECH_RATE,
+      playbackRate: speed,
       languageCode: LANGUAGE_META[language as Language].code,
     });
     setActiveId(null);
   };
 
-  const loadSentence = async (language: Language, word: string) => {
+  // Fetches and shows the sentence without speaking it.
+  const fetchSentence = async (language: Language, word: string) => {
     const wordRequestId = requestId.current;
     setSentenceLoading(language);
     let loaded: SentenceResult | null = null;
@@ -163,7 +229,7 @@ export const LanguageLearningView = () => {
       if (!res.ok) throw new Error(String(res.status));
       const sentence = (await res.json()) as SentenceResult;
       // A new word arrived while this was loading; its sentence no longer fits.
-      if (wordRequestId !== requestId.current) return;
+      if (wordRequestId !== requestId.current) return null;
       setSentences(current => ({ ...current, [language]: sentence }));
       loaded = sentence;
     } catch {
@@ -171,10 +237,56 @@ export const LanguageLearningView = () => {
     } finally {
       setSentenceLoading(null);
     }
-    if (loaded) {
-      await handleSpeak(loaded.sentence, `${language}${SENTENCE_ID_SUFFIX}`);
+    return loaded;
+  };
+
+  const speakSentence = (language: Language, sentence: SentenceResult) =>
+    handleSpeak(sentence.sentence, `${language}${SENTENCE_ID_SUFFIX}`);
+
+  const loadSentence = async (language: Language, word: string) => {
+    const loaded = await fetchSentence(language, word);
+    if (loaded) await speakSentence(language, loaded);
+  };
+
+  // Speaks the new word, then its example sentence, in each autoplay language,
+  // one after another; a newer word cancels whatever is left of the previous one.
+  const playRef =
+    useRef<(word: WordResult, isCurrent: () => boolean) => void>(undefined);
+  const playLanguage = async (
+    word: WordResult,
+    language: Language,
+    isCurrent: () => boolean,
+  ) => {
+    const { word: text } = word.entry[language];
+    // The sentence request runs while the word is spoken, so it is ready to
+    // play the moment the word ends.
+    const [, sentence] = await Promise.all([
+      handleSpeak(text, language),
+      fetchSentence(language, text),
+    ]);
+    if (sentence && isCurrent()) await speakSentence(language, sentence);
+  };
+  playRef.current = async (word, isCurrent) => {
+    for (const language of visibleLanguages) {
+      if (!autoplayRef.current.includes(language)) continue;
+      if (!isCurrent()) return;
+      await playLanguage(word, language, isCurrent);
     }
   };
+
+  // Turning a language on also plays the word already on screen.
+  const handleAutoplayToggle = (language: Language) => {
+    const isTurningOn = !autoplay.includes(language);
+    toggleAutoplay(language);
+    if (!isTurningOn || !result) return;
+    const id = requestId.current;
+    playLanguage(result, language, () => id === requestId.current);
+  };
+  useEffect(() => {
+    if (!result) return;
+    const id = requestId.current;
+    playRef.current?.(result, () => id === requestId.current);
+  }, [result]);
 
   useSpeakOnSelect(listRef, (text, language) =>
     handleSpeak(text, `${language}${SELECTION_ID_SUFFIX}`),
@@ -182,26 +294,33 @@ export const LanguageLearningView = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <div className="flex shrink-0 items-center justify-between gap-2">
-        <div className="min-w-0 overflow-x-auto">
-          <ToggleGroup
-            label="Word type"
-            value={tab}
-            onValueChange={value => selectTab(value as Tab)}
-          >
-            {TABS.map(({ tab: name, label }) => (
-              <ToggleGroupItem
-                key={name}
-                value={name}
-                label={label}
-                className="px-3 py-1.5"
-              >
-                {label}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </div>
-        {tab !== TAB_SEEN && (
+      <Tabs
+        value={tab}
+        onValueChange={value => setTab(value as Tab)}
+        className="shrink-0"
+      >
+        <IconTabList
+          tabs={TABS.map(({ tab: value, label, Icon }) => ({
+            value,
+            label,
+            Icon,
+          }))}
+        />
+      </Tabs>
+      {tab === TAB.LEARN && (
+        <div className="flex shrink-0 items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+            <label htmlFor={WORD_TYPE_SELECT_ID} className="shrink-0">
+              {WORD_TYPE_LABEL}
+            </label>
+            <Select
+              id={WORD_TYPE_SELECT_ID}
+              value={wordTab}
+              onValueChange={selectWordTab}
+              options={TYPE_OPTIONS}
+              displayMapper={TYPE_LABELS}
+            />
+          </div>
           <button
             type="button"
             onClick={() => loadWord(wordTab)}
@@ -209,23 +328,28 @@ export const LanguageLearningView = () => {
             aria-label="New word"
             className="flex h-11 w-11 shrink-0 items-center justify-center text-gray-500 hover:text-gray-900 disabled:opacity-40 dark:text-gray-400 dark:hover:text-gray-100"
           >
-            <RefreshCw size={20} className={isLoading ? 'animate-spin' : ''} />
+            <SkipForward
+              size={20}
+              className={isLoading ? 'animate-pulse' : ''}
+            />
           </button>
-        )}
-      </div>
-      {tab !== TAB_SEEN && hasError && (
+        </div>
+      )}
+      {tab === TAB.LEARN && hasError && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {ERROR_MESSAGE}
         </p>
       )}
-      {tab !== TAB_SEEN && result && (
+      {tab === TAB.LEARN && result && (
         <ul
           ref={listRef}
           className={`flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pb-[env(safe-area-inset-bottom)] transition-opacity ${isLoading ? 'opacity-40' : ''}`}
         >
-          {LANGUAGE_ORDER.map(language => {
+          {visibleLanguages.map(language => {
             const { word, pinyin, synonyms } = result.entry[language];
             const sentence = sentences[language];
+            const isSentenceButtonHidden =
+              autoplay.includes(language) || sentence !== undefined;
             return (
               <li
                 key={language}
@@ -249,40 +373,80 @@ export const LanguageLearningView = () => {
                     >
                       {word}
                     </button>
+                    <span className="ml-1 inline-block align-middle">
+                      <AudioButton
+                        text={word}
+                        id={language}
+                        activeId={activeId}
+                        onSpeak={handleSpeak}
+                      />
+                    </span>
                     {copiedLanguage === language && (
                       <span role="status" className="ml-2 text-xs">
                         {COPIED_LABEL}
                       </span>
                     )}
                     {pinyin && <span className="ml-2 text-sm">{pinyin}</span>}
-                    <span className="ml-2 text-xs">{synonyms.join(' · ')}</span>
                   </p>
-                  <AudioButton
-                    text={word}
-                    id={language}
-                    activeId={activeId}
-                    onSpeak={handleSpeak}
-                  />
                   <button
                     type="button"
-                    onClick={() => loadSentence(language, word)}
-                    disabled={sentenceLoading !== null}
-                    aria-label={`${SENTENCE_LABEL} (${language})`}
-                    title={SENTENCE_LABEL}
-                    className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted disabled:opacity-40"
+                    onClick={() => handleAutoplayToggle(language)}
+                    aria-pressed={autoplay.includes(language)}
+                    aria-label={`${AUTOPLAY_LABEL} (${language})`}
+                    title={AUTOPLAY_LABEL}
+                    className={`self-center rounded p-1 transition-colors hover:bg-muted ${autoplay.includes(language) ? 'text-blue-500' : 'text-muted-foreground'}`}
                   >
-                    {sentenceLoading === language ? (
-                      <Loader2 size={16} className="animate-spin" />
-                    ) : (
-                      <MessageSquareText size={16} />
-                    )}
+                    <PlayCircle size={16} />
                   </button>
+                  {/* Autoplay speaks the sentence and a loaded one is already shown, so the button collapses away. */}
+                  <span
+                    aria-hidden={isSentenceButtonHidden}
+                    className={`overflow-hidden transition-all duration-300 ease-out motion-reduce:transition-none ${isSentenceButtonHidden ? 'pointer-events-none max-w-0 opacity-0' : 'max-w-8 opacity-100'}`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => loadSentence(language, word)}
+                      disabled={sentenceLoading !== null}
+                      tabIndex={isSentenceButtonHidden ? -1 : undefined}
+                      aria-label={`${SENTENCE_LABEL} (${language})`}
+                      title={SENTENCE_LABEL}
+                      className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted disabled:opacity-40"
+                    >
+                      {sentenceLoading === language ? (
+                        <Loader2 size={16} className="animate-spin" />
+                      ) : (
+                        <MessageSquareText size={16} />
+                      )}
+                    </button>
+                  </span>
                 </div>
+                {synonyms.length > 0 && (
+                  <div className="ml-7 flex flex-wrap gap-1">
+                    {synonyms.map(synonym => (
+                      <button
+                        key={synonym}
+                        type="button"
+                        onClick={() => loadWord(wordTab, synonym, language)}
+                        disabled={isLoading}
+                        title={`${LEARN_LABEL} ${synonym}`}
+                        className={`${badgeVariants({ size: '1', color: 'gray', variant: 'soft' })} cursor-pointer hover:bg-gray-200 disabled:opacity-40 dark:hover:bg-gray-700`}
+                      >
+                        {synonym}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {sentence && (
-                  <div className="ml-7 flex items-start gap-2 text-sm text-gray-500 dark:text-gray-400">
+                  <div className="ml-7 flex animate-in items-start gap-2 text-sm text-gray-500 fade-in-0 slide-in-from-top-1 duration-300 motion-reduce:animate-none dark:text-gray-400">
                     <p className="min-w-0 flex-1">
                       <span className="text-gray-900 dark:text-gray-100">
-                        {sentence.sentence}
+                        <SentenceText
+                          sentence={sentence.sentence}
+                          language={language}
+                          onWordSelect={text =>
+                            setPendingWord({ language, word: text })
+                          }
+                        />
                       </span>
                       {sentence.pinyin && (
                         <span className="block text-xs">{sentence.pinyin}</span>
@@ -306,7 +470,7 @@ export const LanguageLearningView = () => {
           })}
         </ul>
       )}
-      {tab !== TAB_SEEN && result?.antonym && (
+      {tab === TAB.LEARN && result?.antonym && (
         <button
           type="button"
           onClick={() => loadWord(wordTab, result.antonym)}
@@ -317,39 +481,66 @@ export const LanguageLearningView = () => {
           {ANTONYM_LABEL}: {result.antonym}
         </button>
       )}
-      {tab === TAB_SEEN && (
+      {tab === TAB.SETTINGS && (
+        <section className="flex flex-col gap-3 text-sm text-gray-500 dark:text-gray-400">
+          <span>{LANGUAGES_LABEL}</span>
+          <LanguagePicker
+            selected={visibleLanguages}
+            onChange={updateLanguages}
+          />
+          <span>{SPEED_LABEL}</span>
+          <SegmentedControl
+            label={SPEED_LABEL}
+            size="sm"
+            className="self-start"
+            value={String(speed)}
+            options={SPEECH_SPEEDS.map(option => ({
+              value: String(option),
+              label: `${option.toFixed(2)}x`,
+            }))}
+            onChange={next => updateSpeed(Number(next))}
+          />
+        </section>
+      )}
+      {tab === TAB.SEEN && (
         <div className="flex min-h-0 flex-1 flex-col gap-2 text-sm text-gray-500 dark:text-gray-400">
           <div className="flex shrink-0 items-center justify-between gap-4">
             <span>
               {SEEN_LABEL} ({seen.length})
             </span>
-            {seen.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setIsClearing(true)}
-                className="py-1 hover:text-gray-900 dark:hover:text-gray-100"
-              >
-                {CLEAR_ALL_LABEL}
-              </button>
-            )}
-          </div>
-          <ul className="flex min-h-0 flex-1 flex-wrap content-start gap-x-4 gap-y-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]">
-            {[...seen].reverse().map(word => (
-              <li key={word} className="flex items-center gap-1">
-                {word}
+            <div className="flex items-center gap-2">
+              <ListViewToggle view={view} onChange={changeView} />
+              {seen.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => remove(word)}
-                  aria-label={`Remove ${word}`}
-                  className="p-1 hover:text-gray-900 dark:hover:text-gray-100"
+                  onClick={() => setIsClearing(true)}
+                  className="py-1 hover:text-gray-900 dark:hover:text-gray-100"
                 >
-                  <X size={14} />
+                  {CLEAR_ALL_LABEL}
                 </button>
-              </li>
-            ))}
-          </ul>
+              )}
+            </div>
+          </div>
+          <EntryList
+            items={[...seen]
+              .reverse()
+              .map(word => ({ key: word, label: word }))}
+            view={view}
+            onRemove={remove}
+            onSelect={learnAgain}
+            className="min-h-0 flex-1 content-start overflow-y-auto pb-[env(safe-area-inset-bottom)]"
+          />
         </div>
       )}
+      <LearnWordDialog
+        word={pendingWord?.word ?? null}
+        onCancel={() => setPendingWord(null)}
+        onConfirm={() => {
+          if (pendingWord)
+            loadWord(wordTab, pendingWord.word, pendingWord.language);
+          setPendingWord(null);
+        }}
+      />
       <DeleteItemConfirmationDialog
         open={isClearing}
         onOpenChange={setIsClearing}

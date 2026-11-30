@@ -2,7 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Store, Trash2 } from 'lucide-react';
+import {
+  History,
+  Plus,
+  Receipt as ReceiptIcon,
+  Settings,
+  Store,
+  Trash2,
+} from 'lucide-react';
 import {
   Badge,
   Button,
@@ -18,6 +25,7 @@ import {
   HTTP_METHOD,
   JSON_CONTENT_TYPE,
 } from '@vigilant-broccoli/common-js';
+import { useTranslation } from '../i18n';
 import { useAuth } from '../providers/auth-provider';
 import { useHome } from '../providers/home-provider';
 import { useAuthHeader } from '../hooks/use-auth-headers';
@@ -52,44 +60,51 @@ const ReceiptRow = ({
   receipt: Receipt;
   onOpen: () => void;
   onDelete: () => void;
-}) => (
-  <div className="flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-gray-400 transition-colors">
-    <button
-      onClick={onOpen}
-      className="flex-1 min-w-0 text-left bg-transparent border-none cursor-pointer p-0"
-    >
-      <div className="flex items-center gap-2 flex-wrap">
-        <Text weight="bold" size="2">
-          {receipt.merchantName ?? 'Unknown company'}
-        </Text>
-        <Badge variant="soft" size="1" color="blue">
-          {receipt.items.length} items
-        </Badge>
-        {receipt.imageKeys.length > 0 && (
-          <Badge variant="outline" size="1">
-            scanned
+}) => {
+  const { t } = useTranslation();
+  return (
+    <div className="flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-gray-400 transition-colors">
+      <button
+        onClick={onOpen}
+        className="flex-1 min-w-0 text-left bg-transparent border-none cursor-pointer p-0"
+      >
+        <div className="flex items-center gap-2 flex-wrap">
+          <Text weight="bold" size="2">
+            {receipt.merchantName ?? t('RECEIPTS.UNKNOWN_COMPANY')}
+          </Text>
+          <Badge variant="soft" size="1" color="blue">
+            {t('RECEIPTS.ITEMS_COUNT', { count: receipt.items.length })}
           </Badge>
-        )}
-      </div>
-      <Text size="1" color="gray" as="p">
-        {formatDate(receipt.purchasedAt)} · {itemCount(receipt.items)} units
+          {receipt.imageKeys.length > 0 && (
+            <Badge variant="outline" size="1">
+              {t('RECEIPTS.SCANNED')}
+            </Badge>
+          )}
+        </div>
+        <Text size="1" color="gray" as="p">
+          {formatDate(receipt.purchasedAt)} ·{' '}
+          {t('RECEIPTS.UNITS', { count: itemCount(receipt.items) })}
+        </Text>
+      </button>
+      <Text size="3" weight="bold">
+        {formatPrice(receiptTotal(receipt), receipt.currency)}
       </Text>
-    </button>
-    <Text size="3" weight="bold">
-      {formatPrice(receiptTotal(receipt), receipt.currency)}
-    </Text>
-    <button
-      onClick={onDelete}
-      className="shrink-0 h-8 w-8 flex items-center justify-center rounded border border-border dark:border-gray-700 bg-transparent text-muted-foreground hover:text-red-500 cursor-pointer"
-      aria-label={`Delete receipt from ${receipt.merchantName ?? 'unknown company'}`}
-    >
-      <Trash2 size={15} />
-    </button>
-  </div>
-);
+      <button
+        onClick={onDelete}
+        className="shrink-0 h-8 w-8 flex items-center justify-center rounded border border-border dark:border-gray-700 bg-transparent text-muted-foreground hover:text-red-500 cursor-pointer"
+        aria-label={t('RECEIPTS.DELETE_RECEIPT', {
+          company: receipt.merchantName ?? t('RECEIPTS.UNKNOWN_COMPANY'),
+        })}
+      >
+        <Trash2 size={15} />
+      </button>
+    </div>
+  );
+};
 
 export default function ReceiptsPage() {
   usePageTitle(PAGE_TITLES.RECEIPTS);
+  const { t } = useTranslation();
   const router = useRouter();
   const session = useAuth();
   const { selectedHomeId } = useHome();
@@ -213,13 +228,18 @@ export default function ReceiptsPage() {
         variant={TABS_VARIANT.UNDERLINE}
       >
         <TabsList>
-          <TabsTrigger value={TAB.RECEIPTS}>
-            Receipts ({filteredReceipts.length})
+          <TabsTrigger value={TAB.RECEIPTS} className="gap-2">
+            <ReceiptIcon size={16} />
+            {t('RECEIPTS.TAB_RECEIPTS', { count: filteredReceipts.length })}
           </TabsTrigger>
-          <TabsTrigger value={TAB.ITEMS}>
-            Item History ({itemHistory.length})
+          <TabsTrigger value={TAB.ITEMS} className="gap-2">
+            <History size={16} />
+            {t('RECEIPTS.TAB_ITEMS', { count: itemHistory.length })}
           </TabsTrigger>
-          <TabsTrigger value={TAB.SETTINGS}>Settings</TabsTrigger>
+          <TabsTrigger value={TAB.SETTINGS} className="gap-2">
+            <Settings size={16} />
+            {t('RECEIPTS.TAB_SETTINGS')}
+          </TabsTrigger>
         </TabsList>
       </Tabs>
 
@@ -231,8 +251,8 @@ export default function ReceiptsPage() {
             <Input
               placeholder={
                 tab === TAB.RECEIPTS
-                  ? 'Search receipts, companies, items...'
-                  : 'Search items...'
+                  ? t('RECEIPTS.SEARCH_ALL')
+                  : t('RECEIPTS.SEARCH_ITEMS')
               }
               value={query}
               onChange={e => setQuery(e.target.value)}
@@ -242,7 +262,9 @@ export default function ReceiptsPage() {
               onChange={e => setMerchantFilter(e.target.value)}
               className="h-9 px-2 rounded border border-gray-200 dark:border-gray-700 bg-transparent text-sm"
             >
-              <option value={ALL_MERCHANTS}>All companies</option>
+              <option value={ALL_MERCHANTS}>
+                {t('RECEIPTS.ALL_COMPANIES')}
+              </option>
               {merchants.map(name => (
                 <option key={name} value={name}>
                   {name}
@@ -254,17 +276,23 @@ export default function ReceiptsPage() {
           {!loaded ? null : tab === TAB.RECEIPTS ? (
             <div className="space-y-2">
               <Button onClick={() => setScanning(true)}>
-                <Plus size={15} /> Add Receipt
+                <Plus size={15} /> {t('RECEIPTS.ADD')}
               </Button>
               {filteredReceipts.length === 0 ? (
                 <Text size="2" color="gray">
-                  No receipts yet. Add one to get started.
+                  {t('RECEIPTS.EMPTY')}
                 </Text>
               ) : (
                 <>
                   <Text size="1" color="gray">
-                    {filteredReceipts.length} receipts
-                    {totalSpend ? ` · ${totalSpend} total` : ''}
+                    {totalSpend
+                      ? t('RECEIPTS.SUMMARY_TOTAL', {
+                          count: filteredReceipts.length,
+                          total: totalSpend,
+                        })
+                      : t('RECEIPTS.SUMMARY', {
+                          count: filteredReceipts.length,
+                        })}
                   </Text>
                   {filteredReceipts.map(receipt => (
                     <ReceiptRow
@@ -283,7 +311,7 @@ export default function ReceiptsPage() {
             <div className="space-y-2">
               {itemHistory.length === 0 ? (
                 <Text size="2" color="gray">
-                  No items yet.
+                  {t('RECEIPTS.EMPTY_ITEMS')}
                 </Text>
               ) : (
                 itemHistory.map(item => (
@@ -307,7 +335,8 @@ export default function ReceiptsPage() {
                       </div>
                       <Text size="1" color="gray" as="p">
                         <Store size={11} className="inline mr-1" />
-                        {item.merchantName ?? 'Unknown'} ·{' '}
+                        {item.merchantName ??
+                          t('RECEIPTS.UNKNOWN_SHORT')} ·{' '}
                         {formatDate(item.purchasedAt)}
                       </Text>
                     </div>

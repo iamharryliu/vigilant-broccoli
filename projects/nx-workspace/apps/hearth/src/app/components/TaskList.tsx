@@ -27,6 +27,7 @@ import {
   CheckListItem,
 } from '@vigilant-broccoli/react-lib-checklist';
 import { HTTP_METHOD } from '@vigilant-broccoli/common-js';
+import { useTranslation } from '../i18n';
 import { useAuth } from '../providers/auth-provider';
 import { useHome } from '../providers/home-provider';
 import { useAuthHeader, useJsonAuthHeaders } from '../hooks/use-auth-headers';
@@ -47,9 +48,7 @@ import {
   getPendingOccurrenceDate,
 } from './tasks.utils';
 
-const ASSIGN_LABEL = 'Assign';
 const ACCEPTED_STATUS = 'accepted';
-const LOADING_LABEL = 'Loading tasks';
 // Same yellow as the Q3 Eisenhower highlight in react-lib-tasks'
 // QUADRANT_COLORS, repeated here so Hearth's Tailwind build generates it.
 // Only the left border is yellow: dense rows keep their gray bottom divider.
@@ -83,6 +82,7 @@ const toAssignees = (members: unknown): TaskAssignee[] =>
     : [];
 
 export function TaskList() {
+  const { t } = useTranslation();
   const session = useAuth();
   const { selectedHomeId: homeId } = useHome();
   const authHeader = useAuthHeader();
@@ -518,7 +518,7 @@ export function TaskList() {
     isOneOff(item.id) ? '' : RECURRING_ROW_CLASS;
 
   const itemActions = (item: CheckListItem) => [
-    { label: ASSIGN_LABEL, onSelect: () => setAssigningItem(item) },
+    { label: t('TASKS.ASSIGN'), onSelect: () => setAssigningItem(item) },
   ];
 
   if (!homeId) return null;
@@ -537,7 +537,10 @@ export function TaskList() {
                 </>
               ) : (
                 <>
-                  <Progress value={progress} aria-label="Tasks completed" />
+                  <Progress
+                    value={progress}
+                    aria-label={t('TASKS.COMPLETED_ARIA')}
+                  />
                   <Text size="1" color="gray" className="shrink-0">
                     {completedCount}/{progressItems.length}
                   </Text>
@@ -547,18 +550,18 @@ export function TaskList() {
             <div className="flex gap-2">
               <Input
                 className="grow"
-                placeholder="Add a task"
+                placeholder={t('TASKS.ADD_PLACEHOLDER')}
                 value={newTitle}
                 onChange={e => setNewTitle(e.target.value)}
                 onKeyDown={onNewKeyDown}
               />
               <Button onClick={handleAdd} disabled={!newTitle.trim()}>
-                Add
+                {t('COMMON.ADD')}
               </Button>
               <Button
                 variant="outline"
                 size="icon"
-                aria-label="Manage recurring tasks"
+                aria-label={t('TASKS.MANAGE_ARIA')}
                 onClick={() => setManagerOpen(true)}
               >
                 <Settings size={16} />
@@ -573,7 +576,7 @@ export function TaskList() {
           onDragEnd={handleDragEnd}
         >
           {loading ? (
-            <ChecklistSkeleton label={LOADING_LABEL} showBadges />
+            <ChecklistSkeleton label={t('TASKS.LOADING')} showBadges />
           ) : (
             <CheckList
               items={items}

@@ -1,0 +1,418 @@
+{
+  "KITCHEN_PLANNER": {
+    "TABS": {
+      "PLANNER": "Planerare",
+      "RECIPES": "Recept",
+      "CALENDAR": "Köksevenemang"
+    },
+    "LIST_TABS": {
+      "GROCERY": "Inköp",
+      "KITCHEN_CHORES": "Sysslor",
+      "KITCHEN_PROJECTS": "Projekt"
+    },
+    "COLUMNS": {
+      "GROCERY": "Inköpslista",
+      "KITCHEN_CHORES": "Köksysslor",
+      "KITCHEN_PROJECTS": "Köksprojekt",
+      "FOOD_CHAT": "Matassistent"
+    },
+    "RECIPES": {
+      "SIDEBAR_TITLE": "Recept",
+      "SEARCH_PLACEHOLDER": "Sök recept (t.ex. fläsk, pasta, curry, knaprigt)...",
+      "EMPTY_MESSAGE": "Välj ett recept för att visa det",
+      "LOADING": "Laddar recept…",
+      "NOT_FOUND": "Receptet hittades inte",
+      "ADD_TO_GROCERY": "Lägg till i inköpslistan",
+      "ADD_TO_CALENDAR": "Lägg till i kalendern",
+      "DELETE": "Ta bort recept",
+      "IMPORT": "Importera filer",
+      "IMPORT_FOLDER": "Importera mapp",
+      "IMPORTING": "Importerar…",
+      "LIST": {
+        "TITLE": "Recept",
+        "EMPTY_MESSAGE": "Inga recept ännu."
+      },
+      "CREATE": {
+        "TITLE": "Lägg till recept",
+        "DESCRIPTION": "Lägg till ett recept med ingredienser och tillvägagångssätt."
+      },
+      "UPDATE": {
+        "TITLE": "Redigera recept",
+        "DESCRIPTION": "Redigera titel, beskrivning, taggar och receptets markdown-text."
+      },
+      "FORM": {
+        "TITLE": "Titel",
+        "TITLE_PLACEHOLDER": "t.ex. Ingefärsfläsk wok",
+        "DESCRIPTION": "Beskrivning",
+        "DESCRIPTION_PLACEHOLDER": "Kort sammanfattning",
+        "MARKDOWN": "Recept (markdown)",
+        "MARKDOWN_PLACEHOLDER": "## Ingredienser\n- ...\n\n## Tillvägagångssätt\n1. ...",
+        "SAVE": "Spara",
+        "SAVING": "Sparar…"
+      },
+      "ERRORS": {
+        "SAVE_FAILED": "Receptet kunde inte sparas. Försök igen.",
+        "IMPORT_FAILED": "Recepten kunde inte importeras. Försök igen.",
+        "LOAD_FAILED": "Recepten kunde inte laddas. Uppdatera sidan och försök igen.",
+        "DELETE_FAILED": "Receptet kunde inte tas bort. Försök igen."
+      },
+      "IMPORT_RESULT": {
+        "SAVED": "{saved} recept sparade.",
+        "TAGGING_PROGRESS": "Genererar taggar: {done} av {total} klara.",
+        "TAGGING_DONE": "Taggar genererade för {succeeded} recept, {failed} misslyckades. Misslyckade recept behåller åtgärden Försök tagga igen.",
+        "TAGGING_SKIPPED": "Tagggenerering hoppades över. Använd Generera taggar på valfritt recept senare."
+      },
+      "TAGS": {
+        "GENERATE_AUTOMATICALLY": "Generera taggar automatiskt",
+        "HEADING": "Taggar",
+        "EDIT_HEADING": "Taggar (välj för att lägga till eller ta bort)",
+        "GENERATE": "Generera taggar",
+        "REGENERATE": "Generera taggar igen",
+        "RETRY": "Försök tagga igen",
+        "GENERATING": "Genererar taggar…",
+        "NONE": "Inga taggar",
+        "STATUS_NEVER": "Taggar har inte genererats ännu.",
+        "STATUS_SUCCEEDED": "Taggar genererade.",
+        "STATUS_SUCCEEDED_EMPTY": "Taggar genererade: inget i det här receptet matchade tydligt någon tagg.",
+        "STATUS_FAILED": "Taggenereringen misslyckades. Ditt recept och befintliga taggar är oförändrade.",
+        "ERROR_STALE": "Receptet ändrades medan taggar genererades. Försök igen.",
+        "ERROR_CONFLICT": "Taggar ändrades på annat håll. De senaste taggarna laddades; granska och spara igen.",
+        "ERROR_FAILED": "Taggar kunde inte genereras. Försök igen.",
+        "CATEGORIES": {
+          "flavours": "Smak",
+          "temperatures": "Serveringstemperatur",
+          "methods": "Tillagningsmetod",
+          "textures": "Textur"
+        },
+        "VALUES": {
+          "sweet": "Sött",
+          "salty": "Salt",
+          "sour": "Surt",
+          "bitter": "Bittert",
+          "umami": "Umami",
+          "spicy": "Starkt",
+          "smoky": "Rökigt",
+          "tangy": "Syrligt",
+          "earthy": "Jordigt",
+          "fruity": "Fruktigt",
+          "herbal": "Örtigt",
+          "nutty": "Nötigt",
+          "hot": "Varmt",
+          "warm": "Ljummet",
+          "room_temperature": "Rumstemperatur",
+          "cold": "Kallt",
+          "frozen": "Fryst",
+          "baking": "Bakning",
+          "roasting": "Rostning",
+          "grilling": "Grillning",
+          "broiling": "Gratinering",
+          "frying": "Stekning",
+          "deep_frying": "Fritering",
+          "stir_frying": "Wokning",
+          "sauteing": "Sautering",
+          "boiling": "Kokning",
+          "simmering": "Sjudning",
+          "steaming": "Ångkokning",
+          "poaching": "Pochering",
+          "braising": "Bräsering",
+          "stewing": "Grytkokning",
+          "slow_cooking": "Långsam tillagning",
+          "pressure_cooking": "Tryckkokning",
+          "sous_vide": "Sous vide",
+          "fermenting": "Jäsning",
+          "pickling": "Inläggning",
+          "no_cook": "Ingen tillagning",
+          "crispy": "Knaprigt",
+          "crunchy": "Knasigt",
+          "creamy": "Krämigt",
+          "smooth": "Len",
+          "chewy": "Segt",
+          "tender": "Mört",
+          "juicy": "Saftigt",
+          "soft": "Mjukt",
+          "firm": "Fast",
+          "flaky": "Flagnande",
+          "crumbly": "Smuligt",
+          "fluffy": "Luftigt",
+          "sticky": "Klibbigt"
+        }
+      }
+    },
+    "LIST_LABEL": "Lista"
+  },
+  "ACTIVITY_PLANNER": {
+    "COLUMNS": {
+      "ACTIVITY_LIST": "Aktivitetslista",
+      "ACTIVITY_EVENTS": "Aktivitetshändelser"
+    },
+    "EMPTY_EVENTS": "Inga aktivitetshändelser ännu",
+    "ADD": "+ Lägg till"
+  },
+  "LOCATOR": {
+    "TITLE": "Hitta medlemmar",
+    "SHARE": "Dela min plats",
+    "STOP": "Sluta dela",
+    "VIEWING": "Visar",
+    "VIEW_ON_GOOGLE_MAPS": "Visa i Google Maps",
+    "OPEN_IN_GOOGLE_MAPS": "Öppna i Google Maps",
+    "YOU_LABEL": "Du",
+    "NO_HOME": "Välj ett hem för att hitta dess medlemmar.",
+    "MEMBERS_EMPTY": "Inga hemmedlemmar är här ännu. Be dem öppna den här sidan och dela sin plats."
+  },
+  "CONNECTION": {
+    "CONNECTING": "Ansluter till liveuppdateringar…",
+    "ERROR": "Anslutningen till liveuppdateringar bröts. Försöker igen… kontrollera nätverket."
+  },
+  "LOCATION": {
+    "FIX_SETTINGS": "Så åtgärdar du webbläsarens platsinställningar",
+    "HELP_STEPS": {
+      "IOS_SERVICES": "iOS: Inställningar → Integritet och säkerhet → Platstjänster → aktivera för din webbläsare (Safari / Chrome) med Exakt plats påslagen.",
+      "IOS_SAFARI": "iOS Safari (per webbplats): tryck på ”AA” i adressfältet → Webbplatsinställningar → Plats → Tillåt.",
+      "DESKTOP_CHROME": "Chrome / Edge på dator: klicka på låsikonen bredvid URL:en → Webbplatsinställningar → Plats → Tillåt.",
+      "DESKTOP_SAFARI": "Safari på dator: Safari → Inställningar → Webbplatser → Plats → ställ in den här webbplatsen på Tillåt.",
+      "RELOAD": "Ladda om sidan efter att du ändrat inställningen."
+    }
+  },
+  "IN_SEASON": {
+    "TITLE": "I säsong",
+    "FRUITS": "Frukt",
+    "VEGETABLES": "Grönsaker",
+    "NONE": "Inget är i säsong",
+    "ADD_LABEL": "Lägg till {name} i inköpslistan",
+    "ON_LIST_LABEL": "{name} finns på inköpslistan",
+    "LAST_CHANCE": "Sista chansen, säsongen slutar den här månaden",
+    "LEGEND_LABEL": "Visa teckenförklaring för säsong",
+    "LEGEND_TITLE": "Säsongsförklaring",
+    "PREVIOUS_MONTH": "Visa föregående månad",
+    "NEXT_MONTH": "Visa nästa månad",
+    "CURRENT_MONTH": "Tillbaka till den här månaden"
+  },
+  "INVITE_LINKS": {
+    "TITLE": "Inbjudningslänkar",
+    "DESCRIPTION": "Alla med en länk kan gå med som medlem, eller begära att få gå med om godkännande krävs.",
+    "EXPIRES_LABEL": "Går ut efter",
+    "EXPIRY_DAYS": "{count} dagar",
+    "MAX_USES_LABEL": "Max antal användningar",
+    "REQUIRE_APPROVAL": "Kräv godkännande innan personer går med",
+    "COPY": "Kopiera inbjudningslänk",
+    "CREATING": "Skapar länk…",
+    "COPIED": "Länk kopierad",
+    "COPY_FAILED": "Kopiera den här länken nu; den visas inte igen:",
+    "CREATE_FAILED": "Kunde inte skapa en inbjudningslänk.",
+    "NONE_ACTIVE": "Inga aktiva länkar.",
+    "USAGE": "{used} av {max} användningar · går ut {expires}",
+    "USAGE_APPROVAL": "{used} av {max} användningar · går ut {expires} · godkännande krävs",
+    "REVOKE": "Återkalla",
+    "REVOKING": "Återkallar…"
+  },
+  "JOIN": {
+    "TITLE": "Gå med i ett hem",
+    "LOADING": "Kontrollerar inbjudningslänken…",
+    "INVITED": "{inviter} bjöd in dig att gå med i {home}.",
+    "REQUESTED_INVITED": "{inviter} bjöd in dig att begära att få gå med i {home}. En administratör måste godkänna dig.",
+    "REQUEST_SENT": "Begäran skickad. Du får tillgång till {home} när en ägare eller administratör godkänner den.",
+    "CONFIRM": "Gå med i hemmet",
+    "REQUEST": "Begär att få gå med",
+    "REQUESTING": "Begär…",
+    "JOINING": "Går med…",
+    "ALREADY_MEMBER": "Du är redan medlem i {home}.",
+    "OPEN_HOME": "Öppna hemmet",
+    "INVALID": "Den här inbjudningslänken är inte giltig. Be om en ny.",
+    "REVOKED": "Den här inbjudningslänken har återkallats. Be om en ny.",
+    "EXPIRED": "Den här inbjudningslänken har gått ut. Be om en ny.",
+    "EXHAUSTED": "Den här inbjudningslänken har redan använts det maximala antalet gånger. Be om en ny.",
+    "FAILED": "Kunde inte gå med i hemmet. Försök igen."
+  },
+  "MEMBERS": {
+    "REQUESTED": "begärd",
+    "APPROVE": "Godkänn",
+    "REJECT": "Avvisa",
+    "RESOLVING": "Arbetar…",
+    "RESOLVE_FAILED": "Kunde inte uppdatera begäran. Försök igen."
+  },
+  "NAV": {
+    "HOME": "Hem",
+    "WHERE_IS": "Var finns det",
+    "RECEIPT_TRACKER": "Kvittospårare",
+    "KITCHEN_PLANNER": "Köksplanerare",
+    "ACTIVITY_PLANNER": "Aktivitetsplanerare",
+    "FIND_MEMBERS": "Hitta medlemmar",
+    "HOME_SETTINGS": "Heminställningar"
+  },
+  "SETTINGS": {
+    "LANGUAGE": {
+      "TITLE": "Språk",
+      "LABEL": "Välj språk"
+    },
+    "ACCOUNT": {
+      "TITLE": "Konto",
+      "USER_ID": "Användar-ID",
+      "EMAIL": "E-post",
+      "DISPLAY_NAME": "Visningsnamn",
+      "DISPLAY_NAME_PLACEHOLDER": "Ange visningsnamn",
+      "COPY_USER_ID": "Kopiera användar-ID",
+      "SAVING": "Sparar…",
+      "SAVED": "Sparat"
+    },
+    "APPEARANCE": {
+      "TITLE": "Utseende",
+      "THEME": "Tema",
+      "SYSTEM": "System",
+      "LIGHT": "Ljust",
+      "DARK": "Mörkt"
+    }
+  },
+  "HOME_SETTINGS": {
+    "TABS": {
+      "GENERAL": "Allmänt",
+      "MEMBERS": "Medlemmar",
+      "DATA": "Data"
+    },
+    "EXPORT": {
+      "TITLE": "Exportera data",
+      "SELECT_ALL": "Markera alla",
+      "EXPORT": "Exportera",
+      "IMPORT": "Importera"
+    },
+    "FORM": {
+      "NAME": "Namn",
+      "DESCRIPTION": "Beskrivning",
+      "NAME_PLACEHOLDER": "Hemmets namn",
+      "DESCRIPTION_PLACEHOLDER": "Beskrivning",
+      "SAVING": "Sparar…",
+      "SAVED": "Sparat"
+    },
+    "LOADING_HOME": "Laddar hem",
+    "LOADING_MEMBERS": "Laddar medlemmar"
+  },
+  "TOPBAR": {
+    "OPEN_MENU": "Öppna menyn",
+    "PENDING_INVITES_ONE": "{count} väntande inbjudan",
+    "PENDING_INVITES_OTHER": "{count} väntande inbjudningar",
+    "PENDING_INVITES_TITLE": "Väntande inbjudningar",
+    "INVITED_BY": "Inbjuden av {email}",
+    "UNKNOWN_INVITER": "okänd",
+    "ACCEPT": "Acceptera",
+    "ADD_HOME": "+ Lägg till nytt hem",
+    "ACCOUNT": "Konto",
+    "SIGN_OUT": "Logga ut"
+  },
+  "TABS": {
+    "WHITEBOARD": "Whiteboard",
+    "TASKS": "Uppgifter",
+    "CALENDAR": "Kalender",
+    "PLANNER": "Planerare",
+    "RECIPES": "Recept",
+    "LISTS": "Listor",
+    "GROCERY_LIST": "Inköpslista",
+    "KITCHEN_CHORES": "Köksysslor",
+    "IN_SEASON": "I säsong",
+    "PROJECTS": "Projekt",
+    "ASSISTANT": "Assistent",
+    "ACTIVITIES": "Aktiviteter",
+    "EVENTS": "Händelser",
+    "STORAGE_AREAS": "Förvaringsplatser",
+    "ROOMS": "Rum",
+    "LEISURE": "Fritid",
+    "MEALS": "Måltider",
+    "RESOURCES": "Resurser",
+    "RULES": "Hemregler",
+    "RECURRING_TASKS": "Återkommande uppgifter",
+    "IMPORT_EXPORT": "Import/Export"
+  },
+  "GROCERY": {
+    "SORT": {
+      "DEFAULT": "Standard",
+      "STORE_SECTION": "Butiksavdelning"
+    },
+    "ADD_PLACEHOLDER": "Lägg till en vara",
+    "EMPTY": "Inget på listan ännu"
+  },
+  "COMMON": {
+    "ADD": "Lägg till",
+    "CANCEL": "Avbryt",
+    "DELETE": "Ta bort",
+    "EDIT": "Redigera",
+    "SAVE": "Spara"
+  },
+  "CHECKLIST": {
+    "LOADING": "Laddar objekt"
+  },
+  "KITCHEN_CHORES": {
+    "ADD_PLACEHOLDER": "Lägg till en syssla",
+    "EMPTY": "Inga köksysslor ännu"
+  },
+  "LEISURE": {
+    "MORE_INFO": "Mer info",
+    "ADD_TO_CALENDAR": "Lägg till i kalendern",
+    "DELETE_CONFIRM_TITLE": "Ta bort aktivitet",
+    "DELETE_CONFIRM_DESCRIPTION": "Vill du verkligen ta bort den här aktiviteten?",
+    "ADDED_BY": "Tillagd av {email}",
+    "SCHEDULED": "{count} schemalagd(a)",
+    "EMPTY": "Inga aktiviteter ännu. Lägg till en för att komma igång.",
+    "REORDER": "Ändra ordning på {title}",
+    "TITLE": "Aktivitetslista",
+    "DRAG_HINT": "Dra en aktivitet till kalendern för att schemalägga den.",
+    "EDIT_TITLE": "Redigera aktivitet",
+    "ADD_TITLE": "Lägg till aktivitet",
+    "FORM": {
+      "TITLE": "Titel",
+      "TITLE_PLACEHOLDER": "t.ex. Severance säsong 2",
+      "DESCRIPTION": "Beskrivning",
+      "NOTES_PLACEHOLDER": "Valfria anteckningar",
+      "CATEGORY": "Kategori"
+    }
+  },
+  "WHERE_IS": {
+    "EMPTY": "Inga förvaringsplatser ännu.",
+    "CREATE": "Skapa förvaringsplats",
+    "VIEW_DETAILS": "Visa detaljer",
+    "SEARCH_PLACEHOLDER": "Sök föremål (t.ex. sax, batterier)...",
+    "FORM_CREATE_TITLE": "Lägg till förvaringsplats",
+    "FORM_CREATE_DESCRIPTION": "Lägg till detaljer manuellt, eller ladda upp foton och analysera dem för att föreslå taggar.",
+    "FORM_UPDATE_TITLE": "Uppdatera förvaringsplats"
+  },
+  "RECEIPTS": {
+    "TAB_RECEIPTS": "Kvitton ({count})",
+    "TAB_ITEMS": "Varuhistorik ({count})",
+    "TAB_SETTINGS": "Inställningar",
+    "SEARCH_ALL": "Sök kvitton, företag, varor...",
+    "SEARCH_ITEMS": "Sök varor...",
+    "ALL_COMPANIES": "Alla företag",
+    "ADD": "Lägg till kvitto",
+    "EMPTY": "Inga kvitton ännu. Lägg till ett för att komma igång.",
+    "SUMMARY": "{count} kvitton",
+    "SUMMARY_TOTAL": "{count} kvitton · {total} totalt",
+    "EMPTY_ITEMS": "Inga varor ännu.",
+    "UNKNOWN_COMPANY": "Okänt företag",
+    "UNKNOWN_SHORT": "Okänd",
+    "ITEMS_COUNT": "{count} varor",
+    "SCANNED": "skannat",
+    "UNITS": "{count} enheter",
+    "DELETE_RECEIPT": "Ta bort kvittot från {company}"
+  },
+  "MASTER_LIST": {
+    "TITLE": "Huvudlista"
+  },
+  "TASKS": {
+    "MANAGE_TITLE": "Hantera uppgifter",
+    "ADD_TASK": "Lägg till uppgift",
+    "UPLOAD_FILE": "Ladda upp fil",
+    "OR_PASTE": "Eller klistra in JSON",
+    "IMPORT_TEXT": "Importera text",
+    "EDIT_TASK": "Redigera uppgift",
+    "NEW_TASK": "Ny uppgift",
+    "TASK_NAME_PLACEHOLDER": "Uppgiftsnamn",
+    "EXPORT": "Exportera",
+    "NOT_VALID_JSON": "Ogiltig JSON.",
+    "EDIT_ARIA": "Redigera {title}",
+    "DELETE_ARIA": "Ta bort {title}",
+    "ASSIGN": "Tilldela",
+    "ASSIGN_TITLE": "Tilldela {title}",
+    "UNASSIGNED": "Ej tilldelad",
+    "LOADING": "Laddar uppgifter",
+    "COMPLETED_ARIA": "Uppgifter slutförda",
+    "ADD_PLACEHOLDER": "Lägg till en uppgift",
+    "MANAGE_ARIA": "Hantera återkommande uppgifter"
+  }
+}

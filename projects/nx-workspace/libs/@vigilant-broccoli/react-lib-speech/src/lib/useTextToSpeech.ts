@@ -7,6 +7,12 @@ import { HTTP_HEADERS, HTTP_METHOD } from '@vigilant-broccoli/common-js';
 const TEXT_TO_SPEECH_ENDPOINT = '/api/text-to-speech';
 const ERROR_EMPTY_TEXT = 'Please enter text to convert';
 const ERROR_SPEECH = 'Failed to generate speech';
+const CACHE_LIMIT = 200;
+const CACHE_KEY_SEPARATOR = '\u0000';
+
+// Module-level so every hook instance shares it and it survives remounts.
+// Insertion order doubles as recency: a hit re-inserts, the oldest is evicted.
+const audioCache = new Map<string, Blob>();
 
 type UseTextToSpeechOptions = {
   authFetch: (
@@ -17,6 +23,9 @@ type UseTextToSpeechOptions = {
   endpoint?: string;
   autoPlay?: boolean;
   voiceId?: string;
+  // Keeps generated audio in memory so repeating the same text, voice and
+  // language replays it without another (billable) request.
+  cacheAudio?: boolean;
 };
 
 type SpeakOptions = {
@@ -39,6 +48,7 @@ export const useTextToSpeech = ({
   endpoint = TEXT_TO_SPEECH_ENDPOINT,
   autoPlay = true,
   voiceId,
+  cacheAudio = false,
 }: UseTextToSpeechOptions): UseTextToSpeechResult => {
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -89,30 +99,53 @@ export const useTextToSpeech = ({
       const abortController = new AbortController();
       requestAbortRef.current = abortController;
 
-      try {
-        const response = await authFetch(endpoint, {
-          method: HTTP_METHOD.POST,
-          headers: { ...HTTP_HEADERS.CONTENT_TYPE.JSON },
-          body: JSON.stringify({
-            text: trimmedText,
-            voiceId: speakOptions?.voiceId || voiceId,
-            ...(speakOptions?.provider && { provider: speakOptions.provider }),
-            ...(speakOptions?.languageCode && {
-              languageCode: speakOptions.languageCode,
-            }),
-          }),
-          signal: abortController.signal,
-        });
+      const cacheKey = [
+        endpoint,
+        speakOptions?.voiceId || voiceId || '',
+        speakOptions?.provider ?? '',
+        speakOptions?.languageCode ?? '',
+        trimmedText,
+      ].join(CACHE_KEY_SEPARATOR);
 
-        if (!response.ok) {
-          const errorData = await response
-            .json()
-            .catch(() => ({ error: ERROR_SPEECH }));
-          setError(errorData.error || ERROR_SPEECH);
-          return;
+      try {
+        let blob = cacheAudio ? audioCache.get(cacheKey) : undefined;
+        if (blob) {
+          audioCache.delete(cacheKey);
+          audioCache.set(cacheKey, blob);
+        } else {
+          const response = await authFetch(endpoint, {
+            method: HTTP_METHOD.POST,
+            headers: { ...HTTP_HEADERS.CONTENT_TYPE.JSON },
+            body: JSON.stringify({
+              text: trimmedText,
+              voiceId: speakOptions?.voiceId || voiceId,
+              ...(speakOptions?.provider && {
+                provider: speakOptions.provider,
+              }),
+              ...(speakOptions?.languageCode && {
+                languageCode: speakOptions.languageCode,
+              }),
+            }),
+            signal: abortController.signal,
+          });
+
+          if (!response.ok) {
+            const errorData = await response
+              .json()
+              .catch(() => ({ error: ERROR_SPEECH }));
+            setError(errorData.error || ERROR_SPEECH);
+            return;
+          }
+
+          blob = await response.blob();
+          if (cacheAudio) {
+            audioCache.set(cacheKey, blob);
+            if (audioCache.size > CACHE_LIMIT)
+              audioCache.delete(audioCache.keys().next().value as string);
+          }
         }
 
-        const nextAudioUrl = URL.createObjectURL(await response.blob());
+        const nextAudioUrl = URL.createObjectURL(blob);
         audioUrlRef.current = nextAudioUrl;
         setAudioUrl(nextAudioUrl);
 
@@ -136,7 +169,7 @@ export const useTextToSpeech = ({
         setIsLoading(false);
       }
     },
-    [authFetch, autoPlay, endpoint, releaseAudioUrl, stop, voiceId],
+    [authFetch, autoPlay, cacheAudio, endpoint, releaseAudioUrl, stop, voiceId],
   );
 
   return {

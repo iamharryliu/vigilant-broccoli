@@ -1,0 +1,418 @@
+{
+  "KITCHEN_PLANNER": {
+    "TABS": {
+      "PLANNER": "计划",
+      "RECIPES": "食谱",
+      "CALENDAR": "厨房活动"
+    },
+    "LIST_TABS": {
+      "GROCERY": "采购",
+      "KITCHEN_CHORES": "家务",
+      "KITCHEN_PROJECTS": "项目"
+    },
+    "COLUMNS": {
+      "GROCERY": "购物清单",
+      "KITCHEN_CHORES": "厨房家务",
+      "KITCHEN_PROJECTS": "厨房项目",
+      "FOOD_CHAT": "美食助手"
+    },
+    "RECIPES": {
+      "SIDEBAR_TITLE": "食谱",
+      "SEARCH_PLACEHOLDER": "搜索食谱（例如猪肉、意面、咖喱、酥脆）...",
+      "EMPTY_MESSAGE": "选择一个食谱以查看",
+      "LOADING": "正在加载食谱…",
+      "NOT_FOUND": "未找到食谱",
+      "ADD_TO_GROCERY": "添加到购物清单",
+      "ADD_TO_CALENDAR": "添加到日历",
+      "DELETE": "删除食谱",
+      "IMPORT": "导入文件",
+      "IMPORT_FOLDER": "导入文件夹",
+      "IMPORTING": "正在导入…",
+      "LIST": {
+        "TITLE": "食谱",
+        "EMPTY_MESSAGE": "还没有食谱。"
+      },
+      "CREATE": {
+        "TITLE": "添加食谱",
+        "DESCRIPTION": "添加包含食材和做法的食谱。"
+      },
+      "UPDATE": {
+        "TITLE": "编辑食谱",
+        "DESCRIPTION": "编辑标题、描述、标签和食谱 Markdown 内容。"
+      },
+      "FORM": {
+        "TITLE": "标题",
+        "TITLE_PLACEHOLDER": "例如：姜爆猪肉",
+        "DESCRIPTION": "描述",
+        "DESCRIPTION_PLACEHOLDER": "简短摘要",
+        "MARKDOWN": "食谱（Markdown）",
+        "MARKDOWN_PLACEHOLDER": "## 食材\n- ...\n\n## 做法\n1. ...",
+        "SAVE": "保存",
+        "SAVING": "正在保存…"
+      },
+      "ERRORS": {
+        "SAVE_FAILED": "无法保存食谱，请重试。",
+        "IMPORT_FAILED": "无法导入食谱，请重试。",
+        "LOAD_FAILED": "无法加载食谱，请刷新后重试。",
+        "DELETE_FAILED": "无法删除食谱，请重试。"
+      },
+      "IMPORT_RESULT": {
+        "SAVED": "已保存 {saved} 个食谱。",
+        "TAGGING_PROGRESS": "正在生成标签：已完成 {done}/{total}。",
+        "TAGGING_DONE": "已为 {succeeded} 个食谱生成标签，{failed} 个失败。失败的食谱保留“重试标签”操作。",
+        "TAGGING_SKIPPED": "已跳过标签生成。之后可在任意食谱上使用“生成标签”。"
+      },
+      "TAGS": {
+        "GENERATE_AUTOMATICALLY": "自动生成标签",
+        "HEADING": "标签",
+        "EDIT_HEADING": "标签（选择以添加或移除）",
+        "GENERATE": "生成标签",
+        "REGENERATE": "重新生成标签",
+        "RETRY": "重试标签",
+        "GENERATING": "正在生成标签…",
+        "NONE": "无标签",
+        "STATUS_NEVER": "尚未生成标签。",
+        "STATUS_SUCCEEDED": "标签已生成。",
+        "STATUS_SUCCEEDED_EMPTY": "标签已生成：此食谱中没有明显匹配的标签。",
+        "STATUS_FAILED": "标签生成失败。您的食谱和现有标签未更改。",
+        "ERROR_STALE": "生成标签时食谱已更改，请重试。",
+        "ERROR_CONFLICT": "标签在其他地方已更改。已加载最新标签；请检查后重新保存。",
+        "ERROR_FAILED": "无法生成标签，请重试。",
+        "CATEGORIES": {
+          "flavours": "风味",
+          "temperatures": "食用温度",
+          "methods": "烹饪方式",
+          "textures": "口感"
+        },
+        "VALUES": {
+          "sweet": "甜",
+          "salty": "咸",
+          "sour": "酸",
+          "bitter": "苦",
+          "umami": "鲜",
+          "spicy": "辣",
+          "smoky": "烟熏味",
+          "tangy": "酸爽",
+          "earthy": "泥土味",
+          "fruity": "果香",
+          "herbal": "草本味",
+          "nutty": "坚果味",
+          "hot": "热",
+          "warm": "温",
+          "room_temperature": "常温",
+          "cold": "冷",
+          "frozen": "冷冻",
+          "baking": "烘焙",
+          "roasting": "烤",
+          "grilling": "烧烤",
+          "broiling": "上火烤",
+          "frying": "煎",
+          "deep_frying": "油炸",
+          "stir_frying": "爆炒",
+          "sauteing": "嫩煎",
+          "boiling": "煮",
+          "simmering": "炖煮",
+          "steaming": "蒸",
+          "poaching": "水煮",
+          "braising": "焖",
+          "stewing": "炖",
+          "slow_cooking": "慢炖",
+          "pressure_cooking": "压力烹饪",
+          "sous_vide": "低温慢煮",
+          "fermenting": "发酵",
+          "pickling": "腌渍",
+          "no_cook": "无需烹饪",
+          "crispy": "酥脆",
+          "crunchy": "爽脆",
+          "creamy": "绵密",
+          "smooth": "顺滑",
+          "chewy": "有嚼劲",
+          "tender": "嫩",
+          "juicy": "多汁",
+          "soft": "软",
+          "firm": "紧实",
+          "flaky": "层酥",
+          "crumbly": "酥松",
+          "fluffy": "蓬松",
+          "sticky": "黏糯"
+        }
+      }
+    },
+    "LIST_LABEL": "清单"
+  },
+  "ACTIVITY_PLANNER": {
+    "COLUMNS": {
+      "ACTIVITY_LIST": "活动清单",
+      "ACTIVITY_EVENTS": "活动日程"
+    },
+    "EMPTY_EVENTS": "还没有活动日程",
+    "ADD": "+ 添加"
+  },
+  "LOCATOR": {
+    "TITLE": "查找成员",
+    "SHARE": "共享我的位置",
+    "STOP": "停止共享",
+    "VIEWING": "正在查看",
+    "VIEW_ON_GOOGLE_MAPS": "在 Google 地图中查看",
+    "OPEN_IN_GOOGLE_MAPS": "在 Google 地图中打开",
+    "YOU_LABEL": "你",
+    "NO_HOME": "选择一个家庭以查找其成员。",
+    "MEMBERS_EMPTY": "还没有家庭成员在这里。请让他们打开此页面并共享位置。"
+  },
+  "CONNECTION": {
+    "CONNECTING": "正在连接实时更新…",
+    "ERROR": "与实时更新的连接已断开。正在重试… 请检查网络。"
+  },
+  "LOCATION": {
+    "FIX_SETTINGS": "如何修复浏览器的位置设置",
+    "HELP_STEPS": {
+      "IOS_SERVICES": "iOS：设置 → 隐私与安全性 → 定位服务 → 为你的浏览器（Safari / Chrome）开启，并打开“精确位置”。",
+      "IOS_SAFARI": "iOS Safari（按网站）：点按地址栏中的“AA” → 网站设置 → 位置 → 允许。",
+      "DESKTOP_CHROME": "桌面版 Chrome / Edge：点击网址旁的锁形图标 → 网站设置 → 位置 → 允许。",
+      "DESKTOP_SAFARI": "桌面版 Safari：Safari → 设置 → 网站 → 位置 → 将此网站设为“允许”。",
+      "RELOAD": "更改设置后请重新加载页面。"
+    }
+  },
+  "IN_SEASON": {
+    "TITLE": "当季",
+    "FRUITS": "水果",
+    "VEGETABLES": "蔬菜",
+    "NONE": "没有当季食材",
+    "ADD_LABEL": "将{name}添加到购物清单",
+    "ON_LIST_LABEL": "{name}已在购物清单中",
+    "LAST_CHANCE": "最后机会，本月季节结束",
+    "LEGEND_LABEL": "显示季节图例",
+    "LEGEND_TITLE": "季节图例",
+    "PREVIOUS_MONTH": "显示上个月",
+    "NEXT_MONTH": "显示下个月",
+    "CURRENT_MONTH": "返回本月"
+  },
+  "INVITE_LINKS": {
+    "TITLE": "邀请链接",
+    "DESCRIPTION": "任何拥有链接的人都可以作为成员加入；如果需要审批，则可申请加入。",
+    "EXPIRES_LABEL": "有效期",
+    "EXPIRY_DAYS": "{count} 天",
+    "MAX_USES_LABEL": "最多使用次数",
+    "REQUIRE_APPROVAL": "加入前需要审批",
+    "COPY": "复制邀请链接",
+    "CREATING": "正在创建链接…",
+    "COPIED": "链接已复制",
+    "COPY_FAILED": "请立即复制此链接；之后不会再显示：",
+    "CREATE_FAILED": "无法创建邀请链接。",
+    "NONE_ACTIVE": "没有有效链接。",
+    "USAGE": "已使用 {used}/{max} 次 · {expires} 到期",
+    "USAGE_APPROVAL": "已使用 {used}/{max} 次 · {expires} 到期 · 需要审批",
+    "REVOKE": "撤销",
+    "REVOKING": "正在撤销…"
+  },
+  "JOIN": {
+    "TITLE": "加入家庭",
+    "LOADING": "正在检查邀请链接…",
+    "INVITED": "{inviter} 邀请你加入 {home}。",
+    "REQUESTED_INVITED": "{inviter} 邀请你申请加入 {home}。需要管理员批准。",
+    "REQUEST_SENT": "申请已发送。所有者或管理员批准后，你即可访问 {home}。",
+    "CONFIRM": "加入家庭",
+    "REQUEST": "申请加入",
+    "REQUESTING": "正在申请…",
+    "JOINING": "正在加入…",
+    "ALREADY_MEMBER": "你已经是 {home} 的成员。",
+    "OPEN_HOME": "打开家庭",
+    "INVALID": "此邀请链接无效。请重新获取一个。",
+    "REVOKED": "此邀请链接已被撤销。请重新获取一个。",
+    "EXPIRED": "此邀请链接已过期。请重新获取一个。",
+    "EXHAUSTED": "此邀请链接已达到最大使用次数。请重新获取一个。",
+    "FAILED": "无法加入家庭，请重试。"
+  },
+  "MEMBERS": {
+    "REQUESTED": "已申请",
+    "APPROVE": "批准",
+    "REJECT": "拒绝",
+    "RESOLVING": "处理中…",
+    "RESOLVE_FAILED": "无法更新申请，请重试。"
+  },
+  "NAV": {
+    "HOME": "首页",
+    "WHERE_IS": "物品在哪",
+    "RECEIPT_TRACKER": "收据追踪",
+    "KITCHEN_PLANNER": "厨房计划",
+    "ACTIVITY_PLANNER": "活动计划",
+    "FIND_MEMBERS": "查找成员",
+    "HOME_SETTINGS": "家庭设置"
+  },
+  "SETTINGS": {
+    "LANGUAGE": {
+      "TITLE": "语言",
+      "LABEL": "选择语言"
+    },
+    "ACCOUNT": {
+      "TITLE": "账户",
+      "USER_ID": "用户 ID",
+      "EMAIL": "电子邮件",
+      "DISPLAY_NAME": "显示名称",
+      "DISPLAY_NAME_PLACEHOLDER": "输入显示名称",
+      "COPY_USER_ID": "复制用户 ID",
+      "SAVING": "正在保存…",
+      "SAVED": "已保存"
+    },
+    "APPEARANCE": {
+      "TITLE": "外观",
+      "THEME": "主题",
+      "SYSTEM": "跟随系统",
+      "LIGHT": "浅色",
+      "DARK": "深色"
+    }
+  },
+  "HOME_SETTINGS": {
+    "TABS": {
+      "GENERAL": "常规",
+      "MEMBERS": "成员",
+      "DATA": "数据"
+    },
+    "EXPORT": {
+      "TITLE": "导出数据",
+      "SELECT_ALL": "全选",
+      "EXPORT": "导出",
+      "IMPORT": "导入"
+    },
+    "FORM": {
+      "NAME": "名称",
+      "DESCRIPTION": "描述",
+      "NAME_PLACEHOLDER": "家庭名称",
+      "DESCRIPTION_PLACEHOLDER": "描述",
+      "SAVING": "正在保存…",
+      "SAVED": "已保存"
+    },
+    "LOADING_HOME": "正在加载家庭",
+    "LOADING_MEMBERS": "正在加载成员"
+  },
+  "TOPBAR": {
+    "OPEN_MENU": "打开菜单",
+    "PENDING_INVITES_ONE": "{count} 个待处理邀请",
+    "PENDING_INVITES_OTHER": "{count} 个待处理邀请",
+    "PENDING_INVITES_TITLE": "待处理邀请",
+    "INVITED_BY": "由 {email} 邀请",
+    "UNKNOWN_INVITER": "未知",
+    "ACCEPT": "接受",
+    "ADD_HOME": "+ 添加新家庭",
+    "ACCOUNT": "账户",
+    "SIGN_OUT": "退出登录"
+  },
+  "TABS": {
+    "WHITEBOARD": "白板",
+    "TASKS": "任务",
+    "CALENDAR": "日历",
+    "PLANNER": "计划",
+    "RECIPES": "食谱",
+    "LISTS": "清单",
+    "GROCERY_LIST": "购物清单",
+    "KITCHEN_CHORES": "厨房家务",
+    "IN_SEASON": "当季",
+    "PROJECTS": "项目",
+    "ASSISTANT": "助手",
+    "ACTIVITIES": "活动",
+    "EVENTS": "日程",
+    "STORAGE_AREAS": "存放区域",
+    "ROOMS": "房间",
+    "LEISURE": "休闲",
+    "MEALS": "餐食",
+    "RESOURCES": "资源",
+    "RULES": "家庭规则",
+    "RECURRING_TASKS": "重复任务",
+    "IMPORT_EXPORT": "导入/导出"
+  },
+  "GROCERY": {
+    "SORT": {
+      "DEFAULT": "默认",
+      "STORE_SECTION": "商店分区"
+    },
+    "ADD_PLACEHOLDER": "添加物品",
+    "EMPTY": "清单中还没有内容"
+  },
+  "COMMON": {
+    "ADD": "添加",
+    "CANCEL": "取消",
+    "DELETE": "删除",
+    "EDIT": "编辑",
+    "SAVE": "保存"
+  },
+  "CHECKLIST": {
+    "LOADING": "正在加载项目"
+  },
+  "KITCHEN_CHORES": {
+    "ADD_PLACEHOLDER": "添加家务",
+    "EMPTY": "还没有厨房家务"
+  },
+  "LEISURE": {
+    "MORE_INFO": "更多信息",
+    "ADD_TO_CALENDAR": "添加到日历",
+    "DELETE_CONFIRM_TITLE": "删除活动",
+    "DELETE_CONFIRM_DESCRIPTION": "确定要删除此活动吗？",
+    "ADDED_BY": "由 {email} 添加",
+    "SCHEDULED": "已安排 {count} 次",
+    "EMPTY": "还没有活动。添加一个开始吧。",
+    "REORDER": "重新排序 {title}",
+    "TITLE": "活动清单",
+    "DRAG_HINT": "将活动拖到日历上即可安排。",
+    "EDIT_TITLE": "编辑活动",
+    "ADD_TITLE": "添加活动",
+    "FORM": {
+      "TITLE": "标题",
+      "TITLE_PLACEHOLDER": "例如：《人生切割术》第二季",
+      "DESCRIPTION": "描述",
+      "NOTES_PLACEHOLDER": "可选备注",
+      "CATEGORY": "类别"
+    }
+  },
+  "WHERE_IS": {
+    "EMPTY": "还没有存放区域。",
+    "CREATE": "创建存放区域",
+    "VIEW_DETAILS": "查看详情",
+    "SEARCH_PLACEHOLDER": "搜索物品（例如剪刀、电池）...",
+    "FORM_CREATE_TITLE": "添加存放区域",
+    "FORM_CREATE_DESCRIPTION": "手动添加详情，或上传照片并分析以获取标签建议。",
+    "FORM_UPDATE_TITLE": "更新存放区域"
+  },
+  "RECEIPTS": {
+    "TAB_RECEIPTS": "收据（{count}）",
+    "TAB_ITEMS": "物品历史（{count}）",
+    "TAB_SETTINGS": "设置",
+    "SEARCH_ALL": "搜索收据、商家、物品...",
+    "SEARCH_ITEMS": "搜索物品...",
+    "ALL_COMPANIES": "所有商家",
+    "ADD": "添加收据",
+    "EMPTY": "还没有收据。添加一张开始吧。",
+    "SUMMARY": "{count} 张收据",
+    "SUMMARY_TOTAL": "{count} 张收据 · 共 {total}",
+    "EMPTY_ITEMS": "还没有物品。",
+    "UNKNOWN_COMPANY": "未知商家",
+    "UNKNOWN_SHORT": "未知",
+    "ITEMS_COUNT": "{count} 件物品",
+    "SCANNED": "已扫描",
+    "UNITS": "{count} 件",
+    "DELETE_RECEIPT": "删除来自 {company} 的收据"
+  },
+  "MASTER_LIST": {
+    "TITLE": "总清单"
+  },
+  "TASKS": {
+    "MANAGE_TITLE": "管理任务",
+    "ADD_TASK": "添加任务",
+    "UPLOAD_FILE": "上传文件",
+    "OR_PASTE": "或粘贴 JSON",
+    "IMPORT_TEXT": "导入文本",
+    "EDIT_TASK": "编辑任务",
+    "NEW_TASK": "新任务",
+    "TASK_NAME_PLACEHOLDER": "任务名称",
+    "EXPORT": "导出",
+    "NOT_VALID_JSON": "JSON 无效。",
+    "EDIT_ARIA": "编辑 {title}",
+    "DELETE_ARIA": "删除 {title}",
+    "ASSIGN": "分配",
+    "ASSIGN_TITLE": "分配 {title}",
+    "UNASSIGNED": "未分配",
+    "LOADING": "正在加载任务",
+    "COMPLETED_ARIA": "任务已完成",
+    "ADD_PLACEHOLDER": "添加任务",
+    "MANAGE_ARIA": "管理重复任务"
+  }
+}

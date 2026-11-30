@@ -79,6 +79,8 @@ Never use native browser dialogs (`window.confirm`, `alert`, `prompt`) unless ex
 
 Build task and checklist UIs on react-lib-checklist's `CheckList` and follow its [completion contract](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-checklist/docs/features/checklist-completion.md#consumer-contract): mount after first load, stable ids or `transitionFromId`, optimistic updates with `isRemoving` while pending, rollback on failure, and row deletion through the ellipsis menu (`onDeleteItem`, extra commands in `itemActions`).
 
+Give every `TabsTrigger` a leading lucide icon (`<Icon size={16} />` with `className="gap-2"`, as on Hearth's home page) when adding or changing tabs, unless told not to.
+
 Theme control is react-lib's `ThemeProvider` plus `ThemePreferenceControl` (System/Light/Dark) on the app's settings page, as in Hearth, Job Hunt and the component library's `/settings`; never add sidebar/navbar dark-mode toggles, two-state buttons or app-specific theme contexts.
 
 ### API
