@@ -1,6 +1,6 @@
 # In Season Produce
 
-The `InSeasonCard` lists the fruits and vegetables in season as badges, on the kitchen planner (under the grocery list in the Grocery tab) and on its own `/in-season` page, linked as "In Season" under Kitchen Planner after Grocery List.
+The `InSeasonCard` lists the fruits and vegetables in season as badges, on the kitchen planner (desktop: under the grocery list in the Grocery tab; mobile: its own In Season tab).
 
 ## Data source
 
@@ -31,7 +31,7 @@ The `InSeasonCard` lists the fruits and vegetables in season as badges, on the k
 
 ## Mobile
 
-On the `/in-season` page, `InSeasonCard` gets `plainOnMobile`: below `md` the page header, card border, background and title are dropped so only the month navigation and badge groups show. `md` and up, and the kitchen planner, keep the card.
+In the mobile kitchen planner's In Season tab, `InSeasonCard` gets `plainOnMobile`: below `md` the page header, card border, background and title are dropped so only the month navigation and badge groups show. `md` and up, and the desktop kitchen planner, keep the card.
 
 ## Month browsing
 

@@ -137,14 +137,16 @@
           "sticky": "Sticky"
         }
       }
-    }
+    },
+    "LIST_LABEL": "List"
   },
   "ACTIVITY_PLANNER": {
     "COLUMNS": {
       "ACTIVITY_LIST": "Activity List",
       "ACTIVITY_EVENTS": "Activity Events"
     },
-    "EMPTY_EVENTS": "No activity events yet"
+    "EMPTY_EVENTS": "No activity events yet",
+    "ADD": "+ Add"
   },
   "LOCATOR": {
     "TITLE": "Find Members",
@@ -227,5 +229,190 @@
     "REJECT": "Reject",
     "RESOLVING": "Working…",
     "RESOLVE_FAILED": "Couldn't update the request. Try again."
+  },
+  "NAV": {
+    "HOME": "Home",
+    "WHERE_IS": "Where Is",
+    "RECEIPT_TRACKER": "Receipt Tracker",
+    "KITCHEN_PLANNER": "Kitchen Planner",
+    "ACTIVITY_PLANNER": "Activity Planner",
+    "FIND_MEMBERS": "Find Members",
+    "HOME_SETTINGS": "Home Settings"
+  },
+  "SETTINGS": {
+    "LANGUAGE": {
+      "TITLE": "Language",
+      "LABEL": "Select language"
+    },
+    "ACCOUNT": {
+      "TITLE": "Account",
+      "USER_ID": "User ID",
+      "EMAIL": "Email",
+      "DISPLAY_NAME": "Display Name",
+      "DISPLAY_NAME_PLACEHOLDER": "Enter display name",
+      "COPY_USER_ID": "Copy user ID",
+      "SAVING": "Saving…",
+      "SAVED": "Saved"
+    },
+    "APPEARANCE": {
+      "TITLE": "Appearance",
+      "THEME": "Theme",
+      "SYSTEM": "System",
+      "LIGHT": "Light",
+      "DARK": "Dark"
+    }
+  },
+  "HOME_SETTINGS": {
+    "TABS": {
+      "GENERAL": "General",
+      "MEMBERS": "Members",
+      "DATA": "Data"
+    },
+    "EXPORT": {
+      "TITLE": "Export Data",
+      "SELECT_ALL": "Select All",
+      "EXPORT": "Export",
+      "IMPORT": "Import"
+    },
+    "FORM": {
+      "NAME": "Name",
+      "DESCRIPTION": "Description",
+      "NAME_PLACEHOLDER": "Home name",
+      "DESCRIPTION_PLACEHOLDER": "Description",
+      "SAVING": "Saving…",
+      "SAVED": "Saved"
+    },
+    "LOADING_HOME": "Loading home",
+    "LOADING_MEMBERS": "Loading members"
+  },
+  "TOPBAR": {
+    "OPEN_MENU": "Open menu",
+    "PENDING_INVITES_ONE": "{count} pending invite",
+    "PENDING_INVITES_OTHER": "{count} pending invites",
+    "PENDING_INVITES_TITLE": "Pending invites",
+    "INVITED_BY": "Invited by {email}",
+    "UNKNOWN_INVITER": "unknown",
+    "ACCEPT": "Accept",
+    "ADD_HOME": "+ Add new home",
+    "ACCOUNT": "Account",
+    "SIGN_OUT": "Sign out"
+  },
+  "TABS": {
+    "WHITEBOARD": "Whiteboard",
+    "TASKS": "Tasks",
+    "CALENDAR": "Calendar",
+    "PLANNER": "Planner",
+    "RECIPES": "Recipes",
+    "LISTS": "Lists",
+    "GROCERY_LIST": "Grocery List",
+    "KITCHEN_CHORES": "Kitchen Chores",
+    "IN_SEASON": "In Season",
+    "PROJECTS": "Projects",
+    "ASSISTANT": "Assistant",
+    "ACTIVITIES": "Activities",
+    "EVENTS": "Events",
+    "STORAGE_AREAS": "Storage Areas",
+    "ROOMS": "Rooms",
+    "LEISURE": "Leisure",
+    "MEALS": "Meals",
+    "RESOURCES": "Resources",
+    "RULES": "Household Rules",
+    "RECURRING_TASKS": "Recurring tasks",
+    "IMPORT_EXPORT": "Import/Export"
+  },
+  "GROCERY": {
+    "SORT": {
+      "DEFAULT": "Default",
+      "STORE_SECTION": "Store section"
+    },
+    "ADD_PLACEHOLDER": "Add an item",
+    "EMPTY": "Nothing on the list yet"
+  },
+  "COMMON": {
+    "ADD": "Add",
+    "CANCEL": "Cancel",
+    "DELETE": "Delete",
+    "EDIT": "Edit",
+    "SAVE": "Save"
+  },
+  "CHECKLIST": {
+    "LOADING": "Loading items"
+  },
+  "KITCHEN_CHORES": {
+    "ADD_PLACEHOLDER": "Add a chore",
+    "EMPTY": "No kitchen chores yet"
+  },
+  "LEISURE": {
+    "MORE_INFO": "More info",
+    "ADD_TO_CALENDAR": "Add to calendar",
+    "DELETE_CONFIRM_TITLE": "Delete Activity",
+    "DELETE_CONFIRM_DESCRIPTION": "Are you sure you want to delete this activity?",
+    "ADDED_BY": "Added by {email}",
+    "SCHEDULED": "{count} scheduled",
+    "EMPTY": "No activities yet. Add one to get started.",
+    "REORDER": "Reorder {title}",
+    "TITLE": "Activity List",
+    "DRAG_HINT": "Drag any activity onto the calendar to schedule it.",
+    "EDIT_TITLE": "Edit Activity",
+    "ADD_TITLE": "Add Activity",
+    "FORM": {
+      "TITLE": "Title",
+      "TITLE_PLACEHOLDER": "e.g. Severance Season 2",
+      "DESCRIPTION": "Description",
+      "NOTES_PLACEHOLDER": "Optional notes",
+      "CATEGORY": "Category"
+    }
+  },
+  "WHERE_IS": {
+    "EMPTY": "No storage areas yet.",
+    "CREATE": "Create Storage Area",
+    "VIEW_DETAILS": "View details",
+    "SEARCH_PLACEHOLDER": "Search items (e.g. scissors, batteries)...",
+    "FORM_CREATE_TITLE": "Add Storage Area",
+    "FORM_CREATE_DESCRIPTION": "Add details manually, or upload photos and analyze them to suggest tags.",
+    "FORM_UPDATE_TITLE": "Update Storage Area"
+  },
+  "RECEIPTS": {
+    "TAB_RECEIPTS": "Receipts ({count})",
+    "TAB_ITEMS": "Item History ({count})",
+    "TAB_SETTINGS": "Settings",
+    "SEARCH_ALL": "Search receipts, companies, items...",
+    "SEARCH_ITEMS": "Search items...",
+    "ALL_COMPANIES": "All companies",
+    "ADD": "Add Receipt",
+    "EMPTY": "No receipts yet. Add one to get started.",
+    "SUMMARY": "{count} receipts",
+    "SUMMARY_TOTAL": "{count} receipts · {total} total",
+    "EMPTY_ITEMS": "No items yet.",
+    "UNKNOWN_COMPANY": "Unknown company",
+    "UNKNOWN_SHORT": "Unknown",
+    "ITEMS_COUNT": "{count} items",
+    "SCANNED": "scanned",
+    "UNITS": "{count} units",
+    "DELETE_RECEIPT": "Delete receipt from {company}"
+  },
+  "MASTER_LIST": {
+    "TITLE": "Master List"
+  },
+  "TASKS": {
+    "MANAGE_TITLE": "Manage tasks",
+    "ADD_TASK": "Add task",
+    "UPLOAD_FILE": "Upload file",
+    "OR_PASTE": "Or paste JSON",
+    "IMPORT_TEXT": "Import text",
+    "EDIT_TASK": "Edit task",
+    "NEW_TASK": "New task",
+    "TASK_NAME_PLACEHOLDER": "Task name",
+    "EXPORT": "Export",
+    "NOT_VALID_JSON": "Not valid JSON.",
+    "EDIT_ARIA": "Edit {title}",
+    "DELETE_ARIA": "Delete {title}",
+    "ASSIGN": "Assign",
+    "ASSIGN_TITLE": "Assign {title}",
+    "UNASSIGNED": "Unassigned",
+    "LOADING": "Loading tasks",
+    "COMPLETED_ARIA": "Tasks completed",
+    "ADD_PLACEHOLDER": "Add a task",
+    "MANAGE_ARIA": "Manage recurring tasks"
   }
 }

@@ -1,0 +1,418 @@
+{
+  "KITCHEN_PLANNER": {
+    "TABS": {
+      "PLANNER": "Planificador",
+      "RECIPES": "Recetas",
+      "CALENDAR": "Eventos de cocina"
+    },
+    "LIST_TABS": {
+      "GROCERY": "Compras",
+      "KITCHEN_CHORES": "Tareas",
+      "KITCHEN_PROJECTS": "Proyectos"
+    },
+    "COLUMNS": {
+      "GROCERY": "Lista de la compra",
+      "KITCHEN_CHORES": "Tareas de cocina",
+      "KITCHEN_PROJECTS": "Proyectos de cocina",
+      "FOOD_CHAT": "Asistente de cocina"
+    },
+    "RECIPES": {
+      "SIDEBAR_TITLE": "Recetas",
+      "SEARCH_PLACEHOLDER": "Buscar recetas (p. ej. cerdo, pasta, curry, crujiente)...",
+      "EMPTY_MESSAGE": "Selecciona una receta para verla",
+      "LOADING": "Cargando recetas…",
+      "NOT_FOUND": "Receta no encontrada",
+      "ADD_TO_GROCERY": "Añadir a la lista de la compra",
+      "ADD_TO_CALENDAR": "Añadir al calendario",
+      "DELETE": "Eliminar receta",
+      "IMPORT": "Importar archivos",
+      "IMPORT_FOLDER": "Importar carpeta",
+      "IMPORTING": "Importando…",
+      "LIST": {
+        "TITLE": "Recetas",
+        "EMPTY_MESSAGE": "Aún no hay recetas."
+      },
+      "CREATE": {
+        "TITLE": "Añadir receta",
+        "DESCRIPTION": "Añade una receta con sus ingredientes y su método."
+      },
+      "UPDATE": {
+        "TITLE": "Editar receta",
+        "DESCRIPTION": "Edita el título, la descripción, las etiquetas y el texto de la receta."
+      },
+      "FORM": {
+        "TITLE": "Título",
+        "TITLE_PLACEHOLDER": "p. ej. Cerdo salteado con jengibre",
+        "DESCRIPTION": "Descripción",
+        "DESCRIPTION_PLACEHOLDER": "Resumen breve",
+        "MARKDOWN": "Receta (markdown)",
+        "MARKDOWN_PLACEHOLDER": "## Ingredientes\n- ...\n\n## Método\n1. ...",
+        "SAVE": "Guardar",
+        "SAVING": "Guardando…"
+      },
+      "ERRORS": {
+        "SAVE_FAILED": "No se pudo guardar la receta. Inténtalo de nuevo.",
+        "IMPORT_FAILED": "No se pudieron importar las recetas. Inténtalo de nuevo.",
+        "LOAD_FAILED": "No se pudieron cargar las recetas. Actualiza la página e inténtalo de nuevo.",
+        "DELETE_FAILED": "No se pudo eliminar la receta. Inténtalo de nuevo."
+      },
+      "IMPORT_RESULT": {
+        "SAVED": "{saved} recetas guardadas.",
+        "TAGGING_PROGRESS": "Generando etiquetas: {done} de {total} completadas.",
+        "TAGGING_DONE": "Etiquetas generadas para {succeeded} recetas, {failed} fallaron. Las recetas fallidas conservan la acción Reintentar etiquetado.",
+        "TAGGING_SKIPPED": "Generación de etiquetas omitida. Usa Generar etiquetas en cualquier receta más tarde."
+      },
+      "TAGS": {
+        "GENERATE_AUTOMATICALLY": "Generar etiquetas automáticamente",
+        "HEADING": "Etiquetas",
+        "EDIT_HEADING": "Etiquetas (selecciona para añadir o quitar)",
+        "GENERATE": "Generar etiquetas",
+        "REGENERATE": "Regenerar etiquetas",
+        "RETRY": "Reintentar etiquetado",
+        "GENERATING": "Generando etiquetas…",
+        "NONE": "Sin etiquetas",
+        "STATUS_NEVER": "Las etiquetas aún no se han generado.",
+        "STATUS_SUCCEEDED": "Etiquetas generadas.",
+        "STATUS_SUCCEEDED_EMPTY": "Etiquetas generadas: nada en esta receta coincidía claramente con una etiqueta.",
+        "STATUS_FAILED": "La generación de etiquetas falló. Tu receta y las etiquetas existentes no han cambiado.",
+        "ERROR_STALE": "La receta cambió mientras se generaban las etiquetas. Inténtalo de nuevo.",
+        "ERROR_CONFLICT": "Las etiquetas cambiaron en otro lugar. Se cargaron las últimas etiquetas; revisa y guarda de nuevo.",
+        "ERROR_FAILED": "No se pudieron generar las etiquetas. Inténtalo de nuevo.",
+        "CATEGORIES": {
+          "flavours": "Sabor",
+          "temperatures": "Temperatura de servicio",
+          "methods": "Método de cocción",
+          "textures": "Textura"
+        },
+        "VALUES": {
+          "sweet": "Dulce",
+          "salty": "Salado",
+          "sour": "Ácido",
+          "bitter": "Amargo",
+          "umami": "Umami",
+          "spicy": "Picante",
+          "smoky": "Ahumado",
+          "tangy": "Avinagrado",
+          "earthy": "Terroso",
+          "fruity": "Afrutado",
+          "herbal": "Herbal",
+          "nutty": "A frutos secos",
+          "hot": "Caliente",
+          "warm": "Templado",
+          "room_temperature": "Temperatura ambiente",
+          "cold": "Frío",
+          "frozen": "Congelado",
+          "baking": "Horneado",
+          "roasting": "Asado al horno",
+          "grilling": "A la parrilla",
+          "broiling": "Gratinado",
+          "frying": "Fritura en sartén",
+          "deep_frying": "Fritura profunda",
+          "stir_frying": "Salteado rápido",
+          "sauteing": "Salteado",
+          "boiling": "Hervido",
+          "simmering": "Cocción a fuego lento",
+          "steaming": "Al vapor",
+          "poaching": "Escalfado",
+          "braising": "Braseado",
+          "stewing": "Estofado",
+          "slow_cooking": "Cocción lenta",
+          "pressure_cooking": "Cocción a presión",
+          "sous_vide": "Sous vide",
+          "fermenting": "Fermentación",
+          "pickling": "Encurtido",
+          "no_cook": "Sin cocción",
+          "crispy": "Crujiente",
+          "crunchy": "Crocante",
+          "creamy": "Cremoso",
+          "smooth": "Suave",
+          "chewy": "Masticable",
+          "tender": "Tierno",
+          "juicy": "Jugoso",
+          "soft": "Blando",
+          "firm": "Firme",
+          "flaky": "Hojaldrado",
+          "crumbly": "Desmenuzable",
+          "fluffy": "Esponjoso",
+          "sticky": "Pegajoso"
+        }
+      }
+    },
+    "LIST_LABEL": "Lista"
+  },
+  "ACTIVITY_PLANNER": {
+    "COLUMNS": {
+      "ACTIVITY_LIST": "Lista de actividades",
+      "ACTIVITY_EVENTS": "Eventos de actividades"
+    },
+    "EMPTY_EVENTS": "Aún no hay eventos de actividades",
+    "ADD": "+ Añadir"
+  },
+  "LOCATOR": {
+    "TITLE": "Encontrar miembros",
+    "SHARE": "Compartir mi ubicación",
+    "STOP": "Dejar de compartir",
+    "VIEWING": "Viendo",
+    "VIEW_ON_GOOGLE_MAPS": "Ver en Google Maps",
+    "OPEN_IN_GOOGLE_MAPS": "Abrir en Google Maps",
+    "YOU_LABEL": "Tú",
+    "NO_HOME": "Selecciona un hogar para encontrar a sus miembros.",
+    "MEMBERS_EMPTY": "Todavía no hay miembros del hogar aquí. Pídeles que abran esta página y compartan su ubicación."
+  },
+  "CONNECTION": {
+    "CONNECTING": "Conectando con las actualizaciones en vivo…",
+    "ERROR": "Se perdió la conexión con las actualizaciones en vivo. Reintentando… revisa tu red."
+  },
+  "LOCATION": {
+    "FIX_SETTINGS": "Cómo corregir los ajustes de ubicación del navegador",
+    "HELP_STEPS": {
+      "IOS_SERVICES": "iOS: Ajustes → Privacidad y seguridad → Servicios de localización → actívalos para tu navegador (Safari / Chrome) con Ubicación precisa.",
+      "IOS_SAFARI": "Safari en iOS (por sitio): toca «AA» en la barra de direcciones → Ajustes del sitio web → Ubicación → Permitir.",
+      "DESKTOP_CHROME": "Chrome / Edge en el ordenador: haz clic en el candado junto a la URL → Configuración del sitio → Ubicación → Permitir.",
+      "DESKTOP_SAFARI": "Safari en el ordenador: Safari → Ajustes → Sitios web → Ubicación → configura este sitio en Permitir.",
+      "RELOAD": "Recarga la página después de cambiar el ajuste."
+    }
+  },
+  "IN_SEASON": {
+    "TITLE": "De temporada",
+    "FRUITS": "Frutas",
+    "VEGETABLES": "Verduras",
+    "NONE": "Nada de temporada",
+    "ADD_LABEL": "Añadir {name} a la lista de la compra",
+    "ON_LIST_LABEL": "{name} está en la lista de la compra",
+    "LAST_CHANCE": "Última oportunidad, la temporada termina este mes",
+    "LEGEND_LABEL": "Mostrar leyenda de temporadas",
+    "LEGEND_TITLE": "Leyenda de temporadas",
+    "PREVIOUS_MONTH": "Mostrar mes anterior",
+    "NEXT_MONTH": "Mostrar mes siguiente",
+    "CURRENT_MONTH": "Volver a este mes"
+  },
+  "INVITE_LINKS": {
+    "TITLE": "Enlaces de invitación",
+    "DESCRIPTION": "Cualquiera con un enlace puede unirse como miembro, o solicitar unirse si se requiere aprobación.",
+    "EXPIRES_LABEL": "Caduca después de",
+    "EXPIRY_DAYS": "{count} días",
+    "MAX_USES_LABEL": "Usos máximos",
+    "REQUIRE_APPROVAL": "Requerir aprobación antes de que las personas se unan",
+    "COPY": "Copiar enlace de invitación",
+    "CREATING": "Creando enlace…",
+    "COPIED": "Enlace copiado",
+    "COPY_FAILED": "Copia este enlace ahora; no se volverá a mostrar:",
+    "CREATE_FAILED": "No se pudo crear un enlace de invitación.",
+    "NONE_ACTIVE": "No hay enlaces activos.",
+    "USAGE": "{used} de {max} usos · caduca {expires}",
+    "USAGE_APPROVAL": "{used} de {max} usos · caduca {expires} · requiere aprobación",
+    "REVOKE": "Revocar",
+    "REVOKING": "Revocando…"
+  },
+  "JOIN": {
+    "TITLE": "Unirse a un hogar",
+    "LOADING": "Comprobando el enlace de invitación…",
+    "INVITED": "{inviter} te invitó a unirte a {home}.",
+    "REQUESTED_INVITED": "{inviter} te invitó a solicitar unirte a {home}. Un administrador tendrá que aprobarte.",
+    "REQUEST_SENT": "Solicitud enviada. Tendrás acceso a {home} cuando un propietario o administrador la apruebe.",
+    "CONFIRM": "Unirse al hogar",
+    "REQUEST": "Solicitar unirse",
+    "REQUESTING": "Solicitando…",
+    "JOINING": "Uniéndose…",
+    "ALREADY_MEMBER": "Ya eres miembro de {home}.",
+    "OPEN_HOME": "Abrir hogar",
+    "INVALID": "Este enlace de invitación no es válido. Pide uno nuevo.",
+    "REVOKED": "Este enlace de invitación ha sido revocado. Pide uno nuevo.",
+    "EXPIRED": "Este enlace de invitación ha caducado. Pide uno nuevo.",
+    "EXHAUSTED": "Este enlace de invitación ya se ha usado el máximo de veces. Pide uno nuevo.",
+    "FAILED": "No se pudo unir al hogar. Inténtalo de nuevo."
+  },
+  "MEMBERS": {
+    "REQUESTED": "solicitado",
+    "APPROVE": "Aprobar",
+    "REJECT": "Rechazar",
+    "RESOLVING": "Procesando…",
+    "RESOLVE_FAILED": "No se pudo actualizar la solicitud. Inténtalo de nuevo."
+  },
+  "NAV": {
+    "HOME": "Inicio",
+    "WHERE_IS": "Dónde está",
+    "RECEIPT_TRACKER": "Control de recibos",
+    "KITCHEN_PLANNER": "Planificador de cocina",
+    "ACTIVITY_PLANNER": "Planificador de actividades",
+    "FIND_MEMBERS": "Encontrar miembros",
+    "HOME_SETTINGS": "Ajustes del hogar"
+  },
+  "SETTINGS": {
+    "LANGUAGE": {
+      "TITLE": "Idioma",
+      "LABEL": "Seleccionar idioma"
+    },
+    "ACCOUNT": {
+      "TITLE": "Cuenta",
+      "USER_ID": "ID de usuario",
+      "EMAIL": "Correo electrónico",
+      "DISPLAY_NAME": "Nombre visible",
+      "DISPLAY_NAME_PLACEHOLDER": "Introduce el nombre visible",
+      "COPY_USER_ID": "Copiar ID de usuario",
+      "SAVING": "Guardando…",
+      "SAVED": "Guardado"
+    },
+    "APPEARANCE": {
+      "TITLE": "Apariencia",
+      "THEME": "Tema",
+      "SYSTEM": "Sistema",
+      "LIGHT": "Claro",
+      "DARK": "Oscuro"
+    }
+  },
+  "HOME_SETTINGS": {
+    "TABS": {
+      "GENERAL": "General",
+      "MEMBERS": "Miembros",
+      "DATA": "Datos"
+    },
+    "EXPORT": {
+      "TITLE": "Exportar datos",
+      "SELECT_ALL": "Seleccionar todo",
+      "EXPORT": "Exportar",
+      "IMPORT": "Importar"
+    },
+    "FORM": {
+      "NAME": "Nombre",
+      "DESCRIPTION": "Descripción",
+      "NAME_PLACEHOLDER": "Nombre del hogar",
+      "DESCRIPTION_PLACEHOLDER": "Descripción",
+      "SAVING": "Guardando…",
+      "SAVED": "Guardado"
+    },
+    "LOADING_HOME": "Cargando hogar",
+    "LOADING_MEMBERS": "Cargando miembros"
+  },
+  "TOPBAR": {
+    "OPEN_MENU": "Abrir menú",
+    "PENDING_INVITES_ONE": "{count} invitación pendiente",
+    "PENDING_INVITES_OTHER": "{count} invitaciones pendientes",
+    "PENDING_INVITES_TITLE": "Invitaciones pendientes",
+    "INVITED_BY": "Invitado por {email}",
+    "UNKNOWN_INVITER": "desconocido",
+    "ACCEPT": "Aceptar",
+    "ADD_HOME": "+ Añadir hogar nuevo",
+    "ACCOUNT": "Cuenta",
+    "SIGN_OUT": "Cerrar sesión"
+  },
+  "TABS": {
+    "WHITEBOARD": "Pizarra",
+    "TASKS": "Tareas",
+    "CALENDAR": "Calendario",
+    "PLANNER": "Planificador",
+    "RECIPES": "Recetas",
+    "LISTS": "Listas",
+    "GROCERY_LIST": "Lista de la compra",
+    "KITCHEN_CHORES": "Tareas de cocina",
+    "IN_SEASON": "De temporada",
+    "PROJECTS": "Proyectos",
+    "ASSISTANT": "Asistente",
+    "ACTIVITIES": "Actividades",
+    "EVENTS": "Eventos",
+    "STORAGE_AREAS": "Zonas de almacenamiento",
+    "ROOMS": "Habitaciones",
+    "LEISURE": "Ocio",
+    "MEALS": "Comidas",
+    "RESOURCES": "Recursos",
+    "RULES": "Normas del hogar",
+    "RECURRING_TASKS": "Tareas recurrentes",
+    "IMPORT_EXPORT": "Importar/Exportar"
+  },
+  "GROCERY": {
+    "SORT": {
+      "DEFAULT": "Predeterminado",
+      "STORE_SECTION": "Sección de la tienda"
+    },
+    "ADD_PLACEHOLDER": "Añadir un artículo",
+    "EMPTY": "Aún no hay nada en la lista"
+  },
+  "COMMON": {
+    "ADD": "Añadir",
+    "CANCEL": "Cancelar",
+    "DELETE": "Eliminar",
+    "EDIT": "Editar",
+    "SAVE": "Guardar"
+  },
+  "CHECKLIST": {
+    "LOADING": "Cargando elementos"
+  },
+  "KITCHEN_CHORES": {
+    "ADD_PLACEHOLDER": "Añadir una tarea",
+    "EMPTY": "Aún no hay tareas de cocina"
+  },
+  "LEISURE": {
+    "MORE_INFO": "Más información",
+    "ADD_TO_CALENDAR": "Añadir al calendario",
+    "DELETE_CONFIRM_TITLE": "Eliminar actividad",
+    "DELETE_CONFIRM_DESCRIPTION": "¿Seguro que quieres eliminar esta actividad?",
+    "ADDED_BY": "Añadido por {email}",
+    "SCHEDULED": "{count} programada(s)",
+    "EMPTY": "Aún no hay actividades. Añade una para empezar.",
+    "REORDER": "Reordenar {title}",
+    "TITLE": "Lista de actividades",
+    "DRAG_HINT": "Arrastra cualquier actividad al calendario para programarla.",
+    "EDIT_TITLE": "Editar actividad",
+    "ADD_TITLE": "Añadir actividad",
+    "FORM": {
+      "TITLE": "Título",
+      "TITLE_PLACEHOLDER": "p. ej. Severance temporada 2",
+      "DESCRIPTION": "Descripción",
+      "NOTES_PLACEHOLDER": "Notas opcionales",
+      "CATEGORY": "Categoría"
+    }
+  },
+  "WHERE_IS": {
+    "EMPTY": "Aún no hay zonas de almacenamiento.",
+    "CREATE": "Crear zona de almacenamiento",
+    "VIEW_DETAILS": "Ver detalles",
+    "SEARCH_PLACEHOLDER": "Buscar objetos (p. ej. tijeras, pilas)...",
+    "FORM_CREATE_TITLE": "Añadir zona de almacenamiento",
+    "FORM_CREATE_DESCRIPTION": "Añade los detalles manualmente, o sube fotos y analízalas para sugerir etiquetas.",
+    "FORM_UPDATE_TITLE": "Actualizar zona de almacenamiento"
+  },
+  "RECEIPTS": {
+    "TAB_RECEIPTS": "Recibos ({count})",
+    "TAB_ITEMS": "Historial de artículos ({count})",
+    "TAB_SETTINGS": "Ajustes",
+    "SEARCH_ALL": "Buscar recibos, empresas, artículos...",
+    "SEARCH_ITEMS": "Buscar artículos...",
+    "ALL_COMPANIES": "Todas las empresas",
+    "ADD": "Añadir recibo",
+    "EMPTY": "Aún no hay recibos. Añade uno para empezar.",
+    "SUMMARY": "{count} recibos",
+    "SUMMARY_TOTAL": "{count} recibos · {total} en total",
+    "EMPTY_ITEMS": "Aún no hay artículos.",
+    "UNKNOWN_COMPANY": "Empresa desconocida",
+    "UNKNOWN_SHORT": "Desconocido",
+    "ITEMS_COUNT": "{count} artículos",
+    "SCANNED": "escaneado",
+    "UNITS": "{count} unidades",
+    "DELETE_RECEIPT": "Eliminar el recibo de {company}"
+  },
+  "MASTER_LIST": {
+    "TITLE": "Lista maestra"
+  },
+  "TASKS": {
+    "MANAGE_TITLE": "Gestionar tareas",
+    "ADD_TASK": "Añadir tarea",
+    "UPLOAD_FILE": "Subir archivo",
+    "OR_PASTE": "O pega JSON",
+    "IMPORT_TEXT": "Importar texto",
+    "EDIT_TASK": "Editar tarea",
+    "NEW_TASK": "Nueva tarea",
+    "TASK_NAME_PLACEHOLDER": "Nombre de la tarea",
+    "EXPORT": "Exportar",
+    "NOT_VALID_JSON": "JSON no válido.",
+    "EDIT_ARIA": "Editar {title}",
+    "DELETE_ARIA": "Eliminar {title}",
+    "ASSIGN": "Asignar",
+    "ASSIGN_TITLE": "Asignar {title}",
+    "UNASSIGNED": "Sin asignar",
+    "LOADING": "Cargando tareas",
+    "COMPLETED_ARIA": "Tareas completadas",
+    "ADD_PLACEHOLDER": "Añadir una tarea",
+    "MANAGE_ARIA": "Gestionar tareas recurrentes"
+  }
+}

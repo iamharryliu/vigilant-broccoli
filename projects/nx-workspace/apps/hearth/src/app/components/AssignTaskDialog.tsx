@@ -11,7 +11,6 @@ import {
 } from '@vigilant-broccoli/react-lib';
 import { TaskAssignee, getAssigneeLabel } from './tasks.utils';
 
-const UNASSIGNED_LABEL = 'Unassigned';
 const OPTION_CLASS =
   'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-muted';
 
@@ -24,6 +23,8 @@ type Props = {
   onClose: () => void;
 };
 
+import { useTranslation } from '../i18n';
+
 export function AssignTaskDialog({
   taskTitle,
   assignedUserId,
@@ -31,13 +32,14 @@ export function AssignTaskDialog({
   onAssign,
   onClose,
 }: Props) {
+  const { t } = useTranslation();
   const renderOption = (
     userId: string | null,
     label: string,
     icon: React.ReactNode,
   ) => (
     <button
-      key={userId ?? UNASSIGNED_LABEL}
+      key={userId ?? 'unassigned'}
       type="button"
       className={cn(OPTION_CLASS, assignedUserId === userId && 'bg-muted')}
       onClick={() => onAssign(userId)}
@@ -63,12 +65,12 @@ export function AssignTaskDialog({
         className="block max-h-[calc(100dvh-2rem)] max-w-sm overflow-y-auto"
       >
         <DialogTitle className="mb-3 truncate text-xl font-bold">
-          Assign {taskTitle}
+          {t('TASKS.ASSIGN_TITLE', { title: taskTitle ?? '' })}
         </DialogTitle>
         <div className="flex flex-col gap-1">
           {renderOption(
             null,
-            UNASSIGNED_LABEL,
+            t('TASKS.UNASSIGNED'),
             <UserX size={20} className="shrink-0" />,
           )}
           {members.map(member =>

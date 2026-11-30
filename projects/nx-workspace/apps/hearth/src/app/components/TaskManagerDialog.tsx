@@ -1,7 +1,15 @@
 'use client';
 
 import { ChangeEvent, useRef, useState } from 'react';
-import { Download, Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import {
+  ArrowDownUp,
+  Download,
+  Pencil,
+  Plus,
+  Repeat,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import {
   Badge,
   Button,
@@ -25,6 +33,7 @@ import {
 } from '@vigilant-broccoli/react-lib-tasks/recurrence';
 import { TaskScheduleFields } from '@vigilant-broccoli/react-lib-tasks/task-schedule-fields';
 import { RecurringTask, toDefaultTask } from './tasks.utils';
+import { useTranslation } from '../i18n';
 
 const RECURRING_TASKS_FILENAME = 'recurring-tasks.json';
 
@@ -71,6 +80,7 @@ export function TaskManagerDialog({
   onDelete,
   onImport,
 }: Props) {
+  const { t } = useTranslation();
   const [draft, setDraft] = useState<TaskDraft | null>(null);
   const [tab, setTab] = useState<string>(TAB.RECURRING);
   const [importText, setImportText] = useState('');
@@ -111,7 +121,7 @@ export function TaskManagerDialog({
       setImportText('');
       setImportError(null);
     } catch {
-      setImportError('Not valid JSON.');
+      setImportError(t('TASKS.NOT_VALID_JSON'));
     }
   };
 
@@ -136,13 +146,19 @@ export function TaskManagerDialog({
           className="block max-h-[calc(100dvh-2rem)] max-w-lg overflow-y-auto"
         >
           <DialogTitle className="mb-3 text-xl font-bold">
-            Manage tasks
+            {t('TASKS.MANAGE_TITLE')}
           </DialogTitle>
 
           <Tabs value={tab} onValueChange={setTab}>
             <TabsList>
-              <TabsTrigger value={TAB.RECURRING}>Recurring tasks</TabsTrigger>
-              <TabsTrigger value={TAB.IMPORT_EXPORT}>Import/Export</TabsTrigger>
+              <TabsTrigger value={TAB.RECURRING} className="gap-2">
+                <Repeat size={16} />
+                {t('TABS.RECURRING_TASKS')}
+              </TabsTrigger>
+              <TabsTrigger value={TAB.IMPORT_EXPORT} className="gap-2">
+                <ArrowDownUp size={16} />
+                {t('TABS.IMPORT_EXPORT')}
+              </TabsTrigger>
             </TabsList>
             <div className="pt-4">
               <TabsContent value={TAB.RECURRING}>
@@ -152,7 +168,7 @@ export function TaskManagerDialog({
                   onClick={() => setDraft(createEmptyDraft())}
                 >
                   <Plus size={14} />
-                  Add task
+                  {t('TASKS.ADD_TASK')}
                 </Button>
 
                 <div className="flex flex-col gap-1">
@@ -175,7 +191,7 @@ export function TaskManagerDialog({
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={`Edit ${task.title}`}
+                        aria-label={t('TASKS.EDIT_ARIA', { title: task.title })}
                         onClick={() => setDraft(task)}
                       >
                         <Pencil size={14} />
@@ -183,7 +199,9 @@ export function TaskManagerDialog({
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={`Delete ${task.title}`}
+                        aria-label={t('TASKS.DELETE_ARIA', {
+                          title: task.title,
+                        })}
                         onClick={() => onDelete(task.id)}
                       >
                         <Trash2 size={14} />
@@ -197,14 +215,14 @@ export function TaskManagerDialog({
                 <div className="flex flex-col gap-3">
                   <Button variant="outline" onClick={handleExport}>
                     <Download size={14} />
-                    Export
+                    {t('TASKS.EXPORT')}
                   </Button>
                   <Button
                     variant="outline"
                     onClick={() => importFileRef.current?.click()}
                   >
                     <Upload size={14} />
-                    Upload file
+                    {t('TASKS.UPLOAD_FILE')}
                   </Button>
                   <input
                     ref={importFileRef}
@@ -214,7 +232,7 @@ export function TaskManagerDialog({
                     className="hidden"
                   />
                   <Text size="1" color="gray">
-                    Or paste JSON
+                    {t('TASKS.OR_PASTE')}
                   </Text>
                   <Textarea
                     rows={8}
@@ -234,7 +252,7 @@ export function TaskManagerDialog({
                     disabled={!importText.trim()}
                     onClick={() => importJson(importText)}
                   >
-                    Import text
+                    {t('TASKS.IMPORT_TEXT')}
                   </Button>
                 </div>
               </TabsContent>
@@ -252,11 +270,11 @@ export function TaskManagerDialog({
           {draft && (
             <>
               <DialogTitle className="mb-3 text-xl font-bold">
-                {draft.id ? 'Edit task' : 'New task'}
+                {draft.id ? t('TASKS.EDIT_TASK') : t('TASKS.NEW_TASK')}
               </DialogTitle>
               <div className="flex flex-col gap-3">
                 <Input
-                  placeholder="Task name"
+                  placeholder={t('TASKS.TASK_NAME_PLACEHOLDER')}
                   value={draft.title}
                   onChange={e =>
                     updateDraft(prev => ({ ...prev, title: e.target.value }))
@@ -271,10 +289,10 @@ export function TaskManagerDialog({
                 />
                 <div className="flex justify-end gap-2">
                   <Button variant="outline" onClick={() => setDraft(null)}>
-                    Cancel
+                    {t('COMMON.CANCEL')}
                   </Button>
                   <Button disabled={!canSave} onClick={handleSave}>
-                    {draft.id ? 'Save' : 'Add task'}
+                    {draft.id ? t('COMMON.SAVE') : t('TASKS.ADD_TASK')}
                   </Button>
                 </div>
               </div>

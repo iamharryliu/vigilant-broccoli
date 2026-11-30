@@ -25,6 +25,7 @@ import { HomeDetailSkeleton } from '../homes/components/HomeDetailSkeleton';
 import { supabase } from '../../../libs/supabase';
 import { HOME_DATA_EXPORT_GROUPS } from '../../lib/export-groups';
 import { PAGE_TITLES, usePageTitle } from '../../lib/page-title';
+import { useTranslation } from '../i18n';
 import { ROUTES } from '../../lib/routes';
 import {
   HOME_SETTINGS_TAB,
@@ -33,6 +34,14 @@ import {
 } from '../../lib/home-settings-tabs';
 
 const TAB = HOME_SETTINGS_TAB;
+
+type Translate = ReturnType<typeof useTranslation>['t'];
+
+const TAB_LABEL_KEYS: Record<string, Parameters<Translate>[0]> = {
+  [HOME_SETTINGS_TAB.GENERAL]: 'HOME_SETTINGS.TABS.GENERAL',
+  [HOME_SETTINGS_TAB.MEMBERS]: 'HOME_SETTINGS.TABS.MEMBERS',
+  [HOME_SETTINGS_TAB.DATA]: 'HOME_SETTINGS.TABS.DATA',
+};
 
 // Only these have an /api/<key>/import route.
 const IMPORTABLE_KEYS: string[] = ['where-is', 'kitchen-planner'];
@@ -75,6 +84,7 @@ function HomeSettings() {
   const router = useRouter();
   const tabParam = useSearchParams().get(HOME_SETTINGS_TAB_PARAM);
   const session = useAuth();
+  const { t } = useTranslation();
   const { homes, homesLoaded, selectedHomeId, refreshHomes } = useHome();
   const selectedHome = homes.find(h => h.id === selectedHomeId);
 
@@ -157,15 +167,16 @@ function HomeSettings() {
   return (
     <div className="max-w-2xl mx-auto p-6 space-y-6">
       {!homesLoaded ? (
-        <HomeDetailSkeleton />
+        <HomeDetailSkeleton section={HOME_SECTION.GENERAL} showTabs />
       ) : !selectedHome ? (
         <HomeCreateForm onSubmit={handleCreateHome} />
       ) : (
         <Tabs value={tab} onValueChange={handleTabChange}>
           <TabsList>
-            {HOME_SETTINGS_TABS.map(({ id, label }) => (
-              <TabsTrigger key={id} value={id}>
-                {label}
+            {HOME_SETTINGS_TABS.map(({ id, Icon }) => (
+              <TabsTrigger key={id} value={id} className="gap-2">
+                <Icon size={16} />
+                {t(TAB_LABEL_KEYS[id])}
               </TabsTrigger>
             ))}
           </TabsList>
@@ -189,13 +200,13 @@ function HomeSettings() {
 
           <TabsContent value={TAB.DATA} className="space-y-3">
             <Text size="3" weight="medium">
-              Export Data
+              {t('HOME_SETTINGS.EXPORT.TITLE')}
             </Text>
             <div className="border border-border rounded-lg divide-y divide-border">
               <label className="flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-gray-50">
                 <Checkbox checked={allSelected} onCheckedChange={toggleAll} />
                 <Text size="2" weight="medium">
-                  Select All
+                  {t('HOME_SETTINGS.EXPORT.SELECT_ALL')}
                 </Text>
               </label>
               {EXPORT_OPTIONS.map(({ key, label }) => (
@@ -213,7 +224,7 @@ function HomeSettings() {
             </div>
             <div className="flex gap-2">
               <Button onClick={handleExport} disabled={selected.size === 0}>
-                Export
+                {t('HOME_SETTINGS.EXPORT.EXPORT')}
               </Button>
               <Button
                 onClick={() => importFileRef.current?.click()}
@@ -221,7 +232,7 @@ function HomeSettings() {
                   ![...selected].some(key => IMPORTABLE_KEYS.includes(key))
                 }
               >
-                Import
+                {t('HOME_SETTINGS.EXPORT.IMPORT')}
               </Button>
               <input
                 ref={importFileRef}

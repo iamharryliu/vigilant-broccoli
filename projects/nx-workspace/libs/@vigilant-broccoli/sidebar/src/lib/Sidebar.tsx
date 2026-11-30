@@ -67,6 +67,10 @@ export type SidebarProps = {
   className?: string;
   mobileOpen?: boolean;
   onMobileClose?: () => void;
+  // Also close the open drawer on a press outside it. Opt in only when the
+  // control that opens the drawer carries `SIDEBAR_TOGGLE_ATTRIBUTE`; otherwise
+  // that control's own press closes the drawer and its click reopens it.
+  closeOnOutsidePress?: boolean;
   mobileBreakpoint?: SidebarMobileBreakpoint;
   defaultOpenId?: string | null;
   expandOn?: SidebarExpandTrigger;
@@ -94,6 +98,12 @@ const findActiveKey = (items: SidebarCTA[]): string | null => {
   return null;
 };
 
+// Marks the control that opens the drawer, so the outside-press dismissal does
+// not close it just before that control's own click reopens it.
+export const SIDEBAR_TOGGLE_ATTRIBUTE = 'data-sidebar-toggle';
+const SIDEBAR_TOGGLE_SELECTOR = `[${SIDEBAR_TOGGLE_ATTRIBUTE}]`;
+// The search dialog is portaled out of the drawer but belongs to it.
+const DIALOG_SELECTOR = '[role="dialog"]';
 const ICON_SIZE = 18;
 const CHEVRON_SIZE = 14;
 const BRANDING_HEIGHT = 'h-[49px]';
@@ -312,6 +322,7 @@ export const Sidebar = ({
   className,
   mobileOpen,
   onMobileClose,
+  closeOnOutsidePress = false,
   mobileBreakpoint = 'md',
   defaultOpenId = null,
   expandOn = 'hover',
@@ -330,6 +341,36 @@ export const Sidebar = ({
     forceExpanded ? defaultOpenId : null,
   );
   const [searchOpen, setSearchOpen] = useState(false);
+  const asideRef = useRef<HTMLElement>(null);
+
+  // The open drawer dismisses on Escape and, when opted in, on a press anywhere
+  // outside it, so a dropdown or popover elsewhere on the page does not open
+  // over a drawer that stays up.
+  const drawerOpen = isMobileAware && !!mobileOpen;
+  useEffect(() => {
+    if (!drawerOpen || !onMobileClose) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (
+        asideRef.current?.contains(target) ||
+        target.closest(SIDEBAR_TOGGLE_SELECTOR) ||
+        target.closest(DIALOG_SELECTOR)
+      )
+        return;
+      onMobileClose();
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !searchOpen) onMobileClose();
+    };
+    if (closeOnOutsidePress)
+      document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [drawerOpen, onMobileClose, searchOpen, closeOnOutsidePress]);
 
   // A long list leaves the active row below the fold; bring it into view when
   // the selection changes, and again as each group on its path finishes
@@ -437,6 +478,7 @@ export const Sidebar = ({
         <div className={breakpoint.backdrop} onClick={onMobileClose} />
       )}
       <aside
+        ref={asideRef}
         className={cn(
           'group/sidebar shrink-0 flex flex-col overflow-hidden transition-all duration-200',
           SURFACE_BG,
