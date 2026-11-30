@@ -16,13 +16,13 @@ import {
   Button,
   CardContainer,
   cn,
+  IconTabList,
   SortSelect,
   Tabs,
   TabsContent,
-  TabsList,
-  TabsTrigger,
   Text,
 } from '@vigilant-broccoli/react-lib';
+import type { IconTab } from '@vigilant-broccoli/react-lib';
 import { useTranslation } from '../i18n';
 import { InSeasonCard } from '../components/InSeasonCard';
 import {
@@ -133,22 +133,40 @@ function KitchenPlannerContent() {
     localStorage.setItem(LIST_TAB_STORAGE_KEY, value);
   };
 
-  const tabTriggers = (
-    <>
-      <TabsTrigger value={PLANNER_TAB} className="gap-2">
-        <ClipboardList size={16} />
-        {t('KITCHEN_PLANNER.TABS.PLANNER')}
-      </TabsTrigger>
-      <TabsTrigger value={RECIPES_TAB} className="gap-2">
-        <ChefHat size={16} />
-        {t('KITCHEN_PLANNER.TABS.RECIPES')}
-      </TabsTrigger>
-      <TabsTrigger value={CALENDAR_TAB} className="gap-2">
-        <Calendar size={16} />
-        {t('KITCHEN_PLANNER.TABS.CALENDAR')}
-      </TabsTrigger>
-    </>
-  );
+  const tabs: IconTab[] = [
+    {
+      value: PLANNER_TAB,
+      Icon: ClipboardList,
+      label: t('KITCHEN_PLANNER.TABS.PLANNER'),
+    },
+    {
+      value: RECIPES_TAB,
+      Icon: ChefHat,
+      label: t('KITCHEN_PLANNER.TABS.RECIPES'),
+    },
+    {
+      value: CALENDAR_TAB,
+      Icon: Calendar,
+      label: t('KITCHEN_PLANNER.TABS.CALENDAR'),
+    },
+  ];
+  const listTabs: IconTab[] = [
+    {
+      value: GROCERY_LIST_TAB,
+      Icon: ShoppingCart,
+      label: t('KITCHEN_PLANNER.LIST_TABS.GROCERY'),
+    },
+    {
+      value: KITCHEN_CHORES_LIST_TAB,
+      Icon: Sparkles,
+      label: t('KITCHEN_PLANNER.LIST_TABS.KITCHEN_CHORES'),
+    },
+    {
+      value: KITCHEN_PROJECTS_LIST_TAB,
+      Icon: Hammer,
+      label: t('KITCHEN_PLANNER.LIST_TABS.KITCHEN_PROJECTS'),
+    },
+  ];
 
   return (
     <div
@@ -162,7 +180,7 @@ function KitchenPlannerContent() {
         onValueChange={handleTabChange}
         className="flex w-full flex-col"
       >
-        <TabsList className="self-start">{tabTriggers}</TabsList>
+        <IconTabList tabs={tabs} />
 
         <TabsContent
           value={PLANNER_TAB}
@@ -175,26 +193,7 @@ function KitchenPlannerContent() {
                 onValueChange={handleListTabChange}
                 className="flex w-full flex-col"
               >
-                <TabsList className="self-start">
-                  <TabsTrigger value={GROCERY_LIST_TAB} className="gap-2">
-                    <ShoppingCart size={16} />
-                    {t('KITCHEN_PLANNER.LIST_TABS.GROCERY')}
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value={KITCHEN_CHORES_LIST_TAB}
-                    className="gap-2"
-                  >
-                    <Sparkles size={16} />
-                    {t('KITCHEN_PLANNER.LIST_TABS.KITCHEN_CHORES')}
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value={KITCHEN_PROJECTS_LIST_TAB}
-                    className="gap-2"
-                  >
-                    <Hammer size={16} />
-                    {t('KITCHEN_PLANNER.LIST_TABS.KITCHEN_PROJECTS')}
-                  </TabsTrigger>
-                </TabsList>
+                <IconTabList tabs={listTabs} />
 
                 <TabsContent value={GROCERY_LIST_TAB}>
                   <CardContainer

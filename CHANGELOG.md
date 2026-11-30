@@ -67,6 +67,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
+- The home page and Kitchen Planner tab bars (including the Grocery, Kitchen chores and Kitchen projects list tabs) show an icon per tab and the label only on the selected tab ([#1841](https://github.com/iamharryliu/vigilant-broccoli/pull/1841)).
 - On phones the Kitchen Planner and Activity Planner are tabbed pages with an icon per tab that shows its label when selected: Kitchen Planner has Lists (a selector for the grocery list and kitchen chores), In Season, Whiteboard, Projects, Calendar and Assistant tabs, and Activity Planner has Activities, Whiteboard and Events. Each fills the screen and scrolls inside its list, the old Grocery, In Season, Chores, Notes, Projects, Events and Food Assistant sub-pages are gone, and every tab set in the app now has icons ([#1825](https://github.com/iamharryliu/vigilant-broccoli/pull/1825)).
 - User Settings has a Language picker (English, Español, Français, Svenska, 简体中文); the top bar, sidebar and its search, settings, tab labels, grocery, chores, task and activity lists, and the Where Is, Receipts and Master List headers follow it ([#1825](https://github.com/iamharryliu/vigilant-broccoli/pull/1825)).
 - Home Settings' loading placeholder shows its tab strip and only the section being loaded, and the grocery list's placeholder rows include their store-section badges ([#1825](https://github.com/iamharryliu/vigilant-broccoli/pull/1825)).
