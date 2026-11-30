@@ -33,6 +33,7 @@ Mobile dashboard with calendar, tasks, notepad, weather, language learning and q
   - `react-lib-higher-level`
   - `react-lib-media`
   - `react-lib-quick-links`
+  - `react-lib-speech`
   - `react-lib-tasks`
   - `realtime`
   - `security-news`

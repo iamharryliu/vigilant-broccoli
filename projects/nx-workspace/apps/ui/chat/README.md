@@ -24,6 +24,7 @@ Private OpenAI chatbot for the owner, gated by Vercel Authentication.
   - `common-node`
   - `infrastructure`
   - `react-lib`
+  - `react-lib-speech`
 - Cloud services
   - OpenAI - chat completions and embeddings
   - Supabase - knowledge base vector search

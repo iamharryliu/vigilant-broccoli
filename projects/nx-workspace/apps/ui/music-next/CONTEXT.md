@@ -10,9 +10,7 @@
 
 ### This app is a zone under local-manager-next's origin
 
-`basePath` is `/music/app`; `local-manager-next` rewrites that prefix to `127.0.0.1:1340` and iframes it on its `/music` page. The app has no hostname of its own and nothing is registered as a public URL. Keep the prefix identical in this app's `next.config.js` and `local-manager-next`'s `next.config.js` (`MUSIC_PATH`) and music page, and deploy through `pnpm deploy:local`, which reloads this app before the manager. It runs natively under PM2 because the DJ routes open Rekordbox and write to the host's Google Drive folder.
-
-Sign-in happens in `local-manager-next`. `libs/auth.ts` builds a Supabase client on the same project, so it reads the session that app stored in this origin's `localStorage`; opening the app standalone without a session returns 401 from every `/api` route except `/api/spotify/auth/*` (`src/proxy.ts`). Client fetches need the [basePath prefix](../../../CONTEXT.md#client-fetches-in-a-basepath-zone-app-need-the-basepath-prefix).
+`basePath` is `/music/app`; `local-manager-next` rewrites that prefix to `127.0.0.1:1340` and iframes it on its `/music` page. Its prefix lives in the manager's `next.config.js` as `MUSIC_PATH` and in that music page; follow the shared [zone rules](../../../CONTEXT.md#zone-apps-depend-on-local-manager-next-for-prefix-sign-in-and-deploy-order) for sign-in, deploy order and the [basePath fetch prefix](../../../CONTEXT.md#client-fetches-in-a-basepath-zone-app-need-the-basepath-prefix). `src/proxy.ts` exempts `/api/spotify/auth/*` from the session check. It runs natively under PM2 because the DJ routes open Rekordbox and write to the host's Google Drive folder.
 
 ### Spotify OAuth runs in the top window on the manager's origin
 
