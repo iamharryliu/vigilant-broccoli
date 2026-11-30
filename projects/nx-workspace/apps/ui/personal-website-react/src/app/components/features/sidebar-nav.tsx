@@ -51,7 +51,6 @@ export function SidebarNav({ mobileOpen, onMobileClose }: Props) {
       mobileBreakpoint="lg"
       mobileOpen={mobileOpen}
       onMobileClose={onMobileClose}
-      closeOnOutsidePress
     />
   );
 }

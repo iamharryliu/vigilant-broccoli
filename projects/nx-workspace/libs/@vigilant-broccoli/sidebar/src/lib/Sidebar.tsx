@@ -67,9 +67,9 @@ export type SidebarProps = {
   className?: string;
   mobileOpen?: boolean;
   onMobileClose?: () => void;
-  // Also close the open drawer on a press outside it. Opt in only when the
-  // control that opens the drawer carries `SIDEBAR_TOGGLE_ATTRIBUTE`; otherwise
-  // that control's own press closes the drawer and its click reopens it.
+  // Close the open drawer on a press outside it (default). The control that
+  // opens the drawer must carry `SIDEBAR_TOGGLE_ATTRIBUTE`; otherwise its own
+  // press closes the drawer and its click reopens it. Pass false to opt out.
   closeOnOutsidePress?: boolean;
   mobileBreakpoint?: SidebarMobileBreakpoint;
   defaultOpenId?: string | null;
@@ -322,7 +322,7 @@ export const Sidebar = ({
   className,
   mobileOpen,
   onMobileClose,
-  closeOnOutsidePress = false,
+  closeOnOutsidePress = true,
   mobileBreakpoint = 'md',
   defaultOpenId = null,
   expandOn = 'hover',

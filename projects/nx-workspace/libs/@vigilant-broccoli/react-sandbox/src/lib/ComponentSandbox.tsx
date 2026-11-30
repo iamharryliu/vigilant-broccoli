@@ -1565,7 +1565,6 @@ const SandboxBody = ({
         className={`${SIDEBAR_POSITION_CLASS} ${SIDEBAR_EXPANDED_WIDTH_CLASS}`}
         mobileOpen={sidebarOpen}
         onMobileClose={() => setSidebarOpen(false)}
-        closeOnOutsidePress
         defaultOpenId={openGroupId}
         expandOn="click"
       />

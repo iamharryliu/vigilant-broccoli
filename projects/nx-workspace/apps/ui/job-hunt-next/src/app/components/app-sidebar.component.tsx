@@ -165,7 +165,6 @@ export const AppSidebar = ({ mobileOpen, onMobileClose }: AppSidebarProps) => {
         className="max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-30"
         mobileOpen={mobileOpen}
         onMobileClose={onMobileClose}
-        closeOnOutsidePress
         defaultOpenId={activeGroup?.id ?? null}
         items={[
           ...NAV_GROUPS.map(group => ({

@@ -367,7 +367,6 @@ function BookmarksPage() {
         className={SIDEBAR_POSITION}
         mobileOpen={isSidebarOpen}
         onMobileClose={() => setIsSidebarOpen(false)}
-        closeOnOutsidePress
       />
       <main className="min-h-dvh bg-background px-4 pb-4 pt-2 text-foreground transition-[padding] duration-200 sm:px-8 sm:pb-8 sm:pt-4 md:pl-[5.5rem] md:peer-hover:pl-56">
         {tab === TAB.BOOKMARKS && <h1 className="sr-only">{t('TITLE')}</h1>}
