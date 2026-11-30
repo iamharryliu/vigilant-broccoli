@@ -401,11 +401,6 @@ resource "random_password" "rabbitmq_password" {
   special = false
 }
 
-resource "random_password" "email_service_api_key" {
-  length  = 32
-  special = true
-}
-
 resource "random_password" "shared_app_token" {
   length  = 48
   special = false
