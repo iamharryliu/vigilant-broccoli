@@ -16,11 +16,13 @@ import {
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const SYSTEM_PROMPT = `You are a vocabulary assistant for a beginner language learner.
+const buildSystemPrompt = (
+  languages: Language[],
+) => `You are a vocabulary assistant for a beginner language learner.
 You are given one English word or phrase, sometimes with its part of speech; use exactly that word in the sense of that part of speech.
 If instead you are given a word or phrase in another language, first pick the single most common everyday English equivalent in the same sense, then answer for that English word, with the "English" entry being that equivalent.
-Give the equivalent in English (the word itself), Swedish, French, Spanish and Chinese, and for each language two or three common synonyms (everyday alternatives, also common words).
-For Chinese only, fill "pinyin" with Hanyu Pinyin using tone marks; for every other language set "pinyin" to an empty string "".
+Give the equivalent in ${languages.join(', ')} (for English, the word itself), and for each of those languages two or three common synonyms (everyday alternatives, also common words).
+If Chinese is included, fill its "pinyin" with Hanyu Pinyin using tone marks; for every other language set "pinyin" to an empty string "".
 Also set "type" to the English word's part of speech (noun, adjective, verb or phrase) and "antonym" to its single most common English antonym of the same part of speech (for example "open" and "close", "day" and "night", "please" and "no thanks"), or "" if it has no natural antonym. Do not invent forced antonyms.`;
 
 const languageSchema = {
@@ -34,21 +36,32 @@ const languageSchema = {
   },
 } as const;
 
-const WORD_SCHEMA = {
-  name: 'everyday_word',
-  schema: {
-    type: 'object',
-    additionalProperties: false,
-    required: [...LANGUAGE_ORDER, 'type', 'antonym'],
-    properties: {
-      ...Object.fromEntries(
-        LANGUAGE_ORDER.map(language => [language, languageSchema]),
-      ),
-      type: { type: 'string', enum: WORD_TYPE_ORDER },
-      antonym: { type: 'string' },
+const buildWordSchema = (languages: Language[]) =>
+  ({
+    name: 'everyday_word',
+    schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: [...languages, 'type', 'antonym'],
+      properties: {
+        ...Object.fromEntries(
+          languages.map(language => [language, languageSchema]),
+        ),
+        type: { type: 'string', enum: WORD_TYPE_ORDER },
+        antonym: { type: 'string' },
+      },
     },
-  },
-} as const;
+  }) as const;
+
+// English is always asked for: it is the key of the seen list.
+const resolveLanguages = (requested: Language[] | undefined) =>
+  LANGUAGE_ORDER.filter(
+    language =>
+      language === LANGUAGE.ENGLISH ||
+      (requested ?? LANGUAGE_ORDER).includes(language),
+  );
+
+const EMPTY_TRANSLATION = { word: '', synonyms: [], pinyin: '' };
 
 const pickRandom = <T>(items: T[]): T =>
   items[Math.floor(Math.random() * items.length)];
@@ -79,6 +92,8 @@ type WordRequest = {
   word?: string;
   // Language of `word` when it is not English, such as a clicked synonym.
   wordLanguage?: Language;
+  // Languages to translate into, so unshown ones cost no tokens; all by default.
+  languages?: Language[];
 };
 
 export async function POST(request: NextRequest) {
@@ -90,6 +105,7 @@ export async function POST(request: NextRequest) {
     exclude = [],
     word,
     wordLanguage,
+    languages: requestedLanguages,
   } = (await request.json()) as WordRequest;
   const chosen = word
     ? { word, type: undefined }
@@ -98,18 +114,26 @@ export async function POST(request: NextRequest) {
         exclude,
       );
 
+  const languages = resolveLanguages(requestedLanguages);
   const res = await proxyToExpress(VB_EXPRESS_ENDPOINT.LLM, {
     userPrompt: `${wordLanguage && LANGUAGE_ORDER.includes(wordLanguage) ? wordLanguage : LANGUAGE.ENGLISH} word: ${chosen.word}${chosen.type ? ` (${chosen.type}).` : '.'}`,
-    systemPrompt: SYSTEM_PROMPT,
+    systemPrompt: buildSystemPrompt(languages),
     model: LLM_MODEL.GPT_4O,
-    jsonSchema: WORD_SCHEMA,
+    jsonSchema: buildWordSchema(languages),
   });
   if (!res.ok) return res;
 
   const { outputs } = (await res.json()) as {
-    outputs: (WordEntry & { type: WordType; antonym: string })[];
+    outputs: (Partial<WordEntry> & { type: WordType; antonym: string })[];
   };
-  const { type: llmType, antonym, ...entry } = outputs[0];
+  const { type: llmType, antonym, ...translated } = outputs[0];
+  // Languages left out come back empty; the client asks again when one is turned on.
+  const entry = Object.fromEntries(
+    LANGUAGE_ORDER.map(language => [
+      language,
+      translated[language] ?? EMPTY_TRANSLATION,
+    ]),
+  ) as WordEntry;
   return NextResponse.json({
     entry,
     type: chosen.type ?? llmType,

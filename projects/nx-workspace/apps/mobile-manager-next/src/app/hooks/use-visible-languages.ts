@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import {
   LANGUAGE_ORDER,
   type Language,
@@ -19,15 +19,22 @@ const readStored = (): Language[] => {
 };
 
 // Languages shown per word, kept per browser. An empty list is a valid choice.
+// The ref lets the word request read the latest choice without re-creating.
 export const useVisibleLanguages = () => {
   const [visible, setVisible] = useState<Language[]>(LANGUAGE_ORDER);
+  const visibleRef = useRef<Language[]>(LANGUAGE_ORDER);
 
-  const hydrate = useCallback(() => setVisible(readStored()), []);
+  const hydrate = useCallback(() => {
+    const stored = readStored();
+    visibleRef.current = stored;
+    setVisible(stored);
+  }, []);
 
   const update = useCallback((next: Language[]) => {
     const languages = LANGUAGE_ORDER.filter(language =>
       next.includes(language),
     );
+    visibleRef.current = languages;
     setVisible(languages);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(languages));
@@ -36,5 +43,5 @@ export const useVisibleLanguages = () => {
     }
   }, []);
 
-  return { visible, hydrate, update };
+  return { visible, visibleRef, hydrate, update };
 };

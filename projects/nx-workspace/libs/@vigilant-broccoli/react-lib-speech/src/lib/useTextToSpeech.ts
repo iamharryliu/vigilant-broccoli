@@ -13,6 +13,14 @@ const CACHE_KEY_SEPARATOR = '\u0000';
 // Module-level so every hook instance shares it and it survives remounts.
 // Insertion order doubles as recency: a hit re-inserts, the oldest is evicted.
 const audioCache = new Map<string, Blob>();
+// Clips being prefetched, so `speak` can wait for one instead of re-requesting.
+const pendingAudio = new Map<string, Promise<void>>();
+
+const remember = (key: string, blob: Blob) => {
+  audioCache.set(key, blob);
+  if (audioCache.size > CACHE_LIMIT)
+    audioCache.delete(audioCache.keys().next().value as string);
+};
 
 type UseTextToSpeechOptions = {
   authFetch: (
@@ -40,6 +48,8 @@ export type UseTextToSpeechResult = {
   error: string | null;
   isLoading: boolean;
   speak: (text: string, options?: SpeakOptions) => Promise<void>;
+  // Caches a clip without playing it; needs `cacheAudio`.
+  prefetch: (text: string, options?: SpeakOptions) => Promise<void>;
   stop: () => void;
 };
 
@@ -82,6 +92,31 @@ export const useTextToSpeech = ({
     };
   }, [releaseAudioUrl, stop]);
 
+  const toRequest = useCallback(
+    (text: string, speakOptions?: SpeakOptions) => ({
+      cacheKey: [
+        endpoint,
+        speakOptions?.voiceId || voiceId || '',
+        speakOptions?.provider ?? '',
+        speakOptions?.languageCode ?? '',
+        text,
+      ].join(CACHE_KEY_SEPARATOR),
+      init: {
+        method: HTTP_METHOD.POST,
+        headers: { ...HTTP_HEADERS.CONTENT_TYPE.JSON },
+        body: JSON.stringify({
+          text,
+          voiceId: speakOptions?.voiceId || voiceId,
+          ...(speakOptions?.provider && { provider: speakOptions.provider }),
+          ...(speakOptions?.languageCode && {
+            languageCode: speakOptions.languageCode,
+          }),
+        }),
+      },
+    }),
+    [endpoint, voiceId],
+  );
+
   const speak = useCallback(
     async (text: string, speakOptions?: SpeakOptions) => {
       const trimmedText = text.trim();
@@ -99,33 +134,19 @@ export const useTextToSpeech = ({
       const abortController = new AbortController();
       requestAbortRef.current = abortController;
 
-      const cacheKey = [
-        endpoint,
-        speakOptions?.voiceId || voiceId || '',
-        speakOptions?.provider ?? '',
-        speakOptions?.languageCode ?? '',
-        trimmedText,
-      ].join(CACHE_KEY_SEPARATOR);
+      const { cacheKey, init } = toRequest(trimmedText, speakOptions);
 
       try {
+        // A prefetch of this clip may still be in flight; wait for it instead
+        // of requesting (and paying for) the same audio twice.
+        if (cacheAudio) await pendingAudio.get(cacheKey);
         let blob = cacheAudio ? audioCache.get(cacheKey) : undefined;
         if (blob) {
           audioCache.delete(cacheKey);
           audioCache.set(cacheKey, blob);
         } else {
           const response = await authFetch(endpoint, {
-            method: HTTP_METHOD.POST,
-            headers: { ...HTTP_HEADERS.CONTENT_TYPE.JSON },
-            body: JSON.stringify({
-              text: trimmedText,
-              voiceId: speakOptions?.voiceId || voiceId,
-              ...(speakOptions?.provider && {
-                provider: speakOptions.provider,
-              }),
-              ...(speakOptions?.languageCode && {
-                languageCode: speakOptions.languageCode,
-              }),
-            }),
+            ...init,
             signal: abortController.signal,
           });
 
@@ -138,11 +159,7 @@ export const useTextToSpeech = ({
           }
 
           blob = await response.blob();
-          if (cacheAudio) {
-            audioCache.set(cacheKey, blob);
-            if (audioCache.size > CACHE_LIMIT)
-              audioCache.delete(audioCache.keys().next().value as string);
-          }
+          if (cacheAudio) remember(cacheKey, blob);
         }
 
         const nextAudioUrl = URL.createObjectURL(blob);
@@ -169,7 +186,40 @@ export const useTextToSpeech = ({
         setIsLoading(false);
       }
     },
-    [authFetch, autoPlay, cacheAudio, endpoint, releaseAudioUrl, stop, voiceId],
+    [
+      authFetch,
+      autoPlay,
+      cacheAudio,
+      endpoint,
+      releaseAudioUrl,
+      stop,
+      toRequest,
+    ],
+  );
+
+  // Fetches a clip into the cache without playing it or touching the current
+  // playback, so a later `speak` of the same text starts at once.
+  const prefetch = useCallback(
+    async (text: string, speakOptions?: SpeakOptions) => {
+      const trimmedText = text.trim();
+      if (!cacheAudio || !trimmedText) return;
+      const { cacheKey, init } = toRequest(trimmedText, speakOptions);
+      if (audioCache.has(cacheKey) || pendingAudio.has(cacheKey)) return;
+
+      const request = (async () => {
+        try {
+          const response = await authFetch(endpoint, init);
+          if (response.ok) remember(cacheKey, await response.blob());
+        } catch {
+          // Best effort: `speak` requests the clip itself when this fails.
+        } finally {
+          pendingAudio.delete(cacheKey);
+        }
+      })();
+      pendingAudio.set(cacheKey, request);
+      await request;
+    },
+    [authFetch, cacheAudio, endpoint, toRequest],
   );
 
   return {
@@ -177,6 +227,7 @@ export const useTextToSpeech = ({
     error,
     isLoading,
     speak,
+    prefetch,
     stop,
   };
 };

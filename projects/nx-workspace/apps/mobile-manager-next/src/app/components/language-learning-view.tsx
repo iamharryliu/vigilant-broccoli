@@ -119,6 +119,7 @@ export const LanguageLearningView = () => {
   const { seen, seenRef, hydrate, add, remove, clear } = useSeenWords();
   const {
     visible: visibleLanguages,
+    visibleRef,
     hydrate: hydrateLanguages,
     update: updateLanguages,
   } = useVisibleLanguages();
@@ -135,7 +136,7 @@ export const LanguageLearningView = () => {
   } = useAutoplayLanguages();
   const requestId = useRef(0);
   const listRef = useRef<HTMLUListElement>(null);
-  const { speak } = useTextToSpeech({
+  const { speak, prefetch } = useTextToSpeech({
     authFetch,
     endpoint: API_ENDPOINTS.TEXT_TO_SPEECH,
     cacheAudio: true,
@@ -156,6 +157,7 @@ export const LanguageLearningView = () => {
             exclude: seenRef.current.slice(-EXCLUDE_LIMIT),
             word,
             wordLanguage,
+            languages: visibleRef.current,
           }),
         });
         if (!res.ok) throw new Error(String(res.status));
@@ -170,7 +172,7 @@ export const LanguageLearningView = () => {
         if (id === requestId.current) setIsLoading(false);
       }
     },
-    [add, seenRef],
+    [add, seenRef, visibleRef],
   );
 
   // Hydrate before the first load so the stored list reaches the LLM.
@@ -188,6 +190,14 @@ export const LanguageLearningView = () => {
   const learnAgain = (word: string) => {
     setTab(TAB.LEARN);
     loadWord(wordTab, word);
+  };
+
+  // The server only translates the languages it was asked for, so a language
+  // turned on after this word loaded needs the same word loaded again.
+  const changeLanguages = (next: Language[]) => {
+    updateLanguages(next);
+    if (result && next.some(language => !result.entry[language].word))
+      loadWord(wordTab, result.entry[LANGUAGE.ENGLISH].word);
   };
 
   const selectWordTab = (next: WordTab) => {
@@ -262,7 +272,14 @@ export const LanguageLearningView = () => {
     // play the moment the word ends.
     const [, sentence] = await Promise.all([
       handleSpeak(text, language),
-      fetchSentence(language, text),
+      fetchSentence(language, text).then(loaded => {
+        // Fetch its audio too, so it is cached when the word ends.
+        if (loaded)
+          prefetch(loaded.sentence, {
+            languageCode: LANGUAGE_META[language].code,
+          });
+        return loaded;
+      }),
     ]);
     if (sentence && isCurrent()) await speakSentence(language, sentence);
   };
@@ -347,6 +364,7 @@ export const LanguageLearningView = () => {
         >
           {visibleLanguages.map(language => {
             const { word, pinyin, synonyms } = result.entry[language];
+            if (!word) return null;
             const sentence = sentences[language];
             const isSentenceButtonHidden =
               autoplay.includes(language) || sentence !== undefined;
@@ -486,7 +504,7 @@ export const LanguageLearningView = () => {
           <span>{LANGUAGES_LABEL}</span>
           <LanguagePicker
             selected={visibleLanguages}
-            onChange={updateLanguages}
+            onChange={changeLanguages}
           />
           <span>{SPEED_LABEL}</span>
           <SegmentedControl
