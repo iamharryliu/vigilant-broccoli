@@ -534,6 +534,7 @@ export type JobMatch = {
   applied: boolean;
   internship: boolean;
   graduate: boolean;
+  employmentTypes: EmploymentType[];
   ratio: number;
   level: MatchLevel;
 };
@@ -620,6 +621,7 @@ export const matchPosting = (
     applied: posting.applied ?? false,
     internship: isInternship(posting.title),
     graduate: isGraduateRole(posting.title),
+    employmentTypes: detectEmploymentTypes(posting.title, description),
     languages: withBriefLanguages(detectLanguages(description), posting.brief),
     ratio,
     level: levelFor(ratio, total),
@@ -650,6 +652,28 @@ const bestMatch = (a: JobMatch, b: JobMatch) =>
 
 // `matches` arrives in capture order, which `NEWEST` reverses and every other
 // option keeps for ties, since the sort is stable.
+export const POSTED_WITHIN = {
+  ANY: 'any',
+  DAY: 'day',
+  WEEK: 'week',
+  TWO_WEEKS: 'two-weeks',
+  MONTH: 'month',
+} as const;
+
+export type PostedWithin = (typeof POSTED_WITHIN)[keyof typeof POSTED_WITHIN];
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const POSTED_WITHIN_MS: Record<
+  Exclude<PostedWithin, typeof POSTED_WITHIN.ANY>,
+  number
+> = {
+  [POSTED_WITHIN.DAY]: DAY_MS,
+  [POSTED_WITHIN.WEEK]: 7 * DAY_MS,
+  [POSTED_WITHIN.TWO_WEEKS]: 14 * DAY_MS,
+  [POSTED_WITHIN.MONTH]: 30 * DAY_MS,
+};
+
 export const LEVEL_FILTER_ALL = 'all';
 
 export type LevelFilter = typeof LEVEL_FILTER_ALL | MatchLevel;
@@ -661,6 +685,9 @@ export type MatchFilters = {
   languages: string[];
   hideInternships: boolean;
   hideGraduate: boolean;
+  // Empty means no employment-type filtering.
+  hiddenEmploymentTypes: EmploymentType[];
+  postedWithin: PostedWithin;
   view: PostingsView;
 };
 
@@ -700,19 +727,29 @@ export const filterMatches = (
     languages,
     hideInternships,
     hideGraduate,
+    hiddenEmploymentTypes,
+    postedWithin,
     view,
   }: MatchFilters,
-) =>
-  matches.filter(
+) => {
+  const now = Date.now();
+  return matches.filter(
     match =>
       inView(match, view) &&
       !(hideInternships && match.internship) &&
       !(hideGraduate && match.graduate) &&
+      !match.employmentTypes.some(type =>
+        hiddenEmploymentTypes.includes(type),
+      ) &&
       (level === LEVEL_FILTER_ALL || match.level === level) &&
       (!easyApplyOnly || match.easyApply === true) &&
       (!languages.length ||
-        match.languages.every(language => languages.includes(language))),
+        match.languages.every(language => languages.includes(language))) &&
+      (postedWithin === POSTED_WITHIN.ANY ||
+        match.postedAt === null ||
+        match.postedAt >= now - POSTED_WITHIN_MS[postedWithin]),
   );
+};
 
 export const sortMatches = (matches: JobMatch[], option: SortOption) => {
   const sorted = [...matches];
@@ -809,6 +846,49 @@ const GRADUATE_TITLE =
 
 export const isInternship = (title: string) => INTERNSHIP_TITLE.test(title);
 export const isGraduateRole = (title: string) => GRADUATE_TITLE.test(title);
+
+export const EMPLOYMENT_TYPE = {
+  CONTRACTOR: 'contractor',
+  FIXED_TERM: 'fixed-term',
+  FREELANCE: 'freelance',
+  FULL_TIME: 'full-time',
+  INDEPENDENT_CONTRACTOR: 'independent-contractor',
+  PART_TIME: 'part-time',
+  PERMANENT: 'permanent',
+} as const;
+
+export type EmploymentType =
+  (typeof EMPLOYMENT_TYPE)[keyof typeof EMPLOYMENT_TYPE];
+
+// A bare "contract" is not enough: descriptions use it for legal terms.
+// Independent contractors also count as contractors.
+const EMPLOYMENT_TYPE_PATTERNS: Record<EmploymentType, RegExp> = {
+  [EMPLOYMENT_TYPE.CONTRACTOR]:
+    /\b(contractors?|contract (role|position|basis|assignment)|contract-to-hire|konsult(uppdrag)?)\b/i,
+  [EMPLOYMENT_TYPE.FIXED_TERM]:
+    /\b(fixed[- ]term|temporary|tidsbegränsad|visstid\w*)\b/i,
+  [EMPLOYMENT_TYPE.FREELANCE]: /\b(freelanc\w*|frilans\w*)\b/i,
+  [EMPLOYMENT_TYPE.FULL_TIME]: /\b(full[- ]?time|heltid)\b/i,
+  [EMPLOYMENT_TYPE.INDEPENDENT_CONTRACTOR]:
+    /\b(independent contractors?|self[- ]employed|egenföretagare)\b/i,
+  [EMPLOYMENT_TYPE.PART_TIME]: /\b(part[- ]?time|deltid)\b/i,
+  [EMPLOYMENT_TYPE.PERMANENT]: /\b(permanent|tillsvidare|fast anställning)\b/i,
+};
+
+export const EMPLOYMENT_TYPES = Object.values(EMPLOYMENT_TYPE);
+
+// A posting can name several types ("full-time, permanent"), so each type is
+// detected on its own; unspecified postings match none and are never hidden.
+export const detectEmploymentTypes = (title: string, description: string) =>
+  EMPLOYMENT_TYPES.filter(
+    type =>
+      EMPLOYMENT_TYPE_PATTERNS[type].test(title) ||
+      EMPLOYMENT_TYPE_PATTERNS[type].test(description) ||
+      (type === EMPLOYMENT_TYPE.CONTRACTOR &&
+        EMPLOYMENT_TYPE_PATTERNS[EMPLOYMENT_TYPE.INDEPENDENT_CONTRACTOR].test(
+          `${title}\n${description}`,
+        )),
+  );
 
 // Whether a career-file skill row covers the term, by the same rule matches use.
 export const ownsSkill = (term: SkillTerm, ownedSkills: string[]) => {
