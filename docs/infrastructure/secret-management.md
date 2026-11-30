@@ -80,6 +80,7 @@ Upptime configuration sync uses a separate `kv/upptime-sync` path containing onl
 | `CLOUDFLARE_API_TOKEN_VB_DEPLOY_NX_APPS` | Vault `kv/data/secrets`, mirrored to `kv/data/deploy-preview` | Publishes Cloudflare Pages deploys, including PR previews. Account-level `Pages:Edit`. |
 | `CLOUDFLARE_R2_ACCESS_KEY_ID` / `CLOUDFLARE_R2_SECRET_ACCESS_KEY` | Vault `kv/data/secrets` → Fly | R2 object storage credentials for `bucket-service` and deploy scripts. |
 | `CODE_SERVER_CF_ACCESS_CLIENT_ID` / `CODE_SERVER_CF_ACCESS_CLIENT_SECRET` | Vault `kv/data/secrets` (synced by `tf:post-apply`) | Cloudflare Access service token that `ci-health-check` presents to reach the code-server hostname. |
+| `CODE_SERVER_PASSWORD` | Vault `kv/data/secrets` (synced by `tf:post-apply`) | Terraform-minted (`random_password.code_server_password` in `oci-code-server.tf`) login and sudo password of the code-server container, rendered into `cloud-init-code-server.yaml`. |
 | `CODE_SERVER_VM_IP` | Vault `kv/data/secrets` (synced by `tf:post-apply`) | Origin IP of the code-server VM; SSH target for `cron-refresh-code-server-github-token` and origin-bypass check in `test-security-cloudflare-access`. |
 | `DEEPSEEK_API_KEY` | Vault `kv/data/secrets` → Fly | DeepSeek API key for `llm-service`. |
 | `DOCKERHUB_TOKEN` | Vault `kv/data/secrets` | Pushes images to Docker Hub from CI, supplies Render's programmatically created registry credential, and updates each repository's description and overview (`scripts/update-dockerhub-descriptions.ts`), which needs repository write access. |

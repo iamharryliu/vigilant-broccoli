@@ -45,6 +45,14 @@ repos:
         files: \.md$
   - repo: local
     hooks:
+      - id: dockerhub-descriptions
+        name: Check the Docker Hub descriptions fit Docker Hub's limits.
+        entry: pnpm --dir projects/nx-workspace exec tsx scripts/update-dockerhub-descriptions.ts --dry-run
+        language: system
+        files: ^projects/nx-workspace/(apps/ui/project-overview/src/app/(i18n/en|consts/dockerImages)\.json|scripts/update-dockerhub-descriptions\.ts)$|README\.md$
+        pass_filenames: false
+  - repo: local
+    hooks:
       - id: verify-agent-adapters
         name: Verify agent adapter symlinks.
         entry: ./scripts/ci/verify-agent-adapters.sh
