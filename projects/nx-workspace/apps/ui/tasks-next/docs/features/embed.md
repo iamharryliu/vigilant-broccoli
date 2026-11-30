@@ -36,6 +36,6 @@
 ## Consumers
 
 - `local-manager-next`'s Kanban page frames `/embed/board?session=parent` full-bleed (`tasks-kanban-frame.component.tsx`), borrowing the manager's session; same `NEXT_PUBLIC_TASKS_URL` override.
-- `local-manager-next`'s home page frames `tasks.vigilant-broccoli.app/embed` inside a bordered wrapper matching its calendar panel; the build-time `NEXT_PUBLIC_TASKS_URL` points it at another instance.
+- `local-manager-next`'s home page frames `tasks.vigilant-broccoli.app/embed?session=parent` inside a bordered wrapper matching its calendar panel, borrowing the manager's session like the Kanban page; the build-time `NEXT_PUBLIC_TASKS_URL` points it at another instance.
 - `mobile-manager-next`'s Tasks tab (`/?tab=Tasks`) frames `/embed?session=parent` inside a bordered wrapper matching its Calendar tab frame, so the tab uses the manager's session ([Parent session](#parent-session)); the same build-time `NEXT_PUBLIC_TASKS_URL` override applies.
 - Local testing: `localhost:4000/auth/callback` and `localhost:3000` are on the Supabase redirect allow-list, so run this app on port 4000 when the manager holds 3000.
