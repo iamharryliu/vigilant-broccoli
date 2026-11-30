@@ -10,9 +10,14 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### mobile-manager-next
 
+- Language autoplay now lets each word finish, pauses briefly, then speaks its example sentence and pauses again before the next language, instead of sometimes cutting the word off or skipping the sentence; a speaker tap, selection or sentence button stops the rest (PR: pending).
 - The Tasks tab now frames tasks-next in Database storage instead of Google Tasks, so its list is separate from your Google tasks ([#1831](https://github.com/iamharryliu/vigilant-broccoli/pull/1831)).
 - The Language tab has Learn new words, Seen and Settings tabs: a word-type select with a shuffle-style next button, per-language autoplay that speaks the word then its example sentence, synonyms as tappable badges, tappable sentence words (with a confirmation) to learn them, Seen words as badges or rows you can tap to learn again, and Settings for the languages shown and the speech speed (0.5x to 2.00x). Only the languages you choose are translated, and repeated speech is cached (with the sentence's audio fetched while the word plays), so replaying a word costs no extra request ([#1824](https://github.com/iamharryliu/vigilant-broccoli/pull/1824)).
 - The sidebar has a search that jumps to any home tab ([#1824](https://github.com/iamharryliu/vigilant-broccoli/pull/1824)).
+
+### react-lib-speech
+
+- `useTextToSpeech`'s `speak` resolves when the clip finishes (or fails, or is replaced or stopped) rather than when it starts, so callers can chain clips and keep a speaker highlighted while it plays (PR: pending).
 
 ### cloud-8-skate-react
 

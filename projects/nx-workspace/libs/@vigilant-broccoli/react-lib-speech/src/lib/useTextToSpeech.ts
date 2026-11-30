@@ -9,6 +9,7 @@ const ERROR_EMPTY_TEXT = 'Please enter text to convert';
 const ERROR_SPEECH = 'Failed to generate speech';
 const CACHE_LIMIT = 200;
 const CACHE_KEY_SEPARATOR = '\u0000';
+const AUDIO_EVENT = { ENDED: 'ended', ERROR: 'error' } as const;
 
 // Module-level so every hook instance shares it and it survives remounts.
 // Insertion order doubles as recency: a hit re-inserts, the oldest is evicted.
@@ -47,6 +48,7 @@ export type UseTextToSpeechResult = {
   audioUrl: string | null;
   error: string | null;
   isLoading: boolean;
+  // Resolves once the clip finishes playing, fails, or is replaced or stopped.
   speak: (text: string, options?: SpeakOptions) => Promise<void>;
   // Caches a clip without playing it; needs `cacheAudio`.
   prefetch: (text: string, options?: SpeakOptions) => Promise<void>;
@@ -66,10 +68,15 @@ export const useTextToSpeech = ({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioUrlRef = useRef<string | null>(null);
   const requestAbortRef = useRef<AbortController | null>(null);
+  // Settles the playing clip's `speak` when it is cut short, since a paused
+  // clip fires no `ended`.
+  const endPlaybackRef = useRef<(() => void) | null>(null);
 
   const stop = useCallback(() => {
     requestAbortRef.current?.abort();
     requestAbortRef.current = null;
+    endPlaybackRef.current?.();
+    endPlaybackRef.current = null;
 
     if (audioRef.current) {
       audioRef.current.pause();
@@ -140,6 +147,8 @@ export const useTextToSpeech = ({
         // A prefetch of this clip may still be in flight; wait for it instead
         // of requesting (and paying for) the same audio twice.
         if (cacheAudio) await pendingAudio.get(cacheKey);
+        // Replaced or stopped while waiting; the prefetch ignores the signal.
+        if (abortController.signal.aborted) return;
         let blob = cacheAudio ? audioCache.get(cacheKey) : undefined;
         if (blob) {
           audioCache.delete(cacheKey);
@@ -165,13 +174,21 @@ export const useTextToSpeech = ({
         const nextAudioUrl = URL.createObjectURL(blob);
         audioUrlRef.current = nextAudioUrl;
         setAudioUrl(nextAudioUrl);
+        setIsLoading(false);
 
         if (autoPlay) {
           const audio = new Audio(nextAudioUrl);
           if (speakOptions?.playbackRate)
             audio.playbackRate = speakOptions.playbackRate;
           audioRef.current = audio;
+          const ended = new Promise<void>(resolve => {
+            endPlaybackRef.current = resolve;
+            audio.addEventListener(AUDIO_EVENT.ENDED, () => resolve());
+            audio.addEventListener(AUDIO_EVENT.ERROR, () => resolve());
+          });
           await audio.play();
+          await ended;
+          if (audioRef.current === audio) endPlaybackRef.current = null;
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') {
@@ -180,10 +197,10 @@ export const useTextToSpeech = ({
 
         setError(ERROR_SPEECH);
       } finally {
-        if (requestAbortRef.current === abortController) {
+        // A newer `speak` that replaced this one owns the loading state now.
+        if (requestAbortRef.current === abortController)
           requestAbortRef.current = null;
-        }
-        setIsLoading(false);
+        if (requestAbortRef.current === null) setIsLoading(false);
       }
     },
     [
