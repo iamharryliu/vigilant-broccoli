@@ -10,7 +10,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### mobile-manager-next
 
-- The Tasks tab now frames tasks-next in Database storage instead of Google Tasks, so its list is separate from your Google tasks (PR: pending).
+- The Tasks tab now frames tasks-next in Database storage instead of Google Tasks, so its list is separate from your Google tasks ([#1831](https://github.com/iamharryliu/vigilant-broccoli/pull/1831)).
 - The Language tab has Learn new words, Seen and Settings tabs: a word-type select with a shuffle-style next button, per-language autoplay that speaks the word then its example sentence, synonyms as tappable badges, tappable sentence words (with a confirmation) to learn them, Seen words as badges or rows you can tap to learn again, and Settings for the languages shown and the speech speed (0.5x to 2.00x). Only the languages you choose are translated, and repeated speech is cached (with the sentence's audio fetched while the word plays), so replaying a word costs no extra request ([#1824](https://github.com/iamharryliu/vigilant-broccoli/pull/1824)).
 - The sidebar has a search that jumps to any home tab ([#1824](https://github.com/iamharryliu/vigilant-broccoli/pull/1824)).
 
@@ -92,8 +92,8 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### tasks-next
 
-- Tasks in Local and Database storage can repeat: a task's menu has Repeat, and completing it adds its next occurrence (PR: pending).
-- `/embed` and `/embed/board` take `?storage=database` so an embedder can show Database tasks instead of Google Tasks, and the add-task box no longer lags while typing (PR: pending).
+- Tasks in Local and Database storage can repeat: a task's menu has Repeat, and completing it adds its next occurrence ([#1831](https://github.com/iamharryliu/vigilant-broccoli/pull/1831)).
+- `/embed` and `/embed/board` take `?storage=database` so an embedder can show Database tasks instead of Google Tasks, and the add-task box no longer lags while typing ([#1831](https://github.com/iamharryliu/vigilant-broccoli/pull/1831)).
 - Settings' Sign out button has a logout icon and shows a spinner while signing out ([#1800](https://github.com/iamharryliu/vigilant-broccoli/pull/1800)).
 - Tasks moved to tasks.vigilant-broccoli.app (staging at staging-tasks.vigilant-broccoli.app), and the manager apps embed it from there; the old harryliu.dev hostnames no longer resolve and do not redirect ([#1794](https://github.com/iamharryliu/vigilant-broccoli/pull/1794)).
 - A search icon in the list header and the board header opens a dialog that finds a task in any list (any list with a lane, on the board) and jumps to it, switching list or board and highlighting the task. A kanban lane's title, drag grip, sort and remove button share one header row pair, so a list's name shows once ([#1782](https://github.com/iamharryliu/vigilant-broccoli/pull/1782)).
