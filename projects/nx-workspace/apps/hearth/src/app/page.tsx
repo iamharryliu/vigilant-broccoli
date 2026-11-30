@@ -11,8 +11,7 @@ import {
   DialogTitle,
   Tabs,
   TabsContent,
-  TabsList,
-  TabsTrigger,
+  IconTabList,
   cn,
 } from '@vigilant-broccoli/react-lib';
 import { useAuth } from './providers/auth-provider';
@@ -188,17 +187,13 @@ function HomeDashboard({ isMobile }: { isMobile: boolean }) {
           }}
           className={cn('flex min-h-0 flex-col', PAGE_BODY_HEIGHT_CLASS)}
         >
-          <TabsList className="self-start">
-            {tabs.map(tab => {
-              const Icon = TAB_ICONS[tab];
-              return (
-                <TabsTrigger key={tab} value={tab} className="gap-2">
-                  <Icon size={16} />
-                  {t(TAB_LABEL_KEYS[tab])}
-                </TabsTrigger>
-              );
-            })}
-          </TabsList>
+          <IconTabList
+            tabs={tabs.map(tab => ({
+              value: tab,
+              Icon: TAB_ICONS[tab],
+              label: t(TAB_LABEL_KEYS[tab]),
+            }))}
+          />
 
           <TabsContent
             value={WHITEBOARD_TAB}
