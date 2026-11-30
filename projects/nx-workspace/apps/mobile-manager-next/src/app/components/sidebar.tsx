@@ -1,12 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { House, LayoutGrid, Settings } from 'lucide-react';
 import { SignOutLabel } from '@vigilant-broccoli/react-lib';
 import { Sidebar, SidebarCTA } from '@vigilant-broccoli/sidebar';
 import { signOut } from '../providers/auth-provider';
-import { APP_ROUTE, PAGE_TITLE } from '../app.const';
+import {
+  APP_ROUTE,
+  CALENDAR_TAB,
+  CALENDAR_TAB_QUERY_PARAM,
+  PAGE_TITLE,
+} from '../app.const';
 
 const SIDEBAR_POSITION = 'peer fixed top-0 left-0 bottom-0 z-30';
 
@@ -24,6 +29,12 @@ const NAV_ITEMS: Omit<SidebarCTA, 'isActive'>[] = [
   { href: APP_ROUTE.SETTINGS, label: PAGE_TITLE.SETTINGS, icon: Settings },
 ];
 
+const TAB_SEARCH_ENTRIES = Object.values(CALENDAR_TAB).map(tab => ({
+  label: tab,
+  href: `${APP_ROUTE.HOME}?${CALENDAR_TAB_QUERY_PARAM}=${encodeURIComponent(tab)}`,
+  description: PAGE_TITLE.HOME,
+}));
+
 type AppSidebarProps = {
   mobileOpen: boolean;
   onMobileClose: () => void;
@@ -31,6 +42,7 @@ type AppSidebarProps = {
 
 export const AppSidebar = ({ mobileOpen, onMobileClose }: AppSidebarProps) => {
   const pathname = usePathname();
+  const router = useRouter();
 
   const items: SidebarCTA[] = NAV_ITEMS.map(item => ({
     ...item,
@@ -42,6 +54,9 @@ export const AppSidebar = ({ mobileOpen, onMobileClose }: AppSidebarProps) => {
       <Sidebar
         items={items}
         LinkComponent={Link}
+        searchable
+        searchEntries={TAB_SEARCH_ENTRIES}
+        onNavigate={router.push}
         className={SIDEBAR_POSITION}
         mobileOpen={mobileOpen}
         onMobileClose={onMobileClose}

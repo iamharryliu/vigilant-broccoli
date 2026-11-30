@@ -64,6 +64,9 @@
       "@vigilant-broccoli/react-lib-media": [
         "./libs/@vigilant-broccoli/react-lib-media/src/index.ts"
       ],
+      "@vigilant-broccoli/react-lib-speech": [
+        "./libs/@vigilant-broccoli/react-lib-speech/src/index.ts"
+      ],
       "@vigilant-broccoli/react-lib-higher-level": [
         "./libs/@vigilant-broccoli/react-lib-higher-level/src/index.ts"
       ],
@@ -140,6 +143,9 @@
       ],
       "@vigilant-broccoli/llm-tools": [
         "./libs/@vigilant-broccoli/llm-tools/src/index.ts"
+      ],
+      "@vigilant-broccoli/audio": [
+        "./libs/@vigilant-broccoli/audio/src/index.ts"
       ],
       "@vigilant-broccoli/llm-schemas": [
         "./libs/@vigilant-broccoli/llm-schemas/src/index.ts"

@@ -1,11 +1,11 @@
 import { FastifyPluginAsync } from 'fastify';
 import { Readable } from 'stream';
-import { AudioService } from '@vigilant-broccoli/common-node';
+import { TtsProvider } from '@vigilant-broccoli/audio';
 import {
-  TtsProvider,
   CONTENT_TYPE_HEADER,
   HTTP_STATUS_CODES,
 } from '@vigilant-broccoli/common-js';
+import { AudioService } from '../libs/audio.service';
 
 const ERROR_TEXT_REQUIRED = 'Text is required';
 const ERROR_TTS_FAILED = 'Failed to generate speech';

@@ -1,6 +1,6 @@
 import { FastifyPluginAsync, FastifyRequest } from 'fastify';
-import { AudioService } from '@vigilant-broccoli/common-node';
 import { LLM_MODEL, HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
+import { AudioService } from '../libs/audio.service';
 import {
   tasksParseTextSchema,
   TasksParseTextResult,

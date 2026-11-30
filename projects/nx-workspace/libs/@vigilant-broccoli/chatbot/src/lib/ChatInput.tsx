@@ -44,7 +44,7 @@ const ImagePreviewList = ({
   </div>
 );
 
-// Voice input state, e.g. from react-lib's useSpeechToText.
+// Voice input state, e.g. from react-lib-speech's useSpeechToText.
 export interface ChatInputSpeechProps {
   isRecording: boolean;
   isProcessing: boolean;
