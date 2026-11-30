@@ -101,6 +101,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### tasks-next
 
+- A repeating task's next occurrence stays hidden until its due date, and a missed one stays as the only copy, labelled with the date it was missed (PR: pending).
 - Tasks in Local and Database storage can repeat: a task's menu has Repeat, and completing it adds its next occurrence ([#1831](https://github.com/iamharryliu/vigilant-broccoli/pull/1831)).
 - `/embed` and `/embed/board` take `?storage=database` so an embedder can show Database tasks instead of Google Tasks, and the add-task box no longer lags while typing ([#1831](https://github.com/iamharryliu/vigilant-broccoli/pull/1831)).
 - Settings' Sign out button has a logout icon and shows a spinner while signing out ([#1800](https://github.com/iamharryliu/vigilant-broccoli/pull/1800)).

@@ -96,6 +96,18 @@ interface Task {
 
 const completionTime = (task: Task) => task.completed ?? task.updated ?? '';
 
+// A repeating task's next occurrence is stored on completion but stays hidden
+// until its due date; a missed one stays listed (one at a time) until done.
+const isUpcomingOccurrence = (task: Task, enableRecurrence: boolean) =>
+  enableRecurrence &&
+  !!task.recurrence &&
+  task.status !== 'completed' &&
+  !!task.due &&
+  task.due.slice(0, 10) > toDateKey(new Date());
+
+const formatShortDate = (date: Date) =>
+  date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
 interface TaskList {
   id: string;
   title: string;
@@ -1215,17 +1227,19 @@ export const GoogleTasksComponent = ({
 
   const rawChecklistItems: CheckListItem[] = useMemo(
     () =>
-      tasks.map(t => ({
-        id: t.id,
-        title: t.title,
-        checked: t.status === 'completed',
-        notes: t.notes,
-        due: t.due,
-        updatedAt: t.updated,
-        completedAt: t.completed,
-        isRemoving: t.isRemoving,
-      })),
-    [tasks],
+      tasks
+        .filter(t => !isUpcomingOccurrence(t, enableRecurrence))
+        .map(t => ({
+          id: t.id,
+          title: t.title,
+          checked: t.status === 'completed',
+          notes: t.notes,
+          due: t.due,
+          updatedAt: t.updated,
+          completedAt: t.completed,
+          isRemoving: t.isRemoving,
+        })),
+    [tasks, enableRecurrence],
   );
 
   const {
@@ -1237,7 +1251,17 @@ export const GoogleTasksComponent = ({
 
   const renderItemMeta = useCallback(
     (item: CheckListItem) => {
-      const recurrence = tasks.find(t => t.id === item.id)?.recurrence;
+      const task = tasks.find(t => t.id === item.id);
+      const recurrence = task?.recurrence;
+      const dueKey = task?.due?.slice(0, 10);
+      const missedDate =
+        enableRecurrence &&
+        recurrence &&
+        !item.checked &&
+        dueKey &&
+        dueKey < toDateKey(new Date())
+          ? dueKey
+          : null;
       return (
         <>
           {renderBaseItemMeta(item)}
@@ -1249,6 +1273,11 @@ export const GoogleTasksComponent = ({
             >
               <Repeat size={12} />
               {describeDays(recurrence)}
+            </Text>
+          )}
+          {missedDate && (
+            <Text size="1" color="red">
+              (missed {formatShortDate(fromDateKey(missedDate))})
             </Text>
           )}
         </>
