@@ -40,6 +40,7 @@ const DEFAULT_DELETE_LABEL = 'Delete';
 
 const COMPLETION_DURATION = 400;
 const ENTER_DURATION = 300;
+const REORDER_DURATION = 350;
 const COMPLETION_STYLES = `
   .checklist-item-new { animation: checklist-enter 300ms ease-out; }
   @keyframes checklist-enter { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
@@ -119,6 +120,11 @@ export interface CheckListBaseProps<
   itemClassName?: (item: T) => string;
   /** Replaces each row's outer element, e.g. to make it sortable. */
   rowFrame?: ComponentType<CheckListRowFrameProps<T>>;
+  /**
+   * Slides rows to their new position when the order changes, except right
+   * after a pointer press inside the list, where dnd-kit animates the drop.
+   */
+  animateReorder?: boolean;
   /** Wraps the active rows, e.g. in a sortable context. */
   wrapActiveItems?: (rows: ReactNode, activeIds: string[]) => ReactNode;
   /** Rendered after the active rows, e.g. a drag placeholder. */
@@ -263,6 +269,7 @@ export const CheckListBase = <T extends CheckListBaseItem>({
   renderItemMeta,
   itemClassName,
   rowFrame,
+  animateReorder = true,
   wrapActiveItems,
   activeFooter,
   completedFooter,
@@ -293,6 +300,33 @@ export const CheckListBase = <T extends CheckListBaseItem>({
       }),
     ),
   );
+  const rowTops = useRef(new Map<string, number>());
+  // True from a press inside the list until just after release, so a
+  // drag-drop reorder is left to dnd-kit.
+  const pointerHeld = useRef(false);
+  useEffect(() => {
+    const node = container.current;
+    let release: ReturnType<typeof setTimeout> | undefined;
+    const press = (event: PointerEvent) => {
+      if (!(event.target instanceof Element) || !node?.contains(event.target))
+        return;
+      clearTimeout(release);
+      pointerHeld.current = true;
+    };
+    const lift = () => {
+      clearTimeout(release);
+      release = setTimeout(() => (pointerHeld.current = false), 300);
+    };
+    document.addEventListener('pointerdown', press);
+    document.addEventListener('pointerup', lift);
+    document.addEventListener('pointercancel', lift);
+    return () => {
+      clearTimeout(release);
+      document.removeEventListener('pointerdown', press);
+      document.removeEventListener('pointerup', lift);
+      document.removeEventListener('pointercancel', lift);
+    };
+  }, []);
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const [departing, setDeparting] = useState(new Map<string, boolean>());
   const [arriving, setArriving] = useState(new Set<string>());
@@ -384,6 +418,46 @@ export const CheckListBase = <T extends CheckListBaseItem>({
     );
     committedKeys.current = rowKeys;
   }, [items, rowKeys]);
+
+  // FLIP: compare each row's top with the previous commit and play the
+  // difference as a transform, so a re-sort visibly shuffles the rows.
+  // Rows mid-transition animate their own height, so they are skipped.
+  useLayoutEffect(() => {
+    const rows = Array.from(
+      container.current?.querySelectorAll<HTMLElement>('[data-checklist-id]') ??
+        [],
+    );
+    const tops = new Map(
+      rows.map(row => [row.dataset.checklistId ?? '', row.offsetTop]),
+    );
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    if (animateReorder && !reduceMotion && !pointerHeld.current) {
+      rows.forEach(row => {
+        const key = row.dataset.checklistId ?? '';
+        const before = rowTops.current.get(key);
+        const after = tops.get(key);
+        if (
+          before === undefined ||
+          after === undefined ||
+          before === after ||
+          departing.has(key) ||
+          arriving.has(key) ||
+          entering.has(key)
+        )
+          return;
+        row.animate(
+          [
+            { transform: `translateY(${before - after}px)` },
+            { transform: 'translateY(0)' },
+          ],
+          { duration: REORDER_DURATION, easing: 'ease-in-out' },
+        );
+      });
+    }
+    rowTops.current = tops;
+  });
 
   useLayoutEffect(() => {
     const key = focusedItem.current;
