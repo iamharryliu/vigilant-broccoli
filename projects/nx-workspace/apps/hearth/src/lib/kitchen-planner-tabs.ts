@@ -41,3 +41,7 @@ export const MOBILE_KITCHEN_PLANNER_LINKS = MOBILE_KITCHEN_PLANNER_TABS.flatMap(
 // Desktop and Home keep Projects in the list selector; mobile gives it a tab.
 export const PROJECTS_LIST = 'projects';
 export const KITCHEN_LISTS = [GROCERY_LIST, CHORES_LIST, PROJECTS_LIST];
+
+// Below the three-column layout's width the phone view replaces it, so the
+// page has two designs rather than a third stacked one.
+export const KITCHEN_PLANNER_COMPACT_QUERY = '(max-width: 1023px)';
