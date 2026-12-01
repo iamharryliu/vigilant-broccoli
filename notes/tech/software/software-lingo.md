@@ -299,6 +299,7 @@
 | Infrastructure engineer | Designs, provisions and maintains the underlying compute, networking, storage and cloud resources that applications run on, typically through infrastructure as code. |
 | Platform engineer | Builds an internal developer platform of self-service tooling and paved paths so product teams can ship and run software without managing the infrastructure themselves. |
 | Site reliability engineer | Often shortened to SRE. Applies software engineering to operations: sets reliability targets (SLOs), builds monitoring and automation, and leads incident response. |
+| Staff engineer | A senior individual-contributor level above senior engineer that sets technical direction across teams, leads cross-cutting projects and mentors others without managing people. |
 | Systems engineer | Designs and integrates the components of a larger system (hardware, software, networks and the interfaces between them), defining requirements and making sure the whole works together. |
 
 ## Tooling

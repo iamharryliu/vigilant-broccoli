@@ -13,6 +13,7 @@ import {
   ScrollText,
   Server,
 } from 'lucide-react';
+import { BroccoliIcon } from '@vigilant-broccoli/react-lib';
 import { useTranslation } from '../i18n';
 import { CardLink } from '../components/CardLink';
 import { CardGrid } from '../components/CardGrid';
@@ -39,9 +40,9 @@ export function HomePage() {
   return (
     <main className={PAGE_CLASS}>
       <header className="mb-3 flex items-center sm:mb-6 justify-between gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">
-          <span aria-hidden>🥦</span> {t('HOME.TITLE')}{' '}
-          <span aria-hidden>🥦</span>
+        <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight">
+          {t('HOME.TITLE')}
+          <BroccoliIcon size={32} aria-hidden />
         </h1>
         <SearchButton />
       </header>
