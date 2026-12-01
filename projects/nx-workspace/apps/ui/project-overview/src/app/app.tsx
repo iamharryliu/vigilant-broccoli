@@ -5,7 +5,8 @@ import {
   Routes,
   useLocation,
 } from 'react-router-dom';
-import { I18nProvider } from './i18n';
+import { BackToTopButton } from '@vigilant-broccoli/react-lib';
+import { I18nProvider, useTranslation } from './i18n';
 import { ThemeProvider } from './theme';
 import { GamesPage } from './pages/GamesPage';
 import { HomePage } from './pages/HomePage';
@@ -152,6 +153,11 @@ function ProjectsRoutes() {
   );
 }
 
+function PageBackToTop() {
+  const { t } = useTranslation();
+  return <BackToTopButton label={t('BACK_TO_TOP')} />;
+}
+
 export function App() {
   return (
     <I18nProvider>
@@ -170,6 +176,7 @@ export function App() {
             ) : (
               <ProjectsRoutes />
             )}
+            <PageBackToTop />
           </BrowserRouter>
         </div>
       </ThemeProvider>

@@ -10,6 +10,7 @@ Non-obvious routing and data-source details for project-overview. Routes live in
 - [Open source](#open-source)
 - [Web applications and API services](#web-applications-and-api-services)
 - [Search](#search)
+- [Header and scrolling](#header-and-scrolling)
 - [Games](#games)
   - [Activation](#activation)
 
@@ -55,8 +56,14 @@ The Job Hunt demo card opens the public, read-only sample deployment at `demo-jo
 ## Search
 
 - `/` opens `SearchDialog` (`src/app/components/SearchDialog.tsx`, a thin wrapper over react-lib's [`SearchDialog`](../../../../../libs/@vigilant-broccoli/react-lib/docs/features/search-dialog.md)), mounted once in `ProjectsRoutes` only (as `SearchProvider`, which also exposes the open callback through `search-context.ts`; `SearchButton`, react-lib's `SearchTrigger` (search icon, placeholder text and a `/` hint from `sm` up, icon-only below) at the right end of the Home and `PageHeader` rows, opens it and renders nothing on the other hosts); the status, deployments, career and games host tables render single pages and have no search. `useFocusSearchShortcut` ignores text entry, open dialogs, modifier combos and IME composition.
-- `buildSearchEntries` (`src/app/consts/searchEntries.ts`) derives entries from the route consts, `webApplications.json`, `dockerImages.json`, `npmPackages.ts` and `apiServices.ts`, titled from `en.json`. Games link to their direct hosts (external, via `window.location`); everything else uses `useNavigate`. Game apps are excluded from the web applications entries to avoid duplicates.
-- Matching is `fuzzyMatch` on the title, ranked by score; ArrowUp/ArrowDown move the active result, Enter opens it and Escape closes. The list height is measured with a `ResizeObserver` and transitioned so the dialog expands and contracts as results change; animations are disabled under `prefers-reduced-motion`.
+- `buildSearchEntries` (`src/app/consts/searchEntries.ts`) derives entries from the route consts, `webApplications.json`, `dockerImages.json`, `npmPackages.ts` and `apiServices.ts`, titled from `en.json`. Every entry has a `type` (`SEARCH_TYPE.*`: Page, Web application, Game, Docker image, npm package, API service, GitHub repo) shown as a badge and matched as a word, so `application hearth` or `npm common` narrows by kind. `SearchProvider` fetches the GitHub repos once, the first time the dialog opens (`fetchGithubRepos`, the unauthenticated API, so it is rate limited), and appends `buildGithubSearchEntries`; a failed fetch silently leaves repos out. Games link to their direct hosts (external, via `window.location`); everything else uses `useNavigate`. Game apps are excluded from the web applications entries to avoid duplicates.
+- Matching uses react-lib's `tokens` mode: each space-separated word is matched on its own, in any order, against the title or type (fuzzy) or the description (substring), ranked by score; ArrowUp/ArrowDown move the active result, Enter opens it and Escape closes. The list height is measured with a `ResizeObserver` and transitioned so the dialog expands and contracts as results change; animations are disabled under `prefers-reduced-motion`.
+
+## Header and scrolling
+
+- `StickyHeader` (used by Home and `PageHeader`) pins the title row at the top; a gradient fades content passing under it, shown only once `window.scrollY > 0` so the first row is never dimmed at the top. The full-height pages (Repo Timeline, Project Graph) scroll internally, so the fade never shows there.
+- The header carries its own top padding and `PAGE_CLASS`/`VIEWPORT_PAGE_CLASS` use `pt-3`: a sticky element cannot leave its parent's content box, so a negative top margin is clamped and the header ends up covering the first row of content.
+- `BackToTopButton` (react-lib) is mounted once in `App`, so every page and host gets it; it listens to window scroll and therefore never appears on the full-height pages.
 
 ## Games
 

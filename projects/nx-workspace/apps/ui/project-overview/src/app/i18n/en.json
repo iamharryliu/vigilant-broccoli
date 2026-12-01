@@ -436,6 +436,16 @@
     "TITLE": "Games",
     "DESCRIPTION": "Pick a game and play in your browser."
   },
+  "BACK_TO_TOP": "Back to top",
+  "SEARCH_TYPE": {
+    "PAGE": "Page",
+    "WEB_APPLICATION": "Web application",
+    "GAME": "Game",
+    "DOCKER_IMAGE": "Docker image",
+    "NPM_PACKAGE": "npm package",
+    "API_SERVICE": "API service",
+    "GITHUB_REPO": "GitHub repo"
+  },
   "SEARCH": {
     "OPEN": "Search pages",
     "TITLE": "Search pages",

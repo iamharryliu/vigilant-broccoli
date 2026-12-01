@@ -1,3 +1,4 @@
+import type { GithubRepoInfo } from './githubRepos';
 import { toApiServiceDocsHref, API_SERVICES } from './apiServices';
 import { DOCKER_IMAGES } from './dockerImages';
 import { NPM_PACKAGE_SLUGS } from './npmPackages';
@@ -22,6 +23,7 @@ export type SearchEntry = {
   id: string;
   title: string;
   description?: string;
+  type: string;
   href: string;
   route: boolean;
 };
@@ -82,6 +84,7 @@ export const buildSearchEntries = (t: Translate): SearchEntry[] => {
       id: route,
       title: translate(titleKey),
       description: translate(descriptionKey),
+      type: translate('SEARCH_TYPE.PAGE'),
       href: route,
       route: true,
     })),
@@ -89,6 +92,7 @@ export const buildSearchEntries = (t: Translate): SearchEntry[] => {
       id: toWebApplicationRoute(id),
       title: translate(titleKey),
       description: translate(descriptionKey),
+      type: translate('SEARCH_TYPE.WEB_APPLICATION'),
       href: toWebApplicationRoute(id),
       route: true,
     })),
@@ -96,6 +100,7 @@ export const buildSearchEntries = (t: Translate): SearchEntry[] => {
       id: `${GAMES_ROUTE}/${id}`,
       title: translate(titleKey),
       description: translate(descriptionKey),
+      type: translate('SEARCH_TYPE.GAME'),
       href,
       route: false,
     })),
@@ -103,6 +108,7 @@ export const buildSearchEntries = (t: Translate): SearchEntry[] => {
       id: `${DOCKER_ROUTE}/${slug}`,
       title: slug,
       description: translate(descriptionKey),
+      type: translate('SEARCH_TYPE.DOCKER_IMAGE'),
       href: `${DOCKER_ROUTE}/${slug}`,
       route: true,
     })),
@@ -112,6 +118,7 @@ export const buildSearchEntries = (t: Translate): SearchEntry[] => {
       description: translate(
         `NPM_PACKAGES_PAGE.${toKeySegment(slug)}.DESCRIPTION`,
       ),
+      type: translate('SEARCH_TYPE.NPM_PACKAGE'),
       href: `${NPM_ROUTE}/${slug}`,
       route: true,
     })),
@@ -121,9 +128,23 @@ export const buildSearchEntries = (t: Translate): SearchEntry[] => {
         id: `${API_SERVICES_ROUTE}/${slug}`,
         title: translate(`API_SERVICES_PAGE.${segment}.TITLE`),
         description: translate(`API_SERVICES_PAGE.${segment}.DESCRIPTION`),
+        type: translate('SEARCH_TYPE.API_SERVICE'),
         href: toApiServiceDocsHref(slug),
         route: true,
       };
     }),
   ];
 };
+
+export const buildGithubSearchEntries = (
+  t: Translate,
+  repos: GithubRepoInfo[],
+): SearchEntry[] =>
+  repos.map(({ name, description }) => ({
+    id: `${GITHUB_ROUTE}/${name}`,
+    title: name,
+    description: description ?? undefined,
+    type: t('SEARCH_TYPE.GITHUB_REPO' as never),
+    href: `${GITHUB_ROUTE}/${encodeURIComponent(name)}`,
+    route: true,
+  }));
