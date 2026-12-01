@@ -55,6 +55,7 @@ function TasksList({ mode, view }: { mode: StorageMode; view: ViewMode }) {
       <KanbanBoards
         auth={AUTH_BY_MODE[mode]}
         store={KANBAN_STORE_BY_MODE[mode]}
+        enableRecurrence={mode !== STORAGE_MODE.GOOGLE}
       />
     );
   }

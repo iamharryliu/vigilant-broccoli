@@ -4,7 +4,7 @@ import { Repeat } from 'lucide-react';
 import {
   describeDays,
   fromDateKey,
-  getNextOccurrences,
+  getPendingOccurrenceDate,
   TaskSchedule,
   toDateKey,
 } from './recurrence';
@@ -92,18 +92,31 @@ interface Task {
   isRemoving?: boolean;
   // Set only by adapters that store it (Local and Database); Google Tasks has none.
   recurrence?: TaskSchedule | null;
+  // First local YYYY-MM-DD an occurrence counts: the day the schedule was set,
+  // then the day after each completion.
+  recurrenceFrom?: string | null;
 }
 
 const completionTime = (task: Task) => task.completed ?? task.updated ?? '';
 
-// A repeating task's next occurrence is stored on completion but stays hidden
-// until its due date; a missed one stays listed (one at a time) until done.
-const isUpcomingOccurrence = (task: Task, enableRecurrence: boolean) =>
-  enableRecurrence &&
-  !!task.recurrence &&
-  task.status !== 'completed' &&
-  !!task.due &&
-  task.due.slice(0, 10) > toDateKey(new Date());
+const addDays = (date: Date, days: number) => {
+  const next = new Date(date);
+  next.setDate(next.getDate() + days);
+  return next;
+};
+
+// A repeating task is one row whose pending instance is computed from its
+// schedule and `recurrenceFrom`; completing it only moves `recurrenceFrom`, so
+// nothing is stored for a future occurrence. Rows from before this model have
+// no `recurrenceFrom` and fall back to their stored due date.
+const getPendingDate = (task: Task, enableRecurrence: boolean) => {
+  if (!enableRecurrence || !task.recurrence || task.status === 'completed') {
+    return undefined;
+  }
+  const from =
+    task.recurrenceFrom ?? task.due?.slice(0, 10) ?? toDateKey(new Date());
+  return getPendingOccurrenceDate(task.recurrence, from, new Date());
+};
 
 const formatShortDate = (date: Date) =>
   date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -326,39 +339,65 @@ const useTasks = (
     }
   };
 
-  // Completing a repeating task adds its next occurrence, as Google's own apps
-  // do. It starts after today, or after the task's due date when that is later.
-  const createNextOccurrence = async (task: Task) => {
-    if (!task.recurrence) return;
-    const after = new Date();
-    if (task.due && task.due.slice(0, 10) > toDateKey(after)) {
-      after.setTime(fromDateKey(task.due.slice(0, 10)).getTime());
-    }
-    after.setDate(after.getDate() + 1);
-    const [next] = getNextOccurrences(task.recurrence, after, 1);
-    if (!next) return;
-    try {
+  // Completing a repeating task logs the instance as a finished one-off row, so
+  // it lands in Completed, and moves the task's own `recurrenceFrom` to
+  // tomorrow. The task stays one row; its next instance is computed once a
+  // scheduled day arrives.
+  const completeRecurringTask = async (task: Task) => {
+    const recurrenceFrom = toDateKey(addDays(new Date(), 1));
+    const now = new Date().toISOString();
+    const loggedId = `logged-${task.id}-${now}`;
+    const send = async (method: string, body: object) => {
       const response = await authFetch(TASKS_ENDPOINT, {
-        method: HTTP_METHOD.POST,
+        method,
         headers: { ...HTTP_HEADERS.CONTENT_TYPE.JSON },
-        body: JSON.stringify({
-          taskListId,
-          title: task.title,
-          notes: task.notes,
-          due: `${toDateKey(next)}T00:00:00.000Z`,
-          recurrence: task.recurrence,
-        }),
+        body: JSON.stringify({ taskListId, ...body }),
       });
       const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to create next occurrence');
-      }
-      setTasks(prevTasks => [
-        { ...data.task, status: data.task.status || 'needsAction' },
-        ...prevTasks,
+      if (!response.ok) throw new Error(data.error || 'Failed to update task');
+      return data.task as Task;
+    };
+    setTasks(prevTasks => [
+      {
+        id: loggedId,
+        title: task.title,
+        notes: task.notes,
+        status: 'completed',
+        completed: now,
+        updated: now,
+        isRemoving: true,
+      },
+      ...prevTasks.map(t =>
+        t.id === task.id ? { ...t, recurrenceFrom, isRemoving: false } : t,
+      ),
+    ]);
+    try {
+      const [logged] = await Promise.all([
+        send(HTTP_METHOD.POST, {
+          title: task.title,
+          notes: task.notes,
+          status: 'completed',
+        }),
+        send(HTTP_METHOD.PATCH, { taskId: task.id, recurrenceFrom }),
       ]);
+      setTasks(prevTasks =>
+        prevTasks.map(t =>
+          t.id === loggedId
+            ? { ...logged, status: 'completed', isRemoving: false }
+            : t,
+        ),
+      );
     } catch (err) {
-      setError(handleApiError(err, 'Failed to create next occurrence'));
+      setTasks(prevTasks =>
+        prevTasks
+          .filter(t => t.id !== loggedId)
+          .map(t =>
+            t.id === task.id
+              ? { ...t, recurrenceFrom: task.recurrenceFrom }
+              : t,
+          ),
+      );
+      setError(handleApiError(err, 'Failed to update task'));
     }
   };
 
@@ -366,16 +405,35 @@ const useTasks = (
     taskId: string,
     recurrence: TaskSchedule | null,
   ) => {
+    // The schedule counts from today, or from a one-time date already past.
+    const today = toDateKey(new Date());
+    const recurrenceFrom =
+      recurrence?.onceDate && recurrence.onceDate < today
+        ? recurrence.onceDate
+        : today;
     try {
       const response = await authFetch(TASKS_ENDPOINT, {
         method: HTTP_METHOD.PATCH,
         headers: { ...HTTP_HEADERS.CONTENT_TYPE.JSON },
-        body: JSON.stringify({ taskListId, taskId, recurrence }),
+        body: JSON.stringify({
+          taskListId,
+          taskId,
+          recurrence,
+          recurrenceFrom: recurrence ? recurrenceFrom : null,
+        }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Failed to update task');
       setTasks(prevTasks =>
-        prevTasks.map(t => (t.id === taskId ? { ...t, recurrence } : t)),
+        prevTasks.map(t =>
+          t.id === taskId
+            ? {
+                ...t,
+                recurrence,
+                recurrenceFrom: recurrence ? recurrenceFrom : null,
+              }
+            : t,
+        ),
       );
     } catch (err) {
       setError(handleApiError(err, 'Failed to update task'));
@@ -384,6 +442,9 @@ const useTasks = (
 
   const toggleTaskComplete = async (task: Task) => {
     if (task.isRemoving) return;
+    if (task.recurrence && task.status !== 'completed') {
+      return completeRecurringTask(task);
+    }
 
     const originalStatus = task.status;
     const nextStatus =
@@ -434,7 +495,6 @@ const useTasks = (
             : t,
         ),
       );
-      if (nextStatus === 'completed') await createNextOccurrence(task);
     } catch (err) {
       setTasks(prevTasks =>
         prevTasks.map(t =>
@@ -1228,7 +1288,7 @@ export const GoogleTasksComponent = ({
   const rawChecklistItems: CheckListItem[] = useMemo(
     () =>
       tasks
-        .filter(t => !isUpcomingOccurrence(t, enableRecurrence))
+        .filter(t => getPendingDate(t, enableRecurrence) !== null)
         .map(t => ({
           id: t.id,
           title: t.title,
@@ -1253,15 +1313,9 @@ export const GoogleTasksComponent = ({
     (item: CheckListItem) => {
       const task = tasks.find(t => t.id === item.id);
       const recurrence = task?.recurrence;
-      const dueKey = task?.due?.slice(0, 10);
+      const pendingDate = task ? getPendingDate(task, enableRecurrence) : null;
       const missedDate =
-        enableRecurrence &&
-        recurrence &&
-        !item.checked &&
-        dueKey &&
-        dueKey < toDateKey(new Date())
-          ? dueKey
-          : null;
+        pendingDate && pendingDate < toDateKey(new Date()) ? pendingDate : null;
       return (
         <>
           {renderBaseItemMeta(item)}

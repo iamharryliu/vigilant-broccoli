@@ -13,12 +13,14 @@ type LocalTask = {
   completed?: string;
   status: TaskStatus;
   recurrence?: TaskSchedule | null;
+  recurrenceFrom?: string | null;
 };
 
 type NewTaskFields = {
   notes?: string;
   due?: string;
   recurrence?: TaskSchedule | null;
+  recurrenceFrom?: string | null;
   status?: TaskStatus;
 };
 
@@ -88,6 +90,7 @@ export const createLocalTasksAdapter = ({
       notes: fields.notes,
       due: fields.due,
       recurrence: fields.recurrence,
+      recurrenceFrom: fields.recurrenceFrom,
       updated: now,
       completed: status === 'completed' ? now : undefined,
       status,
@@ -139,6 +142,7 @@ export const createLocalTasksAdapter = ({
         notes: body.notes,
         due: body.due,
         status: body.status as TaskStatus | undefined,
+        recurrenceFrom: body.recurrenceFrom,
         recurrence: body.recurrence as unknown as
           TaskSchedule | null | undefined,
       });
@@ -165,6 +169,9 @@ export const createLocalTasksAdapter = ({
       ...(body.due !== undefined && { due: body.due }),
       ...(body.recurrence !== undefined && {
         recurrence: body.recurrence as unknown as TaskSchedule | null,
+      }),
+      ...(body.recurrenceFrom !== undefined && {
+        recurrenceFrom: body.recurrenceFrom,
       }),
       ...(status && {
         status,
