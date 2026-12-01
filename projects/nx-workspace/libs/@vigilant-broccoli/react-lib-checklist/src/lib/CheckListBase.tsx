@@ -421,8 +421,13 @@ export const CheckListBase = <T extends CheckListBaseItem>({
 
   // FLIP: compare each row's top with the previous commit and play the
   // difference as a transform, so a re-sort visibly shuffles the rows.
-  // Rows mid-transition animate their own height, so they are skipped.
+  // Rows mid-transition animate their own height, so they are skipped. While
+  // any transition runs, the rows around it shift without a commit, so a commit
+  // landing mid-way (the write settling) would stack a second slide on the
+  // height transition and flicker.
   useLayoutEffect(() => {
+    const transitioning =
+      departing.size > 0 || arriving.size > 0 || entering.size > 0;
     const rows = Array.from(
       container.current?.querySelectorAll<HTMLElement>('[data-checklist-id]') ??
         [],
@@ -433,19 +438,17 @@ export const CheckListBase = <T extends CheckListBaseItem>({
     const reduceMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches;
-    if (animateReorder && !reduceMotion && !pointerHeld.current) {
+    if (
+      animateReorder &&
+      !reduceMotion &&
+      !pointerHeld.current &&
+      !transitioning
+    ) {
       rows.forEach(row => {
         const key = row.dataset.checklistId ?? '';
         const before = rowTops.current.get(key);
         const after = tops.get(key);
-        if (
-          before === undefined ||
-          after === undefined ||
-          before === after ||
-          departing.has(key) ||
-          arriving.has(key) ||
-          entering.has(key)
-        )
+        if (before === undefined || after === undefined || before === after)
           return;
         row.animate(
           [
