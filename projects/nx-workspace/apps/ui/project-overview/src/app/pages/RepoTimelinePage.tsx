@@ -7,6 +7,7 @@ import {
   useState,
 } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { CalendarRange, Layers, LucideIcon, TrendingUp } from 'lucide-react';
 import { cn, SegmentedControl } from '@vigilant-broccoli/react-lib';
 import { useTranslation } from '../i18n';
 import { PageHeader } from '../components/PageHeader';
@@ -255,41 +256,60 @@ const toAxisLabel = (
 
 interface ChipSelectorProps<T extends string> {
   labelKey: DotPaths<typeof en>;
+  Icon: LucideIcon;
   value: T;
   options: { value: T; labelKey: DotPaths<typeof en> }[];
   onChange: (value: T) => void;
+  // Icon-only header with tighter padding so the selector can overlay a
+  // card's corner.
+  isCompact?: boolean;
 }
 
 function ChipSelector<T extends string>({
   labelKey,
+  Icon,
   value,
   options,
   onChange,
+  isCompact = false,
 }: ChipSelectorProps<T>) {
   const { t } = useTranslation();
   return (
     <div
-      role="radiogroup"
-      aria-label={t(labelKey)}
-      className="flex shrink-0 gap-0.5 overflow-x-auto"
+      className={cn(
+        'flex min-w-0 shrink-0 items-center gap-1.5 rounded-lg pl-2',
+        'border border-gray-200 py-0.5 pr-0.5 dark:border-gray-700',
+        isCompact && 'bg-white dark:bg-gray-800',
+      )}
     >
-      {options.map(option => (
-        <button
-          key={option.value}
-          type="button"
-          role="radio"
-          aria-checked={option.value === value}
-          onClick={() => onChange(option.value)}
-          className={cn(
-            'shrink-0 rounded-md px-2 py-1 text-xs font-medium tabular-nums transition sm:text-sm',
-            option.value === value
-              ? 'bg-sky-100 text-sky-800 dark:bg-sky-900 dark:text-sky-200'
-              : 'text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-100',
-          )}
-        >
-          {t(option.labelKey)}
-        </button>
-      ))}
+      <span className="flex shrink-0 items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+        <Icon className={ICON_CLASS} aria-hidden />
+        {!isCompact && <span className="hidden sm:inline">{t(labelKey)}</span>}
+      </span>
+      <div
+        role="radiogroup"
+        aria-label={t(labelKey)}
+        className="flex gap-0.5 overflow-x-auto"
+      >
+        {options.map(option => (
+          <button
+            key={option.value}
+            type="button"
+            role="radio"
+            aria-checked={option.value === value}
+            onClick={() => onChange(option.value)}
+            className={cn(
+              'shrink-0 rounded-md px-2 text-xs font-medium tabular-nums transition sm:text-sm',
+              isCompact ? 'py-0' : 'py-1',
+              option.value === value
+                ? 'bg-sky-100 text-sky-800 dark:bg-sky-900 dark:text-sky-200'
+                : 'text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-100',
+            )}
+          >
+            {t(option.labelKey)}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -358,7 +378,7 @@ function TimelineChart({
         setIsHovering(false);
         onActiveIndexChange(buckets.length - 1);
       }}
-      className="flex min-h-0 flex-1 rounded-lg border border-gray-200 bg-white pt-6 pb-4 pr-2 focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-gray-700 dark:bg-gray-800 sm:pr-4"
+      className="flex min-h-0 flex-1 rounded-lg border border-gray-200 bg-white pt-9 pb-4 pr-2 focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-gray-700 dark:bg-gray-800 sm:pr-4"
     >
       <div
         className="flex w-9 shrink-0 flex-col text-[10px] text-gray-500 dark:text-gray-400 sm:w-12"
@@ -477,6 +497,7 @@ interface GraphViewProps {
   buckets: TimelineBucket[];
   metric: TimelineMetric;
   mode: TimelineMode;
+  onModeChange: (mode: TimelineMode) => void;
   range: TimelineRange;
 }
 
@@ -490,7 +511,13 @@ interface ListViewProps {
 const formatTimelineValue = (value: number) =>
   NUMBER_FORMAT.format(Math.round(value));
 
-function GraphView({ buckets, metric, mode, range }: GraphViewProps) {
+function GraphView({
+  buckets,
+  metric,
+  mode,
+  onModeChange,
+  range,
+}: GraphViewProps) {
   const windowedBuckets = useMemo(() => {
     const windowSize = getGraphWindowSize(range, buckets.length);
     return buckets.slice(-windowSize);
@@ -504,7 +531,17 @@ function GraphView({ buckets, metric, mode, range }: GraphViewProps) {
   );
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <div className="absolute right-2 top-2 z-10">
+        <ChipSelector
+          labelKey="REPO_TIMELINE_PAGE.MODE_LABEL"
+          Icon={TrendingUp}
+          value={mode}
+          onChange={onModeChange}
+          options={TIMELINE_MODE_OPTIONS}
+          isCompact
+        />
+      </div>
       <TimelineChart
         buckets={windowedBuckets}
         metric={metric}
@@ -636,63 +673,69 @@ export function RepoTimelinePage() {
 
       {data && (
         <>
-          <div className="mb-2 flex shrink-0 flex-wrap items-center gap-2">
-            <SegmentedControl
-              label={t('REPO_TIMELINE_PAGE.VIEW_LABEL')}
-              value={view}
-              onChange={setView}
-              options={TIMELINE_VIEW_OPTIONS.map(
-                ({ value, labelKey, Icon }) => ({
-                  value,
-                  label: t(labelKey),
-                  icon: <Icon className={ICON_CLASS} />,
-                }),
-              )}
-            />
-            <SegmentedControl
-              label={t('REPO_TIMELINE_PAGE.METRIC_LABEL')}
-              value={metric}
-              onChange={setMetric}
-              options={TIMELINE_METRIC_OPTIONS.map(({ value, labelKey }) => ({
-                value,
-                label: t(labelKey),
-              }))}
-            />
-          </div>
-
-          <div className="mb-4 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2">
-            {view === TIMELINE_VIEW.GRAPH ? (
-              <>
-                <ChipSelector
-                  labelKey="REPO_TIMELINE_PAGE.RANGE_LABEL"
-                  value={range}
-                  onChange={setRange}
-                  options={TIMELINE_RANGE_OPTIONS}
-                />
-                <ChipSelector
-                  labelKey="REPO_TIMELINE_PAGE.MODE_LABEL"
-                  value={mode}
-                  onChange={setMode}
-                  options={TIMELINE_MODE_OPTIONS}
-                />
-              </>
-            ) : (
-              <ChipSelector
-                labelKey="REPO_TIMELINE_PAGE.GRANULARITY_LABEL"
-                value={granularity}
-                onChange={setGranularity}
-                options={TIMELINE_GRANULARITY_OPTIONS}
+          <div className="mb-4 flex min-h-10 shrink-0 flex-wrap items-center gap-2">
+            <div className="flex max-w-full items-center gap-2 overflow-x-auto">
+              <SegmentedControl
+                label={t('REPO_TIMELINE_PAGE.VIEW_LABEL')}
+                value={view}
+                onChange={setView}
+                className="shrink-0"
+                expandSelectedLabel
+                options={TIMELINE_VIEW_OPTIONS.map(
+                  ({ value, labelKey, Icon }) => ({
+                    value,
+                    label: t(labelKey),
+                    icon: <Icon className={ICON_CLASS} />,
+                  }),
+                )}
               />
+              <SegmentedControl
+                label={t('REPO_TIMELINE_PAGE.METRIC_LABEL')}
+                value={metric}
+                onChange={setMetric}
+                className="shrink-0"
+                expandSelectedLabel
+                options={TIMELINE_METRIC_OPTIONS.map(
+                  ({ value, labelKey, Icon }) => ({
+                    value,
+                    label: t(labelKey),
+                    icon: <Icon className={ICON_CLASS} />,
+                  }),
+                )}
+              />
+            </div>
+            {view === TIMELINE_VIEW.TIMELINE && (
+              <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
+                <ChipSelector
+                  labelKey="REPO_TIMELINE_PAGE.GRANULARITY_LABEL"
+                  Icon={Layers}
+                  value={granularity}
+                  onChange={setGranularity}
+                  options={TIMELINE_GRANULARITY_OPTIONS}
+                />
+              </div>
             )}
           </div>
 
           {view === TIMELINE_VIEW.GRAPH ? (
-            <GraphView
-              buckets={dayBuckets}
-              metric={metric}
-              mode={mode}
-              range={range}
-            />
+            <>
+              <GraphView
+                buckets={dayBuckets}
+                metric={metric}
+                mode={mode}
+                onModeChange={setMode}
+                range={range}
+              />
+              <div className="mt-3 flex shrink-0 justify-center">
+                <ChipSelector
+                  labelKey="REPO_TIMELINE_PAGE.RANGE_LABEL"
+                  Icon={CalendarRange}
+                  value={range}
+                  onChange={setRange}
+                  options={TIMELINE_RANGE_OPTIONS}
+                />
+              </div>
+            </>
           ) : (
             <ListView
               buckets={listBuckets}

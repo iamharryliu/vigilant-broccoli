@@ -39,7 +39,10 @@ export function HomePage() {
   return (
     <main className={PAGE_CLASS}>
       <header className="mb-3 flex items-center sm:mb-6 justify-between gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">{t('HOME.TITLE')}</h1>
+        <h1 className="text-3xl font-bold tracking-tight">
+          <span aria-hidden>🥦</span> {t('HOME.TITLE')}{' '}
+          <span aria-hidden>🥦</span>
+        </h1>
         <SearchButton />
       </header>
 
