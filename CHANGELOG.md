@@ -14,7 +14,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### docs-explorer
 
-- `DocsViewer` has an `enableChecklist` option, on by default, that hides the Checklist view mode. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
+- `DocsViewer` shows the Checklist view mode only with the new `enableChecklist` option (off by default; `docs-md` turns it on). ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
 
 ### project-overview
 

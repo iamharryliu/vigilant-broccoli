@@ -203,7 +203,7 @@ export interface DocsViewerProps {
   getGraph?: () => Promise<NoteGraph>;
   urlSync?: DocsExplorerUrlSync;
   enableMultiSelect?: boolean;
-  /** Adds the Checklist view mode. On by default. */
+  /** Adds the Checklist view mode. Off by default; `docs-md` turns it on. */
   enableChecklist?: boolean;
   getShareUrl?: (path: string) => string | null;
 }
@@ -336,7 +336,7 @@ export function DocsViewer({
   getGraph,
   urlSync,
   enableMultiSelect,
-  enableChecklist = true,
+  enableChecklist = false,
   getShareUrl,
 }: DocsViewerProps) {
   const [nodes, setNodes] = useState<DocsNode[]>([]);

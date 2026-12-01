@@ -43,7 +43,7 @@ The `component-library` sandbox has a Utilities > Docs Explorer page that links 
 - When a graph renderer is available, the initial desktop view (768px and wider, matching `md:`) opens the graph unless `urlSync` supplies a selected file. Mobile starts in the file browser. This default is applied after mount for SSR compatibility; resizing and subsequent renders preserve the user’s selection.
 
 - When `search` is provided, `/` (outside text fields and dialogs) focuses the search input and select its text; on mobile it first switches back to the file browser. Bound through react-lib's [`useFocusSearchShortcut`](../../../react-lib/docs/features/focus-search-shortcut.md)
-- `DocsViewer` offers Checklist unless `enableChecklist={false}` (the Agent Context site, `context-md`, turns it off); a stored `checklist` preference then renders as Markdown
+- `DocsViewer` offers Checklist only with `enableChecklist` (`docs-md` sets it; the Agent Context site, `context-md`, does not); without it a stored `checklist` preference renders as Markdown
 - View mode (`markdown` / `checklist`) persists in `localStorage` (`docs-md:view-mode`) independent of which file is open; defaults to markdown
 - Checklist view renders the full document exactly like markdown view — only top-level lists become checkboxes; tables, prose, code, headings pass through unchanged. A table of contents (the list under a "Table of Contents"/"Contents"/"TOC" heading, or one made only of in-page `#` links) also renders as plain markdown, but still takes its list number so later lists keep their saved ids
 - Checking an item checks or unchecks everything nested under it; each ancestor is then checked exactly when all its children are, and a partly done parent shows the indeterminate checkbox
