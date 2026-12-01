@@ -75,5 +75,6 @@ export * from './Popover';
 export * from './HighlightMatch';
 export * from './SearchDialog';
 export * from './SearchTrigger';
+export * from './BroccoliIcon';
 export * from './UpptimeStatusList';
 export * from './KeyboardAccessoryToolbar';
