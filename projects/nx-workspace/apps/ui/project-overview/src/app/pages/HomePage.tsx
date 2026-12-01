@@ -19,9 +19,10 @@ import { CardLink } from '../components/CardLink';
 import { CardGrid } from '../components/CardGrid';
 import { SectionHeading } from '../components/SectionHeading';
 import { SearchButton } from '../components/SearchButton';
+import { StickyHeader } from '../components/StickyHeader';
 import { DockerIcon, GithubIcon, NpmIcon } from '../components/BrandIcons';
 import { usePageTitle } from '../use-page-title';
-import { PAGE_CLASS, STICKY_HEADER_CLASS } from '../consts/layout';
+import { PAGE_CLASS } from '../consts/layout';
 import { REPO_URL } from '../consts/repo';
 import {
   CHANGELOG_ROUTE,
@@ -39,13 +40,13 @@ export function HomePage() {
 
   return (
     <main className={PAGE_CLASS}>
-      <header className={STICKY_HEADER_CLASS}>
+      <StickyHeader>
         <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight">
           {t('HOME.TITLE')}
           <BroccoliIcon size={32} aria-hidden />
         </h1>
         <SearchButton />
-      </header>
+      </StickyHeader>
 
       <section className="mb-8">
         <SectionHeading>{t('HOME.SECTION_REPOSITORY')}</SectionHeading>
