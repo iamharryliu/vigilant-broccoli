@@ -27,6 +27,7 @@ export function App() {
           search={searchDocs}
           getGraph={fetchGraph}
           urlSync={urlSync}
+          enableChecklist={false}
         />
       </div>
     </ThemeProvider>

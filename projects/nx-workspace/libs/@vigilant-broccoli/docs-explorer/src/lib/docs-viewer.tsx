@@ -203,6 +203,8 @@ export interface DocsViewerProps {
   getGraph?: () => Promise<NoteGraph>;
   urlSync?: DocsExplorerUrlSync;
   enableMultiSelect?: boolean;
+  /** Adds the Checklist view mode. On by default. */
+  enableChecklist?: boolean;
   getShareUrl?: (path: string) => string | null;
 }
 
@@ -334,6 +336,7 @@ export function DocsViewer({
   getGraph,
   urlSync,
   enableMultiSelect,
+  enableChecklist = true,
   getShareUrl,
 }: DocsViewerProps) {
   const [nodes, setNodes] = useState<DocsNode[]>([]);
@@ -510,14 +513,21 @@ export function DocsViewer({
     if (!open) setEditDialog(null);
   };
 
-  const viewModeOptions = (Object.values(VIEW_MODE) as ViewMode[]).map(mode => {
-    const Icon = MODE_ICON[mode];
-    return {
-      label: MODE_LABEL[mode],
-      value: mode,
-      icon: <Icon size={MENU_ICON_SIZE} />,
-    };
-  });
+  // A stored Checklist preference is ignored while the mode is unavailable.
+  const activeViewMode =
+    enableChecklist || viewMode !== VIEW_MODE.CHECKLIST
+      ? viewMode
+      : VIEW_MODE.MARKDOWN;
+  const viewModeOptions = (Object.values(VIEW_MODE) as ViewMode[])
+    .filter(mode => enableChecklist || mode !== VIEW_MODE.CHECKLIST)
+    .map(mode => {
+      const Icon = MODE_ICON[mode];
+      return {
+        label: MODE_LABEL[mode],
+        value: mode,
+        icon: <Icon size={MENU_ICON_SIZE} />,
+      };
+    });
 
   const renderContent = (
     content: string,
@@ -537,7 +547,7 @@ export function DocsViewer({
           fallback={isAggregate ? contentKey : titleFromPath(contentKey)}
         />
         <div className="flex-1 min-h-0">
-          {viewMode === VIEW_MODE.CHECKLIST ? (
+          {activeViewMode === VIEW_MODE.CHECKLIST ? (
             <ChecklistViewer
               content={content}
               filePath={contentKey}
@@ -597,7 +607,7 @@ export function DocsViewer({
         onExpandedPathsChange={setExpandedPaths}
         viewModes={viewModeOptions}
         onViewModeChange={mode => updateViewMode(mode as ViewMode)}
-        currentViewMode={viewMode}
+        currentViewMode={activeViewMode}
         renderGraph={
           getGraph
             ? navigate => (
