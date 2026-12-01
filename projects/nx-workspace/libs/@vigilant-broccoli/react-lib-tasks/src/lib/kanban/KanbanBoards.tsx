@@ -353,6 +353,7 @@ interface SortableLaneProps {
   sortMode: SortMode | undefined;
   onSortModeChange: (taskListId: string, sortMode: SortMode) => void;
   onTasksCreated: () => void;
+  enableRecurrence: boolean;
 }
 
 const SortableBoard = ({
@@ -435,6 +436,7 @@ const SortableLane = ({
   sortMode,
   onSortModeChange,
   onTasksCreated,
+  enableRecurrence,
 }: SortableLaneProps) => {
   const laneHighlight = isTaskDragOver
     ? 'bg-blue-50 dark:bg-blue-950'
@@ -456,6 +458,7 @@ const SortableLane = ({
             showSelector={false}
             enableDragDrop={true}
             enableSearch={false}
+            enableRecurrence={enableRecurrence}
             titleProps={dragHandleProps}
             headerActions={
               <ConfirmDeleteDialog
@@ -549,11 +552,14 @@ export const KanbanBoards = ({
   auth,
   store,
   renderVoiceAction,
+  enableRecurrence = false,
 }: {
   auth: GoogleTasksAuthAdapter;
   // Stable across renders: a new store reloads the boards.
   store: KanbanStore;
   renderVoiceAction?: RenderVoiceAction;
+  // Same as GoogleTasksComponent's: off for Google storage, which has no recurrence field.
+  enableRecurrence?: boolean;
 }) => {
   const { authFetch } = auth;
   const status = auth.useAuthStatus();
@@ -1282,6 +1288,7 @@ export const KanbanBoards = ({
                     sortMode={sortModes[lane.taskListId]}
                     onSortModeChange={setSortMode}
                     onTasksCreated={() => setRefreshTrigger(prev => prev + 1)}
+                    enableRecurrence={enableRecurrence}
                   />
                 );
               })}
