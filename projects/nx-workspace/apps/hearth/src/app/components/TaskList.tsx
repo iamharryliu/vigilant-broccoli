@@ -11,10 +11,11 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
-import { Settings } from 'lucide-react';
+import { Pencil, Settings, Trash2, UserPlus } from 'lucide-react';
 import {
   Badge,
   Button,
+  DeleteItemConfirmationDialog,
   Input,
   Progress,
   Skeleton,
@@ -27,6 +28,7 @@ import {
   CheckListItem,
 } from '@vigilant-broccoli/react-lib-checklist';
 import { HTTP_METHOD } from '@vigilant-broccoli/common-js';
+import { ALL_DAYS } from '@vigilant-broccoli/react-lib-tasks/recurrence';
 import { useTranslation } from '../i18n';
 import { useAuth } from '../providers/auth-provider';
 import { useHome } from '../providers/home-provider';
@@ -34,7 +36,8 @@ import { useAuthHeader, useJsonAuthHeaders } from '../hooks/use-auth-headers';
 import { assertOk, usePendingWrites } from '../hooks/use-pending-writes';
 import { ChecklistItem } from '../../lib/types';
 import { toYmd } from '../../lib/date-utils';
-import { TaskDraft, TaskManagerDialog } from './TaskManagerDialog';
+import { TaskManagerDialog } from './TaskManagerDialog';
+import { EditTaskDialog, TaskDraft } from './EditTaskDialog';
 import { AssignTaskDialog } from './AssignTaskDialog';
 import { ChecklistSkeleton } from './ChecklistSkeleton';
 import {
@@ -54,6 +57,8 @@ const ACCEPTED_STATUS = 'accepted';
 // Only the left border is yellow: dense rows keep their gray bottom divider.
 const RECURRING_ROW_CLASS =
   'bg-yellow-100 dark:bg-yellow-900/20 border-l-4 border-l-yellow-500 pl-2';
+const ASSIGNED_ROW_CLASS =
+  'bg-blue-100 dark:bg-blue-900/20 border-l-4 border-l-blue-500 pl-2';
 
 const splitArchived = (list: unknown): [RecurringTask[], RecurringTask[]] => {
   const tasks: RecurringTask[] = Array.isArray(list) ? list : [];
@@ -100,6 +105,8 @@ export function TaskList() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState('');
   const [members, setMembers] = useState<TaskAssignee[]>([]);
+  const [taskDraft, setTaskDraft] = useState<TaskDraft | null>(null);
+  const [deletingTask, setDeletingTask] = useState<RecurringTask | null>(null);
   const [assigningItem, setAssigningItem] = useState<CheckListItem | null>(
     null,
   );
@@ -513,12 +520,64 @@ export function TaskList() {
   };
 
   // Recurring rows, pending and completed instances alike, are highlighted so
-  // they read apart from one-off tasks.
-  const itemClassName = (item: CheckListItem) =>
-    isOneOff(item.id) ? '' : RECURRING_ROW_CLASS;
+  // they read apart from one-off tasks. An assigned row takes the blue
+  // highlight instead, matching the assignee badge's visibility rule.
+  const itemClassName = (item: CheckListItem) => {
+    const assignedUserId = getAssignedUserId(item.id);
+    if (members.some(member => member.userId === assignedUserId))
+      return ASSIGNED_ROW_CLASS;
+    return isOneOff(item.id) ? '' : RECURRING_ROW_CLASS;
+  };
+
+  // A recurring instance, pending or completed, opens its task's dialog; a
+  // one-off task opens it with the schedule hidden. Archived tasks are no
+  // longer editable.
+  const handleEditItem = (item: CheckListItem) => {
+    if (isOneOff(item.id)) {
+      setTaskDraft({
+        id: item.id,
+        title: oneOffTasks.find(({ id }) => id === item.id)?.name ?? item.title,
+        days: ALL_DAYS,
+        monthlyNth: null,
+        monthlyDates: null,
+      });
+      return;
+    }
+    const taskId =
+      completions.find(({ id }) => id === item.id)?.taskId ?? item.id;
+    const task = tasks.find(({ id }) => id === taskId);
+    if (task) setTaskDraft(task);
+  };
+
+  // The checklist's built-in Delete confirms with a generic dialog, so a
+  // recurring task, whose deletion ends every future occurrence, gets its own
+  // action with a specific confirmation. Completed instances can't be deleted.
+  const deleteTaskAction = (item: CheckListItem) => {
+    const task = tasks.find(({ id }) => id === item.id);
+    return task
+      ? [
+          {
+            label: t('COMMON.DELETE'),
+            icon: <Trash2 size={14} />,
+            color: 'red' as const,
+            onSelect: () => setDeletingTask(task),
+          },
+        ]
+      : [];
+  };
 
   const itemActions = (item: CheckListItem) => [
-    { label: t('TASKS.ASSIGN'), onSelect: () => setAssigningItem(item) },
+    {
+      label: t('TASKS.ASSIGN'),
+      icon: <UserPlus size={14} />,
+      onSelect: () => setAssigningItem(item),
+    },
+    {
+      label: t('COMMON.EDIT'),
+      icon: <Pencil size={14} />,
+      onSelect: () => handleEditItem(item),
+    },
+    ...deleteTaskAction(item),
   ];
 
   if (!homeId) return null;
@@ -598,7 +657,7 @@ export function TaskList() {
               renderItemAccessory={renderItemAccessory}
               itemClassName={itemClassName}
               itemActions={itemActions}
-              // Recurring tasks are deleted from the manager dialog.
+              // Recurring tasks are deleted through itemActions.
               canDeleteItem={item => isOneOff(item.id)}
               onDeleteItem={item => handleDeleteOneOff(item.id)}
             />
@@ -612,6 +671,38 @@ export function TaskList() {
         onSave={handleSaveTask}
         onDelete={handleDeleteTask}
         onImport={importTasks}
+      />
+      <EditTaskDialog
+        draft={taskDraft}
+        onDraftChange={update =>
+          setTaskDraft(prev => (prev ? update(prev) : prev))
+        }
+        titleOnly={!!taskDraft && isOneOff(taskDraft.id ?? '')}
+        onSave={task => {
+          if (task.id && isOneOff(task.id)) {
+            updateOneOff(task.id, { name: task.title });
+            send(TASKS_API.ONE_OFF, HTTP_METHOD.PATCH, {
+              id: task.id,
+              name: task.title,
+            });
+          } else handleSaveTask(task);
+          setTaskDraft(null);
+        }}
+        onClose={() => setTaskDraft(null)}
+      />
+      <DeleteItemConfirmationDialog
+        open={!!deletingTask}
+        onOpenChange={open => !open && setDeletingTask(null)}
+        title={t('TASKS.DELETE_TASK_TITLE')}
+        description={t('TASKS.DELETE_TASK_DESCRIPTION', {
+          title: deletingTask?.title ?? '',
+        })}
+        confirmLabel={t('COMMON.DELETE')}
+        cancelLabel={t('COMMON.CANCEL')}
+        deleteItem={async () => {
+          if (deletingTask) handleDeleteTask(deletingTask.id);
+          setDeletingTask(null);
+        }}
       />
       <AssignTaskDialog
         taskTitle={assigningItem?.title ?? null}

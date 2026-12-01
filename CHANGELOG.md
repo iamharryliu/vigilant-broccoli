@@ -50,6 +50,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib
 
+- `TeamAvatar` takes a `variant` prop (default bauhaus), and a new `ActionCard` is the neutral counterpart of `DangerCard`: a heading and helper text with an outline action button ([#1845](https://github.com/iamharryliu/vigilant-broccoli/pull/1845)).
 - `IconTabList` shows every tab's label while they fit and only the selected tab's once they would overflow the available width ([#1843](https://github.com/iamharryliu/vigilant-broccoli/pull/1843)).
 - New `IconTabList` shows icon-only tabs and reveals the label of the selected one, now shared by Hearth and mobile-manager; `useTextToSpeech` (now in `react-lib-speech`) can keep generated audio in memory with `cacheAudio` and prefetch a clip with `prefetch`, so repeating the same text makes no new request ([#1824](https://github.com/iamharryliu/vigilant-broccoli/pull/1824)).
 - `Tabs` takes a `variant` prop: the default sliding pill or a new underline style. `SearchDialog` also matches a result's description, so a query can name its context, such as "home settings data" ([#1822](https://github.com/iamharryliu/vigilant-broccoli/pull/1822)).
@@ -68,6 +69,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
+- The top bar's home select shows a generated marble avatar per home. Each task's ellipsis menu has Assign, Edit and Delete with icons: Edit opens an Edit task dialog (name only for one-off tasks), recurring tasks can be deleted after a confirmation, and assigned rows get a blue highlight. Manage tasks rows use the same ellipsis menu, and its Import and Export are separate tabs, with Export as a card and a clearer "Create tasks from JSON" import ([#1845](https://github.com/iamharryliu/vigilant-broccoli/pull/1845)).
 - Kitchen Planner has two designs: the phone view below 1024px and the three-column desktop view above it, which now fills the screen height with each tab scrolling inside its own body instead of the page scrolling ([#1843](https://github.com/iamharryliu/vigilant-broccoli/pull/1843)).
 - The home page has a Lists tab with the Kitchen Planner's list selector (grocery list and kitchen chores) so the lists are reachable from Home, the Kitchen Planner's Grocery, Chores and Projects sub-tabs become that same selector, and the calendar event dialog and the "no tasks due today" message are translated into every language ([#1843](https://github.com/iamharryliu/vigilant-broccoli/pull/1843)).
 - The home page and Kitchen Planner tab bars (including the Grocery, Kitchen chores and Kitchen projects list tabs) show an icon per tab and the label only on the selected tab ([#1841](https://github.com/iamharryliu/vigilant-broccoli/pull/1841)).
@@ -102,11 +104,13 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib-checklist
 
+- A row's Delete action in the ellipsis menu has a trash icon ([#1845](https://github.com/iamharryliu/vigilant-broccoli/pull/1845)).
 - Checklist rows now slide to their new position when the list is re-sorted, instead of jumping ([#1834](https://github.com/iamharryliu/vigilant-broccoli/pull/1834)).
 - Checking or unchecking a row no longer makes the rows around it flicker when the save finishes mid-animation ([#1844](https://github.com/iamharryliu/vigilant-broccoli/pull/1844)).
 
 ### tasks-next
 
+- A task's ellipsis menu has Edit (with a pencil icon) instead of Repeat; it opens an Edit task dialog with the name and, in Local and Database storage, the repeat schedule ([#1845](https://github.com/iamharryliu/vigilant-broccoli/pull/1845)).
 - A repeating task is now a single task whose next occurrence appears on its next scheduled day instead of being added with a due date when you complete it, and the Kanban board shows repeating tasks the same way as the list ([#1842](https://github.com/iamharryliu/vigilant-broccoli/pull/1842)).
 - A repeating task's next occurrence stays hidden until its due date, and a missed one stays as the only copy, labelled with the date it was missed ([#1837](https://github.com/iamharryliu/vigilant-broccoli/pull/1837)).
 - Tasks in Local and Database storage can repeat: a task's menu has Repeat, and completing it adds its next occurrence ([#1831](https://github.com/iamharryliu/vigilant-broccoli/pull/1831)).
