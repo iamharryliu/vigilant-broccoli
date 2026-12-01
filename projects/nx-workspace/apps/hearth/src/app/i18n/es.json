@@ -5,15 +5,7 @@
       "RECIPES": "Recetas",
       "CALENDAR": "Eventos de cocina"
     },
-    "LIST_TABS": {
-      "GROCERY": "Compras",
-      "KITCHEN_CHORES": "Tareas",
-      "KITCHEN_PROJECTS": "Proyectos"
-    },
     "COLUMNS": {
-      "GROCERY": "Lista de la compra",
-      "KITCHEN_CHORES": "Tareas de cocina",
-      "KITCHEN_PROJECTS": "Proyectos de cocina",
       "FOOD_CHAT": "Asistente de cocina"
     },
     "RECIPES": {
@@ -413,6 +405,29 @@
     "LOADING": "Cargando tareas",
     "COMPLETED_ARIA": "Tareas completadas",
     "ADD_PLACEHOLDER": "Añadir una tarea",
-    "MANAGE_ARIA": "Gestionar tareas recurrentes"
+    "MANAGE_ARIA": "Gestionar tareas recurrentes",
+    "NO_DUE_TODAY": "No hay tareas para hoy"
+  },
+  "CALENDAR_EVENT": {
+    "NEW_TITLE": "Nuevo evento",
+    "EDIT_TITLE": "Editar evento",
+    "CREATED_BY": "Creado por {email}",
+    "TITLE": "Título",
+    "TITLE_PLACEHOLDER": "Título del evento",
+    "DESCRIPTION": "Descripción",
+    "DESCRIPTION_PLACEHOLDER": "Descripción opcional",
+    "DATES": "Fechas",
+    "COLOR": "Color",
+    "CREATE": "Crear",
+    "COLORS": {
+      "DEFAULT": "Predeterminado",
+      "BLUE": "Azul",
+      "GREEN": "Verde",
+      "RED": "Rojo",
+      "ORANGE": "Naranja",
+      "PURPLE": "Morado",
+      "PINK": "Rosa",
+      "TEAL": "Turquesa"
+    }
   }
 }

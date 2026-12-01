@@ -5,15 +5,7 @@
       "RECIPES": "Recept",
       "CALENDAR": "Köksevenemang"
     },
-    "LIST_TABS": {
-      "GROCERY": "Inköp",
-      "KITCHEN_CHORES": "Sysslor",
-      "KITCHEN_PROJECTS": "Projekt"
-    },
     "COLUMNS": {
-      "GROCERY": "Inköpslista",
-      "KITCHEN_CHORES": "Köksysslor",
-      "KITCHEN_PROJECTS": "Köksprojekt",
       "FOOD_CHAT": "Matassistent"
     },
     "RECIPES": {
@@ -413,6 +405,29 @@
     "LOADING": "Laddar uppgifter",
     "COMPLETED_ARIA": "Uppgifter slutförda",
     "ADD_PLACEHOLDER": "Lägg till en uppgift",
-    "MANAGE_ARIA": "Hantera återkommande uppgifter"
+    "MANAGE_ARIA": "Hantera återkommande uppgifter",
+    "NO_DUE_TODAY": "Inga uppgifter att göra idag"
+  },
+  "CALENDAR_EVENT": {
+    "NEW_TITLE": "Ny händelse",
+    "EDIT_TITLE": "Redigera händelse",
+    "CREATED_BY": "Skapad av {email}",
+    "TITLE": "Titel",
+    "TITLE_PLACEHOLDER": "Händelsens titel",
+    "DESCRIPTION": "Beskrivning",
+    "DESCRIPTION_PLACEHOLDER": "Valfri beskrivning",
+    "DATES": "Datum",
+    "COLOR": "Färg",
+    "CREATE": "Skapa",
+    "COLORS": {
+      "DEFAULT": "Standard",
+      "BLUE": "Blå",
+      "GREEN": "Grön",
+      "RED": "Röd",
+      "ORANGE": "Orange",
+      "PURPLE": "Lila",
+      "PINK": "Rosa",
+      "TEAL": "Turkos"
+    }
   }
 }

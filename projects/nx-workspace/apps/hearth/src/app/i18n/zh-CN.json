@@ -5,15 +5,7 @@
       "RECIPES": "食谱",
       "CALENDAR": "厨房活动"
     },
-    "LIST_TABS": {
-      "GROCERY": "采购",
-      "KITCHEN_CHORES": "家务",
-      "KITCHEN_PROJECTS": "项目"
-    },
     "COLUMNS": {
-      "GROCERY": "购物清单",
-      "KITCHEN_CHORES": "厨房家务",
-      "KITCHEN_PROJECTS": "厨房项目",
       "FOOD_CHAT": "美食助手"
     },
     "RECIPES": {
@@ -413,6 +405,29 @@
     "LOADING": "正在加载任务",
     "COMPLETED_ARIA": "任务已完成",
     "ADD_PLACEHOLDER": "添加任务",
-    "MANAGE_ARIA": "管理重复任务"
+    "MANAGE_ARIA": "管理重复任务",
+    "NO_DUE_TODAY": "今天没有到期的任务"
+  },
+  "CALENDAR_EVENT": {
+    "NEW_TITLE": "新建事件",
+    "EDIT_TITLE": "编辑事件",
+    "CREATED_BY": "创建者:{email}",
+    "TITLE": "标题",
+    "TITLE_PLACEHOLDER": "事件标题",
+    "DESCRIPTION": "描述",
+    "DESCRIPTION_PLACEHOLDER": "可选描述",
+    "DATES": "日期",
+    "COLOR": "颜色",
+    "CREATE": "创建",
+    "COLORS": {
+      "DEFAULT": "默认",
+      "BLUE": "蓝色",
+      "GREEN": "绿色",
+      "RED": "红色",
+      "ORANGE": "橙色",
+      "PURPLE": "紫色",
+      "PINK": "粉色",
+      "TEAL": "青色"
+    }
   }
 }
