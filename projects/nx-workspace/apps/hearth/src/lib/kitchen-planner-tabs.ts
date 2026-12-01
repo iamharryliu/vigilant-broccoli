@@ -37,3 +37,7 @@ export const MOBILE_KITCHEN_PLANNER_TABS = [
 export const MOBILE_KITCHEN_PLANNER_LINKS = MOBILE_KITCHEN_PLANNER_TABS.flatMap(
   tab => (tab === MOBILE_LISTS_TAB ? MOBILE_KITCHEN_LISTS : [tab]),
 );
+
+// Desktop and Home keep Projects in the list selector; mobile gives it a tab.
+export const PROJECTS_LIST = 'projects';
+export const KITCHEN_LISTS = [GROCERY_LIST, CHORES_LIST, PROJECTS_LIST];

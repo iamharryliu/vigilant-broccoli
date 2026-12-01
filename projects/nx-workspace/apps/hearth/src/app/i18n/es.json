@@ -5,15 +5,7 @@
       "RECIPES": "Recetas",
       "CALENDAR": "Eventos de cocina"
     },
-    "LIST_TABS": {
-      "GROCERY": "Compras",
-      "KITCHEN_CHORES": "Tareas",
-      "KITCHEN_PROJECTS": "Proyectos"
-    },
     "COLUMNS": {
-      "GROCERY": "Lista de la compra",
-      "KITCHEN_CHORES": "Tareas de cocina",
-      "KITCHEN_PROJECTS": "Proyectos de cocina",
       "FOOD_CHAT": "Asistente de cocina"
     },
     "RECIPES": {

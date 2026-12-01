@@ -5,15 +5,7 @@
       "RECIPES": "食谱",
       "CALENDAR": "厨房活动"
     },
-    "LIST_TABS": {
-      "GROCERY": "采购",
-      "KITCHEN_CHORES": "家务",
-      "KITCHEN_PROJECTS": "项目"
-    },
     "COLUMNS": {
-      "GROCERY": "购物清单",
-      "KITCHEN_CHORES": "厨房家务",
-      "KITCHEN_PROJECTS": "厨房项目",
       "FOOD_CHAT": "美食助手"
     },
     "RECIPES": {

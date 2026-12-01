@@ -5,15 +5,7 @@
       "RECIPES": "Recept",
       "CALENDAR": "Köksevenemang"
     },
-    "LIST_TABS": {
-      "GROCERY": "Inköp",
-      "KITCHEN_CHORES": "Sysslor",
-      "KITCHEN_PROJECTS": "Projekt"
-    },
     "COLUMNS": {
-      "GROCERY": "Inköpslista",
-      "KITCHEN_CHORES": "Köksysslor",
-      "KITCHEN_PROJECTS": "Köksprojekt",
       "FOOD_CHAT": "Matassistent"
     },
     "RECIPES": {

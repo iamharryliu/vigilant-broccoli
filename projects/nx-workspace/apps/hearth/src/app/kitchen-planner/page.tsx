@@ -6,18 +6,13 @@ import {
   Calendar,
   ChefHat,
   ClipboardList,
-  Hammer,
   MessageCircle,
-  ShoppingCart,
-  Sparkles,
   X,
 } from 'lucide-react';
 import {
   Button,
-  CardContainer,
   cn,
   IconTabList,
-  SortSelect,
   Tabs,
   TabsContent,
   Text,
@@ -25,18 +20,8 @@ import {
 import type { IconTab } from '@vigilant-broccoli/react-lib';
 import { useTranslation } from '../i18n';
 import { InSeasonCard } from '../components/InSeasonCard';
-import {
-  GROCERY_STORAGE_KEY_PREFIX,
-  GroceryList,
-} from '../grocery/GroceryList';
-import {
-  GROCERY_SORT_MODE_LABELS,
-  GROCERY_SORT_MODE_OPTIONS,
-} from '../grocery/grocery-sections.consts';
-import { useGrocerySortMode } from '../grocery/use-grocery-sort-mode';
-import { KitchenChoresList } from '../kitchen-chores/KitchenChoresList';
 import { KitchenNotes } from '../kitchen-notes/KitchenNotes';
-import { KitchenProjectsList } from '../kitchen-projects/KitchenProjectsList';
+import { KitchenListsCard, useStoredKitchenList } from './KitchenListsCard';
 import { KitchenEvents } from './KitchenEvents';
 import { KitchenEventCalendar } from './KitchenEventCalendar';
 import { FoodChatPanel } from './FoodChatPanel';
@@ -47,6 +32,8 @@ import { PAGE_TITLES, usePageTitle } from '../../lib/page-title';
 import {
   CALENDAR_TAB,
   DESKTOP_KITCHEN_PLANNER_TABS,
+  GROCERY_LIST,
+  KITCHEN_LISTS,
   KITCHEN_PLANNER_TAB_PARAM,
   PLANNER_TAB,
   RECIPES_TAB,
@@ -54,15 +41,7 @@ import {
 
 const TABS = DESKTOP_KITCHEN_PLANNER_TABS;
 const TAB_STORAGE_KEY = 'kitchen-planner:active-tab';
-const GROCERY_LIST_TAB = 'grocery';
-const KITCHEN_CHORES_LIST_TAB = 'kitchen-chores';
-const KITCHEN_PROJECTS_LIST_TAB = 'kitchen-projects';
-const LIST_TABS = [
-  GROCERY_LIST_TAB,
-  KITCHEN_CHORES_LIST_TAB,
-  KITCHEN_PROJECTS_LIST_TAB,
-];
-const LIST_TAB_STORAGE_KEY = 'kitchen-planner:active-list-tab';
+const LIST_STORAGE_KEY = 'kitchen-planner:active-list';
 const FOOD_CHAT_PARAM = 'foodChat';
 const FOOD_CHAT_OPEN_VALUE = '1';
 
@@ -75,12 +54,12 @@ function KitchenPlannerContent() {
   const [activeTab, setActiveTab] = useState(() =>
     tabParam && TABS.includes(tabParam) ? tabParam : PLANNER_TAB,
   );
-  const [grocerySortMode, setGrocerySortMode] = useGrocerySortMode(
-    GROCERY_STORAGE_KEY_PREFIX,
-  );
   const [groceryRefresh, setGroceryRefresh] = useState(0);
   const [calendarRefresh, setCalendarRefresh] = useState(0);
-  const [activeListTab, setActiveListTab] = useState(GROCERY_LIST_TAB);
+  const [activeList, selectList] = useStoredKitchenList(
+    LIST_STORAGE_KEY,
+    KITCHEN_LISTS,
+  );
 
   const chatOpen = searchParams.get(FOOD_CHAT_PARAM) === FOOD_CHAT_OPEN_VALUE;
 
@@ -115,22 +94,12 @@ function KitchenPlannerContent() {
     if (stored && TABS.includes(stored)) setActiveTab(stored);
   }, [tabParam]);
 
-  useEffect(() => {
-    const stored = localStorage.getItem(LIST_TAB_STORAGE_KEY);
-    if (stored && LIST_TABS.includes(stored)) setActiveListTab(stored);
-  }, []);
-
   // Drop the link's param so searching for the same tab again is a URL
   // change and re-applies it.
   const handleTabChange = (value: string) => {
     setActiveTab(value);
     localStorage.setItem(TAB_STORAGE_KEY, value);
     if (tabParam) router.replace(pathname);
-  };
-
-  const handleListTabChange = (value: string) => {
-    setActiveListTab(value);
-    localStorage.setItem(LIST_TAB_STORAGE_KEY, value);
   };
 
   const tabs: IconTab[] = [
@@ -148,23 +117,6 @@ function KitchenPlannerContent() {
       value: CALENDAR_TAB,
       Icon: Calendar,
       label: t('KITCHEN_PLANNER.TABS.CALENDAR'),
-    },
-  ];
-  const listTabs: IconTab[] = [
-    {
-      value: GROCERY_LIST_TAB,
-      Icon: ShoppingCart,
-      label: t('KITCHEN_PLANNER.LIST_TABS.GROCERY'),
-    },
-    {
-      value: KITCHEN_CHORES_LIST_TAB,
-      Icon: Sparkles,
-      label: t('KITCHEN_PLANNER.LIST_TABS.KITCHEN_CHORES'),
-    },
-    {
-      value: KITCHEN_PROJECTS_LIST_TAB,
-      Icon: Hammer,
-      label: t('KITCHEN_PLANNER.LIST_TABS.KITCHEN_PROJECTS'),
     },
   ];
 
@@ -188,52 +140,18 @@ function KitchenPlannerContent() {
         >
           <div className="grid h-full grid-cols-1 items-stretch gap-6 lg:min-h-0 lg:grid-cols-3">
             <div className="flex min-h-0 flex-col lg:overflow-y-auto">
-              <Tabs
-                value={activeListTab}
-                onValueChange={handleListTabChange}
-                className="flex w-full flex-col"
-              >
-                <IconTabList tabs={listTabs} />
-
-                <TabsContent value={GROCERY_LIST_TAB}>
-                  <CardContainer
-                    title={t('KITCHEN_PLANNER.COLUMNS.GROCERY')}
-                    headerAction={
-                      <SortSelect
-                        value={grocerySortMode}
-                        onValueChange={setGrocerySortMode}
-                        options={GROCERY_SORT_MODE_OPTIONS}
-                        labels={GROCERY_SORT_MODE_LABELS}
-                      />
-                    }
-                  >
-                    <GroceryList
-                      sortMode={grocerySortMode}
-                      refreshSignal={groceryRefresh}
-                      onCalendarEventAdded={bumpCalendar}
-                    />
-                  </CardContainer>
-                  <div className="mt-6">
-                    <InSeasonCard onGroceryAdded={bumpGrocery} />
-                  </div>
-                </TabsContent>
-
-                <TabsContent value={KITCHEN_CHORES_LIST_TAB}>
-                  <CardContainer
-                    title={t('KITCHEN_PLANNER.COLUMNS.KITCHEN_CHORES')}
-                  >
-                    <KitchenChoresList onCalendarEventAdded={bumpCalendar} />
-                  </CardContainer>
-                </TabsContent>
-
-                <TabsContent value={KITCHEN_PROJECTS_LIST_TAB}>
-                  <CardContainer
-                    title={t('KITCHEN_PLANNER.COLUMNS.KITCHEN_PROJECTS')}
-                  >
-                    <KitchenProjectsList />
-                  </CardContainer>
-                </TabsContent>
-              </Tabs>
+              <KitchenListsCard
+                lists={KITCHEN_LISTS}
+                activeList={activeList}
+                onListChange={selectList}
+                refreshSignal={groceryRefresh}
+                onCalendarEventAdded={bumpCalendar}
+              />
+              {activeList === GROCERY_LIST && (
+                <div className="mt-6">
+                  <InSeasonCard onGroceryAdded={bumpGrocery} />
+                </div>
+              )}
             </div>
 
             <div className="flex h-96 min-h-0 flex-col lg:h-full">

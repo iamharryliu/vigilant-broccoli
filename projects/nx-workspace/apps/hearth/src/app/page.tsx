@@ -10,7 +10,6 @@ import {
   DialogContent,
   DialogTitle,
   IconTabList,
-  SortSelect,
   Tabs,
   TabsContent,
   cn,
@@ -34,12 +33,10 @@ import {
   ShoppingCart,
 } from 'lucide-react';
 import { TaskList } from './components/TaskList';
-import { GroceryList, GROCERY_STORAGE_KEY_PREFIX } from './grocery/GroceryList';
 import {
-  GROCERY_SORT_MODE_LABELS,
-  GROCERY_SORT_MODE_OPTIONS,
-} from './grocery/grocery-sections.consts';
-import { useGrocerySortMode } from './grocery/use-grocery-sort-mode';
+  KitchenListsCard,
+  useStoredKitchenList,
+} from './kitchen-planner/KitchenListsCard';
 import { PAGE_TITLES, usePageTitle } from '../lib/page-title';
 import { PAGE_BODY_HEIGHT_CLASS, PAGE_PADDING_CLASS } from '../lib/page-layout';
 import { useMobileReady } from '../lib/use-mobile-view';
@@ -47,12 +44,13 @@ import { ROUTES } from '../lib/routes';
 import {
   CALENDAR_TAB,
   DESKTOP_HOME_TABS,
-  GROCERY_TAB,
+  LISTS_TAB,
   HOME_TAB_PARAM,
   MOBILE_HOME_TABS,
   TASKS_TAB,
   WHITEBOARD_TAB,
 } from '../lib/home-tabs';
+import { MOBILE_KITCHEN_LISTS } from '../lib/kitchen-planner-tabs';
 import { useAuthHeader, useJsonAuthHeaders } from './hooks/use-auth-headers';
 
 type ModalState =
@@ -65,12 +63,14 @@ const EVENTS_ENDPOINT = '/api/calendar/events';
 const TAB_ICONS: Record<string, LucideIcon> = {
   [WHITEBOARD_TAB]: PenLine,
   [TASKS_TAB]: ListTodo,
-  [GROCERY_TAB]: ShoppingCart,
+  [LISTS_TAB]: ShoppingCart,
   [CALENDAR_TAB]: CalendarIcon,
 };
 // Separate keys so a mobile-only Calendar choice never lands on desktop.
 const TAB_STORAGE_KEY = 'home:active-tab';
 const MOBILE_TAB_STORAGE_KEY = 'home:mobile-active-tab';
+const HOME_LIST_STORAGE_KEY = 'home:active-list';
+const HOME_LISTS = MOBILE_KITCHEN_LISTS;
 
 function HomeDashboard({ isMobile }: { isMobile: boolean }) {
   usePageTitle(PAGE_TITLES.HOME);
@@ -83,8 +83,9 @@ function HomeDashboard({ isMobile }: { isMobile: boolean }) {
     null,
   );
 
-  const [grocerySortMode, setGrocerySortMode] = useGrocerySortMode(
-    GROCERY_STORAGE_KEY_PREFIX,
+  const [activeList, selectList] = useStoredKitchenList(
+    HOME_LIST_STORAGE_KEY,
+    HOME_LISTS,
   );
 
   const tabs = isMobile ? MOBILE_HOME_TABS : DESKTOP_HOME_TABS;
@@ -233,22 +234,15 @@ function HomeDashboard({ isMobile }: { isMobile: boolean }) {
           </TabsContent>
 
           <TabsContent
-            value={GROCERY_TAB}
+            value={LISTS_TAB}
             className="mt-3 min-h-0 flex-1 flex-col data-[state=active]:flex"
           >
-            <CardContainer
+            <KitchenListsCard
+              lists={HOME_LISTS}
+              activeList={activeList}
+              onListChange={selectList}
               fill
-              headerAction={
-                <SortSelect
-                  value={grocerySortMode}
-                  onValueChange={setGrocerySortMode}
-                  options={GROCERY_SORT_MODE_OPTIONS}
-                  labels={GROCERY_SORT_MODE_LABELS}
-                />
-              }
-            >
-              <GroceryList sortMode={grocerySortMode} fill />
-            </CardContainer>
+            />
           </TabsContent>
 
           {isMobile && (
