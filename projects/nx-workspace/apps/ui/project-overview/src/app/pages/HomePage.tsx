@@ -21,7 +21,7 @@ import { SectionHeading } from '../components/SectionHeading';
 import { SearchButton } from '../components/SearchButton';
 import { DockerIcon, GithubIcon, NpmIcon } from '../components/BrandIcons';
 import { usePageTitle } from '../use-page-title';
-import { PAGE_CLASS } from '../consts/layout';
+import { PAGE_CLASS, STICKY_HEADER_CLASS } from '../consts/layout';
 import { REPO_URL } from '../consts/repo';
 import {
   CHANGELOG_ROUTE,
@@ -39,7 +39,7 @@ export function HomePage() {
 
   return (
     <main className={PAGE_CLASS}>
-      <header className="mb-3 flex items-center sm:mb-6 justify-between gap-2">
+      <header className={STICKY_HEADER_CLASS}>
         <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight">
           {t('HOME.TITLE')}
           <BroccoliIcon size={32} aria-hidden />
@@ -48,6 +48,7 @@ export function HomePage() {
       </header>
 
       <section className="mb-8">
+        <SectionHeading>{t('HOME.SECTION_REPOSITORY')}</SectionHeading>
         <CardGrid>
           <li>
             <CardLink
@@ -136,8 +137,8 @@ export function HomePage() {
         </CardGrid>
       </section>
 
-      <section>
-        <SectionHeading>{t('HOME.SECTION_SOFTWARE_PROJECTS')}</SectionHeading>
+      <section className="mb-8">
+        <SectionHeading>{t('HOME.SECTION_PACKAGES_IMAGES')}</SectionHeading>
         <CardGrid>
           <li>
             <CardLink
@@ -166,6 +167,12 @@ export function HomePage() {
               icon={<NpmIcon />}
             />
           </li>
+        </CardGrid>
+      </section>
+
+      <section>
+        <SectionHeading>{t('HOME.SECTION_APPS_SERVICES')}</SectionHeading>
+        <CardGrid>
           <li>
             <CardLink
               route

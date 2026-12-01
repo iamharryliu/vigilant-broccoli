@@ -3,7 +3,9 @@
     "PAGE_TITLE": "Home",
     "TITLE": "vigilant-broccoli",
     "SECTION_MONITORING": "Monitoring",
-    "SECTION_SOFTWARE_PROJECTS": "Software Projects",
+    "SECTION_REPOSITORY": "Repository",
+    "SECTION_PACKAGES_IMAGES": "Packages & Images",
+    "SECTION_APPS_SERVICES": "Apps & Services",
     "STATUS": {
       "TITLE": "Status",
       "DESCRIPTION": "Live health of deployed services and applications."
