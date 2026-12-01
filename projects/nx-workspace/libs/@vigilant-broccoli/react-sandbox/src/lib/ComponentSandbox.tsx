@@ -156,6 +156,7 @@ import { ListHeaderDemo } from './demos/ListHeaderDemo';
 import { SearchDialogDemo } from './demos/SearchDialogDemo';
 import { SearchTriggerDemo } from './demos/SearchTriggerDemo';
 import { BroccoliIconDemo } from './demos/BroccoliIconDemo';
+import { BackToTopButtonDemo } from './demos/BackToTopButtonDemo';
 import { SwitchDemo } from './demos/SwitchDemo';
 import { ToasterDemo } from './demos/ToasterDemo';
 import { UserLeaderboardDemo } from './demos/UserLeaderboardDemo';
@@ -901,6 +902,14 @@ const ALL_ENTRIES: SandboxEntry[] = [
       'Search-field-shaped button that opens a search dialog; icon-only on phones, with placeholder text and a / hint from sm up.',
     lib: LIB.REACT_LIB,
     content: <SearchTriggerDemo />,
+  },
+  {
+    id: 'back-to-top-button',
+    label: 'Back To Top Button',
+    description:
+      'Fixed icon button that fades in after the page scrolls past a threshold and smooth-scrolls back to the top.',
+    lib: LIB.REACT_LIB,
+    content: <BackToTopButtonDemo />,
   },
   {
     id: 'broccoli-icon',

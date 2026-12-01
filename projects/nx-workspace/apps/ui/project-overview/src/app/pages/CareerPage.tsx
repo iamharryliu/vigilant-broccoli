@@ -18,7 +18,7 @@ export function CareerPage() {
   usePageTitle(t('CAREER_PAGE.PAGE_TITLE'));
 
   return (
-    <main className={PAGE_CLASS}>
+    <main className={`${PAGE_CLASS} pt-6`}>
       <header className="mb-6">
         <h1 className="text-3xl font-bold tracking-tight">
           {t('CAREER_PAGE.TITLE')}

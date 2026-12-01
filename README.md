@@ -14,6 +14,13 @@ Personal monorepo, supporting **32 applications**, **7 API services**, **15 Dock
 
 ## Table of Contents
 
+- [Applications](#applications)
+- [Deployment](#deployment)
+  - [Environments](#environments)
+- [Containers](#containers)
+- [Libraries](#libraries)
+  - [Public](#public)
+  - [Private](#private)
 - [Development](#development)
   - [Machine Setup](#machine-setup)
     - [Prerequisites](#prerequisites)
@@ -22,107 +29,8 @@ Personal monorepo, supporting **32 applications**, **7 API services**, **15 Dock
     - [Nx Workspace](#nx-workspace)
     - [Cloud and Terraform](#cloud-and-terraform)
   - [Agentic](#agentic)
-- [Applications](#applications)
-- [Deployment](#deployment)
-  - [Environments](#environments)
-- [Containers](#containers)
-- [Libraries](#libraries)
-  - [Public](#public)
-  - [Private](#private)
-- [CI Actions](#ci-actions)
+  - [CI Actions](#ci-actions)
 - [Stack](#stack)
-
-## Development
-
-### Machine Setup
-
-#### Prerequisites
-
-| Machine | Prerequisites |
-| --- | --- |
-| [macOS](./docs/machine-setups/macos-setup.md#prerequisites) | Homebrew and Git |
-| [Linux](./docs/machine-setups/linux-setup.md#prerequisites) | Git (`apt-get` on Debian/Ubuntu, `dnf` on Fedora/RHEL) |
-
-#### Install
-
-```
-git clone git@github.com:iamharryliu/vigilant-broccoli.git ~/vigilant-broccoli       # Clone over SSH
-cd ~/vigilant-broccoli                                                               # Setup scripts expect the repo at this path
-pnpm i                                                                               # Install root dependencies, then projects/nx-workspace via the root postinstall hook
-pre-commit install                                                                   # Install the pre-commit git hooks
-pnpm local:install:machine-setup                                                     # Install tools and dotfiles for this machine (macOS or Linux)
-```
-
-| Machine | Script | Description |
-| --- | --- | --- |
-| [macOS](./docs/machine-setups/macos-setup.md) | `setup/mac/install.sh` | Prompts before each step: Brewfile dependencies, dotfile symlinks, login items, macOS preferences, terminal theme, Node packages and local SSL certificates. |
-| [Linux](./docs/machine-setups/linux-setup.md) | `setup/linux/install.sh` | Installs apt packages, dotfile symlinks, git hooks and shell rc hooks; pass `-y` to accept every step without prompts. |
-
-### Commands
-
-| Terminal | Doc | Description |
-| --- | --- | --- |
-| `cheatsheet` | [Alias cheatsheet](https://context.vigilant-broccoli.app/?file=docs/cheatsheet-aliases.md) | Shell aliases from `setup/dotfiles/` |
-| `initsh` | Shell reload | Reload the shell config (`source ~/.zshrc` or `~/.bashrc`) |
-| `pnpm cheatsheet` | [Cheatsheet](https://context.vigilant-broccoli.app/?file=docs/cheatsheet.md) | Useful infra-level CLI commands |
-| `pnpm cheatsheet:tmux-nvim` | [Tmux and Neovim cheatsheet](https://context.vigilant-broccoli.app/?file=docs/cheatsheet-tmux-nvim.md) | Tmux and Neovim key bindings |
-| `pnpm local:install:machine-setup` | [Machine setup](#machine-setup) | Install tools and dotfiles for this machine (macOS or Linux) |
-
-#### Nx Workspace
-
-Run from the repo root; `pnpm nx` runs Nx in `projects/nx-workspace`.
-
-| Terminal | Description |
-| --- | --- |
-| `pnpm nx affected -t lint test build` | Run targets only on projects changed against `main` |
-| `pnpm nx graph` | Open the project dependency graph in the browser |
-| `pnpm nx reset` | Clear the Nx cache and daemon when results look stale |
-| `pnpm nx run <project>:<target>` | Run any target, such as `pnpm nx run hearth:build` |
-| `pnpm nx run-many -t lint` | Run one target across all projects |
-| `pnpm nx serve <app>` | Serve an app; any target works (`pnpm nx build <app>`, `pnpm nx test <app>`) |
-| `pnpm nx show project <project>` | Show a project's targets and config |
-| `pnpm nx show projects` | List all projects; add `--affected` for changed ones |
-
-#### Cloud and Terraform
-
-| Terminal | Description |
-| --- | --- |
-| `pnpm cloud:login` | Check GCP, AWS, GitHub, npm and Fly login status, and log in where needed |
-| `pnpm tf:apply` | Load Vault env, apply Terraform, run post-apply, then `tf:vault:apply` |
-| `pnpm tf:import <address> <id>` | Load Vault env and import an existing resource |
-| `pnpm tf:init` | Run `terraform init` in `infrastructure/terraform` |
-| `pnpm tf:output` | Show Terraform outputs |
-| `pnpm tf:plan` | Load Vault env and run `terraform plan` |
-| `pnpm tf:unlock` | Load Vault env and force-unlock the HCP Terraform workspace |
-
-### Agentic
-
-| Phase | Description | Actions | Docker/VM sandbox | Local CLI |
-| --- | --- | --- | --- | --- |
-| Plan | `agentic-pr-create-todo` — Refine the initial request using repo research, then add an actionable TODO entry. | [manual-agentic-pr-create-todo](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/manual-agentic-pr-create-todo.yml) | `pnpm agentic-pr-create-todo "<description>"` | `/local-create-pr-todo <description>`; `/gh-create-todo [description]` dispatches the Actions run |
-| Develop | `agentic-pr-create` — Implement a TODO item or a free-text task. | [manual-agentic-pr-create](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/manual-agentic-pr-create.yml) | `pnpm agentic-pr-create <id...>` or `pnpm agentic-pr-create --prompt "<task>"` (add `--agent ollama` for a local preview, or `--vm [--agent codex]` to run on the code-server VM) | `/local-create-pr <id...>` or `/local-create-pr --prompt "<task>"`; `/gh-create-pr [request]` dispatches the Actions run; `/local-create-pr-claude [request]` and `/local-create-pr-codex [request]` start tmux sessions on a fresh worktree; `/local-docker-create-pr-claude [request]` and `/local-docker-create-pr-codex [request]` start background local Docker solves; `/remote-create-pr-codex [request]` starts a Codex solve on the code-server VM |
-| Develop | `agentic-pr-update` — Apply a requested change, fix failing CI or resolve conflicts on an existing PR. | [manual-agentic-pr-update](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/manual-agentic-pr-update.yml) | `pnpm agentic-pr-update [--vm [--agent codex]] [--operation <op>] <pr> ["<instruction>"]` | `/local-update-pr <pr> <instruction>`; `/gh-update-pr [pr] [instruction]` dispatches the Actions run; `/local-update-pr-claude [pr] [instruction]` starts a tmux session on a worktree of the PR branch; `/remote-update-pr-codex [pr] [instruction]` starts a Codex update on the code-server VM |
-| Develop | `local-session-retry-publish` — Notify selected idle agents to retry credential-blocked publishing. | N/A | N/A | `$local-session-retry-publish [session]` in Codex or `/local-session-retry-publish [session]` in Claude; [selection and limitations](./setup/dotfiles/agent-skills/local-session-retry-publish/SKILL.md) |
-| Test | `agentic-pr-create-smoke` — Exercise the agentic pipeline with a timestamp update. | [manual-agentic-pr-create-smoke](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/manual-agentic-pr-create-smoke.yml) | N/A | N/A |
-| Maintain | `agentic-pr-create-audit` — Correct stale or inaccurate docs and misplaced leaf app/service documentation. | [cron-agentic-pr-create-audit](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-audit.yml) | `pnpm agentic-pr-create-audit` | `/local-create-pr-audit` |
-| Maintain | `agentic-pr-create-codeql-alerts` — Fix genuine CodeQL alerts and list recommended dismissals for a human to apply. | [cron-agentic-pr-create-codeql-alerts](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-codeql-alerts.yml) | N/A | N/A |
-| Maintain | `agentic-pr-create-changelog` — Summarize merged pull requests into CHANGELOG.md, served at projects.vigilant-broccoli.app. | [cron-agentic-pr-create-changelog](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-changelog.yml) | `pnpm agentic-pr-create-changelog` | `/update-changelog` |
-| Maintain | `agentic-pr-create-comment-audit` — Remove redundant comments and generator scaffolding. | [cron-agentic-pr-create-comment-audit](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-comment-audit.yml) | `pnpm agentic-pr-create-comment-audit` | `/local-create-pr-comment-audit` |
-| Maintain | `agentic-pr-create-context-audit` — Slim agent guidance and repair leaf documentation ownership without losing context. | [cron-agentic-pr-create-context-audit](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-context-audit.yml) | `pnpm agentic-pr-create-context-audit` | `/local-create-pr-context-audit` |
-| Maintain | `agentic-pr-create-free-tier-audit` — Verify every cloud service has documented free-tier limits. | [cron-agentic-pr-create-free-tier-audit](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-free-tier-audit.yml) | `pnpm agentic-pr-create-free-tier-audit` | `/local-create-pr-free-tier-audit` |
-| Maintain | `agentic-pr-create-inventory-audit` — Fix missing or stale fork identity and secret inventory rows. | [cron-agentic-pr-create-inventory-audit](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-inventory-audit.yml) | `pnpm agentic-pr-create-inventory-audit` | `/local-create-pr-inventory-audit` |
-| Maintain | `agentic-pr-create-prune` — Remove dead code, unused dependencies and stale docs that nothing references. | [cron-agentic-pr-create-prune](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-prune.yml) | `pnpm agentic-pr-create-prune` | `/local-create-pr-prune` |
-| Maintain | `agentic-pr-create-readmes` — Refresh READMEs and generated repo counts that drifted from the code. | [cron-agentic-pr-create-readmes](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-readmes.yml) | `pnpm agentic-pr-create-readmes` | `/update-readmes` |
-| Maintain | `agentic-pr-create-todo-audit` — Verify existing TODO rows, remove resolved entries, and correct stale references. | [cron-agentic-pr-create-todo-audit](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-todo-audit.yml) | `pnpm agentic-pr-create-todo-audit` | `/local-create-pr-todo-audit` |
-| Maintain | `agentic-pr-create-url-audit` — Verify public URLs have synchronized Upptime entries, project-overview cards and quick links, and published Docker images their project-overview cards and Containers rows. | [cron-agentic-pr-create-url-audit](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-url-audit.yml) | `pnpm agentic-pr-create-url-audit` | `/local-create-pr-url-audit` |
-
-The update workflow selects `change`, `fix-ci`, or `resolve-conflicts` through its `operation` input. Instructions are required for `change`, optional for `fix-ci`, and left blank for `resolve-conflicts`. All three operations share a concurrency group per normalized PR number.
-
-The Phase, Description and Actions columns also feed the Agentic tab of `mobile-manager-next` at build time. Keep the `### Agentic` heading, the `Phase | Description | Actions` column order, each Description as `` `name` — summary `` and each Actions cell as one markdown link (or `N/A` to omit the row), otherwise that build fails; see its [home tabs doc](./projects/nx-workspace/apps/mobile-manager-next/docs/features/home.md).
-
-Entry points in one row share a task contract and differ only where [entry-point parity](./docs/agent-support.md#entry-point-parity) documents it.
-
-_Command notation: `/name` for Claude; `$name` for Codex._
 
 ## Applications
 
@@ -271,7 +179,99 @@ _Command notation: `/name` for Claude; `$name` for Codex._
 | [@vigilant-broccoli/storage](./projects/nx-workspace/libs/@vigilant-broccoli/storage) | Multi-provider object storage bucket service. | `type:util` |
 | [@vigilant-broccoli/vercel-workspace](./projects/nx-workspace/libs/@vigilant-broccoli/vercel-workspace) | Vercel API types and utilities. | `type:util` |
 
-## CI Actions
+## Development
+
+### Machine Setup
+
+#### Prerequisites
+
+| Machine | Prerequisites |
+| --- | --- |
+| [macOS](./docs/machine-setups/macos-setup.md#prerequisites) | Homebrew and Git |
+| [Linux](./docs/machine-setups/linux-setup.md#prerequisites) | Git (`apt-get` on Debian/Ubuntu, `dnf` on Fedora/RHEL) |
+
+#### Install
+
+```
+git clone git@github.com:iamharryliu/vigilant-broccoli.git ~/vigilant-broccoli       # Clone over SSH
+cd ~/vigilant-broccoli                                                               # Setup scripts expect the repo at this path
+pnpm i                                                                               # Install root dependencies, then projects/nx-workspace via the root postinstall hook
+pre-commit install                                                                   # Install the pre-commit git hooks
+pnpm local:install:machine-setup                                                     # Install tools and dotfiles for this machine (macOS or Linux)
+```
+
+| Machine | Script | Description |
+| --- | --- | --- |
+| [macOS](./docs/machine-setups/macos-setup.md) | `setup/mac/install.sh` | Prompts before each step: Brewfile dependencies, dotfile symlinks, login items, macOS preferences, terminal theme, Node packages and local SSL certificates. |
+| [Linux](./docs/machine-setups/linux-setup.md) | `setup/linux/install.sh` | Installs apt packages, dotfile symlinks, git hooks and shell rc hooks; pass `-y` to accept every step without prompts. |
+
+### Commands
+
+| Terminal | Doc | Description |
+| --- | --- | --- |
+| `cheatsheet` | [Alias cheatsheet](https://context.vigilant-broccoli.app/?file=docs/cheatsheet-aliases.md) | Shell aliases from `setup/dotfiles/` |
+| `initsh` | Shell reload | Reload the shell config (`source ~/.zshrc` or `~/.bashrc`) |
+| `pnpm cheatsheet` | [Cheatsheet](https://context.vigilant-broccoli.app/?file=docs/cheatsheet.md) | Useful infra-level CLI commands |
+| `pnpm cheatsheet:tmux-nvim` | [Tmux and Neovim cheatsheet](https://context.vigilant-broccoli.app/?file=docs/cheatsheet-tmux-nvim.md) | Tmux and Neovim key bindings |
+| `pnpm local:install:machine-setup` | [Machine setup](#machine-setup) | Install tools and dotfiles for this machine (macOS or Linux) |
+
+#### Nx Workspace
+
+Run from the repo root; `pnpm nx` runs Nx in `projects/nx-workspace`.
+
+| Terminal | Description |
+| --- | --- |
+| `pnpm nx affected -t lint test build` | Run targets only on projects changed against `main` |
+| `pnpm nx graph` | Open the project dependency graph in the browser |
+| `pnpm nx reset` | Clear the Nx cache and daemon when results look stale |
+| `pnpm nx run <project>:<target>` | Run any target, such as `pnpm nx run hearth:build` |
+| `pnpm nx run-many -t lint` | Run one target across all projects |
+| `pnpm nx serve <app>` | Serve an app; any target works (`pnpm nx build <app>`, `pnpm nx test <app>`) |
+| `pnpm nx show project <project>` | Show a project's targets and config |
+| `pnpm nx show projects` | List all projects; add `--affected` for changed ones |
+
+#### Cloud and Terraform
+
+| Terminal | Description |
+| --- | --- |
+| `pnpm cloud:login` | Check GCP, AWS, GitHub, npm and Fly login status, and log in where needed |
+| `pnpm tf:apply` | Load Vault env, apply Terraform, run post-apply, then `tf:vault:apply` |
+| `pnpm tf:import <address> <id>` | Load Vault env and import an existing resource |
+| `pnpm tf:init` | Run `terraform init` in `infrastructure/terraform` |
+| `pnpm tf:output` | Show Terraform outputs |
+| `pnpm tf:plan` | Load Vault env and run `terraform plan` |
+| `pnpm tf:unlock` | Load Vault env and force-unlock the HCP Terraform workspace |
+
+### Agentic
+
+| Phase | Description | Actions | Docker/VM sandbox | Local CLI |
+| --- | --- | --- | --- | --- |
+| Plan | `agentic-pr-create-todo` — Refine the initial request using repo research, then add an actionable TODO entry. | [manual-agentic-pr-create-todo](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/manual-agentic-pr-create-todo.yml) | `pnpm agentic-pr-create-todo "<description>"` | `/local-create-pr-todo <description>`; `/gh-create-todo [description]` dispatches the Actions run |
+| Develop | `agentic-pr-create` — Implement a TODO item or a free-text task. | [manual-agentic-pr-create](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/manual-agentic-pr-create.yml) | `pnpm agentic-pr-create <id...>` or `pnpm agentic-pr-create --prompt "<task>"` (add `--agent ollama` for a local preview, or `--vm [--agent codex]` to run on the code-server VM) | `/local-create-pr <id...>` or `/local-create-pr --prompt "<task>"`; `/gh-create-pr [request]` dispatches the Actions run; `/local-create-pr-claude [request]` and `/local-create-pr-codex [request]` start tmux sessions on a fresh worktree; `/local-docker-create-pr-claude [request]` and `/local-docker-create-pr-codex [request]` start background local Docker solves; `/remote-create-pr-codex [request]` starts a Codex solve on the code-server VM |
+| Develop | `agentic-pr-update` — Apply a requested change, fix failing CI or resolve conflicts on an existing PR. | [manual-agentic-pr-update](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/manual-agentic-pr-update.yml) | `pnpm agentic-pr-update [--vm [--agent codex]] [--operation <op>] <pr> ["<instruction>"]` | `/local-update-pr <pr> <instruction>`; `/gh-update-pr [pr] [instruction]` dispatches the Actions run; `/local-update-pr-claude [pr] [instruction]` starts a tmux session on a worktree of the PR branch; `/remote-update-pr-codex [pr] [instruction]` starts a Codex update on the code-server VM |
+| Develop | `local-session-retry-publish` — Notify selected idle agents to retry credential-blocked publishing. | N/A | N/A | `$local-session-retry-publish [session]` in Codex or `/local-session-retry-publish [session]` in Claude; [selection and limitations](./setup/dotfiles/agent-skills/local-session-retry-publish/SKILL.md) |
+| Test | `agentic-pr-create-smoke` — Exercise the agentic pipeline with a timestamp update. | [manual-agentic-pr-create-smoke](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/manual-agentic-pr-create-smoke.yml) | N/A | N/A |
+| Maintain | `agentic-pr-create-audit` — Correct stale or inaccurate docs and misplaced leaf app/service documentation. | [cron-agentic-pr-create-audit](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-audit.yml) | `pnpm agentic-pr-create-audit` | `/local-create-pr-audit` |
+| Maintain | `agentic-pr-create-codeql-alerts` — Fix genuine CodeQL alerts and list recommended dismissals for a human to apply. | [cron-agentic-pr-create-codeql-alerts](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-codeql-alerts.yml) | N/A | N/A |
+| Maintain | `agentic-pr-create-changelog` — Summarize merged pull requests into CHANGELOG.md, served at projects.vigilant-broccoli.app. | [cron-agentic-pr-create-changelog](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-changelog.yml) | `pnpm agentic-pr-create-changelog` | `/update-changelog` |
+| Maintain | `agentic-pr-create-comment-audit` — Remove redundant comments and generator scaffolding. | [cron-agentic-pr-create-comment-audit](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-comment-audit.yml) | `pnpm agentic-pr-create-comment-audit` | `/local-create-pr-comment-audit` |
+| Maintain | `agentic-pr-create-context-audit` — Slim agent guidance and repair leaf documentation ownership without losing context. | [cron-agentic-pr-create-context-audit](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-context-audit.yml) | `pnpm agentic-pr-create-context-audit` | `/local-create-pr-context-audit` |
+| Maintain | `agentic-pr-create-free-tier-audit` — Verify every cloud service has documented free-tier limits. | [cron-agentic-pr-create-free-tier-audit](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-free-tier-audit.yml) | `pnpm agentic-pr-create-free-tier-audit` | `/local-create-pr-free-tier-audit` |
+| Maintain | `agentic-pr-create-inventory-audit` — Fix missing or stale fork identity and secret inventory rows. | [cron-agentic-pr-create-inventory-audit](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-inventory-audit.yml) | `pnpm agentic-pr-create-inventory-audit` | `/local-create-pr-inventory-audit` |
+| Maintain | `agentic-pr-create-prune` — Remove dead code, unused dependencies and stale docs that nothing references. | [cron-agentic-pr-create-prune](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-prune.yml) | `pnpm agentic-pr-create-prune` | `/local-create-pr-prune` |
+| Maintain | `agentic-pr-create-readmes` — Refresh READMEs and generated repo counts that drifted from the code. | [cron-agentic-pr-create-readmes](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-readmes.yml) | `pnpm agentic-pr-create-readmes` | `/update-readmes` |
+| Maintain | `agentic-pr-create-todo-audit` — Verify existing TODO rows, remove resolved entries, and correct stale references. | [cron-agentic-pr-create-todo-audit](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-todo-audit.yml) | `pnpm agentic-pr-create-todo-audit` | `/local-create-pr-todo-audit` |
+| Maintain | `agentic-pr-create-url-audit` — Verify public URLs have synchronized Upptime entries, project-overview cards and quick links, and published Docker images their project-overview cards and Containers rows. | [cron-agentic-pr-create-url-audit](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-url-audit.yml) | `pnpm agentic-pr-create-url-audit` | `/local-create-pr-url-audit` |
+
+The update workflow selects `change`, `fix-ci`, or `resolve-conflicts` through its `operation` input. Instructions are required for `change`, optional for `fix-ci`, and left blank for `resolve-conflicts`. All three operations share a concurrency group per normalized PR number.
+
+The Phase, Description and Actions columns also feed the Agentic tab of `mobile-manager-next` at build time. Keep the `### Agentic` heading, the `Phase | Description | Actions` column order, each Description as `` `name` — summary `` and each Actions cell as one markdown link (or `N/A` to omit the row), otherwise that build fails; see its [home tabs doc](./projects/nx-workspace/apps/mobile-manager-next/docs/features/home.md).
+
+Entry points in one row share a task contract and differ only where [entry-point parity](./docs/agent-support.md#entry-point-parity) documents it.
+
+_Command notation: `/name` for Claude; `$name` for Codex._
+
+### CI Actions
 
 | Phase | Workflow | Purpose | Trigger | Status | Successful Runs (14d) |
 | --- | --- | --- | --- | --- | --- |

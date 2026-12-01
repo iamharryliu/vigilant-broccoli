@@ -15,6 +15,11 @@
     "PLACEHOLDER": "Search pages...",
     "OPENED": "Opened {count} times; press / or click the field."
   },
+  "BACK_TO_TOP": {
+    "TITLE": "Back to top",
+    "LABEL": "Back to top",
+    "NOTE": "Scroll down 200px and the button appears at the bottom right; click it to scroll smoothly to the top."
+  },
   "BROCCOLI_ICON": {
     "SIZES": "Sizes",
     "COLOR": "Inherits text color",

@@ -26,10 +26,19 @@ const DEFAULT_MAX_RESULTS = 8;
 const DIALOG_CLASS =
   'top-[10vh] max-w-xl translate-y-0 gap-0 overflow-hidden p-0 data-[state=closed]:slide-out-to-top-0 data-[state=open]:slide-in-from-top-0 motion-reduce:!animate-none';
 
+export const SEARCH_MATCH_MODE = {
+  SUBSEQUENCE: 'subsequence',
+  TOKENS: 'tokens',
+} as const;
+export type SearchMatchMode =
+  (typeof SEARCH_MATCH_MODE)[keyof typeof SEARCH_MATCH_MODE];
+
 export type SearchDialogItem = {
   id: string;
   title: string;
   description?: string;
+  // Category label shown as a badge; matched in tokens mode ("npm common").
+  type?: string;
 };
 
 export type SearchDialogProps<T extends SearchDialogItem> = {
@@ -42,6 +51,8 @@ export type SearchDialogProps<T extends SearchDialogItem> = {
   placeholder: string;
   emptyLabel: string;
   maxResults?: number;
+  // `tokens` matches each space-separated word on its own, in any order.
+  matchMode?: SearchMatchMode;
 };
 
 // A query can also name the item's context ("home settings data"), so the
@@ -56,6 +67,39 @@ const matchItem = (query: string, { title, description }: SearchDialogItem) => {
   return byTitle.matched && byTitle.score >= byPath.score ? byTitle : byPath;
 };
 
+// Every word must hit the title or type fuzzily, or the description as a plain
+// substring: fuzzy matching a short word inside a long description matches
+// almost anything.
+const TITLE_WORD_BONUS = 20;
+const DESCRIPTION_WORD_SCORE = 5;
+
+const matchWord = (
+  word: string,
+  { title, description, type }: SearchDialogItem,
+) => {
+  const byTitle = fuzzyMatch(word, title);
+  const byType = type ? fuzzyMatch(word, type) : null;
+  if (byTitle.matched || byType?.matched) {
+    return Math.max(
+      byTitle.matched ? byTitle.score + TITLE_WORD_BONUS : 0,
+      byType?.matched ? byType.score : 0,
+    );
+  }
+  return description?.toLowerCase().includes(word.toLowerCase())
+    ? DESCRIPTION_WORD_SCORE
+    : null;
+};
+
+const matchItemTokens = (query: string, item: SearchDialogItem) => {
+  let score = 0;
+  for (const word of query.split(/\s+/)) {
+    const wordScore = matchWord(word, item);
+    if (wordScore === null) return { matched: false, score: 0 };
+    score += wordScore;
+  }
+  return { matched: true, score };
+};
+
 export const SearchDialog = <T extends SearchDialogItem>({
   open,
   onOpenChange,
@@ -66,6 +110,7 @@ export const SearchDialog = <T extends SearchDialogItem>({
   placeholder,
   emptyLabel,
   maxResults = DEFAULT_MAX_RESULTS,
+  matchMode = SEARCH_MATCH_MODE.SUBSEQUENCE,
 }: SearchDialogProps<T>) => {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -75,13 +120,15 @@ export const SearchDialog = <T extends SearchDialogItem>({
   const results = useMemo(() => {
     const trimmed = query.trim();
     if (!trimmed) return items.slice(0, maxResults);
+    const match =
+      matchMode === SEARCH_MATCH_MODE.TOKENS ? matchItemTokens : matchItem;
     return items
-      .map(item => ({ item, ...matchItem(trimmed, item) }))
+      .map(item => ({ item, ...match(trimmed, item) }))
       .filter(result => result.matched)
       .sort((a, b) => b.score - a.score)
       .slice(0, maxResults)
       .map(result => result.item);
-  }, [items, query, maxResults]);
+  }, [items, query, maxResults, matchMode]);
 
   useEffect(() => {
     if (!open) return;
@@ -187,7 +234,14 @@ export const SearchDialog = <T extends SearchDialogItem>({
                   index === activeIndex && 'bg-gray-100 dark:bg-gray-800',
                 )}
               >
-                <div className="text-sm font-medium">{item.title}</div>
+                <div className="flex items-center gap-2 text-sm font-medium">
+                  <span className="min-w-0 truncate">{item.title}</span>
+                  {item.type && (
+                    <span className="shrink-0 rounded border border-gray-200 px-1.5 text-[10px] font-normal uppercase tracking-wide text-gray-500 dark:border-gray-700 dark:text-gray-400">
+                      {item.type}
+                    </span>
+                  )}
+                </div>
                 {item.description && (
                   <div className="truncate text-xs text-gray-500 dark:text-gray-400">
                     {item.description}

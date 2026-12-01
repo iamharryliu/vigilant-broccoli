@@ -3,7 +3,9 @@
     "PAGE_TITLE": "Home",
     "TITLE": "vigilant-broccoli",
     "SECTION_MONITORING": "Monitoring",
-    "SECTION_SOFTWARE_PROJECTS": "Software Projects",
+    "SECTION_REPOSITORY": "Repository",
+    "SECTION_PACKAGES_IMAGES": "Packages & Images",
+    "SECTION_APPS_SERVICES": "Apps & Services",
     "STATUS": {
       "TITLE": "Status",
       "DESCRIPTION": "Live health of deployed services and applications."
@@ -433,6 +435,16 @@
   "GAMES_PAGE": {
     "TITLE": "Games",
     "DESCRIPTION": "Pick a game and play in your browser."
+  },
+  "BACK_TO_TOP": "Back to top",
+  "SEARCH_TYPE": {
+    "PAGE": "Page",
+    "WEB_APPLICATION": "Web application",
+    "GAME": "Game",
+    "DOCKER_IMAGE": "Docker image",
+    "NPM_PACKAGE": "npm package",
+    "API_SERVICE": "API service",
+    "GITHUB_REPO": "GitHub repo"
   },
   "SEARCH": {
     "OPEN": "Search pages",
