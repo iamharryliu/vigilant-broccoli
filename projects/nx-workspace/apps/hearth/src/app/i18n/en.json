@@ -413,6 +413,29 @@
     "LOADING": "Loading tasks",
     "COMPLETED_ARIA": "Tasks completed",
     "ADD_PLACEHOLDER": "Add a task",
-    "MANAGE_ARIA": "Manage recurring tasks"
+    "MANAGE_ARIA": "Manage recurring tasks",
+    "NO_DUE_TODAY": "No tasks due today"
+  },
+  "CALENDAR_EVENT": {
+    "NEW_TITLE": "New Event",
+    "EDIT_TITLE": "Edit Event",
+    "CREATED_BY": "Created by {email}",
+    "TITLE": "Title",
+    "TITLE_PLACEHOLDER": "Event title",
+    "DESCRIPTION": "Description",
+    "DESCRIPTION_PLACEHOLDER": "Optional description",
+    "DATES": "Dates",
+    "COLOR": "Color",
+    "CREATE": "Create",
+    "COLORS": {
+      "DEFAULT": "Default",
+      "BLUE": "Blue",
+      "GREEN": "Green",
+      "RED": "Red",
+      "ORANGE": "Orange",
+      "PURPLE": "Purple",
+      "PINK": "Pink",
+      "TEAL": "Teal"
+    }
   }
 }

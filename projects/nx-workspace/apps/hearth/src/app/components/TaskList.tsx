@@ -594,7 +594,7 @@ export function TaskList() {
               size="3"
               editCompleted={false}
               storageKeyPrefix="recurring-tasks"
-              emptyLabel="No tasks due today"
+              emptyLabel={t('TASKS.NO_DUE_TODAY')}
               renderItemAccessory={renderItemAccessory}
               itemClassName={itemClassName}
               itemActions={itemActions}

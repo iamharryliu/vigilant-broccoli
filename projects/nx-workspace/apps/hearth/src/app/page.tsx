@@ -9,9 +9,10 @@ import {
   Dialog,
   DialogContent,
   DialogTitle,
+  IconTabList,
+  SortSelect,
   Tabs,
   TabsContent,
-  IconTabList,
   cn,
 } from '@vigilant-broccoli/react-lib';
 import { useAuth } from './providers/auth-provider';
@@ -30,8 +31,15 @@ import {
   ListTodo,
   LucideIcon,
   PenLine,
+  ShoppingCart,
 } from 'lucide-react';
 import { TaskList } from './components/TaskList';
+import { GroceryList, GROCERY_STORAGE_KEY_PREFIX } from './grocery/GroceryList';
+import {
+  GROCERY_SORT_MODE_LABELS,
+  GROCERY_SORT_MODE_OPTIONS,
+} from './grocery/grocery-sections.consts';
+import { useGrocerySortMode } from './grocery/use-grocery-sort-mode';
 import { PAGE_TITLES, usePageTitle } from '../lib/page-title';
 import { PAGE_BODY_HEIGHT_CLASS, PAGE_PADDING_CLASS } from '../lib/page-layout';
 import { useMobileReady } from '../lib/use-mobile-view';
@@ -39,6 +47,7 @@ import { ROUTES } from '../lib/routes';
 import {
   CALENDAR_TAB,
   DESKTOP_HOME_TABS,
+  GROCERY_TAB,
   HOME_TAB_PARAM,
   MOBILE_HOME_TABS,
   TASKS_TAB,
@@ -56,6 +65,7 @@ const EVENTS_ENDPOINT = '/api/calendar/events';
 const TAB_ICONS: Record<string, LucideIcon> = {
   [WHITEBOARD_TAB]: PenLine,
   [TASKS_TAB]: ListTodo,
+  [GROCERY_TAB]: ShoppingCart,
   [CALENDAR_TAB]: CalendarIcon,
 };
 // Separate keys so a mobile-only Calendar choice never lands on desktop.
@@ -71,6 +81,10 @@ function HomeDashboard({ isMobile }: { isMobile: boolean }) {
   const [modal, setModal] = useState<ModalState>(null);
   const [range, setRange] = useState<{ start: string; end: string } | null>(
     null,
+  );
+
+  const [grocerySortMode, setGrocerySortMode] = useGrocerySortMode(
+    GROCERY_STORAGE_KEY_PREFIX,
   );
 
   const tabs = isMobile ? MOBILE_HOME_TABS : DESKTOP_HOME_TABS;
@@ -218,6 +232,25 @@ function HomeDashboard({ isMobile }: { isMobile: boolean }) {
             </CardContainer>
           </TabsContent>
 
+          <TabsContent
+            value={GROCERY_TAB}
+            className="mt-3 min-h-0 flex-1 flex-col data-[state=active]:flex"
+          >
+            <CardContainer
+              fill
+              headerAction={
+                <SortSelect
+                  value={grocerySortMode}
+                  onValueChange={setGrocerySortMode}
+                  options={GROCERY_SORT_MODE_OPTIONS}
+                  labels={GROCERY_SORT_MODE_LABELS}
+                />
+              }
+            >
+              <GroceryList sortMode={grocerySortMode} fill />
+            </CardContainer>
+          </TabsContent>
+
           {isMobile && (
             <TabsContent
               value={CALENDAR_TAB}
@@ -247,7 +280,9 @@ function HomeDashboard({ isMobile }: { isMobile: boolean }) {
           style={{ maxWidth: 480 }}
         >
           <DialogTitle className="mb-3 text-xl font-bold leading-7 tracking-normal">
-            {modal?.type === 'edit' ? 'Edit Event' : 'New Event'}
+            {modal?.type === 'edit'
+              ? t('CALENDAR_EVENT.EDIT_TITLE')
+              : t('CALENDAR_EVENT.NEW_TITLE')}
           </DialogTitle>
 
           {modal?.type === 'create' && (
@@ -266,7 +301,9 @@ function HomeDashboard({ isMobile }: { isMobile: boolean }) {
             <>
               {modal.event.createdByEmail && (
                 <Text size="1" color="gray">
-                  Created by {modal.event.createdByEmail}
+                  {t('CALENDAR_EVENT.CREATED_BY', {
+                    email: modal.event.createdByEmail,
+                  })}
                 </Text>
               )}
               <CalendarEventForm
