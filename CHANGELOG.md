@@ -103,6 +103,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### react-lib-checklist
 
 - Checklist rows now slide to their new position when the list is re-sorted, instead of jumping ([#1834](https://github.com/iamharryliu/vigilant-broccoli/pull/1834)).
+- Checking or unchecking a row no longer makes the rows around it flicker when the save finishes mid-animation (PR: pending).
 
 ### tasks-next
 
