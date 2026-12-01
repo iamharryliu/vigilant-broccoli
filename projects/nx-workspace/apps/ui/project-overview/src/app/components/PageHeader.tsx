@@ -11,7 +11,7 @@ export function PageHeader({ title, route }: PageHeaderProps) {
   usePageTitle(title);
 
   return (
-    <header className="mb-6 flex items-center justify-between gap-2">
+    <header className="mb-3 flex items-center sm:mb-6 justify-between gap-2">
       <Breadcrumb current={title} route={route} />
       <SearchButton />
     </header>

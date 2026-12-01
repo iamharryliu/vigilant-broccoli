@@ -58,7 +58,6 @@ const LABELS: Partial<DependencyGraphLabels> = {
   graphLabel:
     'Component dependency graph. Drag or use arrow keys to pan, scroll or use plus and minus to zoom, 0 resets the view. Tab moves between components and Enter selects one.',
   empty: 'No components match.',
-  count: ({ visible, total }) => `${visible} of ${total} components`,
 };
 
 const INITIAL_STATE: DependencyGraphState = {

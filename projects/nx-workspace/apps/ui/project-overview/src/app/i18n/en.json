@@ -297,7 +297,6 @@
     "FILTER_ALL": "All",
     "FILTER_APPS": "Apps",
     "FILTER_LIBS": "Libs",
-    "COUNT": "{visible} of {total} projects",
     "EMPTY": "No projects match.",
     "GRAPH_LABEL": "Project dependency graph. Drag or use arrow keys to pan, scroll or use plus and minus to zoom, 0 resets the view. Tab moves between projects and Enter selects one.",
     "TYPE_APP": "App",
