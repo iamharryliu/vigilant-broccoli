@@ -15,6 +15,9 @@
     "GOOGLE": "Google",
     "DATABASE": "Database"
   },
+  "PREVIEW": {
+    "NOTICE": "Preview: your tasks are saved only in this browser. Nothing is sent to a server."
+  },
   "VIEW": {
     "LABEL": "View",
     "LIST": "Single list",

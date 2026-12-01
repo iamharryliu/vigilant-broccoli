@@ -16,6 +16,7 @@ import { tasksAuth, useAuthStatus } from '../../../libs/auth';
 import { KANBAN_STORE_BY_MODE } from '../../../libs/kanban-store';
 import { applyDefaultTaskList } from '../../../libs/default-task-list';
 import { dbTasksAuth } from '../../../libs/db-tasks-auth';
+import { IS_PREVIEW } from '../../../libs/preview-mode';
 import {
   localTasksAuth,
   setLocalMode,
@@ -93,7 +94,7 @@ export function TasksApp() {
         <h1 className="text-xl font-semibold">{t('APP.NAME')}</h1>
         {(isAuthenticated || isLocalMode) && (
           <div className="flex items-center gap-1">
-            <StorageModeSelect />
+            {!IS_PREVIEW && <StorageModeSelect />}
             <ToggleGroup
               label={t('VIEW.LABEL')}
               value={view}
@@ -114,14 +115,25 @@ export function TasksApp() {
                 <Kanban size={16} />
               </ToggleGroupItem>
             </ToggleGroup>
-            <IconButton
-              variant="ghost"
-              icon="settings"
-              onClick={() => router.push(ROUTE.SETTINGS)}
-            />
+            {!IS_PREVIEW && (
+              <IconButton
+                variant="ghost"
+                icon="settings"
+                onClick={() => router.push(ROUTE.SETTINGS)}
+              />
+            )}
           </div>
         )}
       </header>
+      {IS_PREVIEW && (
+        <p
+          className={`text-sm text-muted-foreground ${
+            view === VIEW_MODE.BOARD ? 'px-4' : ''
+          }`}
+        >
+          {t('PREVIEW.NOTICE')}
+        </p>
+      )}
       <div className="min-h-0 flex-1">
         {/* Keyed by mode so switching adapters starts from a fresh load. */}
         <TasksList key={mode} mode={mode} view={view} />

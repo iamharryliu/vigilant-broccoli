@@ -52,7 +52,7 @@ The failure is invisible: CI stays green, and the live URL keeps serving the las
 
 ## PR previews
 
-`bookmarks-react`, `calendars`, `cloud-8-skate-react`, `component-library`, `context-md`, `docs-md`, `grind-75-react`, `personal-website-react`, `pomodoro-react`, `project-overview`, `utilities-ui` and `waiting-games` also carry a preview trio against a dedicated `preview-<site>` project, kept separate so the staging prune can't delete a PR's live preview:
+`bookmarks-react`, `calendars`, `cloud-8-skate-react`, `component-library`, `context-md`, `docs-md`, `grind-75-react`, `personal-website-react`, `pomodoro-react`, `project-overview`, `tasks-next`, `utilities-ui` and `waiting-games` also carry a preview trio against a dedicated `preview-<site>` project, kept separate so the staging prune can't delete a PR's live preview:
 
 - `ensure-cf-project:preview` — same auto-create as above.
 - `deploy:preview` — `wrangler pages deploy <dist dir> --project-name preview-<site> --branch "$PREVIEW_BRANCH" --commit-hash "$PREVIEW_COMMIT"`. `PREVIEW_BRANCH` is `pr-<n>`, not a git branch, so Pages serves the PR at the alias `pr-<n>.preview-<site>.pages.dev`. It never equals the project's `production_branch`, which is what keeps every preview a Preview deployment per the rule above. `--commit-hash` is what ties a deployment back to a commit in the Cloudflare dashboard — the alias deliberately carries no commit, so that it stays stable as the PR is pushed to.
@@ -65,6 +65,8 @@ The failure is invisible: CI stays green, and the live URL keeps serving the las
 After the summary, `deploy-preview.yml` records each project that deployed as a GitHub Deployment with environment `pr-<n>/<app>` (`.github/scripts/record-preview-deployments.mjs`, sharing the `deploy.log` parsing in `preview-deployments.mjs`), whose `payload` carries the alias and immutable URLs. `local-manager-next` and `mobile-manager-next` read those records back for their Preview Deployments pages; the daily cleanup deletes closed PRs' deployments.
 
 A new stateless site opts in by adding the trio — the workflows discover it via `nx show projects --withTarget=deploy:preview`. Previews deploy static frontend bundles; they do not provision isolated backends. `calendars` reads the staging VB Express public event-calendar endpoint, whose read-only, credential-free CORS policy accepts the stable and immutable `preview-calendars` subdomains. `cloud-8-skate-react` also uses its staging API configuration and generates its sitemap before deployment. Its contact form retains the existing API CORS and reCAPTCHA restrictions; preview origins do not gain write access to the API. PR-scoped URLs are published in the workflow summary and removed when the PR closes; they are not permanent application URLs for monitoring or the application directory.
+
+`tasks-next` is a Vercel server app with no Pages staging or production, so its trio is preview-only and its `deploy:preview` depends on `build:preview`, a static browser-storage-only export described in its [PR preview](../../../../projects/nx-workspace/apps/ui/tasks-next/docs/features/preview.md) note.
 
 ## Per-environment build config
 

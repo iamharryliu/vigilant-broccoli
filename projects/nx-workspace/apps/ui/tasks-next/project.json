@@ -68,6 +68,27 @@
         "command": "VERCEL_PROJECT_ID=production-tasks-next VERCEL_ORG_ID=team_K8XGLgKfYA0WKlMX80jaVSvg NODE_EXTRA_CA_CERTS=./scripts/vault-ca.crt node --import tsx scripts/deploy-vercel.ts tasks-next production"
       }
     },
+    "build:preview": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["^build"],
+      "outputs": ["{workspaceRoot}/dist/apps/ui/tasks-next-preview"],
+      "options": {
+        "cwd": "apps/ui/tasks-next",
+        "tty": false,
+        "command": "node scripts/build-preview.mjs"
+      }
+    },
+    "ensure-cf-project:preview": {
+      "command": "npx wrangler pages project list 2>&1 | grep -qw preview-tasks-next || npx wrangler pages project create preview-tasks-next --production-branch main"
+    },
+    "prune-deployments:preview": {
+      "command": "npx tsx scripts/prune-wrangler-preview-deployments.ts preview-tasks-next",
+      "dependsOn": ["ensure-cf-project:preview"]
+    },
+    "deploy:preview": {
+      "command": "npx wrangler pages deploy dist/apps/ui/tasks-next-preview --project-name preview-tasks-next --branch \"$PREVIEW_BRANCH\" --commit-hash \"${PREVIEW_COMMIT:-$(git rev-parse HEAD)}\"",
+      "dependsOn": ["build:preview", "ensure-cf-project:preview"]
+    },
     "typecheck": {
       "executor": "nx:run-commands",
       "cache": true,
