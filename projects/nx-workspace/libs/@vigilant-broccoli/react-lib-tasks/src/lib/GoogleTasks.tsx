@@ -1,6 +1,6 @@
 'use client';
 import { HTTP_METHOD, HTTP_HEADERS } from '@vigilant-broccoli/common-js';
-import { Repeat } from 'lucide-react';
+import { Pencil, Repeat } from 'lucide-react';
 import {
   describeDays,
   fromDateKey,
@@ -8,7 +8,7 @@ import {
   TaskSchedule,
   toDateKey,
 } from './recurrence';
-import { TaskRepeatDialog } from './TaskRepeatDialog';
+import { TaskEditDialog } from './TaskEditDialog';
 import {
   SORT_MODE,
   SORT_MODE_LABELS,
@@ -1058,7 +1058,7 @@ export const GoogleTasksComponent = ({
   enableVoiceInput?: boolean;
   // Search icon in the header; opens a dialog over the tasks of every list.
   enableSearch?: boolean;
-  // Repeat action and label on each task. Needs an adapter that stores a task's
+  // Schedule fields in the Edit dialog and a label on each task. Needs an adapter that stores a task's
   // `recurrence`; Google Tasks' API has none, so leave it off there.
   enableRecurrence?: boolean;
   // Header slots: `titleProps` makes the title region a drag handle (grip plus
@@ -1109,8 +1109,8 @@ export const GoogleTasksComponent = ({
     loadOlderCompleted,
     completedLoading,
   } = useTasks(taskListId, authFetch);
-  const [repeatTaskId, setRepeatTaskId] = useState<string | null>(null);
-  const repeatTask = tasks.find(t => t.id === repeatTaskId);
+  const [editDialogTaskId, setEditDialogTaskId] = useState<string | null>(null);
+  const editDialogTask = tasks.find(t => t.id === editDialogTaskId);
   const isControlledSort = controlledSortMode !== undefined;
   const [localSortMode, setLocalSortMode] = useSortModeStorage(
     taskListId,
@@ -1342,16 +1342,16 @@ export const GoogleTasksComponent = ({
 
   const itemActions = useCallback(
     (item: CheckListItem) =>
-      enableRecurrence && !item.checked
-        ? [
+      item.checked
+        ? []
+        : [
             {
-              label: 'Repeat',
-              icon: <Repeat size={14} />,
-              onSelect: () => setRepeatTaskId(item.id),
+              label: 'Edit',
+              icon: <Pencil size={14} />,
+              onSelect: () => setEditDialogTaskId(item.id),
             },
-          ]
-        : [],
-    [enableRecurrence],
+          ],
+    [],
   );
 
   const handleDragEnd = useCallback(
@@ -1473,16 +1473,20 @@ export const GoogleTasksComponent = ({
           )
         }
       />
-      {repeatTask && (
-        <TaskRepeatDialog
-          key={repeatTask.id}
+      {editDialogTask && (
+        <TaskEditDialog
+          key={editDialogTask.id}
           open
-          initial={repeatTask.recurrence ?? null}
-          onSave={schedule => {
-            setTaskRecurrence(repeatTask.id, schedule);
-            setRepeatTaskId(null);
+          initialTitle={editDialogTask.title}
+          initial={editDialogTask.recurrence ?? null}
+          showSchedule={!!enableRecurrence}
+          onSave={async (title, schedule) => {
+            const { id } = editDialogTask;
+            setEditDialogTaskId(null);
+            if (title !== editDialogTask.title) await updateTask(id, title);
+            if (enableRecurrence) await setTaskRecurrence(id, schedule);
           }}
-          onClose={() => setRepeatTaskId(null)}
+          onClose={() => setEditDialogTaskId(null)}
         />
       )}
       {enableSearch && (

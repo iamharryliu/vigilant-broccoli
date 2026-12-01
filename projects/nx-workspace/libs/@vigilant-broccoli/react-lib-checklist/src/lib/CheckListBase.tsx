@@ -20,6 +20,7 @@ import {
   Textarea,
   cn,
 } from '@vigilant-broccoli/react-lib';
+import { Trash2 } from 'lucide-react';
 import { groupCompletedByDay } from './checklist-groups.utils';
 
 const ROW_VARIANT = {
@@ -539,6 +540,7 @@ export const CheckListBase = <T extends CheckListBaseItem>({
       ? [
           {
             label: deleteLabel,
+            icon: <Trash2 size={14} />,
             color: 'red' as const,
             onSelect: () => onDeleteItem(item),
             confirm: { confirmLabel: deleteLabel },

@@ -30,6 +30,7 @@ export * from './ButtonList';
 export * from './Callout';
 export * from './Card';
 export * from './DangerCard';
+export * from './ActionCard';
 export * from './IconButton';
 export * from './CardContainer';
 export * from './LinkCard';

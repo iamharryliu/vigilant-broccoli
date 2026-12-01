@@ -310,7 +310,8 @@
     "RESOURCES": "Recursos",
     "RULES": "Normas del hogar",
     "RECURRING_TASKS": "Tareas recurrentes",
-    "IMPORT_EXPORT": "Importar/Exportar"
+    "IMPORT": "Importar",
+    "EXPORT": "Exportar"
   },
   "GROCERY": {
     "SORT": {
@@ -389,16 +390,20 @@
   "TASKS": {
     "MANAGE_TITLE": "Gestionar tareas",
     "ADD_TASK": "Añadir tarea",
-    "UPLOAD_FILE": "Subir archivo",
-    "OR_PASTE": "O pega JSON",
-    "IMPORT_TEXT": "Importar texto",
+    "UPLOAD_FILE": "Subir JSON",
+    "OR_PASTE": "Pega abajo una lista JSON de tareas recurrentes o sube un archivo JSON. Las tareas con el mismo nombre se actualizan, las nuevas se añaden y no se elimina ninguna.",
+    "IMPORT_TEXT": "Crear tareas desde JSON",
     "EDIT_TASK": "Editar tarea",
     "NEW_TASK": "Nueva tarea",
     "TASK_NAME_PLACEHOLDER": "Nombre de la tarea",
     "EXPORT": "Exportar",
+    "EXPORT_TITLE": "Exportar tareas recurrentes",
+    "EXPORT_DESCRIPTION": "Descarga tus tareas recurrentes como un archivo JSON que puedes importar en otro hogar.",
     "NOT_VALID_JSON": "JSON no válido.",
     "EDIT_ARIA": "Editar {title}",
     "DELETE_ARIA": "Eliminar {title}",
+    "DELETE_TASK_TITLE": "Eliminar tarea recurrente",
+    "DELETE_TASK_DESCRIPTION": "¿Eliminar \"{title}\"? Dejará de repetirse; el historial completado se conserva.",
     "ASSIGN": "Asignar",
     "ASSIGN_TITLE": "Asignar {title}",
     "UNASSIGNED": "Sin asignar",

@@ -310,7 +310,8 @@
     "RESOURCES": "Resurser",
     "RULES": "Hemregler",
     "RECURRING_TASKS": "Återkommande uppgifter",
-    "IMPORT_EXPORT": "Import/Export"
+    "IMPORT": "Importera",
+    "EXPORT": "Exportera"
   },
   "GROCERY": {
     "SORT": {
@@ -389,16 +390,20 @@
   "TASKS": {
     "MANAGE_TITLE": "Hantera uppgifter",
     "ADD_TASK": "Lägg till uppgift",
-    "UPLOAD_FILE": "Ladda upp fil",
-    "OR_PASTE": "Eller klistra in JSON",
-    "IMPORT_TEXT": "Importera text",
+    "UPLOAD_FILE": "Ladda upp JSON",
+    "OR_PASTE": "Klistra in en JSON-lista med återkommande uppgifter nedan, eller ladda upp en JSON-fil. Uppgifter med samma namn uppdateras, nya läggs till och inga tas bort.",
+    "IMPORT_TEXT": "Skapa uppgifter från JSON",
     "EDIT_TASK": "Redigera uppgift",
     "NEW_TASK": "Ny uppgift",
     "TASK_NAME_PLACEHOLDER": "Uppgiftsnamn",
     "EXPORT": "Exportera",
+    "EXPORT_TITLE": "Exportera återkommande uppgifter",
+    "EXPORT_DESCRIPTION": "Ladda ner dina återkommande uppgifter som en JSON-fil som du kan importera till ett annat hem.",
     "NOT_VALID_JSON": "Ogiltig JSON.",
     "EDIT_ARIA": "Redigera {title}",
     "DELETE_ARIA": "Ta bort {title}",
+    "DELETE_TASK_TITLE": "Ta bort återkommande uppgift",
+    "DELETE_TASK_DESCRIPTION": "Ta bort \"{title}\"? Den slutar upprepas; slutförd historik behålls.",
     "ASSIGN": "Tilldela",
     "ASSIGN_TITLE": "Tilldela {title}",
     "UNASSIGNED": "Ej tilldelad",

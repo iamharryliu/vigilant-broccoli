@@ -310,7 +310,8 @@
     "RESOURCES": "Resources",
     "RULES": "Household Rules",
     "RECURRING_TASKS": "Recurring tasks",
-    "IMPORT_EXPORT": "Import/Export"
+    "IMPORT": "Import",
+    "EXPORT": "Export"
   },
   "GROCERY": {
     "SORT": {
@@ -389,16 +390,20 @@
   "TASKS": {
     "MANAGE_TITLE": "Manage tasks",
     "ADD_TASK": "Add task",
-    "UPLOAD_FILE": "Upload file",
-    "OR_PASTE": "Or paste JSON",
-    "IMPORT_TEXT": "Import text",
+    "UPLOAD_FILE": "Upload JSON",
+    "OR_PASTE": "Paste a JSON list of recurring tasks below, or upload a JSON file. Tasks with a matching name are updated, new ones are added and none are removed.",
+    "IMPORT_TEXT": "Create tasks from JSON",
     "EDIT_TASK": "Edit task",
     "NEW_TASK": "New task",
     "TASK_NAME_PLACEHOLDER": "Task name",
     "EXPORT": "Export",
+    "EXPORT_TITLE": "Export recurring tasks",
+    "EXPORT_DESCRIPTION": "Download your recurring tasks as a JSON file you can import into another home.",
     "NOT_VALID_JSON": "Not valid JSON.",
     "EDIT_ARIA": "Edit {title}",
     "DELETE_ARIA": "Delete {title}",
+    "DELETE_TASK_TITLE": "Delete recurring task",
+    "DELETE_TASK_DESCRIPTION": "Delete \"{title}\"? It stops repeating; completed history is kept.",
     "ASSIGN": "Assign",
     "ASSIGN_TITLE": "Assign {title}",
     "UNASSIGNED": "Unassigned",
