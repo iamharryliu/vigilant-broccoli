@@ -22,6 +22,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### docs-explorer
 
+- `DependencyGraph` takes an optional `detailLink` that shows a link for the selected node in its detail panel. (PR: pending)
 - `DocsViewer` shows the Checklist view mode only with the new `enableChecklist` option (off by default; `docs-md` turns it on). ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
 
 ### local-manager-next
@@ -31,6 +32,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### project-overview
 
+- Selecting a project in the Project Graph shows a link to its page on the site (web application, npm package or API service), or to its source folder on GitHub when it has none. (PR: pending)
 - The Project Graph's search is a fuzzy match, its Apps and Libs filter has icons, and a selected project opens in a dialog on phones; the header search is now a field with a `/` hint, the Repo Timeline controls carry icons with the value selector overlaid on the chart, and the home title has a broccoli. ([#1847](https://github.com/iamharryliu/vigilant-broccoli/pull/1847))
 - The page header stays pinned while scrolling and content fades out beneath it, and the home page groups its cards under Repository, Monitoring, Packages & Images and Apps & Services; search matches each word in any order against a result's type, title and description (`application hearth`, `npm common`), labels every result with its type and now includes GitHub repositories; a back-to-top button appears after scrolling. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
 - New Technical Overview page lists the techniques the repo uses (architecture, communication, data, CI/CD, reliability and more) and where each is used, with a home card above Changelog; the Repo Timeline card now closes the Repository section. ([#1850](https://github.com/iamharryliu/vigilant-broccoli/pull/1850))

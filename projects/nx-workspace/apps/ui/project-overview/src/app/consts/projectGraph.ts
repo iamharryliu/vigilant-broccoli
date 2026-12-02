@@ -20,6 +20,8 @@ export interface GraphProject {
   name: string;
   type: ProjectType;
   tags: string[];
+  // Nx project root, relative to the Nx workspace.
+  root: string;
 }
 
 // `lib` edges come from Nx; `embeds` (iframes) and `calls` (HTTP API) come

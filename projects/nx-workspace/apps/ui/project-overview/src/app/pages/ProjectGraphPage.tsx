@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useHref, useNavigate, useSearchParams } from 'react-router-dom';
 import { AppWindow, Library } from 'lucide-react';
 import {
   DEPENDENCY_GRAPH_ALL_GROUPS,
   DependencyGraph,
+  type DependencyGraphDetailLink,
   type DependencyGraphDetailSection,
   type DependencyGraphEdgeKind,
   type DependencyGraphGroup,
@@ -31,6 +32,7 @@ import {
   TYPE_FILTER_GROUP,
   TypeFilter,
 } from '../consts/projectGraph';
+import { toProjectLink } from '../consts/projectLinks';
 
 const PARAM = {
   PROJECT: 'project',
@@ -111,6 +113,8 @@ function useGraphParams() {
 
   return { state, onStateChange };
 }
+
+const TRAILING_SLASH = /\/$/;
 
 const PRIMARY_VAR = '--pages-primary';
 const GRAPH_SETTINGS_STORAGE_PREFIX = 'project-graph';
@@ -236,6 +240,35 @@ export function ProjectGraphPage() {
     [],
   );
 
+  // Site pages go through the router; the href keeps the basename so a
+  // modified click still opens the right page in a new tab.
+  const navigate = useNavigate();
+  const basePath = useHref('/').replace(TRAILING_SLASH, '');
+  const projectsByName = useMemo(
+    () =>
+      new Map((data?.projects ?? []).map(project => [project.name, project])),
+    [data],
+  );
+  const detailLink = useCallback(
+    (id: string): DependencyGraphDetailLink | undefined => {
+      const project = projectsByName.get(id);
+      if (!project) return undefined;
+      const link = toProjectLink(project);
+      return link.external
+        ? {
+            label: t('PROJECT_GRAPH_PAGE.VIEW_SOURCE'),
+            href: link.href,
+            external: true,
+          }
+        : {
+            label: t('PROJECT_GRAPH_PAGE.OPEN_PAGE'),
+            href: `${basePath}${link.route}`,
+            onNavigate: () => navigate(link.route),
+          };
+    },
+    [projectsByName, basePath, navigate],
+  );
+
   const labels = useMemo<DependencyGraphLabels>(
     () => ({
       searchLabel: t('PROJECT_GRAPH_PAGE.SEARCH_LABEL'),
@@ -272,6 +305,7 @@ export function ProjectGraphPage() {
           groups={groups}
           edgeKinds={edgeKinds}
           detailSections={detailSections}
+          detailLink={detailLink}
           state={state}
           onStateChange={onStateChange}
           settingsStoragePrefix={GRAPH_SETTINGS_STORAGE_PREFIX}

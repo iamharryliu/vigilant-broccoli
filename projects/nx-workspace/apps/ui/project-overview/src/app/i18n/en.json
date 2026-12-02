@@ -314,6 +314,8 @@
     "ZOOM_OUT": "Zoom out",
     "RESET_VIEW": "Reset view",
     "CLOSE": "Close details",
+    "OPEN_PAGE": "Open project page",
+    "VIEW_SOURCE": "View source on GitHub",
     "DEPENDS_ON": "Depends on",
     "DEPENDED_ON_BY": "Depended on by",
     "RUNTIME_DEPENDS_ON": "Runtime dependencies",
