@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { BrushCleaning, Hammer, LucideIcon, ShoppingCart } from 'lucide-react';
 import {
   CardContainer,
   Select,
@@ -24,6 +25,12 @@ import {
   GROCERY_LIST,
   PROJECTS_LIST,
 } from '../../lib/kitchen-planner-tabs';
+
+const LIST_ICONS: Record<string, LucideIcon> = {
+  [GROCERY_LIST]: ShoppingCart,
+  [CHORES_LIST]: BrushCleaning,
+  [PROJECTS_LIST]: Hammer,
+};
 
 /** Remembers the selected list in localStorage under `storageKey`. */
 export const useStoredKitchenList = (storageKey: string, lists: string[]) => {
@@ -86,6 +93,15 @@ export function KitchenListsCard({
           options={listOptions}
           optionIdentifier="id"
           optionDisplayKey="label"
+          renderItem={({ id, label }) => {
+            const Icon = LIST_ICONS[id];
+            return (
+              <span className="flex items-center gap-2">
+                <Icon size={16} className="shrink-0" />
+                <span className="truncate">{label}</span>
+              </span>
+            );
+          }}
           aria-label={t('KITCHEN_PLANNER.LIST_LABEL')}
           triggerClassName="w-full"
         />

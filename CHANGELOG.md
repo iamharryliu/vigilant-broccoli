@@ -121,6 +121,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
+- The kitchen list selector shows an icon before each list (grocery, chores, projects) in the open menu and the closed selector. ([#1852](https://github.com/iamharryliu/vigilant-broccoli/pull/1852))
 - The top bar's home select shows a generated marble avatar per home. Each task's ellipsis menu has Assign, Edit and Delete with icons: Edit opens an Edit task dialog (name only for one-off tasks), recurring tasks can be deleted after a confirmation, and assigned rows get a blue highlight. Manage tasks rows use the same ellipsis menu, and its Import and Export are separate tabs, with Export as a card and a clearer "Create tasks from JSON" import ([#1845](https://github.com/iamharryliu/vigilant-broccoli/pull/1845)).
 - Kitchen Planner has two designs: the phone view below 1024px and the three-column desktop view above it, which now fills the screen height with each tab scrolling inside its own body instead of the page scrolling ([#1843](https://github.com/iamharryliu/vigilant-broccoli/pull/1843)).
 - The home page has a Lists tab with the Kitchen Planner's list selector (grocery list and kitchen chores) so the lists are reachable from Home, the Kitchen Planner's Grocery, Chores and Projects sub-tabs become that same selector, and the calendar event dialog and the "no tasks due today" message are translated into every language ([#1843](https://github.com/iamharryliu/vigilant-broccoli/pull/1843)).
