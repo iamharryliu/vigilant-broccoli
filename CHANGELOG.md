@@ -16,6 +16,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - `DocsViewer` shows the Checklist view mode only with the new `enableChecklist` option (off by default; `docs-md` turns it on). ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
 
+### local-manager-next
+
+- The right sidebar has a Search row with a `/` hint that opens the quick-links search. (PR: pending)
+
 ### project-overview
 
 - The Project Graph's search is a fuzzy match, its Apps and Libs filter has icons, and a selected project opens in a dialog on phones; the header search is now a field with a `/` hint, the Repo Timeline controls carry icons with the value selector overlaid on the chart, and the home title has a broccoli. ([#1847](https://github.com/iamharryliu/vigilant-broccoli/pull/1847))
@@ -25,11 +29,30 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - New `SearchTrigger` field that opens a search dialog, `BroccoliIcon`, and a `SegmentedControl` `expandSelectedLabel` option that keeps only the selected option's label visible on phones. ([#1847](https://github.com/iamharryliu/vigilant-broccoli/pull/1847))
 - New `BackToTopButton`, and `SearchDialog` results can carry a `type` badge and use a `tokens` match mode that matches each word in any order. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
+- New `AnimatedHeight` that animates a block's height as its content changes (`SearchDialog` uses it), and `EllipsisCTA` actions can draw a divider above an item with `separatorBefore`. (PR: pending)
+
+### react-lib-checklist
+
+- Checking off a row finishes in about 330 ms instead of 800 ms: the row collapses, then fades in at its new place, and card rows no longer leave an 8 px gap that popped away. (PR: pending)
+
+### react-lib-tasks
+
+- New shared `TaskListsManager` (search, sort, a dashed Create New Task List button, rename, set default, delete, and an optional per-board checkbox) used by both the board's Board Task Lists dialog and Tasks' header dialog; it replaces the board's Add Lane dialog. (PR: pending)
+- `KanbanBoards` moves rename, delete and the task lists dialog into each board's sidebar menu, closes its sidebar with a hide icon like the docs explorer, uses a `SearchTrigger` that `/` opens, and `GoogleTasksComponent` can save its sort order remotely through `sortModeStore`. (PR: pending)
 
 ### react-sandbox
 
 - The component library has new Search Trigger and Broccoli Icon entries, and Segmented Control gains a selected-label-only example. ([#1847](https://github.com/iamharryliu/vigilant-broccoli/pull/1847))
 - The component library has a new Back To Top Button entry. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
+
+### sidebar
+
+- `Sidebar` accepts `onSearch` to show its Search row for an app's own search instead of the built-in page dialog. (PR: pending)
+
+### tasks-next
+
+- Task lists are managed from a header dialog next to the storage select; Settings has Account, Export and Import tabs with icons, and Account holds a Data section whose Delete all data (after typing the storage name) removes that storage's lists, tasks and boards, then a Session section with Sign out. (PR: pending)
+- The embedded task list keeps its sort order on the server, so it survives an iframe's cleared storage. (PR: pending)
 
 </details>
 

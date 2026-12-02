@@ -14,6 +14,7 @@ What every UI app in this workspace must have, and the shared building blocks to
   - [Avoiding a wrong-theme flash](#avoiding-a-wrong-theme-flash)
   - [Manual verification](#manual-verification)
 - [Loading states](#loading-states)
+- [Smooth size changes](#smooth-size-changes)
 - [project-overview card (required)](#project-overview-card-required)
 - [Local dev](#local-dev)
 - [New UI app checklist (app-side)](#new-ui-app-checklist-app-side)
@@ -108,6 +109,12 @@ Reference implementations: `docs-md` and `context-md` (`src/app/app.tsx`); `hear
 - While data loads, render a skeleton instead of an empty state; show the empty state only after the data has arrived.
 - Build skeletons to look as close as possible to the loaded UI: match the heights, widths, paddings and gaps of rows, and include placeholders matching the size and position of inputs, buttons, checkboxes and icons, so nothing shifts when content arrives.
 - Reuse `Skeleton` from `@vigilant-broccoli/react-lib`.
+
+## Smooth size changes
+
+- Never let content that changes size snap: a search-filtered list, a section that loads, a dialog whose body grows or shrinks. Wrap the changing block in `AnimatedHeight` from `@vigilant-broccoli/react-lib` (a 200 ms height transition driven by a `ResizeObserver`; `SearchDialog` and the task lists manager use it) instead of hand-rolling `transition-[height]`, which cannot animate from `height: auto`.
+- Wrap only the block that changes, not the whole dialog, so the title, inputs and buttons stay put while the list resizes.
+- Reduced motion turns the transition off (`motion-reduce:transition-none`); keep that when adding other size, fade or slide animations.
 
 ## project-overview card (required)
 

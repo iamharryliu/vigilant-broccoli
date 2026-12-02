@@ -73,6 +73,7 @@ export * from './Table';
 export * from './ThemeScope';
 export * from './Popover';
 export * from './HighlightMatch';
+export * from './AnimatedHeight';
 export * from './SearchDialog';
 export * from './SearchTrigger';
 export * from './BroccoliIcon';

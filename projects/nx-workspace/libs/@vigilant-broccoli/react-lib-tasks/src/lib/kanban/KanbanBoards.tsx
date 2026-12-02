@@ -1,12 +1,12 @@
 'use client';
 
 import {
+  Badge,
   Button,
   CloseButton,
   getCommitType,
   IconButton,
   Input,
-  Select,
   Text,
   Dialog,
   DialogTrigger,
@@ -14,6 +14,8 @@ import {
   DialogTitle,
   DialogClose,
   EllipsisCTA,
+  SearchTrigger,
+  useFocusSearchShortcut,
 } from '@vigilant-broccoli/react-lib';
 import {
   KANBAN_LANE_DRAG_TYPE,
@@ -42,6 +44,10 @@ import {
   type TaskSearchItem,
   type TaskSearchList,
 } from '../task-search';
+import {
+  TaskListsManager,
+  type TaskListsManagerLabels,
+} from '../TaskListsManager';
 import { ConfirmDeleteDialog } from './ConfirmDeleteDialog';
 import type { Board, KanbanStore, Lane } from './kanban-store';
 import {
@@ -65,17 +71,7 @@ import {
 } from '@dnd-kit/core';
 import { SortableContext, useSortable, arrayMove } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import {
-  Menu,
-  Pencil,
-  Trash2,
-  Plus,
-  ChevronLeft,
-  ChevronRight,
-  ArrowUp,
-  ArrowDown,
-  GripVertical,
-} from 'lucide-react';
+import { ListChecks, Pencil, Plus, GripVertical, Trash2 } from 'lucide-react';
 import { HTTP_METHOD, HTTP_HEADERS } from '@vigilant-broccoli/common-js';
 
 const ENDPOINT = {
@@ -88,28 +84,6 @@ interface TaskList {
   id: string;
   title: string;
 }
-
-const LIST_SORT_KEY = { NAME: 'name', COUNT: 'count' } as const;
-type ListSortKey = (typeof LIST_SORT_KEY)[keyof typeof LIST_SORT_KEY];
-
-interface ListSort {
-  key: ListSortKey;
-  ascending: boolean;
-}
-
-const sortTaskLists = (
-  lists: TaskList[],
-  sort: ListSort | null,
-  counts: Record<string, number>,
-): TaskList[] => {
-  if (!sort) return lists;
-  const direction = sort.ascending ? 1 : -1;
-  return [...lists].sort((a, b) =>
-    sort.key === LIST_SORT_KEY.NAME
-      ? direction * a.title.localeCompare(b.title)
-      : direction * ((counts[a.id] ?? 0) - (counts[b.id] ?? 0)),
-  );
-};
 
 const STORAGE_KEY_SIDEBAR_OPEN = 'swimlanes-sidebar-open';
 
@@ -194,13 +168,16 @@ const useBoards = (isAuthenticated: boolean, store: KanbanStore) => {
         return;
       }
 
+      // A list-only view may have saved sort modes before any board existed.
+      const savedSortModes = remoteState?.sortModes ?? {};
       const defaultBoard = createDefaultBoard();
       await store.save({
         boards: [defaultBoard],
         activeBoardId: defaultBoard.id,
-        sortModes: {},
+        sortModes: savedSortModes,
       });
       if (cancelled) return;
+      setSortModes(savedSortModes);
       setBoards([defaultBoard]);
       setActiveBoardId(defaultBoard.id);
       setHydrated(true);
@@ -321,6 +298,9 @@ interface SortableBoardProps {
   isActive: boolean;
   onSelect: (boardId: string) => void;
   editingBoardId: string | null;
+  canDelete: boolean;
+  onDelete: (boardId: string) => void;
+  onManageLists: (boardId: string) => void;
   editingBoardName: string;
   onStartEdit: (boardId: string, name: string) => void;
   onSaveEdit: () => void;
@@ -361,6 +341,9 @@ const SortableBoard = ({
   isActive,
   onSelect,
   editingBoardId,
+  canDelete,
+  onDelete,
+  onManageLists,
   editingBoardName,
   onStartEdit,
   onSaveEdit,
@@ -416,6 +399,34 @@ const SortableBoard = ({
               {board.name}
             </Text>
           </div>
+        )}
+        {editingBoardId !== board.id && (
+          <EllipsisCTA
+            actions={[
+              {
+                label: 'Rename',
+                icon: <Pencil size={16} />,
+                onSelect: () => onStartEdit(board.id, board.name),
+              },
+              {
+                label: 'Manage task lists',
+                icon: <ListChecks size={16} />,
+                onSelect: () => onManageLists(board.id),
+              },
+              {
+                label: 'Delete',
+                icon: <Trash2 size={16} />,
+                color: 'red',
+                separatorBefore: true,
+                disabled: !canDelete,
+                onSelect: () => onDelete(board.id),
+                confirm: {
+                  description: getDeleteBoardDescription(board.name),
+                  confirmLabel: 'Delete',
+                },
+              },
+            ]}
+          />
         )}
       </div>
     </div>
@@ -553,6 +564,10 @@ export const KanbanBoards = ({
   store,
   renderVoiceAction,
   enableRecurrence = false,
+  defaultTaskListId,
+  onSetDefaultTaskList,
+  canDeleteFirstList,
+  taskListsLabels,
 }: {
   auth: GoogleTasksAuthAdapter;
   // Stable across renders: a new store reloads the boards.
@@ -560,6 +575,13 @@ export const KanbanBoards = ({
   renderVoiceAction?: RenderVoiceAction;
   // Same as GoogleTasksComponent's: off for Google storage, which has no recurrence field.
   enableRecurrence?: boolean;
+  // The Manage Task Lists dialog shows its default badge and menu item only
+  // when `onSetDefaultTaskList` is passed; null clears the default.
+  defaultTaskListId?: string | null;
+  onSetDefaultTaskList?: (taskListId: string | null) => void;
+  // False where the store refuses to delete its first list (Google).
+  canDeleteFirstList?: boolean;
+  taskListsLabels?: Partial<TaskListsManagerLabels>;
 }) => {
   const { authFetch } = auth;
   const status = auth.useAuthStatus();
@@ -580,7 +602,6 @@ export const KanbanBoards = ({
     reorderLanes,
     reorderBoards,
   } = useBoards(status === 'authenticated', store);
-  const [selectedTaskListId, setSelectedTaskListId] = useState<string>('');
   const [activeTask, setActiveTask] = useState<TaskDragData | null>(null);
   const [activeBoard_dnd, setActiveBoard_dnd] = useState<Board | null>(null);
   const [overTaskListId, setOverTaskListId] = useState<string | null>(null);
@@ -599,23 +620,26 @@ export const KanbanBoards = ({
   const [newBoardName, setNewBoardName] = useState('');
   const [editingBoardId, setEditingBoardId] = useState<string | null>(null);
   const [editingBoardName, setEditingBoardName] = useState('');
-  const [showAddLaneDialog, setShowAddLaneDialog] = useState(false);
-  const [showCreateList, setShowCreateList] = useState(false);
-  const [newListName, setNewListName] = useState('');
-  const [creatingList, setCreatingList] = useState(false);
-  const [showManageLists, setShowManageLists] = useState(false);
-  const [editingListId, setEditingListId] = useState<string | null>(null);
-  const [editingListName, setEditingListName] = useState('');
+  // The board whose task lists the manage dialog edits, not necessarily the one on screen.
+  const [managedBoardId, setManagedBoardId] = useState<string | null>(null);
+  const managedBoard = boards.find(board => board.id === managedBoardId);
+  const showManageLists = managedBoard !== undefined;
   const [activeTaskCounts, setActiveTaskCounts] = useState<
     Record<string, number>
   >({});
-  const [listSort, setListSort] = useState<ListSort | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  const openSearch = useCallback(() => setSearchOpen(true), []);
+  useFocusSearchShortcut(openSearch, { enabled: !searchOpen });
   const [sidebarOpen, setSidebarOpen] = useState(() => {
     if (typeof window === 'undefined') return true;
     const stored = localStorage.getItem(STORAGE_KEY_SIDEBAR_OPEN);
     return stored === null ? true : stored === 'true';
   });
+
+  const setSidebar = useCallback((open: boolean) => {
+    setSidebarOpen(open);
+    localStorage.setItem(STORAGE_KEY_SIDEBAR_OPEN, String(open));
+  }, []);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -635,9 +659,6 @@ export const KanbanBoards = ({
 
         if (response.ok && data.taskLists) {
           setTaskLists(data.taskLists);
-          if (data.taskLists.length > 0 && !selectedTaskListId) {
-            setSelectedTaskListId(data.taskLists[0].id);
-          }
         }
       } catch (err) {
         console.error('Error fetching task lists:', err);
@@ -697,21 +718,13 @@ export const KanbanBoards = ({
     [activeBoard, boards, setActiveBoardId],
   );
 
-  const handleAddLane = useCallback(() => {
-    if (selectedTaskListId && activeBoardId) {
-      addLane(activeBoardId, selectedTaskListId);
-      setShowAddLaneDialog(false);
-      setSelectedTaskListId('');
-    }
-  }, [selectedTaskListId, activeBoardId, addLane]);
-
   const handleDeleteList = useCallback(
     async (taskListId: string) => {
       const response = await authFetch(
         `${ENDPOINT.TASK_LISTS}?taskListId=${taskListId}`,
         { method: 'DELETE' },
       );
-      if (!response.ok) return;
+      if (!response.ok) throw new Error('Failed to delete task list');
       setTaskLists(prev => prev.filter(list => list.id !== taskListId));
       boards.forEach(board => {
         const lane = board.lanes.find(l => l.taskListId === taskListId);
@@ -731,34 +744,51 @@ export const KanbanBoards = ({
           body: JSON.stringify({ title }),
         },
       );
-      if (!response.ok) return;
+      if (!response.ok) throw new Error('Failed to rename task list');
       setTaskLists(prev =>
         prev.map(list => (list.id === taskListId ? { ...list, title } : list)),
       );
-      setEditingListId(null);
-      setEditingListName('');
     },
     [authFetch, setTaskLists],
   );
 
-  const handleCreateList = useCallback(async () => {
-    if (!newListName.trim()) return;
-    setCreatingList(true);
-    const response = await authFetch(ENDPOINT.TASK_LISTS, {
-      method: HTTP_METHOD.POST,
-      headers: HTTP_HEADERS.CONTENT_TYPE.JSON,
-      body: JSON.stringify({ title: newListName.trim() }),
-    });
-    const data = await response.json();
-    if (response.ok && data.taskList) {
+  // A list created from the manager joins the active board.
+  const createListOnBoard = useCallback(
+    async (boardId: string, title: string) => {
+      const response = await authFetch(ENDPOINT.TASK_LISTS, {
+        method: HTTP_METHOD.POST,
+        headers: HTTP_HEADERS.CONTENT_TYPE.JSON,
+        body: JSON.stringify({ title }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.taskList) {
+        throw new Error('Failed to create task list');
+      }
       setTaskLists(prev => [...prev, data.taskList]);
-      addLane(activeBoardId, data.taskList.id);
-      setNewListName('');
-      setShowCreateList(false);
-      setShowAddLaneDialog(false);
-    }
-    setCreatingList(false);
-  }, [authFetch, newListName, setTaskLists, addLane, activeBoardId]);
+      addLane(boardId, data.taskList.id);
+    },
+    [authFetch, setTaskLists, addLane],
+  );
+
+  const handleCreateManagedList = useCallback(
+    async (title: string) => {
+      if (managedBoard) await createListOnBoard(managedBoard.id, title);
+    },
+    [managedBoard, createListOnBoard],
+  );
+
+  const handleToggleLane = useCallback(
+    (taskListId: string, on: boolean) => {
+      if (!managedBoard) return;
+      if (on) {
+        addLane(managedBoard.id, taskListId);
+        return;
+      }
+      const lane = managedBoard.lanes.find(l => l.taskListId === taskListId);
+      if (lane) removeLane(managedBoard.id, lane.id);
+    },
+    [managedBoard, addLane, removeLane],
+  );
 
   const handleAddBoard = useCallback(() => {
     if (newBoardName.trim()) {
@@ -948,8 +978,9 @@ export const KanbanBoards = ({
     [handleBoardDragEnd, handleTaskDragEnd, laneReorder, resetDragState],
   );
 
-  const availableTaskLists = taskLists.filter(
-    list => !activeBoard?.lanes.some(lane => lane.taskListId === list.id),
+  const boardTaskListIds = useMemo(
+    () => new Set(managedBoard?.lanes.map(lane => lane.taskListId)),
+    [managedBoard],
   );
 
   if (status === 'unauthenticated') {
@@ -979,154 +1010,45 @@ export const KanbanBoards = ({
           {sidebarOpen && (
             <>
               <div className="flex justify-between items-center">
-                <Text size="4" weight="bold">
-                  Boards
-                </Text>
+                <div className="flex items-center gap-1">
+                  <IconButton
+                    variant="ghost"
+                    icon="panel-left-close"
+                    onClick={() => setSidebar(false)}
+                  />
+                  <Text size="4" weight="bold">
+                    Boards
+                  </Text>
+                </div>
                 <div className="flex gap-1">
                   <Dialog
                     open={showManageLists}
                     onOpenChange={open => {
-                      setShowManageLists(open);
-                      if (!open) {
-                        setEditingListId(null);
-                        setEditingListName('');
-                      }
+                      if (!open) setManagedBoardId(null);
                     }}
                   >
-                    <DialogTrigger asChild>
-                      <Button size="icon" variant="ghost">
-                        <Menu size={14} />
-                      </Button>
-                    </DialogTrigger>
                     <DialogContent
                       className="block w-[calc(100%-2rem)] max-w-[600px] max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto"
                       aria-describedby={undefined}
                       showCloseButton={false}
                     >
-                      <DialogTitle className="mb-3 text-xl font-bold leading-7 tracking-normal">
-                        Manage Task Lists
+                      <DialogTitle className="mb-3 flex items-center gap-2 text-xl font-bold leading-7 tracking-normal">
+                        Board Task Lists
+                        <Badge color="blue">{managedBoard?.name}</Badge>
                       </DialogTitle>
-                      {taskLists.length > 0 && (
-                        <div className="flex items-center gap-1 mb-2">
-                          <Text size="1" color="gray" className="mr-1">
-                            Sort by
-                          </Text>
-                          {[
-                            { key: LIST_SORT_KEY.NAME, label: 'Name' },
-                            { key: LIST_SORT_KEY.COUNT, label: 'Count' },
-                          ].map(({ key, label }) => {
-                            const isActive = listSort?.key === key;
-                            return (
-                              <Button
-                                key={key}
-                                size="sm"
-                                variant={isActive ? 'secondary' : 'ghost'}
-                                onClick={() =>
-                                  setListSort(prev =>
-                                    prev?.key === key
-                                      ? { key, ascending: !prev.ascending }
-                                      : {
-                                          key,
-                                          ascending: key === LIST_SORT_KEY.NAME,
-                                        },
-                                  )
-                                }
-                              >
-                                {label}
-                                {isActive &&
-                                  (listSort.ascending ? (
-                                    <ArrowUp size={12} />
-                                  ) : (
-                                    <ArrowDown size={12} />
-                                  ))}
-                              </Button>
-                            );
-                          })}
-                        </div>
-                      )}
-                      <div className="flex flex-col gap-2">
-                        {sortTaskLists(
-                          taskLists,
-                          listSort,
-                          activeTaskCounts,
-                        ).map(list => (
-                          <div
-                            className="flex justify-between items-center py-1 px-2 rounded hover:bg-gray-100 dark:hover:bg-gray-800"
-                            key={list.id}
-                          >
-                            {editingListId === list.id ? (
-                              <Input
-                                value={editingListName}
-                                onChange={e =>
-                                  setEditingListName(e.target.value)
-                                }
-                                onKeyDown={e => {
-                                  if (e.key === 'Enter')
-                                    handleRenameList(list.id, editingListName);
-                                  else if (e.key === 'Escape') {
-                                    setEditingListId(null);
-                                    setEditingListName('');
-                                  }
-                                }}
-                                onBlur={() =>
-                                  handleRenameList(list.id, editingListName)
-                                }
-                                className="flex-1"
-                                autoFocus
-                              />
-                            ) : (
-                              <Text
-                                size="2"
-                                className="flex-1 cursor-pointer"
-                                onDoubleClick={() => {
-                                  setEditingListId(list.id);
-                                  setEditingListName(list.title);
-                                }}
-                              >
-                                {list.title}
-                              </Text>
-                            )}
-                            {list.id in activeTaskCounts && (
-                              <Text
-                                size="1"
-                                color="gray"
-                                className="mx-2 tabular-nums"
-                              >
-                                {activeTaskCounts[list.id]} active
-                              </Text>
-                            )}
-                            <div className="flex gap-2">
-                              {editingListId !== list.id && (
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  onClick={() => {
-                                    setEditingListId(list.id);
-                                    setEditingListName(list.title);
-                                  }}
-                                >
-                                  <Pencil size={14} />
-                                </Button>
-                              )}
-                              <ConfirmDeleteDialog
-                                trigger={
-                                  <Button size="icon" variant="ghost">
-                                    <Trash2 size={14} />
-                                  </Button>
-                                }
-                                title="Delete Task List"
-                                description={`Delete "${list.title}" and all its tasks? This cannot be undone.`}
-                                onConfirm={() => handleDeleteList(list.id)}
-                              />
-                            </div>
-                          </div>
-                        ))}
-                        {taskLists.length === 0 && (
-                          <Text size="2" color="gray">
-                            No task lists found
-                          </Text>
-                        )}
-                      </div>
+                      <TaskListsManager
+                        taskLists={taskLists}
+                        activeTaskCounts={activeTaskCounts}
+                        defaultTaskListId={defaultTaskListId}
+                        canDeleteFirstList={canDeleteFirstList}
+                        boardTaskListIds={boardTaskListIds}
+                        labels={taskListsLabels}
+                        onCreate={handleCreateManagedList}
+                        onRename={handleRenameList}
+                        onDelete={handleDeleteList}
+                        onSetDefault={onSetDefaultTaskList}
+                        onToggleLane={handleToggleLane}
+                      />
                       <div className="flex justify-end mt-4">
                         <DialogClose asChild>
                           <Button variant="secondary">Close</Button>
@@ -1187,6 +1109,9 @@ export const KanbanBoards = ({
                       isActive={activeBoardId === board.id}
                       onSelect={setActiveBoardId}
                       editingBoardId={editingBoardId}
+                      canDelete={boards.length > 1}
+                      onDelete={removeBoard}
+                      onManageLists={setManagedBoardId}
                       editingBoardName={editingBoardName}
                       onStartEdit={handleStartEditBoard}
                       onSaveEdit={handleSaveEditBoard}
@@ -1206,56 +1131,21 @@ export const KanbanBoards = ({
         <div className="flex-1 overflow-hidden">
           <div className="flex flex-col gap-4 w-full h-full p-4">
             <div className="flex items-center gap-2">
-              <Button
-                size="icon"
-                variant="ghost"
-                onClick={() => {
-                  const next = !sidebarOpen;
-                  setSidebarOpen(next);
-                  localStorage.setItem(STORAGE_KEY_SIDEBAR_OPEN, String(next));
-                }}
-              >
-                {sidebarOpen ? (
-                  <ChevronLeft size={16} />
-                ) : (
-                  <ChevronRight size={16} />
-                )}
-              </Button>
-              {editingBoardId === activeBoard.id ? (
-                <Input
-                  value={editingBoardName}
-                  onChange={e => setEditingBoardName(e.target.value)}
-                  onKeyDown={e => {
-                    if (e.key === 'Enter') handleSaveEditBoard();
-                    else if (e.key === 'Escape') {
-                      setEditingBoardId(null);
-                      setEditingBoardName('');
-                    }
-                  }}
-                  onBlur={handleSaveEditBoard}
-                  className="text-lg font-bold"
-                  autoFocus
+              {!sidebarOpen && (
+                <IconButton
+                  variant="ghost"
+                  icon="panel-left-open"
+                  onClick={() => setSidebar(true)}
                 />
-              ) : (
-                <Text size="4" weight="bold">
-                  {activeBoard.name}
-                </Text>
               )}
-              <EllipsisCTA
-                onUpdate={() =>
-                  handleStartEditBoard(activeBoard.id, activeBoard.name)
-                }
-                updateLabel="Rename"
-                deleteDisabled={boards.length <= 1}
-                confirmDescription={getDeleteBoardDescription(activeBoard.name)}
-                onDelete={() => removeBoard(activeBoard.id)}
-              />
-              <IconButton
+              <Text size="4" weight="bold">
+                {activeBoard.name}
+              </Text>
+              <SearchTrigger
                 className="ml-auto"
-                variant="ghost"
-                icon="search"
-                aria-label={TASK_SEARCH_LABEL}
-                onClick={() => setSearchOpen(true)}
+                label={TASK_SEARCH_LABEL}
+                placeholder={`${TASK_SEARCH_LABEL}...`}
+                onClick={openSearch}
               />
             </div>
             <KanbanLaneRow laneIds={laneReorder.lanes.map(l => l.id)}>
@@ -1293,95 +1183,9 @@ export const KanbanBoards = ({
                 );
               })}
               <div className="ml-2 flex">
-                <Dialog
-                  open={showAddLaneDialog}
-                  onOpenChange={setShowAddLaneDialog}
-                >
-                  <DialogTrigger asChild>
-                    <KanbanAddLaneButton />
-                  </DialogTrigger>
-                  <DialogContent
-                    className="block w-[calc(100%-2rem)] max-w-[600px] max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto"
-                    aria-describedby={undefined}
-                    showCloseButton={false}
-                  >
-                    <DialogTitle className="mb-3 text-xl font-bold leading-7 tracking-normal">
-                      Add Lane
-                    </DialogTitle>
-                    <div className="flex flex-col gap-3">
-                      {showCreateList ? (
-                        <div className="flex flex-col gap-2">
-                          <Input
-                            placeholder="New list name..."
-                            value={newListName}
-                            onChange={e => setNewListName(e.target.value)}
-                            onKeyDown={e => {
-                              if (e.key === 'Enter') handleCreateList();
-                              else if (e.key === 'Escape')
-                                setShowCreateList(false);
-                            }}
-                            autoFocus
-                          />
-                          <div className="flex gap-2">
-                            <Button
-                              size="sm"
-                              variant="secondary"
-                              onClick={() => setShowCreateList(false)}
-                            >
-                              Back
-                            </Button>
-                            <Button
-                              size="sm"
-                              onClick={handleCreateList}
-                              disabled={!newListName.trim() || creatingList}
-                            >
-                              {creatingList ? 'Creating...' : 'Create List'}
-                            </Button>
-                          </div>
-                        </div>
-                      ) : (
-                        <>
-                          <Select
-                            value={availableTaskLists.find(
-                              l => l.id === selectedTaskListId,
-                            )}
-                            onValueChange={list =>
-                              setSelectedTaskListId(list.id)
-                            }
-                            options={availableTaskLists}
-                            optionIdentifier="id"
-                            optionDisplayKey="title"
-                            placeholder={
-                              availableTaskLists.length === 0
-                                ? 'No task lists available'
-                                : 'Select task list...'
-                            }
-                          />
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => setShowCreateList(true)}
-                          >
-                            + Create new list
-                          </Button>
-                        </>
-                      )}
-                      <div className="flex gap-3 justify-end">
-                        <DialogClose asChild>
-                          <Button variant="secondary">Cancel</Button>
-                        </DialogClose>
-                        {!showCreateList && (
-                          <Button
-                            onClick={handleAddLane}
-                            disabled={!selectedTaskListId}
-                          >
-                            Add Lane
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                  </DialogContent>
-                </Dialog>
+                <KanbanAddLaneButton
+                  onClick={() => setManagedBoardId(activeBoardId)}
+                />
               </div>
             </KanbanLaneRow>
           </div>

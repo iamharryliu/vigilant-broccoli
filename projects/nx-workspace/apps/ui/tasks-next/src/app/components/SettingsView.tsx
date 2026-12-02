@@ -1,6 +1,7 @@
 'use client';
 
 import { type ReactNode, useState } from 'react';
+import { FileDown, FileUp, User } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import {
   Button,
@@ -15,10 +16,6 @@ import {
   TabsTrigger,
   downloadJson,
 } from '@vigilant-broccoli/react-lib';
-import {
-  setDefaultTaskListId,
-  useDefaultTaskListId,
-} from '../../../libs/default-task-list';
 import { signOut, tasksAuth, useAuthStatus } from '../../../libs/auth';
 import {
   localTasksAuth,
@@ -43,8 +40,8 @@ import {
 import { useTranslation } from '../i18n';
 import { toTransferredKanban, type TransferredKanban } from './kanban-transfer';
 import { StorageModeSelect } from './StorageModeSelect';
+import { DeleteAllData } from './DeleteAllData';
 import { ImportTaskLists } from './ImportTaskLists';
-import { TaskListsManager } from './TaskListsManager';
 
 const EXPORT_FILENAME_PREFIX = 'tasks-export';
 
@@ -189,10 +186,26 @@ function ExportTaskLists({
   );
 }
 
+function SettingsSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-lg font-semibold">{title}</h2>
+      <hr className="border-border" />
+      {children}
+    </section>
+  );
+}
+
 const SETTINGS_TAB = {
-  TASKS: 'tasks',
-  DATA: 'data',
   ACCOUNT: 'account',
+  EXPORT: 'export',
+  IMPORT: 'import',
 } as const;
 
 function SettingsTabs({
@@ -206,37 +219,46 @@ function SettingsTabs({
 }) {
   const { t } = useTranslation();
   const taskListsState = useTaskLists(authFetch);
-  const defaultTaskListId = useDefaultTaskListId(mode);
   return (
-    <Tabs defaultValue={SETTINGS_TAB.TASKS}>
+    <Tabs defaultValue={SETTINGS_TAB.ACCOUNT}>
       <TabsList>
-        <TabsTrigger value={SETTINGS_TAB.TASKS}>
-          {t('SETTINGS.TABS.TASKS')}
-        </TabsTrigger>
-        <TabsTrigger value={SETTINGS_TAB.DATA}>
-          {t('SETTINGS.TABS.DATA')}
-        </TabsTrigger>
-        <TabsTrigger value={SETTINGS_TAB.ACCOUNT}>
+        <TabsTrigger value={SETTINGS_TAB.ACCOUNT} className="gap-2">
+          <User size={16} />
           {t('SETTINGS.TABS.ACCOUNT')}
         </TabsTrigger>
+        <TabsTrigger value={SETTINGS_TAB.EXPORT} className="gap-2">
+          <FileDown size={16} />
+          {t('SETTINGS.TABS.EXPORT')}
+        </TabsTrigger>
+        <TabsTrigger value={SETTINGS_TAB.IMPORT} className="gap-2">
+          <FileUp size={16} />
+          {t('SETTINGS.TABS.IMPORT')}
+        </TabsTrigger>
       </TabsList>
-      <TabsContent value={SETTINGS_TAB.TASKS}>
-        <TaskListsManager
-          {...taskListsState}
-          defaultTaskListId={defaultTaskListId}
-          canDeleteFirstList={mode !== STORAGE_MODE.GOOGLE}
-          setDefaultTaskList={taskListId =>
-            setDefaultTaskListId(mode, taskListId)
-          }
-        />
+      <TabsContent value={SETTINGS_TAB.ACCOUNT} className="flex flex-col gap-6">
+        <SettingsSection title={t('SETTINGS.SECTIONS.DANGER')}>
+          <DeleteAllData
+            authFetch={authFetch}
+            kanbanStore={KANBAN_STORE_BY_MODE[mode]}
+            mode={mode}
+            taskLists={taskListsState.taskLists}
+            deleteTaskLists={taskListsState.deleteTaskLists}
+          />
+        </SettingsSection>
+        <SettingsSection title={t('SETTINGS.SECTIONS.ACCOUNT')}>
+          {/* A flex row keeps the button its own width instead of the tab's. */}
+          <div className="flex items-start">{account}</div>
+        </SettingsSection>
       </TabsContent>
-      <TabsContent value={SETTINGS_TAB.DATA} className="flex flex-col gap-4">
+      <TabsContent value={SETTINGS_TAB.EXPORT}>
         <ExportTaskLists
           authFetch={authFetch}
           kanbanStore={KANBAN_STORE_BY_MODE[mode]}
           taskLists={taskListsState.taskLists}
           loadFailed={taskListsState.loadFailed}
         />
+      </TabsContent>
+      <TabsContent value={SETTINGS_TAB.IMPORT}>
         <ImportTaskLists
           authFetch={authFetch}
           kanbanStore={KANBAN_STORE_BY_MODE[mode]}
@@ -246,9 +268,6 @@ function SettingsTabs({
           refreshTaskLists={taskListsState.refreshTaskLists}
           supportsBulkImport={mode !== STORAGE_MODE.GOOGLE}
         />
-      </TabsContent>
-      <TabsContent value={SETTINGS_TAB.ACCOUNT} className="flex flex-col gap-4">
-        {account}
       </TabsContent>
     </Tabs>
   );
@@ -276,29 +295,24 @@ export function SettingsView() {
           mode={mode}
           account={
             <>
-              <CardContainer title={t('SETTINGS.ACCOUNT.TITLE')}>
-                <div className="flex flex-col items-start gap-3">
-                  <p className="text-sm text-muted-foreground">
-                    {isSignedIn
-                      ? t('SETTINGS.ACCOUNT.LOCAL_MODE_SIGNED_IN')
-                      : t('SETTINGS.ACCOUNT.LOCAL_MODE')}
-                  </p>
-                  {/* The Google session survives local mode, so a signed-in user
+              <div className="flex flex-col items-start gap-3">
+                <p className="text-sm text-muted-foreground">
+                  {isSignedIn
+                    ? t('SETTINGS.ACCOUNT.LOCAL_MODE_SIGNED_IN')
+                    : t('SETTINGS.ACCOUNT.LOCAL_MODE')}
+                </p>
+                {/* The Google session survives local mode, so a signed-in user
                     switches straight back instead of signing in again. */}
-                  {isSignedIn ? (
-                    <Button
-                      variant="outline"
-                      onClick={() => setLocalMode(false)}
-                    >
-                      {t('LOCAL_MODE.LEAVE')}
-                    </Button>
-                  ) : (
-                    <GoogleSigninButton
-                      onClick={() => void signInFromLocalMode()}
-                    />
-                  )}
-                </div>
-              </CardContainer>
+                {isSignedIn ? (
+                  <Button variant="outline" onClick={() => setLocalMode(false)}>
+                    {t('LOCAL_MODE.LEAVE')}
+                  </Button>
+                ) : (
+                  <GoogleSigninButton
+                    onClick={() => void signInFromLocalMode()}
+                  />
+                )}
+              </div>
             </>
           }
         />
@@ -316,12 +330,10 @@ export function SettingsView() {
           mode={mode}
           account={
             <>
-              <CardContainer title={t('SETTINGS.ACCOUNT.TITLE')}>
-                <SignOutButton
-                  label={t('AUTH.SIGN_OUT')}
-                  onClick={handleSignOut}
-                />
-              </CardContainer>
+              <SignOutButton
+                label={t('AUTH.SIGN_OUT')}
+                onClick={handleSignOut}
+              />
             </>
           }
         />

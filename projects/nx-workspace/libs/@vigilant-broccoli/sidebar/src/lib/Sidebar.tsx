@@ -56,6 +56,9 @@ export type SidebarProps = {
   branding?: SidebarBranding;
   expandable?: boolean;
   searchable?: boolean;
+  // Shows the search row but hands the click to the app's own search instead
+  // of the built-in page dialog; the app owns the `/` shortcut.
+  onSearch?: () => void;
   // Search-only destinations with no sidebar row, such as a tab of a page
   // that has one item.
   searchEntries?: SidebarSearchEntry[];
@@ -317,6 +320,7 @@ export const Sidebar = ({
   branding,
   expandable = true,
   searchable = false,
+  onSearch,
   searchEntries = [],
   onNavigate,
   footer,
@@ -437,7 +441,7 @@ export const Sidebar = ({
     [searchable, items, searchEntries],
   );
   const openSearch = useCallback(() => setSearchOpen(true), []);
-  useFocusSearchShortcut(openSearch, { enabled: searchable });
+  useFocusSearchShortcut(openSearch, { enabled: searchable && !onSearch });
 
   const selectSearchResult = (result: SearchResult) => {
     onMobileClose?.();
@@ -510,10 +514,10 @@ export const Sidebar = ({
             listJustify,
           )}
         >
-          {searchable && (
+          {(searchable || onSearch) && (
             <button
               type="button"
-              onClick={openSearch}
+              onClick={onSearch ?? openSearch}
               aria-label="Search"
               aria-keyshortcuts="/"
               className={cn(ROW_BASE, ROW_INACTIVE)}
@@ -581,7 +585,7 @@ export const Sidebar = ({
           })}
         </div>
 
-        {searchable && (
+        {searchable && !onSearch && (
           <SearchDialog
             open={searchOpen}
             onOpenChange={setSearchOpen}

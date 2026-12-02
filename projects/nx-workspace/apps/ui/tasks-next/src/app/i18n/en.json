@@ -53,21 +53,28 @@
       "FAILED": "Import failed. Check the file and try again."
     },
     "TABS": {
-      "TASKS": "Tasks",
-      "DATA": "Import / Export",
-      "ACCOUNT": "Account"
+      "ACCOUNT": "Account",
+      "EXPORT": "Export",
+      "IMPORT": "Import"
     },
     "TASK_LISTS": {
       "DEFAULT_BADGE": "Default",
+      "SORT_BY": "Sort by",
+      "SEARCH_PLACEHOLDER": "Search task lists...",
+      "NO_MATCHES": "No task lists match your search",
+      "SORT_DEFAULT": "Default order",
+      "SORT_NAME_ASCENDING": "Name (A–Z)",
+      "SORT_NAME_DESCENDING": "Name (Z–A)",
+      "SORT_COUNT_DESCENDING": "Most active tasks",
+      "SORT_COUNT_ASCENDING": "Fewest active tasks",
+      "ON_BOARD": "On this board",
       "COUNT_TITLE": "Active tasks",
-      "DELETE_ALL": "Delete all task lists",
-      "DELETE_ALL_TITLE": "Delete all task lists",
-      "DELETE_ALL_DESCRIPTION": "Delete every task list and all of their tasks? Google keeps its default list, which can't be deleted. This can't be undone.",
-      "DELETE_ALL_DESCRIPTION_RECREATED": "Delete every task list and all of their tasks? An empty default list is recreated. This can't be undone.",
       "SET_DEFAULT": "Set as default list",
       "TITLE": "Task lists",
       "NEW_PLACEHOLDER": "New list name",
       "CREATE": "Add list",
+      "CREATE_CTA": "Create New Task List",
+      "CREATE_TITLE": "Create task list",
       "RENAME": "Rename list",
       "DELETE": "Delete list",
       "DEFAULT_UNDELETABLE": "The default list can't be deleted",
@@ -75,11 +82,25 @@
       "DELETE_DESCRIPTION": "Delete \"{title}\" and all of its tasks? This can't be undone.",
       "FAILED": "Couldn't update your task lists. Try again."
     },
+    "SECTIONS": {
+      "DANGER": "Data",
+      "ACCOUNT": "Session"
+    },
+    "DANGER": {
+      "TITLE": "Delete all data",
+      "DESCRIPTION": "Permanently deletes every task list and task in {storage} storage, along with all of its kanban boards. An empty default list is recreated.",
+      "DESCRIPTION_KEEPS_DEFAULT": "Permanently deletes every task list and task in {storage} storage, along with all of its kanban boards. Google keeps its default list, which is emptied.",
+      "SUBMIT": "Delete all data",
+      "CONFIRM_TITLE": "Delete all {storage} data",
+      "TYPE_TO_CONFIRM": "Type {storage} to confirm.",
+      "CANCEL": "Cancel",
+      "CONFIRM_DESCRIPTION": "Delete all task lists, tasks and kanban boards in {storage} storage? This can't be undone.",
+      "FAILED": "Couldn't delete all data. Some of it may already be gone; try again."
+    },
     "STORAGE": {
       "TITLE": "Storage"
     },
     "ACCOUNT": {
-      "TITLE": "Account",
       "LOCAL_MODE": "You're using Tasks without signing in, so your tasks are saved only in this browser. Signing in switches to your Google Tasks; local tasks stay here.",
       "LOCAL_MODE_SIGNED_IN": "You're in local mode, so tasks are saved only in this browser. You're still signed in to Google; leaving local mode returns to your Google Tasks."
     }

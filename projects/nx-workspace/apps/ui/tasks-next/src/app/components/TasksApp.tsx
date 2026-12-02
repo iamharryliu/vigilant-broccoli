@@ -14,7 +14,11 @@ import {
 } from '@vigilant-broccoli/react-lib-tasks';
 import { tasksAuth, useAuthStatus } from '../../../libs/auth';
 import { KANBAN_STORE_BY_MODE } from '../../../libs/kanban-store';
-import { applyDefaultTaskList } from '../../../libs/default-task-list';
+import {
+  applyDefaultTaskList,
+  setDefaultTaskListId,
+  useDefaultTaskListId,
+} from '../../../libs/default-task-list';
 import { dbTasksAuth } from '../../../libs/db-tasks-auth';
 import { IS_PREVIEW } from '../../../libs/preview-mode';
 import {
@@ -36,6 +40,7 @@ import {
 import { ROUTE } from '../app.const';
 import { useTranslation } from '../i18n';
 import { StorageModeSelect } from './StorageModeSelect';
+import { TaskListsDialog, useTaskListsLabels } from './TaskListsDialog';
 
 // Track padding (3px per side) plus this height matches the Select's h-10.
 const VIEW_ITEM_CLASS = 'h-[34px] px-2.5';
@@ -51,12 +56,21 @@ function TasksList({ mode, view }: { mode: StorageMode; view: ViewMode }) {
   useState(() => applyDefaultTaskList(mode));
   // The board signs in on its own when signed out; the list shows its prompt.
   const isSignedIn = AUTH_BY_MODE[mode].useAuthStatus() === 'authenticated';
+  const defaultTaskListId = useDefaultTaskListId(mode);
+  const canDeleteFirstList = mode !== STORAGE_MODE.GOOGLE;
+  const taskListsLabels = useTaskListsLabels();
   if (view === VIEW_MODE.BOARD && isSignedIn) {
     return (
       <KanbanBoards
         auth={AUTH_BY_MODE[mode]}
         store={KANBAN_STORE_BY_MODE[mode]}
         enableRecurrence={mode !== STORAGE_MODE.GOOGLE}
+        defaultTaskListId={defaultTaskListId}
+        onSetDefaultTaskList={taskListId =>
+          setDefaultTaskListId(mode, taskListId)
+        }
+        canDeleteFirstList={canDeleteFirstList}
+        taskListsLabels={taskListsLabels}
       />
     );
   }
@@ -95,6 +109,13 @@ export function TasksApp() {
         {(isAuthenticated || isLocalMode) && (
           <div className="flex items-center gap-1">
             {!IS_PREVIEW && <StorageModeSelect />}
+            {!IS_PREVIEW && (
+              <TaskListsDialog
+                key={mode}
+                authFetch={AUTH_BY_MODE[mode].authFetch}
+                mode={mode}
+              />
+            )}
             <ToggleGroup
               label={t('VIEW.LABEL')}
               value={view}
