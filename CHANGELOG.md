@@ -6,6 +6,58 @@ One collapsible section per month, newest first. Agentic pull requests add their
 <!-- changelog-entries -->
 
 <details>
+<summary>December 2026</summary>
+
+### context-md
+
+- The Agent Context site no longer offers the Checklist view; notes open as Markdown. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
+
+### docs-explorer
+
+- `DocsViewer` shows the Checklist view mode only with the new `enableChecklist` option (off by default; `docs-md` turns it on). ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
+
+### local-manager-next
+
+- The right sidebar has a Search row with a `/` hint that opens the quick-links search. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
+
+### project-overview
+
+- The Project Graph's search is a fuzzy match, its Apps and Libs filter has icons, and a selected project opens in a dialog on phones; the header search is now a field with a `/` hint, the Repo Timeline controls carry icons with the value selector overlaid on the chart, and the home title has a broccoli. ([#1847](https://github.com/iamharryliu/vigilant-broccoli/pull/1847))
+- The page header stays pinned while scrolling and content fades out beneath it, and the home page groups its cards under Repository, Monitoring, Packages & Images and Apps & Services; search matches each word in any order against a result's type, title and description (`application hearth`, `npm common`), labels every result with its type and now includes GitHub repositories; a back-to-top button appears after scrolling. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
+- New Technical Overview page lists the techniques the repo uses (architecture, communication, data, CI/CD, reliability and more) and where each is used, with a home card above Changelog; the Repo Timeline card now closes the Repository section. ([#1850](https://github.com/iamharryliu/vigilant-broccoli/pull/1850))
+
+### react-lib
+
+- New `SearchTrigger` field that opens a search dialog, `BroccoliIcon`, and a `SegmentedControl` `expandSelectedLabel` option that keeps only the selected option's label visible on phones. ([#1847](https://github.com/iamharryliu/vigilant-broccoli/pull/1847))
+- New `BackToTopButton`, and `SearchDialog` results can carry a `type` badge and use a `tokens` match mode that matches each word in any order. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
+- New `AnimatedHeight` that animates a block's height as its content changes (`SearchDialog` uses it), and `EllipsisCTA` actions can draw a divider above an item with `separatorBefore`. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
+
+### react-lib-checklist
+
+- Checking off a row finishes in about 330 ms instead of 800 ms: the row collapses, then fades in at its new place, and card rows no longer leave an 8 px gap that popped away. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
+
+### react-lib-tasks
+
+- New shared `TaskListsManager` (search, sort, a dashed Create New Task List button, rename, set default, delete, and an optional per-board checkbox) used by both the board's Board Task Lists dialog and Tasks' header dialog; it replaces the board's Add Lane dialog. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
+- `KanbanBoards` moves rename, delete and the task lists dialog into each board's sidebar menu, closes its sidebar with a hide icon like the docs explorer, uses a `SearchTrigger` that `/` opens, and `GoogleTasksComponent` can save its sort order remotely through `sortModeStore`. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
+
+### react-sandbox
+
+- The component library has new Search Trigger and Broccoli Icon entries, and Segmented Control gains a selected-label-only example. ([#1847](https://github.com/iamharryliu/vigilant-broccoli/pull/1847))
+- The component library has a new Back To Top Button entry. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
+
+### sidebar
+
+- `Sidebar` accepts `onSearch` to show its Search row for an app's own search instead of the built-in page dialog. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
+
+### tasks-next
+
+- Task lists are managed from a header dialog next to the storage select; Settings has Account, Export and Import tabs with icons, and Account holds a Data section whose Delete all data (after typing the storage name) removes that storage's lists, tasks and boards, then a Session section with Sign out. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
+- The embedded task list keeps its sort order on the server, so it survives an iframe's cleared storage. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
+
+</details>
+
+<details>
 <summary>November 2026</summary>
 
 ### mobile-manager-next
@@ -26,6 +78,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### local-manager-next
 
+- The home page task card and the Kanban page frame tasks-next in Database storage instead of Google Tasks, so their lists are separate from your Google tasks ([#1839](https://github.com/iamharryliu/vigilant-broccoli/pull/1839)).
 - The Feature Sandbox text-to-speech panel has a provider selector (ElevenLabs or Cartesia) to compare the two voices ([#1823](https://github.com/iamharryliu/vigilant-broccoli/pull/1823)).
 
 ### public-links
@@ -50,6 +103,8 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib
 
+- `TeamAvatar` takes a `variant` prop (default bauhaus), and a new `ActionCard` is the neutral counterpart of `DangerCard`: a heading and helper text with an outline action button ([#1845](https://github.com/iamharryliu/vigilant-broccoli/pull/1845)).
+- `IconTabList` shows every tab's label while they fit and only the selected tab's once they would overflow the available width ([#1843](https://github.com/iamharryliu/vigilant-broccoli/pull/1843)).
 - New `IconTabList` shows icon-only tabs and reveals the label of the selected one, now shared by Hearth and mobile-manager; `useTextToSpeech` (now in `react-lib-speech`) can keep generated audio in memory with `cacheAudio` and prefetch a clip with `prefetch`, so repeating the same text makes no new request ([#1824](https://github.com/iamharryliu/vigilant-broccoli/pull/1824)).
 - `Tabs` takes a `variant` prop: the default sliding pill or a new underline style. `SearchDialog` also matches a result's description, so a query can name its context, such as "home settings data" ([#1822](https://github.com/iamharryliu/vigilant-broccoli/pull/1822)).
 - New `DocumentAssistantDialog`, the AI chat dialog with a line diff and Apply that Hearth's whiteboard used, now shared so other editors can use it ([#1811](https://github.com/iamharryliu/vigilant-broccoli/pull/1811)).
@@ -67,6 +122,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
+- The top bar's home select shows a generated marble avatar per home. Each task's ellipsis menu has Assign, Edit and Delete with icons: Edit opens an Edit task dialog (name only for one-off tasks), recurring tasks can be deleted after a confirmation, and assigned rows get a blue highlight. Manage tasks rows use the same ellipsis menu, and its Import and Export are separate tabs, with Export as a card and a clearer "Create tasks from JSON" import ([#1845](https://github.com/iamharryliu/vigilant-broccoli/pull/1845)).
+- Kitchen Planner has two designs: the phone view below 1024px and the three-column desktop view above it, which now fills the screen height with each tab scrolling inside its own body instead of the page scrolling ([#1843](https://github.com/iamharryliu/vigilant-broccoli/pull/1843)).
+- The home page has a Lists tab with the Kitchen Planner's list selector (grocery list and kitchen chores) so the lists are reachable from Home, the Kitchen Planner's Grocery, Chores and Projects sub-tabs become that same selector, and the calendar event dialog and the "no tasks due today" message are translated into every language ([#1843](https://github.com/iamharryliu/vigilant-broccoli/pull/1843)).
+- The home page and Kitchen Planner tab bars (including the Grocery, Kitchen chores and Kitchen projects list tabs) show an icon per tab and the label only on the selected tab ([#1841](https://github.com/iamharryliu/vigilant-broccoli/pull/1841)).
 - On phones the Kitchen Planner and Activity Planner are tabbed pages with an icon per tab that shows its label when selected: Kitchen Planner has Lists (a selector for the grocery list and kitchen chores), In Season, Whiteboard, Projects, Calendar and Assistant tabs, and Activity Planner has Activities, Whiteboard and Events. Each fills the screen and scrolls inside its list, the old Grocery, In Season, Chores, Notes, Projects, Events and Food Assistant sub-pages are gone, and every tab set in the app now has icons ([#1825](https://github.com/iamharryliu/vigilant-broccoli/pull/1825)).
 - User Settings has a Language picker (English, Español, Français, Svenska, 简体中文); the top bar, sidebar and its search, settings, tab labels, grocery, chores, task and activity lists, and the Where Is, Receipts and Master List headers follow it ([#1825](https://github.com/iamharryliu/vigilant-broccoli/pull/1825)).
 - Home Settings' loading placeholder shows its tab strip and only the section being loaded, and the grocery list's placeholder rows include their store-section badges ([#1825](https://github.com/iamharryliu/vigilant-broccoli/pull/1825)).
@@ -98,10 +157,15 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib-checklist
 
+- A row's Delete action in the ellipsis menu has a trash icon ([#1845](https://github.com/iamharryliu/vigilant-broccoli/pull/1845)).
 - Checklist rows now slide to their new position when the list is re-sorted, instead of jumping ([#1834](https://github.com/iamharryliu/vigilant-broccoli/pull/1834)).
+- Checking or unchecking a row no longer makes the rows around it flicker when the save finishes mid-animation ([#1844](https://github.com/iamharryliu/vigilant-broccoli/pull/1844)).
 
 ### tasks-next
 
+- A task's ellipsis menu has Edit (with a pencil icon) instead of Repeat; it opens an Edit task dialog with the name and, in Local and Database storage, the repeat schedule ([#1845](https://github.com/iamharryliu/vigilant-broccoli/pull/1845)).
+- A repeating task is now a single task whose next occurrence appears on its next scheduled day instead of being added with a due date when you complete it, and the Kanban board shows repeating tasks the same way as the list ([#1842](https://github.com/iamharryliu/vigilant-broccoli/pull/1842)).
+- A repeating task's next occurrence stays hidden until its due date, and a missed one stays as the only copy, labelled with the date it was missed ([#1837](https://github.com/iamharryliu/vigilant-broccoli/pull/1837)).
 - Tasks in Local and Database storage can repeat: a task's menu has Repeat, and completing it adds its next occurrence ([#1831](https://github.com/iamharryliu/vigilant-broccoli/pull/1831)).
 - `/embed` and `/embed/board` take `?storage=database` so an embedder can show Database tasks instead of Google Tasks, and the add-task box no longer lags while typing ([#1831](https://github.com/iamharryliu/vigilant-broccoli/pull/1831)).
 - Settings' Sign out button has a logout icon and shows a spinner while signing out ([#1800](https://github.com/iamharryliu/vigilant-broccoli/pull/1800)).
@@ -122,6 +186,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### job-hunt-next
 
+- When a LinkedIn scan finishes, a dismissible banner on Job postings shows how many of the opened postings were captured and how many failed, and the Active, Applied and Archived tabs read "n of total" while the filters hide some of their postings ([#1838](https://github.com/iamharryliu/vigilant-broccoli/pull/1838)).
 - The job postings Filters dialog can hide postings by employment type (part-time, independent contractor, contractor, freelance, fixed term, permanent, full-time) and show only those posted in the past day, week, 2 weeks or month ([#1832](https://github.com/iamharryliu/vigilant-broccoli/pull/1832)).
 - The phone menu drawer closes when you tap outside it ([#1826](https://github.com/iamharryliu/vigilant-broccoli/pull/1826)).
 - The application and search-results bookmarklet links are named "Job Hunt - Save job posting" and "Job Hunt - Scan job postings" (Swedish "Job Hunt - Spara jobbannons" and "Job Hunt - Skanna jobbannonser"), so the bookmarks dragged to the bar say what they do and which app they belong to ([#1807](https://github.com/iamharryliu/vigilant-broccoli/pull/1807)).

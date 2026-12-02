@@ -1,4 +1,11 @@
-import { ChartColumn, History, LucideIcon } from 'lucide-react';
+import {
+  ChartColumn,
+  Code,
+  GitCommitHorizontal,
+  GitPullRequest,
+  History,
+  LucideIcon,
+} from 'lucide-react';
 import { DotPaths } from '@vigilant-broccoli/react-lib';
 import en from '../i18n/en.json';
 
@@ -62,18 +69,22 @@ export const TIMELINE_VIEW_OPTIONS: {
 export const TIMELINE_METRIC_OPTIONS: {
   value: TimelineMetric;
   labelKey: TranslationKey;
+  Icon: LucideIcon;
 }[] = [
   {
     value: TIMELINE_METRIC.LINES_OF_CODE,
     labelKey: 'REPO_TIMELINE_PAGE.METRIC_LINES_OF_CODE',
+    Icon: Code,
   },
   {
     value: TIMELINE_METRIC.COMMITS,
     labelKey: 'REPO_TIMELINE_PAGE.METRIC_COMMITS',
+    Icon: GitCommitHorizontal,
   },
   {
     value: TIMELINE_METRIC.PULL_REQUESTS,
     labelKey: 'REPO_TIMELINE_PAGE.METRIC_PULL_REQUESTS',
+    Icon: GitPullRequest,
   },
 ];
 

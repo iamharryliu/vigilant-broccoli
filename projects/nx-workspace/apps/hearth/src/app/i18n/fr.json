@@ -5,15 +5,7 @@
       "RECIPES": "Recettes",
       "CALENDAR": "Événements de cuisine"
     },
-    "LIST_TABS": {
-      "GROCERY": "Courses",
-      "KITCHEN_CHORES": "Corvées",
-      "KITCHEN_PROJECTS": "Projets"
-    },
     "COLUMNS": {
-      "GROCERY": "Liste de courses",
-      "KITCHEN_CHORES": "Corvées de cuisine",
-      "KITCHEN_PROJECTS": "Projets de cuisine",
       "FOOD_CHAT": "Assistant culinaire"
     },
     "RECIPES": {
@@ -318,7 +310,8 @@
     "RESOURCES": "Ressources",
     "RULES": "Règles du foyer",
     "RECURRING_TASKS": "Tâches récurrentes",
-    "IMPORT_EXPORT": "Import/Export"
+    "IMPORT": "Importer",
+    "EXPORT": "Exporter"
   },
   "GROCERY": {
     "SORT": {
@@ -397,22 +390,49 @@
   "TASKS": {
     "MANAGE_TITLE": "Gérer les tâches",
     "ADD_TASK": "Ajouter une tâche",
-    "UPLOAD_FILE": "Téléverser un fichier",
-    "OR_PASTE": "Ou collez du JSON",
-    "IMPORT_TEXT": "Importer le texte",
+    "UPLOAD_FILE": "Téléverser du JSON",
+    "OR_PASTE": "Collez ci-dessous une liste JSON de tâches récurrentes ou téléversez un fichier JSON. Les tâches du même nom sont mises à jour, les nouvelles sont ajoutées et aucune n'est supprimée.",
+    "IMPORT_TEXT": "Créer des tâches depuis le JSON",
     "EDIT_TASK": "Modifier la tâche",
     "NEW_TASK": "Nouvelle tâche",
     "TASK_NAME_PLACEHOLDER": "Nom de la tâche",
     "EXPORT": "Exporter",
+    "EXPORT_TITLE": "Exporter les tâches récurrentes",
+    "EXPORT_DESCRIPTION": "Téléchargez vos tâches récurrentes sous forme de fichier JSON à importer dans un autre foyer.",
     "NOT_VALID_JSON": "JSON invalide.",
     "EDIT_ARIA": "Modifier {title}",
     "DELETE_ARIA": "Supprimer {title}",
+    "DELETE_TASK_TITLE": "Supprimer la tâche récurrente",
+    "DELETE_TASK_DESCRIPTION": "Supprimer « {title} » ? Elle ne se répétera plus ; l'historique terminé est conservé.",
     "ASSIGN": "Assigner",
     "ASSIGN_TITLE": "Assigner {title}",
     "UNASSIGNED": "Non assignée",
     "LOADING": "Chargement des tâches",
     "COMPLETED_ARIA": "Tâches terminées",
     "ADD_PLACEHOLDER": "Ajouter une tâche",
-    "MANAGE_ARIA": "Gérer les tâches récurrentes"
+    "MANAGE_ARIA": "Gérer les tâches récurrentes",
+    "NO_DUE_TODAY": "Aucune tâche à faire aujourd'hui"
+  },
+  "CALENDAR_EVENT": {
+    "NEW_TITLE": "Nouvel événement",
+    "EDIT_TITLE": "Modifier l'événement",
+    "CREATED_BY": "Créé par {email}",
+    "TITLE": "Titre",
+    "TITLE_PLACEHOLDER": "Titre de l'événement",
+    "DESCRIPTION": "Description",
+    "DESCRIPTION_PLACEHOLDER": "Description facultative",
+    "DATES": "Dates",
+    "COLOR": "Couleur",
+    "CREATE": "Créer",
+    "COLORS": {
+      "DEFAULT": "Par défaut",
+      "BLUE": "Bleu",
+      "GREEN": "Vert",
+      "RED": "Rouge",
+      "ORANGE": "Orange",
+      "PURPLE": "Violet",
+      "PINK": "Rose",
+      "TEAL": "Turquoise"
+    }
   }
 }

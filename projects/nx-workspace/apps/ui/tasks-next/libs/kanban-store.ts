@@ -2,6 +2,7 @@ import {
   type KanbanState,
   type KanbanStore,
   createRemoteKanbanStore,
+  createSortModeStore,
 } from '@vigilant-broccoli/react-lib-tasks';
 import { API_ENDPOINT } from '../src/app/app.const';
 import { authFetch } from './auth';
@@ -55,3 +56,19 @@ export const KANBAN_STORE_BY_MODE: Record<StorageMode, KanbanStore> = {
   [STORAGE_MODE.DATABASE]: createModeKanbanStore(STORAGE_MODE.DATABASE),
   [STORAGE_MODE.LOCAL]: localKanbanStore,
 };
+
+// Iframe storage may not persist, so the embedded list keeps its sort modes in
+// the same row as the boards.
+export const GOOGLE_SORT_MODE_STORE = createSortModeStore(GOOGLE_KANBAN_STORE);
+
+export const DATABASE_SORT_MODE_STORE = createSortModeStore(
+  KANBAN_STORE_BY_MODE[STORAGE_MODE.DATABASE],
+);
+
+export const PARENT_SESSION_GOOGLE_SORT_MODE_STORE = createSortModeStore(
+  PARENT_SESSION_GOOGLE_KANBAN_STORE,
+);
+
+export const PARENT_SESSION_DATABASE_SORT_MODE_STORE = createSortModeStore(
+  PARENT_SESSION_DATABASE_KANBAN_STORE,
+);

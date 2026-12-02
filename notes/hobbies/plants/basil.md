@@ -1,4 +1,4 @@
-# Basil Care
+# Basil
 
 ## Table of Contents
 
@@ -7,7 +7,7 @@
 - [Harvesting](#harvesting)
 - [Problems](#problems)
 
-Basil is a tender annual: it grows fast in warm weather and dies at the first frost. See [Basil](./basil.md) for cooking.
+Basil is a tender annual: it grows fast in warm weather and dies at the first frost. See [Cooking Herbs](../cooking/ingredients/spices-and-herbs/cooking-herbs.md) for cooking.
 
 ## Conditions
 

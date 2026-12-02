@@ -25,8 +25,7 @@ const SWEDISH_BADGE = {
   Record<SwedishRequirement, { color: string; key: string }>
 >;
 
-// Blocks sit in a `-mx-3` row so the tint bleeds past the card's padding and
-// the text inside stays aligned with the rest of the card instead of narrowing.
+// Blocks fill the card's padding box; only the header row uses a negative margin.
 export const BLOCK_CLASS = 'rounded-md border border-border bg-muted p-3';
 
 const DetailList = ({
@@ -117,7 +116,7 @@ export const PostingBriefSummary = ({
       : SWEDISH_BADGE[brief.swedish];
 
   return (
-    <div className={`-mx-3 flex flex-col gap-2 ${BLOCK_CLASS}`}>
+    <div className={`flex flex-col gap-2 ${BLOCK_CLASS}`}>
       <span className={SECTION_HEADING_CLASS}>
         {t('JOB_POSTINGS.BRIEF_SUMMARY')}
       </span>
@@ -158,7 +157,7 @@ export const PostingBriefDetails = ({
   ] as const;
 
   return (
-    <div className="-mx-3">
+    <div>
       <CollapsibleCard
         title={
           <span className="flex items-center gap-1.5 text-sm text-primary">

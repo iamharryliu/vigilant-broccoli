@@ -5,6 +5,7 @@ export * from './lib/TaskCapture';
 export * from './lib/TaskChecklist';
 export * from './lib/recurrence';
 export * from './lib/TaskScheduleFields';
-export * from './lib/TaskRepeatDialog';
+export * from './lib/TaskEditDialog';
 export * from './lib/kanban/KanbanBoards';
 export * from './lib/kanban/kanban-store';
+export * from './lib/TaskListsManager';

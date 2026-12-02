@@ -11,29 +11,11 @@ import {
   PenLine,
   ShoppingCart,
 } from 'lucide-react';
-import {
-  CardContainer,
-  cn,
-  Select,
-  SortSelect,
-  Tabs,
-  TabsContent,
-} from '@vigilant-broccoli/react-lib';
-import { useTranslation } from '../i18n';
-import { TAB_LABEL_KEYS } from '../i18n/tab-labels';
+import { cn, Tabs, TabsContent } from '@vigilant-broccoli/react-lib';
 import { MobileTab, MobileTabList } from '../components/MobileTabList';
 import { InSeasonCard } from '../components/InSeasonCard';
-import {
-  GROCERY_STORAGE_KEY_PREFIX,
-  GroceryList,
-} from '../grocery/GroceryList';
-import {
-  GROCERY_SORT_MODE,
-  GROCERY_SORT_MODE_OPTIONS,
-} from '../grocery/grocery-sections.consts';
-import { useGrocerySortMode } from '../grocery/use-grocery-sort-mode';
-import { KitchenChoresList } from '../kitchen-chores/KitchenChoresList';
 import { KitchenNotes } from '../kitchen-notes/KitchenNotes';
+import { KitchenListsCard } from './KitchenListsCard';
 import { FoodChat } from './FoodChat';
 import { KitchenEventCalendar } from './KitchenEventCalendar';
 import { KitchenProjectsList } from '../kitchen-projects/KitchenProjectsList';
@@ -74,22 +56,10 @@ const LIST_STORAGE_KEY = 'kitchen-planner:mobile-active-list';
 const LISTS = MOBILE_KITCHEN_LISTS;
 
 export function KitchenPlannerMobileView() {
-  const { t } = useTranslation();
-  const listOptions = MOBILE_KITCHEN_LISTS.map(id => ({
-    id,
-    label: t(TAB_LABEL_KEYS[id]),
-  }));
-  const sortLabels = {
-    [GROCERY_SORT_MODE.DEFAULT]: t('GROCERY.SORT.DEFAULT'),
-    [GROCERY_SORT_MODE.STORE_SECTION]: t('GROCERY.SORT.STORE_SECTION'),
-  };
   const [activeTab, setActiveTab] = useState(MOBILE_LISTS_TAB);
   const [activeList, setActiveList] = useState(GROCERY_LIST);
   const [calendarRefresh, setCalendarRefresh] = useState(0);
   const bumpCalendar = () => setCalendarRefresh(n => n + 1);
-  const [sortMode, setSortMode] = useGrocerySortMode(
-    GROCERY_STORAGE_KEY_PREFIX,
-  );
 
   const router = useRouter();
   const pathname = usePathname();
@@ -142,38 +112,13 @@ export function KitchenPlannerMobileView() {
         <MobileTabList tabs={TAB_TRIGGERS} />
 
         <TabsContent value={MOBILE_LISTS_TAB} className={CONTENT_CLASS}>
-          <CardContainer fill>
-            <div className="flex items-center gap-2">
-              <Select
-                value={listOptions.find(list => list.id === activeList)}
-                onValueChange={handleListChange}
-                options={listOptions}
-                optionIdentifier="id"
-                optionDisplayKey="label"
-                aria-label={t('KITCHEN_PLANNER.LIST_LABEL')}
-                triggerClassName="w-full"
-              />
-              {activeList === GROCERY_LIST && (
-                <div className="ml-auto">
-                  <SortSelect
-                    value={sortMode}
-                    onValueChange={setSortMode}
-                    options={GROCERY_SORT_MODE_OPTIONS}
-                    labels={sortLabels}
-                  />
-                </div>
-              )}
-            </div>
-            {activeList === GROCERY_LIST ? (
-              <GroceryList
-                sortMode={sortMode}
-                onCalendarEventAdded={bumpCalendar}
-                fill
-              />
-            ) : (
-              <KitchenChoresList onCalendarEventAdded={bumpCalendar} fill />
-            )}
-          </CardContainer>
+          <KitchenListsCard
+            lists={LISTS}
+            activeList={activeList}
+            onListChange={id => handleListChange({ id })}
+            onCalendarEventAdded={bumpCalendar}
+            fill
+          />
         </TabsContent>
 
         <TabsContent

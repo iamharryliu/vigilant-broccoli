@@ -15,6 +15,7 @@ type TaskRow = {
   notes: string | null;
   due: string | null;
   recurrence: TaskSchedule | null;
+  recurrence_from: string | null;
   status: string;
   completed_at: string | null;
   position: number;
@@ -27,6 +28,7 @@ type TaskBody = {
   notes?: string;
   due?: string;
   recurrence?: TaskSchedule | null;
+  recurrenceFrom?: string | null;
   status?: string;
   previous?: string | null;
   items?: string[];
@@ -98,6 +100,7 @@ const toTask = (row: TaskRow) => ({
   notes: row.notes ?? undefined,
   due: row.due ?? undefined,
   recurrence: row.recurrence ?? undefined,
+  recurrenceFrom: row.recurrence_from ?? undefined,
   status: row.status,
   updated: row.updated_at,
   completed: row.completed_at ?? undefined,
@@ -148,6 +151,7 @@ const createTask = withUser(async (email, request) => {
         notes: body.notes,
         due: body.due,
         ...(body.recurrence && { recurrence: body.recurrence }),
+        ...(body.recurrenceFrom && { recurrence_from: body.recurrenceFrom }),
         ...statusColumns(body.status),
         position: frontPosition(await getListTasks(email, listId)),
       })
@@ -168,6 +172,9 @@ const updateTask = withUser(async (email, request) => {
         ...(body.notes !== undefined && { notes: body.notes }),
         ...(body.due !== undefined && { due: body.due }),
         ...(body.recurrence !== undefined && { recurrence: body.recurrence }),
+        ...(body.recurrenceFrom !== undefined && {
+          recurrence_from: body.recurrenceFrom,
+        }),
         ...(body.status && {
           status: body.status,
           completed_at: body.status === STATUS.COMPLETED ? now : null,

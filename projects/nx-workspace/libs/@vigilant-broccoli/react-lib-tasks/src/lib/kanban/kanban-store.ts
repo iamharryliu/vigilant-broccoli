@@ -58,3 +58,33 @@ export const createRemoteKanbanStore = ({
     return response.ok;
   },
 });
+
+// Per-list sort modes kept in a board store's state, for list-only views (an
+// iframe's own storage may not survive reloads) that share the boards' modes.
+export interface SortModeStore {
+  load: () => Promise<Record<string, SortMode> | null>;
+  save: (taskListId: string, sortMode: SortMode) => Promise<void>;
+}
+
+// Saves read the current state first so boards and lane order are written back
+// untouched; with no saved state yet the boards are empty and the board view
+// keeps these modes when it creates its default board.
+export const createSortModeStore = (store: KanbanStore): SortModeStore => ({
+  load: async () => {
+    const result = await store.load();
+    return result.ok ? (result.state?.sortModes ?? {}) : null;
+  },
+  save: async (taskListId, sortMode) => {
+    const result = await store.load();
+    if (!result.ok) return;
+    const state = result.state ?? {
+      boards: [],
+      activeBoardId: '',
+      sortModes: {},
+    };
+    await store.save({
+      ...state,
+      sortModes: { ...state.sortModes, [taskListId]: sortMode },
+    });
+  },
+});

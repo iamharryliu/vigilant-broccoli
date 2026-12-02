@@ -15,6 +15,7 @@ import { ROUTES } from '../../lib/routes';
 import { MOBILE_ACTIVITY_PLANNER_TABS } from '../../lib/activity-planner-tabs';
 import {
   DESKTOP_KITCHEN_PLANNER_TABS,
+  KITCHEN_PLANNER_COMPACT_QUERY,
   MOBILE_KITCHEN_PLANNER_LINKS,
 } from '../../lib/kitchen-planner-tabs';
 import { HOME_SETTINGS_TABS } from '../../lib/home-settings-tabs';
@@ -65,6 +66,7 @@ export default function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const isMobile = useIsMobile();
+  const isKitchenPlannerCompact = useIsMobile(KITCHEN_PLANNER_COMPACT_QUERY);
   const { t } = useTranslation();
 
   const items: SidebarCTA[] = NAV_LINKS.map(link =>
@@ -79,7 +81,7 @@ export default function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
         href: ROUTES.HOME_TAB(tab),
         description: t('NAV.HOME'),
       })),
-      ...(isMobile
+      ...(isKitchenPlannerCompact
         ? MOBILE_KITCHEN_PLANNER_LINKS
         : DESKTOP_KITCHEN_PLANNER_TABS
       ).map(id => ({
@@ -98,7 +100,7 @@ export default function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
         description: t('NAV.HOME_SETTINGS'),
       })),
     ],
-    [isMobile, t],
+    [isMobile, isKitchenPlannerCompact, t],
   );
 
   return (

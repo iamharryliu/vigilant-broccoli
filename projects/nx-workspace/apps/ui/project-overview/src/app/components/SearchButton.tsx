@@ -1,4 +1,4 @@
-import { IconButton } from '@vigilant-broccoli/react-lib';
+import { SearchTrigger } from '@vigilant-broccoli/react-lib';
 import { useTranslation } from '../i18n';
 import { useOpenSearch } from './search-context';
 
@@ -8,11 +8,11 @@ export function SearchButton() {
   if (!openSearch) return null;
 
   return (
-    <IconButton
-      icon="search"
-      variant="ghost"
-      aria-label={t('SEARCH.OPEN')}
+    <SearchTrigger
+      label={t('SEARCH.OPEN')}
+      placeholder={t('SEARCH.PLACEHOLDER')}
       onClick={openSearch}
+      className="min-w-0 sm:w-56"
     />
   );
 }

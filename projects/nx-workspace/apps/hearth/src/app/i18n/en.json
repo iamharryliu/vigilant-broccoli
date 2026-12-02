@@ -5,15 +5,7 @@
       "RECIPES": "Recipes",
       "CALENDAR": "Kitchen Events"
     },
-    "LIST_TABS": {
-      "GROCERY": "Grocery",
-      "KITCHEN_CHORES": "Chores",
-      "KITCHEN_PROJECTS": "Projects"
-    },
     "COLUMNS": {
-      "GROCERY": "Grocery List",
-      "KITCHEN_CHORES": "Kitchen Chores",
-      "KITCHEN_PROJECTS": "Kitchen Projects",
       "FOOD_CHAT": "Food Assistant"
     },
     "RECIPES": {
@@ -318,7 +310,8 @@
     "RESOURCES": "Resources",
     "RULES": "Household Rules",
     "RECURRING_TASKS": "Recurring tasks",
-    "IMPORT_EXPORT": "Import/Export"
+    "IMPORT": "Import",
+    "EXPORT": "Export"
   },
   "GROCERY": {
     "SORT": {
@@ -397,22 +390,49 @@
   "TASKS": {
     "MANAGE_TITLE": "Manage tasks",
     "ADD_TASK": "Add task",
-    "UPLOAD_FILE": "Upload file",
-    "OR_PASTE": "Or paste JSON",
-    "IMPORT_TEXT": "Import text",
+    "UPLOAD_FILE": "Upload JSON",
+    "OR_PASTE": "Paste a JSON list of recurring tasks below, or upload a JSON file. Tasks with a matching name are updated, new ones are added and none are removed.",
+    "IMPORT_TEXT": "Create tasks from JSON",
     "EDIT_TASK": "Edit task",
     "NEW_TASK": "New task",
     "TASK_NAME_PLACEHOLDER": "Task name",
     "EXPORT": "Export",
+    "EXPORT_TITLE": "Export recurring tasks",
+    "EXPORT_DESCRIPTION": "Download your recurring tasks as a JSON file you can import into another home.",
     "NOT_VALID_JSON": "Not valid JSON.",
     "EDIT_ARIA": "Edit {title}",
     "DELETE_ARIA": "Delete {title}",
+    "DELETE_TASK_TITLE": "Delete recurring task",
+    "DELETE_TASK_DESCRIPTION": "Delete \"{title}\"? It stops repeating; completed history is kept.",
     "ASSIGN": "Assign",
     "ASSIGN_TITLE": "Assign {title}",
     "UNASSIGNED": "Unassigned",
     "LOADING": "Loading tasks",
     "COMPLETED_ARIA": "Tasks completed",
     "ADD_PLACEHOLDER": "Add a task",
-    "MANAGE_ARIA": "Manage recurring tasks"
+    "MANAGE_ARIA": "Manage recurring tasks",
+    "NO_DUE_TODAY": "No tasks due today"
+  },
+  "CALENDAR_EVENT": {
+    "NEW_TITLE": "New Event",
+    "EDIT_TITLE": "Edit Event",
+    "CREATED_BY": "Created by {email}",
+    "TITLE": "Title",
+    "TITLE_PLACEHOLDER": "Event title",
+    "DESCRIPTION": "Description",
+    "DESCRIPTION_PLACEHOLDER": "Optional description",
+    "DATES": "Dates",
+    "COLOR": "Color",
+    "CREATE": "Create",
+    "COLORS": {
+      "DEFAULT": "Default",
+      "BLUE": "Blue",
+      "GREEN": "Green",
+      "RED": "Red",
+      "ORANGE": "Orange",
+      "PURPLE": "Purple",
+      "PINK": "Pink",
+      "TEAL": "Teal"
+    }
   }
 }

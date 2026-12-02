@@ -13,14 +13,26 @@ const PROGRESS_STALE_MS = 60000;
 let current: JobPostingsBookmarkletProgress | null = null;
 let staleTimer: ReturnType<typeof setTimeout> | undefined;
 
+// The last finished scan, kept until dismissed so the user can compare saved
+// against opened cards after the scan ends.
+let finished: JobPostingsBookmarkletProgress | null = null;
+
 export const getCaptureProgress = () => current;
+
+export const getFinishedCapture = () => finished;
+
+export const dismissFinishedCapture = () => {
+  finished = null;
+  window.dispatchEvent(new Event(CAPTURE_PROGRESS_EVENT));
+};
 
 export const setCaptureProgress = (
   progress: JobPostingsBookmarkletProgress,
 ) => {
   clearTimeout(staleTimer);
-  current =
-    progress.state === JOB_POSTINGS_PROGRESS_STATE.DONE ? null : progress;
+  const isDone = progress.state === JOB_POSTINGS_PROGRESS_STATE.DONE;
+  current = isDone ? null : progress;
+  finished = isDone ? progress : null;
   if (current) staleTimer = setTimeout(clearProgress, PROGRESS_STALE_MS);
   window.dispatchEvent(new Event(CAPTURE_PROGRESS_EVENT));
 };
