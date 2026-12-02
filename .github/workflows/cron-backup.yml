@@ -276,7 +276,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: /var/cache/apt/archives/*.deb
-          key: apt-postgresql-client-17
+          key: apt-postgresql-client-18
 
       - name: Install PostgreSQL client
         run: |
@@ -285,10 +285,11 @@ jobs:
           curl -sL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor -o /usr/share/keyrings/postgresql.gpg
           sudo sed -i 's|deb |deb [signed-by=/usr/share/keyrings/postgresql.gpg] |' /etc/apt/sources.list.d/pgdg.list
           sudo apt-get update
-          sudo apt-get install -y postgresql-client-17
+          sudo apt-get install -y postgresql-client-18
 
       - name: Dump and upload backup to GCS and R2
         run: |
           set -euo pipefail
-          /usr/lib/postgresql/17/bin/pg_dump "$DATABASE_URL" --no-owner --no-privileges | gzip > "neon.sql.gz"
+          # Neon runs Postgres 18 and pg_dump refuses a newer server major; call the v18 binary directly.
+          /usr/lib/postgresql/18/bin/pg_dump "$DATABASE_URL" --no-owner --no-privileges | gzip > "neon.sql.gz"
           .github/scripts/backup-storage.sh upload neon.sql.gz neon-backup- .sql.gz
