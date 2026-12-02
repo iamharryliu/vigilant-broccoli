@@ -11,6 +11,10 @@ export const GOOGLE_SERVICES = {
     NAME: 'Google Drive',
     URL: 'https://drive.google.com/drive/u/0/my-drive',
   },
+  TAKEOUT: {
+    NAME: 'Google Takeout',
+    URL: 'https://takeout.google.com/',
+  },
   MAPS: {
     NAME: 'Google Maps',
     URL: 'https://www.google.com/maps',
