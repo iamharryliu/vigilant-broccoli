@@ -41,6 +41,7 @@ Read the relevant document before working on its subject. Before editing a direc
 | [refactor-code-cleanup.md](./docs/refactor-code-cleanup.md) | Diff cleanup checklist. |
 | [repo-operations.md](./docs/repo-operations.md) | Infrastructure inventory, persistence, backups, local stack and service auth. |
 | [secret-management.md](./docs/infrastructure/secret-management.md) | Secrets, local `.env`/`.tfvars` or Terraform GitHub tokens; update its secret inventory as secrets change. |
+| [technical-overview.md](./docs/technical-overview.md) | Adding or relocating an implementation technique (microservices, micro-frontends, event-driven, agentic sandboxing, multi-tenancy) or the apps/libs using it; served on project-overview's Technical Overview page. |
 | [terraform.md](./docs/ci/terraform.md) | Infrastructure changes, local applies and drift detection. |
 | [todo-pattern.md](./docs/todo-pattern.md) | [TODO.md](./TODO.md) backlog edits and the id contract. |
 | [upptime.md](./docs/infrastructure/upptime.md) | Monitoring configuration and its isolated repository. |

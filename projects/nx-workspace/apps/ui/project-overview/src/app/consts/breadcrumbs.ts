@@ -3,6 +3,7 @@ import en from '../i18n/en.json';
 import {
   GAMES_ROUTE,
   CAREER_EXPERIENCE_ROUTE,
+  TECHNICAL_OVERVIEW_ROUTE,
   CHANGELOG_ROUTE,
   DEPLOYMENTS_ROUTE,
   PROJECT_GRAPH_ROUTE,
@@ -27,6 +28,10 @@ const BREADCRUMB_TREE: Record<string, BreadcrumbNode> = {
   [STATUS_ROUTE]: { labelKey: 'STATUS_PAGE.TITLE', parent: '/' },
   [DEPLOYMENTS_ROUTE]: { labelKey: 'DEPLOYMENTS_PAGE.TITLE', parent: '/' },
   [CHANGELOG_ROUTE]: { labelKey: 'CHANGELOG_PAGE.TITLE', parent: '/' },
+  [TECHNICAL_OVERVIEW_ROUTE]: {
+    labelKey: 'TECHNICAL_OVERVIEW_PAGE.TITLE',
+    parent: '/',
+  },
   [CAREER_EXPERIENCE_ROUTE]: {
     labelKey: 'CAREER_EXPERIENCE_PAGE.TITLE',
     parent: '/',

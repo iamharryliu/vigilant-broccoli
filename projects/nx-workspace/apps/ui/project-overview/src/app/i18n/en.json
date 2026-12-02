@@ -62,6 +62,10 @@
       "TITLE": "Changelog",
       "DESCRIPTION": "See what shipped in recently merged pull requests."
     },
+    "TECHNICAL_OVERVIEW": {
+      "TITLE": "Technical Overview",
+      "DESCRIPTION": "Techniques and patterns used in the repo, and where."
+    },
     "CLAUDE_CONTEXT": {
       "TITLE": "Agent Context",
       "DESCRIPTION": "How repository context, docs, and shared skills link together."
@@ -234,6 +238,9 @@
   },
   "DEPLOYMENTS_PAGE": {
     "TITLE": "Deployments"
+  },
+  "TECHNICAL_OVERVIEW_PAGE": {
+    "TITLE": "Technical Overview"
   },
   "CHANGELOG_PAGE": {
     "TITLE": "Changelog"

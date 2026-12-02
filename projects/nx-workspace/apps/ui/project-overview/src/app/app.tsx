@@ -23,6 +23,7 @@ import { WebApplicationReadmePage } from './pages/WebApplicationReadmePage';
 import { WebApplicationsPage } from './pages/WebApplicationsPage';
 import { ApiServicesPage } from './pages/ApiServicesPage';
 import { ApiServiceDocsPage } from './pages/ApiServiceDocsPage';
+import { TechnicalOverviewPage } from './pages/TechnicalOverviewPage';
 import { ChangelogPage } from './pages/ChangelogPage';
 import { DeploymentsPage } from './pages/DeploymentsPage';
 import { CareerPage } from './pages/CareerPage';
@@ -37,6 +38,7 @@ import {
 import {
   GAMES_ROUTE,
   CAREER_EXPERIENCE_ROUTE,
+  TECHNICAL_OVERVIEW_ROUTE,
   CHANGELOG_ROUTE,
   DEPLOYMENTS_ROUTE,
   PROJECT_GRAPH_ROUTE,
@@ -126,6 +128,10 @@ function ProjectsRoutes() {
         <Route path={STATUS_ROUTE} element={<StatusPage />} />
         <Route path={DEPLOYMENTS_ROUTE} element={<DeploymentsPage />} />
         <Route path={CHANGELOG_ROUTE} element={<ChangelogPage />} />
+        <Route
+          path={TECHNICAL_OVERVIEW_ROUTE}
+          element={<TechnicalOverviewPage />}
+        />
         <Route path="/repo-timeline" element={<RepoTimelinePage />} />
         <Route path={PROJECT_GRAPH_ROUTE} element={<ProjectGraphPage />} />
         <Route
