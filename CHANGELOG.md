@@ -28,6 +28,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - `DocsViewer` shows the Checklist view mode only with the new `enableChecklist` option (off by default; `docs-md` turns it on). ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
 
+### hearth
+
+- Changing a member's role in the Update Member dialog now saves right away instead of being discarded, and promoting someone to admin asks for confirmation first. ([#1859](https://github.com/iamharryliu/vigilant-broccoli/pull/1859))
+
 ### local-manager-next
 
 - The quick links include Google Takeout after Google Drive. ([#1856](https://github.com/iamharryliu/vigilant-broccoli/pull/1856))

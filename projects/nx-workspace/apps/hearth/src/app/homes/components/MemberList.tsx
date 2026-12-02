@@ -3,6 +3,14 @@
 import { useState } from 'react';
 import { Button, Text } from '@vigilant-broccoli/react-lib';
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
   Badge,
   Heading,
   Input,
@@ -53,10 +61,34 @@ const MemberFormComponent = ({
   formType,
   initialFormValues,
   submitHandler,
+  saveHandler,
 }: CRUDFormProps<HomeMember>) => {
   const [email, setEmail] = useState(initialFormValues.email);
   const [role, setRole] = useState<HomeRole>(initialFormValues.role);
   const [submitting, setSubmitting] = useState(false);
+
+  const [confirmingAdmin, setConfirmingAdmin] = useState(false);
+
+  const handleRoleSelect = (next: HomeRole) => {
+    if (next === HOME_ROLE.ADMIN && role !== HOME_ROLE.ADMIN) {
+      setConfirmingAdmin(true);
+      return;
+    }
+    handleRoleChange(next);
+  };
+
+  const handleRoleChange = async (next: HomeRole) => {
+    const previous = role;
+    setRole(next);
+    try {
+      await saveHandler?.(
+        { ...initialFormValues, email, role: next },
+        formType,
+      );
+    } catch {
+      setRole(previous);
+    }
+  };
 
   const handleSubmit = async () => {
     if (!email.trim()) return;
@@ -85,10 +117,31 @@ const MemberFormComponent = ({
           </Text>
           <Select
             value={role}
-            onValueChange={setRole}
+            onValueChange={handleRoleSelect}
             options={ASSIGNABLE_ROLE_OPTIONS}
             displayMapper={ROLE_LABEL}
           />
+          <AlertDialog open={confirmingAdmin} onOpenChange={setConfirmingAdmin}>
+            <AlertDialogContent className="sm:max-w-[425px]">
+              <AlertDialogHeader>
+                <AlertDialogTitle>Make {email} an admin?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Admins can manage this home&apos;s settings and approve join
+                  requests.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel asChild>
+                  <Button variant="outline">Cancel</Button>
+                </AlertDialogCancel>
+                <AlertDialogAction asChild>
+                  <Button onClick={() => handleRoleChange(HOME_ROLE.ADMIN)}>
+                    Make admin
+                  </Button>
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       )}
       {formType === FORM_TYPE.CREATE && (
