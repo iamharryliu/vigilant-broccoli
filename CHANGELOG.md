@@ -87,6 +87,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### vb-express
 
+- Staging Better Auth now builds its Google redirect and session cookie on `staging-api.vigilant-broccoli.app`, so Google sign-in from the sandbox page works (PR: pending).
 - Text-to-speech falls back to Cartesia when ElevenLabs runs out of quota, and the request can choose either provider ([#1823](https://github.com/iamharryliu/vigilant-broccoli/pull/1823)).
 - A daily `cron-check-elevenlabs-quota` workflow emails when the ElevenLabs character quota reaches 80% and again when it runs out, once per level per quota cycle ([#1802](https://github.com/iamharryliu/vigilant-broccoli/pull/1802)).
 

@@ -11,7 +11,7 @@ primary_region = 'yyz'
   LLM_SERVICE_URL = 'http://staging-llm-service.flycast'
   STORAGE_SERVICE_URL = 'http://staging-storage-service.flycast'
   SUPABASE_URL = 'https://jrdosjjgmsoodpjmjqxx.supabase.co'
-  BETTER_AUTH_URL = 'https://staging-vb-express.fly.dev'
+  BETTER_AUTH_URL = 'https://staging-api.vigilant-broccoli.app'
 
 [http_service]
   internal_port = 3000
