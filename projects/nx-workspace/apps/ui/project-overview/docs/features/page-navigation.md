@@ -19,6 +19,7 @@ Non-obvious routing and data-source details for project-overview. Routes live in
 - `app.tsx` uses `BrowserRouter` (`basename` is `import.meta.env.BASE_URL`), so routes are plain paths such as `/status`; there is no `#/` routing.
 - A path that is not a built file must still serve `index.html`. GitHub Pages does that through `404.html`, which `deploy-github-pages` copies from `index.html`; Cloudflare Pages serves `index.html` for unknown paths on its own as long as the staged directory has no `404.html`, so `stage-cloudflare-pages` must never copy one. The `status-proxy` Worker passes paths through, so the status and deployments hosts need no rewrite.
 - `LegacyHashRedirect` rewrites old `/#/route?query` links to `/route?query`, keeping bookmarks and shared links working. Plain in-page heading anchors such as `#stack` are untouched.
+- `/technical-overview` renders `docs/technical-overview.md` from `raw.githubusercontent.com` (main) through `ReadmePage`, like `/changelog`; its home card sits above the Changelog card, and the Repo Timeline card closes the repository section.
 - Fetched data and assets resolve against `import.meta.env.BASE_URL`, never a relative URL, because a deep path would otherwise break them.
 
 ## Hosts

@@ -7,6 +7,7 @@ import {
   GitPullRequest,
   GitPullRequestArrow,
   Globe,
+  Layers,
   LayoutGrid,
   Network,
   Play,
@@ -25,6 +26,7 @@ import { usePageTitle } from '../use-page-title';
 import { PAGE_CLASS } from '../consts/layout';
 import { REPO_URL } from '../consts/repo';
 import {
+  TECHNICAL_OVERVIEW_ROUTE,
   CHANGELOG_ROUTE,
   GAMES_ROUTE,
   PROJECT_GRAPH_ROUTE,
@@ -63,19 +65,19 @@ export function HomePage() {
           <li>
             <CardLink
               route
-              href={CHANGELOG_ROUTE}
-              title={t('HOME.CHANGELOG.TITLE')}
-              description={t('HOME.CHANGELOG.DESCRIPTION')}
-              icon={<ScrollText className={ICON_CLASS} />}
+              href={TECHNICAL_OVERVIEW_ROUTE}
+              title={t('HOME.TECHNICAL_OVERVIEW.TITLE')}
+              description={t('HOME.TECHNICAL_OVERVIEW.DESCRIPTION')}
+              icon={<Layers className={ICON_CLASS} />}
             />
           </li>
           <li>
             <CardLink
               route
-              href="/repo-timeline"
-              title={t('HOME.REPO_TIMELINE.TITLE')}
-              description={t('HOME.REPO_TIMELINE.DESCRIPTION')}
-              icon={<ChartColumn className={ICON_CLASS} />}
+              href={CHANGELOG_ROUTE}
+              title={t('HOME.CHANGELOG.TITLE')}
+              description={t('HOME.CHANGELOG.DESCRIPTION')}
+              icon={<ScrollText className={ICON_CLASS} />}
             />
           </li>
           <li>
@@ -93,6 +95,15 @@ export function HomePage() {
               title={t('HOME.CLAUDE_CONTEXT.TITLE')}
               description={t('HOME.CLAUDE_CONTEXT.DESCRIPTION')}
               icon={<Bot className={ICON_CLASS} />}
+            />
+          </li>
+          <li>
+            <CardLink
+              route
+              href="/repo-timeline"
+              title={t('HOME.REPO_TIMELINE.TITLE')}
+              description={t('HOME.REPO_TIMELINE.DESCRIPTION')}
+              icon={<ChartColumn className={ICON_CLASS} />}
             />
           </li>
         </CardGrid>
