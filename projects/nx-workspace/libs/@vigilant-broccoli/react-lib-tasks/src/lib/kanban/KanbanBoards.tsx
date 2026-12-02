@@ -18,6 +18,7 @@ import {
   useFocusSearchShortcut,
 } from '@vigilant-broccoli/react-lib';
 import {
+  formatDueDate,
   KANBAN_LANE_DRAG_TYPE,
   kanbanCollisionDetection,
   KanbanAddLaneButton,
@@ -534,7 +535,7 @@ const TaskDragOverlay = ({
         <div className="flex gap-2 items-center ml-5">
           {task.due && (
             <Text size="1" color="blue">
-              {new Date(task.due).toLocaleDateString()}
+              {formatDueDate(task.due)}
             </Text>
           )}
           {commitType !== 'other' && (

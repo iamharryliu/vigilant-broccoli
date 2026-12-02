@@ -8,6 +8,7 @@ import {
   TaskSchedule,
   toDateKey,
 } from './recurrence';
+import { createInFlightGuard } from './in-flight-guard';
 import type { SortModeStore } from './kanban/kanban-store';
 import { TaskEditDialog } from './TaskEditDialog';
 import {
@@ -343,8 +344,13 @@ const useTasks = (
   // Completing a repeating task logs the instance as a finished one-off row, so
   // it lands in Completed, and moves the task's own `recurrenceFrom` to
   // tomorrow. The task stays one row; its next instance is computed once a
-  // scheduled day arrives.
-  const completeRecurringTask = async (task: Task) => {
+  // scheduled day arrives. The row stays visible (isRemoving false) meanwhile,
+  // so a second click would log a duplicate; the guard drops it until the first settles.
+  const [guardRecurringCompletion] = useState(createInFlightGuard);
+  const completeRecurringTask = (task: Task) =>
+    guardRecurringCompletion(task.id, () => logRecurringCompletion(task));
+
+  const logRecurringCompletion = async (task: Task) => {
     const recurrenceFrom = toDateKey(addDays(new Date(), 1));
     const now = new Date().toISOString();
     const loggedId = `logged-${task.id}-${now}`;
