@@ -30,7 +30,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
-- Changing a member's role in the Update Member dialog now saves right away instead of being discarded, and promoting someone to admin asks for confirmation first. (PR: pending)
+- Changing a member's role in the Update Member dialog now saves right away instead of being discarded, and promoting someone to admin asks for confirmation first. ([#1859](https://github.com/iamharryliu/vigilant-broccoli/pull/1859))
 
 ### local-manager-next
 
