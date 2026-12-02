@@ -22,6 +22,7 @@ import {
   CheckListRowFrameProps,
   CheckListRowVariant,
 } from './CheckListBase';
+import { formatDueDate } from './due-date.utils';
 
 const DRAG_OPACITY = {
   DRAGGING: 0.5,
@@ -97,7 +98,7 @@ const renderItemDetails = (item: CheckListItem) => (
     )}
     {item.due && (
       <Text size="1" color="blue">
-        Due: {new Date(item.due).toLocaleDateString()}
+        Due: {formatDueDate(item.due)}
       </Text>
     )}
   </>

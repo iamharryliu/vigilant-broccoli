@@ -62,6 +62,8 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - Task lists are managed from a header dialog next to the storage select; Settings has Account, Export and Import tabs with icons, and Account holds a Data section whose Delete all data (after typing the storage name) removes that storage's lists, tasks and boards, then a Session section with Sign out. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
 - The embedded task list keeps its sort order on the server, so it survives an iframe's cleared storage. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
+- A task's due date shows on the day it is set instead of the day before in timezones west of UTC, in the list and on the Kanban board. ([#1855](https://github.com/iamharryliu/vigilant-broccoli/pull/1855))
+- Checking a repeating task twice quickly logs one completed entry instead of two. ([#1855](https://github.com/iamharryliu/vigilant-broccoli/pull/1855))
 
 </details>
 
