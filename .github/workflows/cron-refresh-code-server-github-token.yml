@@ -4,13 +4,14 @@ name: cron-refresh-code-server-github-token
 # and drops it on the code-server VM -- the CI twin of
 # `pnpm agentic:dev-sandbox:refresh-github-token`. The App's private key never
 # leaves this job: the VM only ever holds the short-lived token, which the
-# container's gh wrapper reads from /run/secrets/gh-token.json. Runs every 30
-# minutes because GitHub delays scheduled runs under load, so a single late
-# run still lands before the previous token expires.
+# container's gh wrapper reads from /run/secrets/gh-token.json. Runs every 10
+# minutes (off-peak minutes, never :00/:30) because GitHub delays and sometimes
+# drops scheduled runs under load, so several consecutive runs can be lost
+# before the previous 1-hour token expires.
 
 on:
   schedule:
-    - cron: '12,42 * * * *'
+    - cron: '7,17,27,37,47,57 * * * *'
   workflow_dispatch:
 
 permissions:
