@@ -31,6 +31,7 @@ The container is stateless and runs as a non-root user; users, sessions and API 
 | Variable | Purpose |
 | --- | --- |
 | `BETTER_AUTH_SECRET` | Session signing and OAuth token encryption secret. Required in production; changing it signs every user out and invalidates stored Google tokens. |
+| `CARTESIA_API_KEY` | Optional text-to-speech fallback used when ElevenLabs reports its quota exhausted. Optional `CARTESIA_VOICE_ID` overrides the voice. |
 | `CONTACT_FORM_RECIPIENT` | Address that receives `POST /contact/send-message` messages. Unset, messages go to the maintainer's address. |
 | `CONTACT_FORM_SENDER` | `From` header for contact-form email, e.g. `Me <noreply@example.com>`. |
 | `DATABASE_URL` | Postgres connection string for the auth tables. On Neon, use the direct host, not the `-pooler` one: the pool sets `search_path` per connection, which Neon's pooler rejects. |
@@ -50,14 +51,14 @@ The container is stateless and runs as a non-root user; users, sessions and API 
 | Routes | Needs |
 | --- | --- |
 | `/api/auth/*`, `/api/admin/api-keys` | Postgres; Google sign-in needs OAuth. |
-| `/api/storage` | bucket-service |
+| `/api/public/photography/*`, `/api/storage` | bucket-service |
 | `/api/calendar`, `/api/chat`, `/api/llm`, `/api/price-tracker`, `/api/recipe`, `/api/tasks/parse-image`, `/api/voice-list`, `/api/where-is` | llm-service |
 | `/api/messaging`, `POST /contact/send-message` | email-service, Twilio, reCAPTCHA (contact form only) |
 | `/api/public/event-calendars` | Supabase |
 | `/api/speech-to-text`, `/api/text-to-speech`, `/api/voice-list` | ElevenLabs |
 | `/api/tasks` | Google OAuth with the Tasks scope |
 
-The full contract is served at `/docs`.
+The full contract is served at `/docs`. The ElevenLabs free tier allows 10,000 characters per month; the `cron-check-elevenlabs-quota` workflow emails when usage reaches 80% and again when it is exhausted.
 
 ## Auth Database
 

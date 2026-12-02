@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Textarea } from '@vigilant-broccoli/react-lib';
+import { MarkdownPreviewPane } from '@vigilant-broccoli/react-lib-higher-level';
 import {
   CONTENT_TYPE_HEADER,
   HTTP_METHOD,
@@ -93,13 +94,23 @@ export const NotesPage = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
-      <Textarea
-        value={content}
-        disabled={!loaded}
-        readOnly={IS_DEMO}
-        placeholder={t('NOTES.PLACEHOLDER')}
-        onChange={event => handleChange(event.target.value)}
-        className="min-h-0 flex-1 resize-none"
+      <MarkdownPreviewPane
+        markdownPreview
+        className="flex-1"
+        content={content}
+        isLoading={!loaded}
+        previewLabel={t('NOTES.PREVIEW')}
+        editLabel={t('NOTES.EDIT')}
+        renderEditor={() => (
+          <Textarea
+            value={content}
+            disabled={!loaded}
+            readOnly={IS_DEMO}
+            placeholder={t('NOTES.PLACEHOLDER')}
+            onChange={event => handleChange(event.target.value)}
+            className="min-h-0 flex-1 resize-none"
+          />
+        )}
       />
       <p className="h-4 text-xs text-muted-foreground">
         {labelKey ? t(labelKey) : ''}

@@ -8,6 +8,7 @@ import {
 } from '@vigilant-broccoli/infrastructure';
 import {
   ANTHROPIC_LINK,
+  CARTESIA_LINK,
   CLAUDE_LINK,
   CLOUDFLARE_LINK,
   DEEPSEEK_LINK,
@@ -143,6 +144,8 @@ export const GENERIC_DEV_LINKS: QuickLink[] = [
     STRIPE_LINK.STATUS,
     ELEVENLABS_LINK.DASHBOARD,
     ELEVENLABS_LINK.API_KEYS,
+    CARTESIA_LINK.SUBSCRIPTION,
+    CARTESIA_LINK.API_KEYS,
     {
       NAME: 'Spotify Developer Dashboard',
       URL: 'https://developer.spotify.com/dashboard',
@@ -191,6 +194,11 @@ export const VB_LINKS: QuickLink[] = [
       URL: `${VB_GITHUB_REPO_URL}/projects`,
     },
     VB_APP_URL.PERSONAL_WEBSITE,
+    VB_APP_URL.NOTEPAD,
+    {
+      NAME: `${VB_APP_URL.NOTEPAD.NAME} (Staging)`,
+      URL: VB_APP_URL.NOTEPAD.STAGING_URL,
+    },
     VB_APP_URL.TEXT_TOOLS,
     {
       NAME: `${VB_APP_URL.TEXT_TOOLS.NAME} (Staging)`,
@@ -260,6 +268,7 @@ export const VB_LINKS: QuickLink[] = [
     VB_APP_URL.EMPLOYEE_HANDLER_DEMO,
     VB_APP_URL.JOB_HUNT_DEMO,
     VB_APP_URL.OFFICE_PRESENCE_DEMO,
+    VB_APP_URL.OFFICE_PRESENCE_SERVICE_DEMO,
     { ...VB_APP_URL.DOCS, EMBED: true },
     { ...VB_APP_URL.CONTEXT, EMBED: true },
     {
@@ -308,7 +317,11 @@ export const VB_LINKS: QuickLink[] = [
     VB_MONITORING_URL.LOKI,
     VB_MONITORING_URL.SOCKET_SERVER,
     VB_APP_URL.CAREER,
-    VB_APP_URL.PAGES_INDEX,
+    VB_APP_URL.PROJECT_OVERVIEW,
+    {
+      NAME: `${VB_APP_URL.PROJECT_OVERVIEW.NAME} (Staging)`,
+      URL: VB_APP_URL.PROJECT_OVERVIEW.STAGING_URL,
+    },
   ]),
   {
     label: VB_MONITORING_URL.DEPLOYMENTS.NAME,

@@ -7,7 +7,6 @@ import {
   LayoutGrid,
   Link2,
   ListTodo,
-  LogOut,
   Menu,
   Rows3,
   StickyNote,
@@ -22,10 +21,15 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
+  SignOutLabel,
   VisuallyHidden,
 } from '@vigilant-broccoli/react-lib';
 import { WeatherClockCardUtilityContent } from '@vigilant-broccoli/react-utility';
-import { Sidebar, type SidebarCTA } from '@vigilant-broccoli/sidebar';
+import {
+  Sidebar,
+  SIDEBAR_TOGGLE_PROPS,
+  type SidebarCTA,
+} from '@vigilant-broccoli/sidebar';
 import {
   CreateTasksDialog,
   GoogleTasksComponent,
@@ -445,6 +449,7 @@ export const MobileHomeDemo = () => {
           type="button"
           aria-label="Open menu"
           onClick={() => setDrawerOpen(open => !open)}
+          {...SIDEBAR_TOGGLE_PROPS}
           className={MENU_BUTTON_CLASS}
         >
           <Menu size={20} />
@@ -489,10 +494,10 @@ export const MobileHomeDemo = () => {
                 onClick={closeDrawer}
                 className={SIGN_OUT_ROW_CLASS}
               >
-                <span className="shrink-0">
-                  <LogOut size={18} />
-                </span>
-                <span className="flex-1 whitespace-nowrap">Sign out</span>
+                <SignOutLabel
+                  iconSize={18}
+                  labelClassName="flex-1 whitespace-nowrap"
+                />
               </button>
             }
           />

@@ -9,6 +9,52 @@
     "CONFIRM": "Delete item",
     "COUNT": "Confirmed {count} times"
   },
+  "SEARCH_TRIGGER": {
+    "TITLE": "Search field",
+    "LABEL": "Open search",
+    "PLACEHOLDER": "Search pages...",
+    "OPENED": "Opened {count} times; press / or click the field."
+  },
+  "BACK_TO_TOP": {
+    "TITLE": "Back to top",
+    "LABEL": "Back to top",
+    "NOTE": "Scroll down 200px and the button appears at the bottom right; click it to scroll smoothly to the top."
+  },
+  "BROCCOLI_ICON": {
+    "SIZES": "Sizes",
+    "COLOR": "Inherits text color",
+    "COLOR_NOTE": "Follows the surrounding text color"
+  },
+  "SEARCH_DIALOG": {
+    "OPEN": "Open search",
+    "HINT": "Press / or the button, type to filter, then Enter to select.",
+    "TITLE": "Search",
+    "DESCRIPTION": "Search the example pages and press Enter to open one.",
+    "PLACEHOLDER": "Search pages...",
+    "EMPTY": "No results",
+    "ITEMS": {
+      "STATUS": {
+        "TITLE": "Status",
+        "DESCRIPTION": "Service health and uptime"
+      },
+      "DEPLOYMENTS": {
+        "TITLE": "Deployments",
+        "DESCRIPTION": "Open PRs with preview deployments"
+      },
+      "CHANGELOG": {
+        "TITLE": "Changelog",
+        "DESCRIPTION": "Monthly summary of merged changes"
+      },
+      "DOCKER": {
+        "TITLE": "Docker Images",
+        "DESCRIPTION": "Published container images"
+      },
+      "NPM": {
+        "TITLE": "npm Packages",
+        "DESCRIPTION": "Published libraries"
+      }
+    }
+  },
   "SELECT_DEMO": {
     "STRING": "String options",
     "NUMBER": "Numbers, including zero",
@@ -54,7 +100,7 @@
     },
     "SEGMENTED_CONTROL": {
       "NAME": "Segmented Control",
-      "SUMMARY": "Picks one value for a setting, like a theme preference, in both sizes, with icons, short labels and a selected-value readout. It does not switch views; use Tabs for that."
+      "SUMMARY": "Picks one value for a setting, like a theme preference, in both sizes, with icons, short labels, a selected-label-only mode for phones and a selected-value readout. It does not switch views; use Tabs for that."
     }
   },
   "FOUNDATION_DEMO": {
@@ -120,6 +166,7 @@
     "SEGMENTED_DEFAULT": "Default size",
     "SEGMENTED_RESPONSIVE": "Icons and short labels",
     "SEGMENTED_FULL_WIDTH": "Full width with icons and labels",
+    "SEGMENTED_EXPAND_SELECTED": "Selected label only on phones",
     "THEME": {
       "LIGHT": "Light theme",
       "DARK": "Dark theme",
@@ -169,6 +216,15 @@
       "WITH_ACTION": "With Action",
       "PROMISE": "Promise"
     },
+    "DANGER_CARD": {
+      "WITH_DESCRIPTION": "With Description",
+      "DISABLED": "Disabled"
+    },
+    "COLLAPSIBLE_CARD": {
+      "DEFAULT": "Default",
+      "OPEN_BY_DEFAULT": "Open by Default",
+      "CHEVRON_RIGHT": "Chevron Right"
+    },
     "COLLAPSIBLE_LIST_ITEM": {
       "WITH_RICH_CONTENT": "With Rich Content",
       "SECTION_1": "Section 1",
@@ -196,6 +252,15 @@
     },
     "SWITCH": {
       "LABEL": "Receive updates"
+    },
+    "LIST_HEADER": {
+      "TITLE_ROW": "Title row",
+      "CARD_HEADER_ACTION": "Card header action",
+      "LIST_TITLE": "Groceries"
+    },
+    "NOTEPAD": {
+      "PREVIEW_OFF": "markdownPreview off (default)",
+      "PREVIEW_ON": "markdownPreview on (Cmd/Ctrl+Shift+V toggles)"
     }
   }
 }

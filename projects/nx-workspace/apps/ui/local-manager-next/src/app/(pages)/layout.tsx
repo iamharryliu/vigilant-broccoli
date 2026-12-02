@@ -171,6 +171,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                 unreadCount={unreadCount}
                 notifications={notifications}
                 onClearNotifications={clear}
+                onSearch={openSearchDialog}
               />
             </div>
           </div>

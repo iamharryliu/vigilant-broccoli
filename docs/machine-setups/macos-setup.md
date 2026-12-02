@@ -40,7 +40,17 @@ cd ~ && git clone git@github.com:iamharryliu/vigilant-broccoli.git
 cd ~/vigilant-broccoli && pnpm local:install:machine-setup
 ```
 
-This will automatically run the macOS-specific setup script.
+This runs `setup/mac/install.sh`, which asks before each step:
+
+| Step | Description |
+| --- | --- |
+| Brew dependencies | Packages from the `Brewfile` |
+| Dotfile symlinks | Links dotfiles into the home directory |
+| Login items | Hammerspoon and Karabiner-Elements, plus the Hammerspoon Python helper |
+| macOS preferences | Preferences, wallpaper, Dock and Dock stacks |
+| Terminal theme and git hooks | Terminal theme and git hooks |
+| Node packages | Node packages |
+| Local SSL certificates | Certificates for `*.vigilant-broccoli.app` |
 
 ### Additional Preferences
 

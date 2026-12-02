@@ -16,8 +16,6 @@ export const API_ENDPOINTS = {
   TASKS_MOVE: '/api/tasks/move',
   TASKS_PARSE_TEXT: '/api/tasks/parse-text',
 
-  KANBAN_BOARDS: '/api/kanban/boards',
-
   CALENDAR_EVENTS: '/api/calendar/events',
   EVENT_CALENDARS: '/api/event-calendars',
 
@@ -26,6 +24,7 @@ export const API_ENDPOINTS = {
   LLM_TEST: '/api/llm-test',
   SPEECH_TO_TEXT: '/api/speech-to-text',
   TEXT_TO_SPEECH: '/api/text-to-speech',
+  TEXT_TO_SPEECH_VOICES: '/api/text-to-speech/voices',
   VOICE_LIST: '/api/voice-list',
 
   RECIPE_SCRAPE: '/api/recipe/scrape',

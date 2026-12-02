@@ -2,10 +2,8 @@
 
 import type { ReactNode } from 'react';
 import { Select, Switch, Text } from '@vigilant-broccoli/react-lib';
-import {
-  ELEVENLABS_FREE_VOICE_OPTIONS,
-  type LLMModel,
-} from '@vigilant-broccoli/common-js';
+import { ELEVENLABS_FREE_VOICE_OPTIONS } from '@vigilant-broccoli/audio';
+import type { LLMModel } from '@vigilant-broccoli/common-js';
 
 export interface ChatSettingsProps {
   models: readonly LLMModel[];

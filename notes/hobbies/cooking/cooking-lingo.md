@@ -5,6 +5,7 @@
 - [Cooking Techniques](#cooking-techniques)
 - [Types of Cuts](#types-of-cuts)
 - [Food Science & Components](#food-science--components)
+- [Cooking Science](#cooking-science)
 - [Ingredients & Food Products](#ingredients--food-products)
 - [Kitchen](#kitchen)
 - [Culinary Culture](#culinary-culture)
@@ -72,10 +73,20 @@
 
 ---
 
+## Cooking Science
+
+| Term | Description |
+| --- | --- |
+| **Diffusion** | The movement of molecules from an area of higher concentration to lower concentration until evenly spread, with no membrane required. In cooking it is how salt, marinade flavors, and aromas travel into food, and why salting early gives more even seasoning. |
+| **Osmosis** | The movement of water across a semi-permeable membrane, such as a cell wall, toward the side with more dissolved solutes (salt or sugar). It draws water out of vegetables and meat when salted, and is the principle behind curing, brining, and pickling. |
+
+---
+
 ## Ingredients & Food Products
 
 | Term | Description |
 | --- | --- |
+| **Legumes** | Plants whose seeds grow in pods, including beans, lentils, peas and chickpeas. The dried seeds are called pulses; they are high in protein and fibre, and usually need soaking and long simmering to soften. |
 | **MSG (Monosodium Glutamate)** | A flavor enhancer consisting of the sodium salt of glutamic acid. It boosts the savory umami taste of foods and is commonly added to soups, stir-fries, snacks, and seasoning blends to make them taste richer. |
 | **Produce** | Fresh fruits and vegetables collectively, as sold or shopped for — the term used at a grocery store's produce section or a farmers' market, distinct from packaged, frozen, or shelf-stable goods. |
 | **Quorn** | A fungus-based meat alternative made from mycoprotein. High in protein and low in fat, commonly used as a substitute for meat in vegetarian and vegan cooking. |

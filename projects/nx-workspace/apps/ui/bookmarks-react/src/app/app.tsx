@@ -36,7 +36,11 @@ import {
   ThemeProvider,
   type EllipsisAction,
 } from '@vigilant-broccoli/react-lib';
-import { Sidebar, type SidebarCTA } from '@vigilant-broccoli/sidebar';
+import {
+  Sidebar,
+  SIDEBAR_TOGGLE_PROPS,
+  type SidebarCTA,
+} from '@vigilant-broccoli/sidebar';
 import { QuickLinksPanel } from '@vigilant-broccoli/react-lib-quick-links';
 import { I18nProvider, useTranslation } from './i18n';
 import { usePageTitle } from './use-page-title';
@@ -381,6 +385,7 @@ function BookmarksPage() {
               size="icon"
               aria-label={t('MENU')}
               onClick={() => setIsSidebarOpen(open => !open)}
+              {...SIDEBAR_TOGGLE_PROPS}
             >
               <Menu size={ICON_SIZE} />
             </Button>

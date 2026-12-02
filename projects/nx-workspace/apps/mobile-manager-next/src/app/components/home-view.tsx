@@ -15,7 +15,7 @@ import {
   StickyNote,
 } from 'lucide-react';
 import { isMobileUserAgent } from '@vigilant-broccoli/common-browser';
-import { toEmbedRoute } from '@vigilant-broccoli/common-js';
+import { EMBED_STORAGE, toEmbedRoute } from '@vigilant-broccoli/common-js';
 import {
   buildEventCalendarEmbedUrl,
   getEventCalendarColor,
@@ -320,6 +320,15 @@ export const HomeView = () => {
     replaceTabQueryParam(next);
   };
 
+  // Sidebar search pushes `/?tab=<tab>` while this page is already mounted.
+  const tabParam = findTab(searchParams.get(CALENDAR_TAB_QUERY_PARAM));
+  useEffect(() => {
+    if (!tabParam) return;
+    setTab(tabParam);
+    writeStoredTab(tabParam);
+    replaceTabQueryParam(tabParam);
+  }, [tabParam]);
+
   const tabs: TabbedViewTab<CalendarTab>[] = [
     {
       value: CALENDAR_TAB.CALENDAR,
@@ -372,7 +381,7 @@ export const HomeView = () => {
       forceMount: true,
       content: (
         <div className={SCROLL_PANEL}>
-          <GoogleTasksView />
+          <GoogleTasksView storage={EMBED_STORAGE.DATABASE} />
         </div>
       ),
     },

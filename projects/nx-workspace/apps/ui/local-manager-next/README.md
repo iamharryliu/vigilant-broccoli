@@ -24,6 +24,7 @@ Management dashboard with calendar, notepad and quick links home tabs.
 - Internal libs
   - `@harry/personal`
   - `@harry/private`
+  - `audio`
   - `chatbot`
   - `common-browser`
   - `common-js`
@@ -47,6 +48,7 @@ Management dashboard with calendar, notepad and quick links home tabs.
   - `react-lib-higher-level`
   - `react-lib-media`
   - `react-lib-quick-links`
+  - `react-lib-speech`
   - `react-lib-tasks`
   - `react-utility`
   - `realtime`
@@ -74,8 +76,8 @@ Management dashboard with calendar, notepad and quick links home tabs.
 - [Job Hunt](../job-hunt-next) - embeds
 - [Local Services Next](../local-services-next) - embeds
 - [Music Next](../music-next) - embeds
-- [Pages Index](../pages-index) - embeds
 - [Personal Website (React)](../personal-website-react) - embeds
+- [Project Overview](../project-overview) - embeds
 - [Socket Server (Socket.IO)](../../socket-server-socketio) - calls
 - [Tasks](../tasks-next) - embeds
 - [Text Tools UI](../text-tools-ui) - embeds

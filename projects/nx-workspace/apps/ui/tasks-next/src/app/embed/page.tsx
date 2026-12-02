@@ -1,5 +1,9 @@
 import type { Metadata } from 'next';
-import { EMBED_SESSION } from '@vigilant-broccoli/common-js';
+import {
+  EMBED_SESSION,
+  EMBED_STORAGE,
+  toEmbedStorage,
+} from '@vigilant-broccoli/common-js';
 import { PAGE_TITLE } from '../app.const';
 import { EmbeddedTasks } from '../components/EmbeddedTasks';
 
@@ -14,6 +18,7 @@ export default async function EmbedPage({
   return (
     <EmbeddedTasks
       parentSession={params[EMBED_SESSION.PARAM] === EMBED_SESSION.PARENT}
+      storage={toEmbedStorage(params[EMBED_STORAGE.PARAM])}
     />
   );
 }

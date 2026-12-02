@@ -8,14 +8,8 @@ import {
   UtensilsCrossed,
   PackageSearch,
   FlaskConical,
-  ShoppingCart,
-  Sparkles,
-  Leaf,
-  StickyNote,
-  MessageCircle,
   Home,
   Receipt,
-  Timer,
   PartyPopper,
 } from 'lucide-react';
 import { ROUTES } from '../lib/routes';
@@ -25,7 +19,6 @@ export type NavLink = {
   href?: string;
   icon?: ComponentType<{ size?: number | string }>;
   children?: NavLink[];
-  mobileOnlyChildren?: boolean;
 };
 
 export const IS_DEV = process.env.NODE_ENV !== 'production';
@@ -72,20 +65,6 @@ export const NAV_LINKS: NavLink[] = [
     label: 'Kitchen Planner',
     href: ROUTES.KITCHEN_PLANNER,
     icon: UtensilsCrossed,
-    mobileOnlyChildren: true,
-    children: [
-      { label: 'Grocery List', href: ROUTES.GROCERY, icon: ShoppingCart },
-      { label: 'In Season', href: ROUTES.IN_SEASON, icon: Leaf },
-      { label: 'Kitchen Chores', href: ROUTES.KITCHEN_CHORES, icon: Sparkles },
-      { label: 'Kitchen Notes', href: ROUTES.KITCHEN_NOTES, icon: StickyNote },
-      {
-        label: 'Kitchen Projects',
-        href: ROUTES.KITCHEN_PROJECTS,
-        icon: Timer,
-      },
-      { label: 'Kitchen Events', href: ROUTES.FOOD_CALENDAR, icon: Calendar },
-      { label: 'Food Assistant', href: ROUTES.FOOD_CHAT, icon: MessageCircle },
-    ],
   },
   {
     label: 'Activity Planner',
@@ -94,5 +73,5 @@ export const NAV_LINKS: NavLink[] = [
   },
   { label: 'Find Members', href: ROUTES.LOCATOR, icon: MapPin },
   ...(IS_DEV ? [DEV_FEATURES_LINK] : []),
-  { label: 'Settings', href: ROUTES.SETTINGS, icon: Settings },
+  { label: 'Home Settings', href: ROUTES.HOME_SETTINGS, icon: Settings },
 ];

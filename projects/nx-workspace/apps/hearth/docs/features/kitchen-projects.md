@@ -40,7 +40,7 @@ nearest deadline — the order a walk-in check reads in.
 - Terminal actions are "Used it up" / "Tossed it", not "complete" — discards
   stay visible under Finished so waste is countable
 - Shown as the third sub-tab of the Kitchen Planner list column (Grocery / Chores /
-  Projects), and standalone at `/kitchen-projects`
+  Projects), and as the Projects tab of the mobile Kitchen Planner
 
 ## RLS
 

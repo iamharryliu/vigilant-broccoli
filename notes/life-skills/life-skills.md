@@ -28,7 +28,7 @@
   - Swipe Typing
 - [Productivity](./productivity/productivity.md)
 - [Social](./social/social.md)
-- [Career](./career/career.md)
+- [Career](../career/career.md)
 - [Design](./design/design.md)
 - [Small Business](./small-business.md)
 - [Communication](./communication.md)
@@ -38,3 +38,4 @@
 - [Habits](./self-improvement/habits.md)
 - [Transitional Skills](./transitional-skills.md)
 - [Tips](./tips.md)
+- [Business](./business/business.md)

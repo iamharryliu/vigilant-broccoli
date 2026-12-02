@@ -32,7 +32,7 @@ Read the relevant document before working on its subject. Before editing a direc
 | [database-migrations.md](./docs/ci/database-migrations.md) | Database migrations. |
 | [fork-identity-inventory.md](./docs/fork-identity-inventory.md) | Making the repo forkable; update when adding or removing a hardcoded account, domain or identity value. |
 | [free-tier-infrastructure.md](./docs/infrastructure/free-tier-infrastructure.md) | New cloud services or VM sizing; update the affected allowance row. |
-| [git-workflow.md](./docs/git-workflow.md) | Branching, staging, commits, PRs and syncing main. |
+| [git-workflow.md](./docs/git-workflow.md) | Branching, staging, commits, PRs, fresh worktree prep and syncing main. |
 | [github-repo-protection.md](./docs/infrastructure/github-repo-protection.md) | GitHub protection, bypass actors or push rejections. |
 | [jellyfin-pi.md](./docs/infrastructure/jellyfin-pi.md) | LAN hardware provisioning via Ansible. |
 | [learning-timeline.md](./docs/learning-timeline.md) | Extend the current month when work introduces a new topic. |
@@ -41,6 +41,7 @@ Read the relevant document before working on its subject. Before editing a direc
 | [refactor-code-cleanup.md](./docs/refactor-code-cleanup.md) | Diff cleanup checklist. |
 | [repo-operations.md](./docs/repo-operations.md) | Infrastructure inventory, persistence, backups, local stack and service auth. |
 | [secret-management.md](./docs/infrastructure/secret-management.md) | Secrets, local `.env`/`.tfvars` or Terraform GitHub tokens; update its secret inventory as secrets change. |
+| [technical-overview.md](./docs/technical-overview.md) | Adding or relocating an implementation technique (microservices, micro-frontends, event-driven, agentic sandboxing, multi-tenancy) or the apps/libs using it; served on project-overview's Technical Overview page. |
 | [terraform.md](./docs/ci/terraform.md) | Infrastructure changes, local applies and drift detection. |
 | [todo-pattern.md](./docs/todo-pattern.md) | [TODO.md](./TODO.md) backlog edits and the id contract. |
 | [upptime.md](./docs/infrastructure/upptime.md) | Monitoring configuration and its isolated repository. |
@@ -68,7 +69,8 @@ Never add GitHub Actions repo secrets; remove unused ones. Only `GCP_SERVICE_ACC
 - Prefer `getEnvironmentVariable` from `@vigilant-broccoli/common-node` for server environment variables. Client-side Next.js variables require direct `process.env.NEXT_PUBLIC_*` access for build-time inlining.
 - App/lib dependencies already pinned in the workspace root must mirror its caret range; no `"*"` or divergent pins. pnpm re-resolves an importer only when its own specifier changes, so a stray copy drifts after root bumps and surfaces as confusing duplicate-type errors (e.g. incompatible `FastifyInstance` types). Do not force Fly service dependencies through `pnpm-workspace.yaml` overrides: pruned installs fail. Published React libs (`nx-release-publish`) declare `react` only in `peerDependencies` with a major range (`^19`), never in `dependencies`: a root-mirrored exact pin there gives npm consumers a second React copy ("Invalid hook call"). Pin-drift alignment ignores `peerDependencies`, so never move `react` back to satisfy it.
 - An app that reads environment variables commits a `.env*` example file listing them. Adding, renaming or removing an app's committed `.env*` example file updates that app's README `## Environment` section in the same change; see [app-readme-pattern.md](./docs/app-readme-pattern.md#apps-and-publishable-libs).
-- New or changed public URLs require synchronized Upptime entries, pages-index cards and browser quick links for every environment and demo; follow [public URL registration](./docs/app-development/app-development.md#deployment).
+- A new third-party API or key lands with its operational coverage in the same change: a Vault row in [secret-management.md](./docs/infrastructure/secret-management.md) plus the `.env.example` entry; a `test-smoke-api-keys` step using the cheapest authenticated GET (never a billable call); a [free-tier-infrastructure.md](./docs/infrastructure/free-tier-infrastructure.md) row with its limits; the vendor's billing and keys pages in the `public-links` quick links; and a `cron-check-<vendor>-quota` workflow modelled on `cron-check-elevenlabs-quota` when the vendor exposes a usage or balance API. When it exposes none (Cartesia), say "no usage API" in the free-tier row instead of skipping silently.
+- New or changed public URLs require synchronized Upptime entries, project-overview cards and browser quick links for every environment and demo; follow [public URL registration](./docs/app-development/app-development.md#deployment).
 
 ### UI
 
@@ -77,6 +79,8 @@ Read [ui-app-pattern.md](./docs/app-development/ui/ui-app-pattern.md) before UI 
 Never use native browser dialogs (`window.confirm`, `alert`, `prompt`) unless explicitly told to; use react-lib's `DeleteItemConfirmationDialog` or another in-app confirmation dialog.
 
 Build task and checklist UIs on react-lib-checklist's `CheckList` and follow its [completion contract](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-checklist/docs/features/checklist-completion.md#consumer-contract): mount after first load, stable ids or `transitionFromId`, optimistic updates with `isRemoving` while pending, rollback on failure, and row deletion through the ellipsis menu (`onDeleteItem`, extra commands in `itemActions`).
+
+Give every `TabsTrigger` a leading lucide icon (`<Icon size={16} />` with `className="gap-2"`, as on Hearth's home page) when adding or changing tabs, unless told not to.
 
 Theme control is react-lib's `ThemeProvider` plus `ThemePreferenceControl` (System/Light/Dark) on the app's settings page, as in Hearth, Job Hunt and the component library's `/settings`; never add sidebar/navbar dark-mode toggles, two-state buttons or app-specific theme contexts.
 
@@ -97,6 +101,8 @@ Read [fly-service-pattern.md](./docs/app-development/api/deployment/fly-service-
 
 - Never commit or push unless explicitly instructed. Never force-push, skip hooks or amend existing commits.
 - Stage only files created or edited in this session; never `git add -A`, `git add .`, or files already modified/untracked before the session.
+- Prepare a fresh worktree before its first commit (install, generated files, commit verification): [Fresh Worktree Prep](./docs/git-workflow.md#fresh-worktree-prep).
+- When you hit repeatable tooling friction (a hook, build or publish step that fails for a non-obvious reason, or a workaround you had to rediscover), record the fix in its owning doc or `## Nuances`, and tell the user about it in your reply. If the proper fix is out of scope for the task, offer a TODO row ([todo-pattern.md](./docs/todo-pattern.md)) rather than leaving it only in the conversation.
 - Treat the checkout as shared unless provably exclusive; if not provable, use a separate worktree off fresh `origin/main` with only your changes. Establish ownership before branching, staging, committing, stashing or switching branches. Never stash in a shared or uncertain checkout. If others' work is staged, commit only your paths with `git commit -m "<message>" -- <your paths>`.
 
 ## Responses

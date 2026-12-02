@@ -1,6 +1,7 @@
 'use client';
 
 import { Menu } from 'lucide-react';
+import { SIDEBAR_TOGGLE_PROPS } from '@vigilant-broccoli/sidebar';
 
 type TopbarProps = {
   onMenuClick: () => void;
@@ -16,6 +17,7 @@ export const Topbar = ({ onMenuClick }: TopbarProps) => {
         type="button"
         aria-label="Open menu"
         onClick={onMenuClick}
+        {...SIDEBAR_TOGGLE_PROPS}
         className="shrink-0 cursor-pointer rounded-md p-1.5 text-gray-500 hover:bg-gray-50 hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
       >
         <Menu size={20} />

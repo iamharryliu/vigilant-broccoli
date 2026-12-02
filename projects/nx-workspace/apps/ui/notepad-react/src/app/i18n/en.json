@@ -1,0 +1,14 @@
+{
+  "NOTEPAD": {
+    "APP_NAME": "Notepad",
+    "PAGE_TITLE": "Notes",
+    "NEW_NOTE": "New note",
+    "NOTES": "Notes",
+    "UNTITLED": "Untitled note",
+    "PLACEHOLDER": "Start typing...",
+    "EMPTY_LIST": "No notes yet",
+    "DELETE_TITLE": "Delete note",
+    "DELETE_DESCRIPTION": "This note is saved only in this browser and cannot be recovered.",
+    "DELETE": "Delete"
+  }
+}

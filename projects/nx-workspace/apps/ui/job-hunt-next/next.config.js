@@ -2,6 +2,11 @@
 const { join } = require('path');
 const { composePlugins, withNx } = require('@nx/next');
 
+// The Job Hunt Workflow note the Workflow page renders, so the page and the
+// note cannot drift apart.
+const NOTES_DIR = join(__dirname, '../../../../../notes');
+const WORKFLOW_NOTE = join(NOTES_DIR, 'career/job-hunt-workflow.md');
+
 // Newer than the builtin list webpack knows, so it must be marked external.
 const SERVER_ONLY_EXTERNALS = ['node:sqlite'];
 
@@ -17,15 +22,22 @@ const nextConfig = {
   distDir: '../../../dist/apps/ui/job-hunt-next/.next',
   agentRules: false,
   output: 'standalone',
+  // Bookmarklets installed before the Job postings rename, and embedding
+  // pages' `?path=` links, still open the old path; the query string carries
+  // over.
+  redirects: async () => [
+    { source: '/matches', destination: '/job-postings', permanent: false },
+  ],
   outputFileTracingExcludes: {
     '*': ['../../../../../package.json'],
   },
   webpack: (config, { isServer }) => {
     config.module.rules.push({
       test: /\.md$/,
-      include: join(__dirname, 'templates/sample'),
+      include: [join(__dirname, 'templates/sample'), WORKFLOW_NOTE],
       type: 'asset/source',
     });
+    config.resolve.alias['@notes'] = NOTES_DIR;
     if (isServer) {
       config.externals = [
         ...(Array.isArray(config.externals)

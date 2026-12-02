@@ -26,6 +26,7 @@ on:
           - calendars
           - hearth
           - cloud-8-skate-react
+          - notepad-react
           - text-tools-ui
           - utilities-ui
           - waiting-games
@@ -109,7 +110,7 @@ jobs:
         env:
           COMMIT_SHA: ${{ github.sha }}
           VAULT_TOKEN: ${{ env.VAULT_TOKEN }}
-          VAULT_ADDR: https://vault.harryliu.dev
+          VAULT_ADDR: https://vault.vigilant-broccoli.app
           CF_ACCESS_CLIENT_ID: ${{ steps.cf-access.outputs.CF_ACCESS_CLIENT_ID }}
           CF_ACCESS_CLIENT_SECRET: ${{ steps.cf-access.outputs.CF_ACCESS_CLIENT_SECRET }}
           DEPLOY_ENVIRONMENT: ${{ github.event.inputs.environment }}

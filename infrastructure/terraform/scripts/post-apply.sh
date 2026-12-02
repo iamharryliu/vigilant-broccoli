@@ -26,7 +26,6 @@ sync_secrets_to_vault() {
   local rabbitmq_ip
   local rabbitmq_user
   local rabbitmq_password
-  local email_api_key
   local gcs_sa_credentials
   local google_calendar_sa_credentials
   local code_server_password
@@ -46,7 +45,6 @@ sync_secrets_to_vault() {
   rabbitmq_ip=$(echo "$state_json" | jq -r '.resources[] | select(.type == "oci_core_instance" and .name == "rabbitmq") | .instances[0].attributes.public_ip' 2>/dev/null || echo "")
   rabbitmq_user=$(echo "$state_json" | jq -r '.variables.rabbitmq_user.value // "admin"' 2>/dev/null)
   rabbitmq_password=$(echo "$state_json" | jq -r '.resources[] | select(.type == "random_password" and .name == "rabbitmq_password") | .instances[0].attributes.result' 2>/dev/null || echo "")
-  email_api_key=$(echo "$state_json" | jq -r '.resources[] | select(.type == "random_password" and .name == "email_service_api_key") | .instances[0].attributes.result' 2>/dev/null || echo "")
   gcs_sa_credentials=$(echo "$state_json" | jq -r '.resources[] | select(.type == "google_service_account_key" and .name == "gcs_manager") | .instances[0].attributes.private_key' 2>/dev/null || echo "")
   google_calendar_sa_credentials=$(echo "$state_json" | jq -r '.resources[] | select(.type == "google_service_account_key" and .name == "google_calendar_manager") | .instances[0].attributes.private_key' 2>/dev/null || echo "")
   code_server_password=$(echo "$state_json" | jq -r '.resources[] | select(.type == "random_password" and .name == "code_server_password") | .instances[0].attributes.result' 2>/dev/null || echo "")
@@ -61,8 +59,10 @@ sync_secrets_to_vault() {
   nx_cache_write_token=$(echo "$state_json" | jq -r '.resources[] | select(.type == "random_password" and .name == "nx_cache_write_token") | .instances[0].attributes.result' 2>/dev/null || echo "")
   nx_cache_read_token=$(echo "$state_json" | jq -r '.resources[] | select(.type == "random_password" and .name == "nx_cache_read_token") | .instances[0].attributes.result' 2>/dev/null || echo "")
   loki_push_password=$(echo "$state_json" | jq -r '.resources[] | select(.type == "random_password" and .name == "loki_push_password") | .instances[0].attributes.result' 2>/dev/null || echo "")
+  backup_r2_token_id=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_account_token" and .name == "backup_r2") | .instances[0].attributes.id // empty' 2>/dev/null || echo "")
+  backup_r2_token_value=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_account_token" and .name == "backup_r2") | .instances[0].attributes.value // empty' 2>/dev/null || echo "")
 
-  if [ -z "$ca_cert" ] || [ -z "$rabbitmq_ip" ] || [ -z "$rabbitmq_user" ] || [ -z "$rabbitmq_password" ] || [ -z "$email_api_key" ] || [ -z "$gcs_sa_credentials" ] || [ -z "$google_calendar_sa_credentials" ] || [ -z "$code_server_password" ] || [ -z "$ci_ssh_private_key" ] || [ -z "$gitea_cf_access_client_id" ] || [ -z "$gitea_cf_access_client_secret" ] || [ -z "$gitea_ip" ] || [ -z "$code_server_cf_access_client_id" ] || [ -z "$code_server_cf_access_client_secret" ] || [ -z "$code_server_ip" ]; then
+  if [ -z "$ca_cert" ] || [ -z "$rabbitmq_ip" ] || [ -z "$rabbitmq_user" ] || [ -z "$rabbitmq_password" ] || [ -z "$gcs_sa_credentials" ] || [ -z "$google_calendar_sa_credentials" ] || [ -z "$code_server_password" ] || [ -z "$ci_ssh_private_key" ] || [ -z "$gitea_cf_access_client_id" ] || [ -z "$gitea_cf_access_client_secret" ] || [ -z "$gitea_ip" ] || [ -z "$code_server_cf_access_client_id" ] || [ -z "$code_server_cf_access_client_secret" ] || [ -z "$code_server_ip" ]; then
     echo "Warning: Some secrets not found in Terraform state. Skipping Vault sync."
     return
   fi
@@ -144,6 +144,15 @@ sync_secrets_to_vault() {
     loki_push_patch_arg='LOKI_PUSH_PASSWORD="$LOKI_PUSH_PASSWORD"'
   fi
 
+  # R2's S3 API takes the API token id as the access key id and the SHA-256
+  # hex of the token value as the secret. Optional like the nx-cache tokens:
+  # absent until the backup R2 token in main.tf has been applied.
+  local backup_r2_patch_arg="" backup_r2_secret_access_key=""
+  if [ -n "$backup_r2_token_id" ] && [ -n "$backup_r2_token_value" ]; then
+    backup_r2_secret_access_key=$(printf '%s' "$backup_r2_token_value" | sha256sum | cut -d' ' -f1)
+    backup_r2_patch_arg='BACKUP_R2_ACCESS_KEY_ID="$BACKUP_R2_ACCESS_KEY_ID" BACKUP_R2_SECRET_ACCESS_KEY="$BACKUP_R2_SECRET_ACCESS_KEY"'
+  fi
+
   local nx_cache_read_put_cmd=""
   if [ -n "$nx_cache_read_token" ]; then
     nx_cache_read_put_cmd='vault kv put kv/ci-pr-check NX_CACHE_READ_TOKEN="$NX_CACHE_READ_TOKEN"'
@@ -166,7 +175,6 @@ if vault kv get kv/secrets >/dev/null 2>&1; then
   vault kv patch kv/secrets \
     RABBITMQ_CA_CERT="$CA_CERT_B64" \
     '"${rmq_conn_patch_arg}"' \
-    EMAIL_SERVICE_API_KEY="$EMAIL_API_KEY" \
     GOOGLE_GCS_SA_CREDENTIALS="$GCS_SA_CREDENTIALS" \
     GOOGLE_CALENDAR_SA_CREDENTIALS="$GOOGLE_CALENDAR_SA_CREDENTIALS" \
     CODE_SERVER_PASSWORD="$CODE_SERVER_PASSWORD" \
@@ -179,12 +187,12 @@ if vault kv get kv/secrets >/dev/null 2>&1; then
     CODE_SERVER_CF_ACCESS_CLIENT_SECRET="$CODE_SERVER_CF_ACCESS_CLIENT_SECRET" \
     CODE_SERVER_VM_IP="$CODE_SERVER_IP" \
     '"${nx_cache_write_patch_arg}"' \
-    '"${loki_push_patch_arg}"'
+    '"${loki_push_patch_arg}"' \
+    '"${backup_r2_patch_arg}"'
 else
   vault kv put kv/secrets \
     RABBITMQ_CA_CERT="$CA_CERT_B64" \
     RABBITMQ_CONNECTION_STRING="$RMQ_CONN_STR" \
-    EMAIL_SERVICE_API_KEY="$EMAIL_API_KEY" \
     GOOGLE_GCS_SA_CREDENTIALS="$GCS_SA_CREDENTIALS" \
     GOOGLE_CALENDAR_SA_CREDENTIALS="$GOOGLE_CALENDAR_SA_CREDENTIALS" \
     CODE_SERVER_PASSWORD="$CODE_SERVER_PASSWORD" \
@@ -197,7 +205,8 @@ else
     CODE_SERVER_CF_ACCESS_CLIENT_SECRET="$CODE_SERVER_CF_ACCESS_CLIENT_SECRET" \
     CODE_SERVER_VM_IP="$CODE_SERVER_IP" \
     '"${nx_cache_write_patch_arg}"' \
-    '"${loki_push_patch_arg}"'
+    '"${loki_push_patch_arg}"' \
+    '"${backup_r2_patch_arg}"'
 fi
 
 '"${nx_cache_read_put_cmd}"'
@@ -237,11 +246,15 @@ echo "Secrets synced to Vault"
     loki_push_secret_args+=(LOKI_PUSH_PASSWORD "$loki_push_password")
   fi
 
+  local backup_r2_secret_args=()
+  if [ -n "$backup_r2_patch_arg" ]; then
+    backup_r2_secret_args+=(BACKUP_R2_ACCESS_KEY_ID "$backup_r2_token_id" BACKUP_R2_SECRET_ACCESS_KEY "$backup_r2_secret_access_key")
+  fi
+
   gcloud_ssh_secrets "${vm_name}" "${vm_zone}" "$vault_script" \
     VAULT_TOKEN "$vault_token" \
     CA_CERT_B64 "$ca_cert_b64" \
     RMQ_CONN_STR "$conn_str" \
-    EMAIL_API_KEY "$email_api_key" \
     GCS_SA_CREDENTIALS "$gcs_sa_credentials" \
     GOOGLE_CALENDAR_SA_CREDENTIALS "$google_calendar_sa_credentials" \
     CODE_SERVER_PASSWORD "$code_server_password" \
@@ -254,8 +267,9 @@ echo "Secrets synced to Vault"
     CODE_SERVER_CF_ACCESS_CLIENT_SECRET "$code_server_cf_access_client_secret" \
     CODE_SERVER_IP "$code_server_ip" \
     "${nx_cache_secret_args[@]}" \
-    "${loki_push_secret_args[@]}"
-  echo "✓ Synced RABBITMQ_CA_CERT, EMAIL_SERVICE_API_KEY, GOOGLE_GCS_SA_CREDENTIALS, GOOGLE_CALENDAR_SA_CREDENTIALS, CODE_SERVER_PASSWORD, SOCKET_SERVER_URL, OCI_VM_SSH_KEY, GITEA_CF_ACCESS_CLIENT_ID, GITEA_CF_ACCESS_CLIENT_SECRET, GITEA_VM_IP, CODE_SERVER_CF_ACCESS_CLIENT_ID, CODE_SERVER_CF_ACCESS_CLIENT_SECRET, CODE_SERVER_VM_IP to kv/data/secrets (RABBITMQ_CONNECTION_STRING synced only when broker holds the Terraform password — see above; SHARED_APP_TOKEN is Vault-owned via rotate-secrets)"
+    "${loki_push_secret_args[@]}" \
+    "${backup_r2_secret_args[@]}"
+  echo "✓ Synced RABBITMQ_CA_CERT, GOOGLE_GCS_SA_CREDENTIALS, GOOGLE_CALENDAR_SA_CREDENTIALS, CODE_SERVER_PASSWORD, SOCKET_SERVER_URL, OCI_VM_SSH_KEY, GITEA_CF_ACCESS_CLIENT_ID, GITEA_CF_ACCESS_CLIENT_SECRET, GITEA_VM_IP, CODE_SERVER_CF_ACCESS_CLIENT_ID, CODE_SERVER_CF_ACCESS_CLIENT_SECRET, CODE_SERVER_VM_IP to kv/data/secrets (RABBITMQ_CONNECTION_STRING synced only when broker holds the Terraform password — see above; SHARED_APP_TOKEN is Vault-owned via rotate-secrets)"
   if [ -n "$nx_cache_write_token" ]; then
     echo "✓ Synced NX_CACHE_WRITE_TOKEN to kv/data/secrets"
   else
@@ -265,6 +279,11 @@ echo "Secrets synced to Vault"
     echo "✓ Synced LOKI_PUSH_PASSWORD to kv/data/secrets"
   else
     echo "Warning: LOKI_PUSH_PASSWORD not found in Terraform state — apply aws-grafana.tf, then rerun pnpm tf:post-apply."
+  fi
+  if [ -n "$backup_r2_patch_arg" ]; then
+    echo "✓ Synced BACKUP_R2_ACCESS_KEY_ID, BACKUP_R2_SECRET_ACCESS_KEY to kv/data/secrets"
+  else
+    echo "Warning: cloudflare_account_token.backup_r2 not found in Terraform state — apply main.tf's backup R2 token, then rerun pnpm tf:post-apply. cron-backup's R2 copy fails until then."
   fi
   if [ -n "$nx_cache_read_token" ]; then
     echo "✓ Synced NX_CACHE_READ_TOKEN to kv/data/ci-pr-check (isolated path for github-actions-pr-check-role)"
@@ -331,14 +350,10 @@ sync_vercel_domains() {
 sync_vercel_domains
 
 if [ "$NEW_IP" = "$CURRENT_IP" ]; then
-  # Run post-init even when the VM IP is unchanged (the common case). It
-  # (re)writes Vault's JWT policies/roles, and it's idempotent — every
-  # `vault policy write` / `vault write auth/jwt/role/...` in
-  # run-vault-post-init.sh is an upsert. Without this, a Terraform/config
-  # change that adds or edits a Vault role (e.g. github-actions-pr-check-role)
-  # would be silently skipped on a normal `tf:apply`, since post-init only ran
-  # on the IP-changed branch below — leaving CI to fail with "role could not
-  # be found" until someone ran `pnpm gcp:vm:post-init` by hand.
+  # Run post-init even when the VM IP is unchanged (the common case): it
+  # re-asserts Vault's mounts and JWT auth config idempotently, so a change to
+  # them is not skipped on a normal `tf:apply`. The JWT roles and policies are
+  # applied afterwards by `pnpm tf:vault:apply`, the last step of `tf:apply`.
   npm run gcp:vm:post-init
   sync_secrets_to_vault
   sync_oci_config_from_vault

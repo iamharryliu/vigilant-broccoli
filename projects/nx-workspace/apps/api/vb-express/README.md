@@ -16,6 +16,7 @@
   - node-postgres
   - Supabase JS
 - Internal libs
+  - `audio`
   - `common-js`
   - `common-node`
   - `fastify`

@@ -6,6 +6,7 @@ export const APP_DESCRIPTION =
 export const PAGE_TITLE = {
   HOME: 'Google Tasks',
   EMBED: 'Embedded Tasks',
+  EMBED_BOARD: 'Embedded Kanban',
   LOGIN: 'Sign In',
   AUTH_CALLBACK: 'Signing In',
   SETTINGS: 'Settings',
@@ -21,6 +22,9 @@ export const ROUTE = {
 export const API_ENDPOINT = {
   GOOGLE_TOKEN: '/api/auth/google-token',
   TASKS: '/api/tasks',
+  DB_TASKS: '/api/db-tasks',
+  IMPORT_TASKS: '/api/tasks/import',
+  KANBAN_BOARDS: '/api/kanban/boards',
   TASK_LISTS: '/api/tasks/lists',
 } as const;
 

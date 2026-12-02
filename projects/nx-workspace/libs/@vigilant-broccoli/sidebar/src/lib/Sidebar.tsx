@@ -3,12 +3,22 @@
 import {
   ComponentType,
   ReactNode,
+  useCallback,
   useEffect,
+  useMemo,
+  useRef,
   useState,
   MouseEvent,
+  TransitionEvent,
 } from 'react';
 import { ChevronDown, ChevronRight, Search } from 'lucide-react';
-import { cn, useMediaQuery } from '@vigilant-broccoli/react-lib';
+import {
+  SearchDialog,
+  SearchDialogItem,
+  cn,
+  useFocusSearchShortcut,
+  useMediaQuery,
+} from '@vigilant-broccoli/react-lib';
 
 export type SidebarCTA = {
   id?: string;
@@ -19,6 +29,13 @@ export type SidebarCTA = {
   isActive?: boolean;
   title?: string;
   children?: SidebarCTA[];
+};
+
+export type SidebarSearchEntry = {
+  label: string;
+  href: string;
+  // Shown under the label, like a nested item's parent group.
+  description?: string;
 };
 
 export type SidebarBranding = {
@@ -39,11 +56,24 @@ export type SidebarProps = {
   branding?: SidebarBranding;
   expandable?: boolean;
   searchable?: boolean;
+  // Shows the search row but hands the click to the app's own search instead
+  // of the built-in page dialog; the app owns the `/` shortcut.
+  onSearch?: () => void;
+  // Search-only destinations with no sidebar row, such as a tab of a page
+  // that has one item.
+  searchEntries?: SidebarSearchEntry[];
+  // Client-side navigation for a picked search result; defaults to a full
+  // page load so apps without a router still work.
+  onNavigate?: (href: string) => void;
   footer?: ReactNode;
   LinkComponent?: LinkComponent;
   className?: string;
   mobileOpen?: boolean;
   onMobileClose?: () => void;
+  // Close the open drawer on a press outside it (default). The control that
+  // opens the drawer must spread `SIDEBAR_TOGGLE_PROPS`; otherwise its own
+  // press closes the drawer and its click reopens it. Pass false to opt out.
+  closeOnOutsidePress?: boolean;
   mobileBreakpoint?: SidebarMobileBreakpoint;
   defaultOpenId?: string | null;
   expandOn?: SidebarExpandTrigger;
@@ -53,6 +83,32 @@ export type SidebarProps = {
 // clicking it. Drawers and always-expanded sidebars are click-only either way.
 export type SidebarExpandTrigger = 'hover' | 'click';
 
+// Group content animates open over 300ms; the active row is only measurable
+// once it has.
+const GROUP_OPEN_MS = 350;
+const ACTIVE_ROW_SELECTOR = '[aria-current="page"]';
+const COLLAPSED_GROUP_SELECTOR = '[data-open="false"]';
+
+const findActiveKey = (items: SidebarCTA[]): string | null => {
+  for (const [idx, item] of items.entries()) {
+    if (item.children?.length) {
+      const nested = findActiveKey(item.children);
+      if (nested !== null) return `${item.label}/${nested}`;
+    } else if (item.isActive) {
+      return item.id ?? item.href ?? `${item.label}-${idx}`;
+    }
+  }
+  return null;
+};
+
+// Marks the control that opens the drawer, so the outside-press dismissal does
+// not close it just before that control's own click reopens it.
+export const SIDEBAR_TOGGLE_ATTRIBUTE = 'data-sidebar-toggle';
+// Spread onto the control that opens the drawer.
+export const SIDEBAR_TOGGLE_PROPS = { [SIDEBAR_TOGGLE_ATTRIBUTE]: '' };
+const SIDEBAR_TOGGLE_SELECTOR = `[${SIDEBAR_TOGGLE_ATTRIBUTE}]`;
+// The search dialog is portaled out of the drawer but belongs to it.
+const DIALOG_SELECTOR = '[role="dialog"]';
 const ICON_SIZE = 18;
 const CHEVRON_SIZE = 14;
 const BRANDING_HEIGHT = 'h-[49px]';
@@ -102,6 +158,7 @@ const ROW_INACTIVE = `${TEXT_MUTED} ${TEXT_MUTED_HOVER}`;
 
 const LABEL_BASE =
   'whitespace-nowrap overflow-hidden transition-all duration-150';
+const SEARCH_LABEL_BASE = `${LABEL_BASE} text-left`;
 const LABEL_COLLAPSIBLE =
   'w-0 opacity-0 group-hover/sidebar:w-auto group-hover/sidebar:flex-1 group-hover/sidebar:opacity-100';
 const LABEL_VISIBLE = 'flex-1 opacity-100';
@@ -110,12 +167,36 @@ const LABEL_HIDDEN = 'hidden';
 const labelClassFor = (expandable: boolean) =>
   expandable ? LABEL_COLLAPSIBLE : LABEL_HIDDEN;
 
-const flattenItems = (items: SidebarCTA[]): SidebarCTA[] =>
-  items.flatMap(item =>
-    item.children && item.children.length > 0
-      ? [item, ...flattenItems(item.children)]
-      : [item],
-  );
+type SearchResult = SearchDialogItem & { href: string };
+
+const SEARCH_PATH_SEPARATOR = ' › ';
+
+// Only items with a destination are searchable; a group header without an
+// href has nothing to open. Parent labels become the description so nested
+// items such as "Overall" read as "Calendar".
+const toSearchResults = (
+  items: SidebarCTA[],
+  parents: string[] = [],
+): SearchResult[] =>
+  items.flatMap(item => {
+    const nested = toSearchResults(item.children ?? [], [
+      ...parents,
+      item.label,
+    ]);
+    if (!item.href) return nested;
+    const path = [...parents, item.label];
+    return [
+      {
+        id: item.id ?? path.join(SEARCH_PATH_SEPARATOR),
+        title: item.label,
+        description: parents.length
+          ? parents.join(SEARCH_PATH_SEPARATOR)
+          : undefined,
+        href: item.href,
+      },
+      ...nested,
+    ];
+  });
 
 const hasIcon = (item: SidebarCTA): boolean =>
   Boolean(item.icon) || (item.children?.some(hasIcon) ?? false);
@@ -123,6 +204,7 @@ const hasIcon = (item: SidebarCTA): boolean =>
 type PolymorphicRowProps = {
   href?: string;
   title?: string;
+  isActive?: boolean;
   className: string;
   onClick?: (e: MouseEvent<HTMLElement>) => void;
   onMouseEnter?: () => void;
@@ -133,6 +215,7 @@ type PolymorphicRowProps = {
 const PolymorphicRow = ({
   href,
   title,
+  isActive,
   className,
   onClick,
   onMouseEnter,
@@ -144,6 +227,7 @@ const PolymorphicRow = ({
       <LinkComponent
         href={href}
         title={title}
+        aria-current={isActive ? 'page' : undefined}
         className={className}
         onClick={onClick}
         onMouseEnter={onMouseEnter}
@@ -157,6 +241,7 @@ const PolymorphicRow = ({
       <a
         href={href}
         title={title}
+        aria-current={isActive ? 'page' : undefined}
         className={className}
         onClick={onClick}
         onMouseEnter={onMouseEnter}
@@ -169,6 +254,7 @@ const PolymorphicRow = ({
     <button
       type="button"
       title={title}
+      aria-current={isActive ? 'page' : undefined}
       className={className}
       onClick={onClick}
       onMouseEnter={onMouseEnter}
@@ -205,6 +291,7 @@ const ItemRow = ({
     <PolymorphicRow
       href={item.href}
       title={item.title}
+      isActive={item.isActive}
       className={cn(
         ROW_BASE,
         item.isActive ? ROW_ACTIVE : ROW_INACTIVE,
@@ -233,11 +320,15 @@ export const Sidebar = ({
   branding,
   expandable = true,
   searchable = false,
+  onSearch,
+  searchEntries = [],
+  onNavigate,
   footer,
   LinkComponent,
   className,
   mobileOpen,
   onMobileClose,
+  closeOnOutsidePress = true,
   mobileBreakpoint = 'md',
   defaultOpenId = null,
   expandOn = 'hover',
@@ -255,7 +346,71 @@ export const Sidebar = ({
   const [openId, setOpenId] = useState<string | null>(
     forceExpanded ? defaultOpenId : null,
   );
-  const [query, setQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const asideRef = useRef<HTMLElement>(null);
+
+  // The open drawer dismisses on Escape and, when opted in, on a press anywhere
+  // outside it, so a dropdown or popover elsewhere on the page does not open
+  // over a drawer that stays up.
+  const drawerOpen = isMobileAware && !!mobileOpen;
+  useEffect(() => {
+    if (!drawerOpen || !onMobileClose) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (
+        asideRef.current?.contains(target) ||
+        target.closest(SIDEBAR_TOGGLE_SELECTOR) ||
+        target.closest(DIALOG_SELECTOR)
+      )
+        return;
+      onMobileClose();
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !searchOpen) onMobileClose();
+    };
+    if (closeOnOutsidePress)
+      document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [drawerOpen, onMobileClose, searchOpen, closeOnOutsidePress]);
+
+  // A long list leaves the active row below the fold; bring it into view when
+  // the selection changes, and again as each group on its path finishes
+  // opening. Rows inside a collapsed group are skipped: they have no height.
+  const listRef = useRef<HTMLDivElement>(null);
+  const scrollActiveIntoView = useCallback(() => {
+    const list = listRef.current;
+    const row = list?.querySelector(ACTIVE_ROW_SELECTOR);
+    if (!list || !row || row.closest(COLLAPSED_GROUP_SELECTOR)) return;
+    // Aligns the row with the top of the list, as far as the list's own scroll
+    // range allows; scrolling the list directly keeps ancestors still.
+    const offset =
+      row.getBoundingClientRect().top -
+      list.getBoundingClientRect().top -
+      parseFloat(getComputedStyle(list).paddingTop);
+    list.scrollTo({ top: list.scrollTop + offset, behavior: 'smooth' });
+  }, []);
+  const activeKey = useMemo(() => findActiveKey(items), [items]);
+  useEffect(() => {
+    const frame = requestAnimationFrame(scrollActiveIntoView);
+    const timer = window.setTimeout(scrollActiveIntoView, GROUP_OPEN_MS);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [activeKey, scrollActiveIntoView]);
+  const handleGroupOpened = (event: TransitionEvent<HTMLDivElement>) => {
+    const group = event.target as HTMLElement;
+    if (
+      group.dataset.open === 'true' &&
+      group.querySelector(ACTIVE_ROW_SELECTOR)
+    )
+      scrollActiveIntoView();
+  };
 
   // Re-syncs openId whenever defaultOpenId changes (e.g. a new search
   // selection), but only while the sidebar is already fully expanded -
@@ -270,11 +425,29 @@ export const Sidebar = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [defaultOpenId]);
 
-  const flat = searchable ? flattenItems(items) : [];
-  const results =
-    searchable && query.trim()
-      ? flat.filter(p => p.label.toLowerCase().includes(query.toLowerCase()))
-      : null;
+  const searchResults = useMemo(
+    () =>
+      searchable
+        ? [
+            ...toSearchResults(items),
+            ...searchEntries.map(({ label, href, description }) => ({
+              id: href,
+              title: label,
+              description,
+              href,
+            })),
+          ]
+        : [],
+    [searchable, items, searchEntries],
+  );
+  const openSearch = useCallback(() => setSearchOpen(true), []);
+  useFocusSearchShortcut(openSearch, { enabled: searchable && !onSearch });
+
+  const selectSearchResult = (result: SearchResult) => {
+    onMobileClose?.();
+    if (onNavigate) onNavigate(result.href);
+    else window.location.assign(result.href);
+  };
 
   const isNarrowViewport = useMediaQuery(breakpoint.narrowViewportQuery);
   const widthClass = isMobileAware
@@ -311,6 +484,7 @@ export const Sidebar = ({
         <div className={breakpoint.backdrop} onClick={onMobileClose} />
       )}
       <aside
+        ref={asideRef}
         className={cn(
           'group/sidebar shrink-0 flex flex-col overflow-hidden transition-all duration-200',
           SURFACE_BG,
@@ -321,7 +495,6 @@ export const Sidebar = ({
         onMouseLeave={() => {
           if (forceExpanded || (isMobileAware && isNarrowViewport)) return;
           setOpenId(null);
-          setQuery('');
         }}
       >
         {branding && (
@@ -334,99 +507,96 @@ export const Sidebar = ({
         )}
 
         <div
+          ref={listRef}
+          onTransitionEnd={handleGroupOpened}
           className={cn(
             'flex flex-col flex-1 gap-1 px-2 py-4 overflow-y-auto overflow-x-hidden',
             listJustify,
           )}
         >
-          {searchable && (
-            <div
-              className={cn(
-                'flex items-center gap-3 px-2 py-2 rounded-md',
-                ROW_INACTIVE,
-              )}
+          {(searchable || onSearch) && (
+            <button
+              type="button"
+              onClick={onSearch ?? openSearch}
+              aria-label="Search"
+              aria-keyshortcuts="/"
+              className={cn(ROW_BASE, ROW_INACTIVE)}
             >
               <span className="shrink-0">
                 <Search size={ICON_SIZE} />
               </span>
-              <input
-                type="text"
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-                placeholder="Search..."
+              <span className={cn(SEARCH_LABEL_BASE, collapsibleLabelClass)}>
+                Search...
+              </span>
+              <kbd
                 className={cn(
-                  'transition-all duration-150 text-sm bg-transparent outline-none placeholder:text-muted-foreground text-foreground min-w-0',
-                  collapsibleLabelClass,
+                  'rounded border px-1.5 text-xs',
+                  BORDER_COLOR,
+                  forceExpanded ? 'block' : 'hidden group-hover/sidebar:block',
                 )}
-              />
-            </div>
+              >
+                /
+              </kbd>
+            </button>
           )}
 
-          {results ? (
-            results.length > 0 ? (
-              results.map((item, idx) => (
-                <ItemRow
-                  key={`${item.label}-${idx}`}
-                  item={item}
-                  labelClassName={LABEL_VISIBLE}
-                  LinkComponent={LinkComponent}
-                  onClickExtra={() => {
-                    setQuery('');
-                    onMobileClose?.();
-                  }}
-                />
-              ))
-            ) : (
-              <span className="text-xs text-muted-foreground px-3 py-2">
-                No results
-              </span>
-            )
-          ) : (
-            items.map((item, idx) => {
-              const itemKey = item.id ?? item.href ?? `${item.label}-${idx}`;
-              // On a collapsed desktop rail, hovering a group should open
-              // *that* group - not whatever the active selection's group is
-              // - and hovering a plain (non-group) row should close
-              // whichever group was previously open, since attention has
-              // moved elsewhere. With expandOn 'click', groups only open on
-              // click. Mobile drawers and always-expanded
-              // (icon-less) sidebars have no hover-collapse concept, so this
-              // is a no-op there.
-              const canHoverSwitch =
-                expandOn === 'hover' && !forceExpanded && !isNarrowViewport;
-              if (item.children && item.children.length > 0) {
-                const isOpen = openId === itemKey;
-                return (
-                  <NestedItem
-                    key={itemKey}
-                    item={item}
-                    isOpen={isOpen}
-                    expandable={expandable}
-                    LinkComponent={LinkComponent}
-                    onToggle={() => setOpenId(isOpen ? null : itemKey)}
-                    onMouseEnter={
-                      canHoverSwitch ? () => setOpenId(itemKey) : undefined
-                    }
-                    onNavigate={onMobileClose}
-                    forceExpanded={forceExpanded}
-                  />
-                );
-              }
+          {items.map((item, idx) => {
+            const itemKey = item.id ?? item.href ?? `${item.label}-${idx}`;
+            // On a collapsed desktop rail, hovering a group should open
+            // *that* group - not whatever the active selection's group is
+            // - and hovering a plain (non-group) row should close
+            // whichever group was previously open, since attention has
+            // moved elsewhere. With expandOn 'click', groups only open on
+            // click. Mobile drawers and always-expanded
+            // (icon-less) sidebars have no hover-collapse concept, so this
+            // is a no-op there.
+            const canHoverSwitch =
+              expandOn === 'hover' && !forceExpanded && !isNarrowViewport;
+            if (item.children && item.children.length > 0) {
+              const isOpen = openId === itemKey;
               return (
-                <ItemRow
+                <NestedItem
                   key={itemKey}
                   item={item}
-                  labelClassName={itemLabelClass}
+                  isOpen={isOpen}
+                  expandable={expandable}
                   LinkComponent={LinkComponent}
-                  onClickExtra={onMobileClose}
+                  onToggle={() => setOpenId(isOpen ? null : itemKey)}
                   onMouseEnter={
-                    canHoverSwitch ? () => setOpenId(null) : undefined
+                    canHoverSwitch ? () => setOpenId(itemKey) : undefined
                   }
+                  onNavigate={onMobileClose}
+                  forceExpanded={forceExpanded}
                 />
               );
-            })
-          )}
+            }
+            return (
+              <ItemRow
+                key={itemKey}
+                item={item}
+                labelClassName={itemLabelClass}
+                LinkComponent={LinkComponent}
+                onClickExtra={onMobileClose}
+                onMouseEnter={
+                  canHoverSwitch ? () => setOpenId(null) : undefined
+                }
+              />
+            );
+          })}
         </div>
+
+        {searchable && !onSearch && (
+          <SearchDialog
+            open={searchOpen}
+            onOpenChange={setSearchOpen}
+            items={searchResults}
+            onSelect={selectSearchResult}
+            title="Search"
+            description="Type to filter pages, then press Enter to open the selected one."
+            placeholder="Search..."
+            emptyLabel="No results"
+          />
+        )}
 
         {footer && (
           <div className={cn('shrink-0 border-t', BORDER_COLOR)}>{footer}</div>
@@ -581,6 +751,7 @@ const NestedItem = ({
         </span>
       </button>
       <div
+        data-open={isOpen}
         className={cn(
           'grid transition-all duration-300 ease-in-out',
           isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',

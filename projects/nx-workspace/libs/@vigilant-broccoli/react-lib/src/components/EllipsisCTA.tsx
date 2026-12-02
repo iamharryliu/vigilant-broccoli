@@ -1,12 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { Fragment, type ReactNode, useState } from 'react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { DeleteItemConfirmationDialog } from './DeleteItemConfirmationDialog';
 import { DropdownMenu } from './DropdownMenu';
 import { IconButton, type IconButtonIcon } from './IconButton';
 
 const DEFAULT_DELETE_LABEL = 'Delete';
 const DEFAULT_UPDATE_LABEL = 'Update';
+const ACTION_ICON_SIZE = 16;
 
 type EllipsisIcon = Extract<IconButtonIcon, `ellipsis-${string}`>;
 
@@ -14,9 +16,12 @@ type EllipsisActionColor = 'red' | 'green' | 'blue' | 'gray' | 'amber';
 
 export type EllipsisAction = {
   label: string;
+  icon?: ReactNode;
   onSelect: () => void | Promise<void>;
   color?: EllipsisActionColor;
   disabled?: boolean;
+  /** Draws a divider above the item, to set a destructive one apart. */
+  separatorBefore?: boolean;
   confirm?: {
     title?: string;
     description?: string;
@@ -56,10 +61,12 @@ export const EllipsisCTA = ({
     ([
       onUpdate && {
         label: updateLabel,
+        icon: <Pencil size={ACTION_ICON_SIZE} />,
         onSelect: onUpdate,
       },
       onDelete && {
         label: deleteLabel,
+        icon: <Trash2 size={ACTION_ICON_SIZE} />,
         color: 'red' as const,
         disabled: deleteDisabled,
         onSelect: onDelete,
@@ -89,14 +96,17 @@ export const EllipsisCTA = ({
         </DropdownMenu.Trigger>
         <DropdownMenu.Content>
           {resolvedActions.map((action, idx) => (
-            <DropdownMenu.Item
-              key={`${action.label}-${idx}`}
-              color={action.color}
-              disabled={action.disabled}
-              onSelect={() => handleSelect(action)}
-            >
-              {action.label}
-            </DropdownMenu.Item>
+            <Fragment key={`${action.label}-${idx}`}>
+              {action.separatorBefore && <DropdownMenu.Separator />}
+              <DropdownMenu.Item
+                color={action.color}
+                disabled={action.disabled}
+                onSelect={() => handleSelect(action)}
+              >
+                {action.icon}
+                {action.label}
+              </DropdownMenu.Item>
+            </Fragment>
           ))}
         </DropdownMenu.Content>
       </DropdownMenu.Root>

@@ -6,7 +6,7 @@ import { getEnvironmentVariable } from '@vigilant-broccoli/common-node';
 const CLIENT_ORIGINS = [
   'http://localhost:3000',
   'http://127.0.0.1:3000',
-  'https://sandbox.harryliu.dev',
+  'https://sandbox.vigilant-broccoli.app',
 ];
 // Created by neon/migrations; must match the schema those tables live in.
 const AUTH_SCHEMA = 'vb_express_auth';

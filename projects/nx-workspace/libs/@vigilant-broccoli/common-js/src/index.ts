@@ -34,9 +34,9 @@ export type QuickLink = {
   embed?: boolean;
 };
 
-export * from './lib/audio/audio.consts';
 export * from './lib/embed/embed.utils';
 export * from './lib/embed/embed-session.consts';
+export * from './lib/embed/embed-storage.consts';
 
 export * from './lib/llm/llm.consts';
 export * from './lib/llm/llm.types';
