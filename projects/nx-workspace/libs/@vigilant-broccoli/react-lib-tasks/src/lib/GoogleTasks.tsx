@@ -8,6 +8,7 @@ import {
   TaskSchedule,
   toDateKey,
 } from './recurrence';
+import type { SortModeStore } from './kanban/kanban-store';
 import { TaskEditDialog } from './TaskEditDialog';
 import {
   SORT_MODE,
@@ -636,27 +637,63 @@ const useTaskLists = (
   return { taskLists, authError, loading };
 };
 
-const useSortModeStorage = (taskListId: string, enabled = true) => {
-  const [sortMode, setSortMode] = useState<SortMode>(() => {
+const isSortMode = (value: unknown): value is SortMode =>
+  value === SORT_MODE.EISENHOWER ||
+  value === SORT_MODE.COMMIT_TYPE ||
+  value === SORT_MODE.DATE_CREATED_NEWEST ||
+  value === SORT_MODE.DATE_CREATED_OLDEST;
+
+// With a remote store the saved modes override localStorage once loaded; the
+// local copy still paints first and stays the fallback if the load fails.
+const useSortModeStorage = (
+  taskListId: string,
+  enabled = true,
+  remoteStore?: SortModeStore,
+  isAuthenticated = false,
+) => {
+  const [remoteModes, setRemoteModes] = useState<Record<
+    string,
+    SortMode
+  > | null>(null);
+
+  useEffect(() => {
+    if (!enabled || !remoteStore || !isAuthenticated) return;
+    let cancelled = false;
+    remoteStore.load().then(modes => {
+      if (!cancelled && modes) setRemoteModes(modes);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, remoteStore, isAuthenticated]);
+
+  const [sortMode, setSortModeState] = useState<SortMode>(() => {
     if (enabled && typeof window !== 'undefined') {
       const saved = localStorage.getItem(getStorageKey.sortMode(taskListId));
-      if (
-        saved === SORT_MODE.EISENHOWER ||
-        saved === SORT_MODE.COMMIT_TYPE ||
-        saved === SORT_MODE.DATE_CREATED_NEWEST ||
-        saved === SORT_MODE.DATE_CREATED_OLDEST
-      ) {
-        return saved;
-      }
+      if (isSortMode(saved)) return saved;
     }
     return SORT_MODE.DEFAULT;
   });
+
+  useEffect(() => {
+    const remote = remoteModes?.[taskListId];
+    if (remote) setSortModeState(remote);
+  }, [remoteModes, taskListId]);
 
   useEffect(() => {
     if (enabled) {
       localStorage.setItem(getStorageKey.sortMode(taskListId), sortMode);
     }
   }, [sortMode, taskListId, enabled]);
+
+  const setSortMode = useCallback(
+    (mode: SortMode) => {
+      setSortModeState(mode);
+      setRemoteModes(prev => (prev ? { ...prev, [taskListId]: mode } : prev));
+      void remoteStore?.save(taskListId, mode);
+    },
+    [remoteStore, taskListId],
+  );
 
   return [sortMode, setSortMode] as const;
 };
@@ -1034,6 +1071,7 @@ export const GoogleTasksComponent = ({
   dragOverTask,
   sortMode: controlledSortMode,
   onSortModeChange,
+  sortModeStore,
   wrapInCard = true,
   addTaskActions,
   enableVoiceInput = true,
@@ -1052,6 +1090,9 @@ export const GoogleTasksComponent = ({
   dragOverTask?: DragOverTask | null;
   sortMode?: SortMode;
   onSortModeChange?: (taskListId: string, sortMode: SortMode) => void;
+  // Saves the uncontrolled sort mode remotely, for views whose own storage
+  // does not persist (an embed in an iframe).
+  sortModeStore?: SortModeStore;
   wrapInCard?: boolean;
   addTaskActions?: ReactNode;
   // Voice input needs the app's /api/speech-to-text and /api/tasks/parse-text.
@@ -1115,6 +1156,8 @@ export const GoogleTasksComponent = ({
   const [localSortMode, setLocalSortMode] = useSortModeStorage(
     taskListId,
     !isControlledSort,
+    sortModeStore,
+    status === 'authenticated',
   );
   const sortMode = isControlledSort ? controlledSortMode : localSortMode;
   const setSortMode = useCallback(

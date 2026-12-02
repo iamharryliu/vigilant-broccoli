@@ -55,7 +55,12 @@ export function EmbeddedKanban({
   return (
     <main className="h-dvh">
       {isSignedIn ? (
-        <KanbanBoards auth={auth} store={store} enableRecurrence={isDatabase} />
+        <KanbanBoards
+          auth={auth}
+          store={store}
+          enableRecurrence={isDatabase}
+          canDeleteFirstList={isDatabase}
+        />
       ) : (
         // The list's sign-in prompt; the board needs a signed-in store.
         <GoogleTasksComponent

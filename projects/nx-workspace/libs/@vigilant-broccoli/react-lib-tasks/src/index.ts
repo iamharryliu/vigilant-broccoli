@@ -8,3 +8,4 @@ export * from './lib/TaskScheduleFields';
 export * from './lib/TaskEditDialog';
 export * from './lib/kanban/KanbanBoards';
 export * from './lib/kanban/kanban-store';
+export * from './lib/TaskListsManager';

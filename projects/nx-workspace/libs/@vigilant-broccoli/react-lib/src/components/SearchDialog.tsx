@@ -1,13 +1,8 @@
-import {
-  KeyboardEvent,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { KeyboardEvent, useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { fuzzyMatch } from '../utils/fuzzy-match.utils';
 import { cn } from '../utils/cn';
+import { AnimatedHeight } from './AnimatedHeight';
 import {
   Dialog,
   DialogContent,
@@ -114,8 +109,6 @@ export const SearchDialog = <T extends SearchDialogItem>({
 }: SearchDialogProps<T>) => {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
-  const [list, setList] = useState<HTMLUListElement | null>(null);
-  const [listHeight, setListHeight] = useState<number>();
 
   const results = useMemo(() => {
     const trimmed = query.trim();
@@ -135,21 +128,6 @@ export const SearchDialog = <T extends SearchDialogItem>({
     setQuery('');
     setActiveIndex(0);
   }, [open]);
-
-  // The portal mounts the list a render after `open` flips, so observe it via
-  // a callback ref rather than an effect keyed on `open`. The layout effect
-  // measures before paint and the height starts unset (auto, which CSS cannot
-  // animate from), so opening never grows the list from zero.
-  useLayoutEffect(() => {
-    if (!list) {
-      setListHeight(undefined);
-      return;
-    }
-    const observer = new ResizeObserver(() => setListHeight(list.offsetHeight));
-    observer.observe(list);
-    setListHeight(list.offsetHeight);
-    return () => observer.disconnect();
-  }, [list]);
 
   const select = (item: T) => {
     onOpenChange(false);
@@ -202,12 +180,8 @@ export const SearchDialog = <T extends SearchDialogItem>({
             className="h-12 w-full bg-transparent text-base outline-none placeholder:text-gray-400"
           />
         </div>
-        <div
-          style={{ height: listHeight }}
-          className="overflow-hidden transition-[height] duration-200 ease-out motion-reduce:transition-none"
-        >
+        <AnimatedHeight>
           <ul
-            ref={setList}
             id="search-results"
             role="listbox"
             className="max-h-[60vh] overflow-y-auto p-2"
@@ -250,7 +224,7 @@ export const SearchDialog = <T extends SearchDialogItem>({
               </li>
             ))}
           </ul>
-        </div>
+        </AnimatedHeight>
       </DialogContent>
     </Dialog>
   );
