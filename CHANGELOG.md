@@ -14,7 +14,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### cron-refresh-code-server-github-token
 
-- The code-server GitHub token refresh runs every 10 minutes instead of every 30, so several delayed or dropped scheduled runs no longer let the 1-hour token expire on the VM. (PR: pending)
+- The code-server GitHub token refresh runs every 10 minutes instead of every 30, so several delayed or dropped scheduled runs no longer let the 1-hour token expire on the VM. ([#1857](https://github.com/iamharryliu/vigilant-broccoli/pull/1857))
 
 ### test-smoke-backup-restore
 
