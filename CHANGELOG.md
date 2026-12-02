@@ -12,6 +12,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The nightly Neon backup uses the Postgres 18 `pg_dump`, so it runs again now that Neon is on Postgres 18. ([#1853](https://github.com/iamharryliu/vigilant-broccoli/pull/1853))
 
+### cron-refresh-code-server-github-token
+
+- The code-server GitHub token refresh runs every 10 minutes instead of every 30, so several delayed or dropped scheduled runs no longer let the 1-hour token expire on the VM. ([#1857](https://github.com/iamharryliu/vigilant-broccoli/pull/1857))
+
 ### test-smoke-backup-restore
 
 - The weekly Neon restore check restores into Postgres 18 with a v18 `psql`, matching the server the dump comes from. ([#1853](https://github.com/iamharryliu/vigilant-broccoli/pull/1853))
