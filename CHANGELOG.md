@@ -10,11 +10,11 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### cron-backup
 
-- The nightly Neon backup uses the Postgres 18 `pg_dump`, so it runs again now that Neon is on Postgres 18. (PR: pending)
+- The nightly Neon backup uses the Postgres 18 `pg_dump`, so it runs again now that Neon is on Postgres 18. ([#1853](https://github.com/iamharryliu/vigilant-broccoli/pull/1853))
 
 ### test-smoke-backup-restore
 
-- The weekly Neon restore check restores into Postgres 18 with a v18 `psql`, matching the server the dump comes from. (PR: pending)
+- The weekly Neon restore check restores into Postgres 18 with a v18 `psql`, matching the server the dump comes from. ([#1853](https://github.com/iamharryliu/vigilant-broccoli/pull/1853))
 
 ### context-md
 
