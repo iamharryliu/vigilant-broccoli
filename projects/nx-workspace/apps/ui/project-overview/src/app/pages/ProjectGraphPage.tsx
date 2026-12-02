@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { AppWindow, Library } from 'lucide-react';
 import {
   DEPENDENCY_GRAPH_ALL_GROUPS,
   DependencyGraph,
@@ -179,12 +180,14 @@ export function ProjectGraphPage() {
         id: PROJECT_TYPE.APP,
         label: t(PROJECT_TYPE_LABEL_KEY[PROJECT_TYPE.APP]),
         filterLabel: t('PROJECT_GRAPH_PAGE.FILTER_APPS'),
+        filterIcon: <AppWindow size={16} />,
         color: appColor,
       },
       {
         id: PROJECT_TYPE.LIB,
         label: t(PROJECT_TYPE_LABEL_KEY[PROJECT_TYPE.LIB]),
         filterLabel: t('PROJECT_GRAPH_PAGE.FILTER_LIBS'),
+        filterIcon: <Library size={16} />,
         color: GRAPH_PALETTE[appearance].lib,
       },
     ],
@@ -247,7 +250,6 @@ export function ProjectGraphPage() {
       closeDetails: t('PROJECT_GRAPH_PAGE.CLOSE'),
       none: t('PROJECT_GRAPH_PAGE.NONE'),
       empty: t('PROJECT_GRAPH_PAGE.EMPTY'),
-      count: counts => t('PROJECT_GRAPH_PAGE.COUNT', counts),
     }),
     [],
   );

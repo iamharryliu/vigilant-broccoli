@@ -689,6 +689,8 @@ export type MatchFilters = {
   hiddenEmploymentTypes: EmploymentType[];
   postedWithin: PostedWithin;
   view: PostingsView;
+  // Inverts the filters: lists the view's postings they hide.
+  showHidden?: boolean;
 };
 
 export const JOB_POSTINGS_VIEW = {
@@ -730,24 +732,26 @@ export const filterMatches = (
     hiddenEmploymentTypes,
     postedWithin,
     view,
+    showHidden = false,
   }: MatchFilters,
 ) => {
   const now = Date.now();
   return matches.filter(
     match =>
       inView(match, view) &&
-      !(hideInternships && match.internship) &&
-      !(hideGraduate && match.graduate) &&
-      !match.employmentTypes.some(type =>
-        hiddenEmploymentTypes.includes(type),
-      ) &&
-      (level === LEVEL_FILTER_ALL || match.level === level) &&
-      (!easyApplyOnly || match.easyApply === true) &&
-      (!languages.length ||
-        match.languages.every(language => languages.includes(language))) &&
-      (postedWithin === POSTED_WITHIN.ANY ||
-        match.postedAt === null ||
-        match.postedAt >= now - POSTED_WITHIN_MS[postedWithin]),
+      showHidden !==
+        (!(hideInternships && match.internship) &&
+          !(hideGraduate && match.graduate) &&
+          !match.employmentTypes.some(type =>
+            hiddenEmploymentTypes.includes(type),
+          ) &&
+          (level === LEVEL_FILTER_ALL || match.level === level) &&
+          (!easyApplyOnly || match.easyApply === true) &&
+          (!languages.length ||
+            match.languages.every(language => languages.includes(language))) &&
+          (postedWithin === POSTED_WITHIN.ANY ||
+            match.postedAt === null ||
+            match.postedAt >= now - POSTED_WITHIN_MS[postedWithin])),
   );
 };
 

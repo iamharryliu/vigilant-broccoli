@@ -154,6 +154,9 @@ import { TooltipDemo } from './demos/TooltipDemo';
 import { LinkCardDemo } from './demos/LinkCardDemo';
 import { ListHeaderDemo } from './demos/ListHeaderDemo';
 import { SearchDialogDemo } from './demos/SearchDialogDemo';
+import { SearchTriggerDemo } from './demos/SearchTriggerDemo';
+import { BroccoliIconDemo } from './demos/BroccoliIconDemo';
+import { BackToTopButtonDemo } from './demos/BackToTopButtonDemo';
 import { SwitchDemo } from './demos/SwitchDemo';
 import { ToasterDemo } from './demos/ToasterDemo';
 import { UserLeaderboardDemo } from './demos/UserLeaderboardDemo';
@@ -891,6 +894,30 @@ const ALL_ENTRIES: SandboxEntry[] = [
       'Command-palette style dialog with fuzzy-filtered results, arrow-key navigation and Enter to select; opens with the / shortcut.',
     lib: LIB.REACT_LIB,
     content: <SearchDialogDemo />,
+  },
+  {
+    id: 'search-trigger',
+    label: 'Search Trigger',
+    description:
+      'Search-field-shaped button that opens a search dialog; icon-only on phones, with placeholder text and a / hint from sm up.',
+    lib: LIB.REACT_LIB,
+    content: <SearchTriggerDemo />,
+  },
+  {
+    id: 'back-to-top-button',
+    label: 'Back To Top Button',
+    description:
+      'Fixed icon button that fades in after the page scrolls past a threshold and smooth-scrolls back to the top.',
+    lib: LIB.REACT_LIB,
+    content: <BackToTopButtonDemo />,
+  },
+  {
+    id: 'broccoli-icon',
+    label: 'Broccoli Icon',
+    description:
+      'Lucide-style broccoli glyph on the 24px grid that scales with size and inherits the text color.',
+    lib: LIB.REACT_LIB,
+    content: <BroccoliIconDemo />,
   },
   {
     id: 'speech-to-text-toggle-button',

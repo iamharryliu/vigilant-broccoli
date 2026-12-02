@@ -129,6 +129,7 @@ export function LocalApp() {
         urlSync={urlSync}
         getShareUrl={getShareUrl}
         enableMultiSelect
+        enableChecklist
       />
     ),
     [fetchStructure, fetchContent, fetchGraph, searchDocs, hasAi, onChange],

@@ -45,4 +45,10 @@ cd ~ && git clone git@github.com:iamharryliu/vigilant-broccoli.git
 cd ~/vigilant-broccoli && pnpm local:install:machine-setup
 ```
 
-This will automatically run the Linux-specific setup script.
+This runs `setup/linux/install.sh`; pass `-y` (`bash setup/linux/install.sh -y`) to accept every step without prompts:
+
+| Step | Description |
+| --- | --- |
+| apt packages | Packages from `apt-packages.txt` |
+| Dotfile symlinks and git hooks | Links dotfiles into the home directory and installs git hooks |
+| Shell rc hooks | Hooks in `~/.bashrc` and `~/.zshrc` |

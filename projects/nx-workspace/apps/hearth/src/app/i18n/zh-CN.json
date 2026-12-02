@@ -5,15 +5,7 @@
       "RECIPES": "食谱",
       "CALENDAR": "厨房活动"
     },
-    "LIST_TABS": {
-      "GROCERY": "采购",
-      "KITCHEN_CHORES": "家务",
-      "KITCHEN_PROJECTS": "项目"
-    },
     "COLUMNS": {
-      "GROCERY": "购物清单",
-      "KITCHEN_CHORES": "厨房家务",
-      "KITCHEN_PROJECTS": "厨房项目",
       "FOOD_CHAT": "美食助手"
     },
     "RECIPES": {
@@ -318,7 +310,8 @@
     "RESOURCES": "资源",
     "RULES": "家庭规则",
     "RECURRING_TASKS": "重复任务",
-    "IMPORT_EXPORT": "导入/导出"
+    "IMPORT": "导入",
+    "EXPORT": "导出"
   },
   "GROCERY": {
     "SORT": {
@@ -397,22 +390,49 @@
   "TASKS": {
     "MANAGE_TITLE": "管理任务",
     "ADD_TASK": "添加任务",
-    "UPLOAD_FILE": "上传文件",
-    "OR_PASTE": "或粘贴 JSON",
-    "IMPORT_TEXT": "导入文本",
+    "UPLOAD_FILE": "上传 JSON",
+    "OR_PASTE": "在下方粘贴重复任务的 JSON 列表,或上传 JSON 文件。名称相同的任务会被更新,新任务会被添加,不会删除任何任务。",
+    "IMPORT_TEXT": "从 JSON 创建任务",
     "EDIT_TASK": "编辑任务",
     "NEW_TASK": "新任务",
     "TASK_NAME_PLACEHOLDER": "任务名称",
     "EXPORT": "导出",
+    "EXPORT_TITLE": "导出重复任务",
+    "EXPORT_DESCRIPTION": "将重复任务下载为 JSON 文件,可导入到另一个家庭。",
     "NOT_VALID_JSON": "JSON 无效。",
     "EDIT_ARIA": "编辑 {title}",
     "DELETE_ARIA": "删除 {title}",
+    "DELETE_TASK_TITLE": "删除重复任务",
+    "DELETE_TASK_DESCRIPTION": "删除“{title}”？它将不再重复,已完成的记录会保留。",
     "ASSIGN": "分配",
     "ASSIGN_TITLE": "分配 {title}",
     "UNASSIGNED": "未分配",
     "LOADING": "正在加载任务",
     "COMPLETED_ARIA": "任务已完成",
     "ADD_PLACEHOLDER": "添加任务",
-    "MANAGE_ARIA": "管理重复任务"
+    "MANAGE_ARIA": "管理重复任务",
+    "NO_DUE_TODAY": "今天没有到期的任务"
+  },
+  "CALENDAR_EVENT": {
+    "NEW_TITLE": "新建事件",
+    "EDIT_TITLE": "编辑事件",
+    "CREATED_BY": "创建者:{email}",
+    "TITLE": "标题",
+    "TITLE_PLACEHOLDER": "事件标题",
+    "DESCRIPTION": "描述",
+    "DESCRIPTION_PLACEHOLDER": "可选描述",
+    "DATES": "日期",
+    "COLOR": "颜色",
+    "CREATE": "创建",
+    "COLORS": {
+      "DEFAULT": "默认",
+      "BLUE": "蓝色",
+      "GREEN": "绿色",
+      "RED": "红色",
+      "ORANGE": "橙色",
+      "PURPLE": "紫色",
+      "PINK": "粉色",
+      "TEAL": "青色"
+    }
   }
 }

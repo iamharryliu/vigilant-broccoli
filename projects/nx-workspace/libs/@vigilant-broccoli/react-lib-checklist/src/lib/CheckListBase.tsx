@@ -20,6 +20,7 @@ import {
   Textarea,
   cn,
 } from '@vigilant-broccoli/react-lib';
+import { Trash2 } from 'lucide-react';
 import { groupCompletedByDay } from './checklist-groups.utils';
 
 const ROW_VARIANT = {
@@ -38,19 +39,24 @@ const COMPLETED_SKELETON_ROWS = 3;
 
 const DEFAULT_DELETE_LABEL = 'Delete';
 
-const COMPLETION_DURATION = 400;
+// The row collapses out of its section, then fades in at its new place without
+// animating height, so the list only reflows once.
+const COMPLETION_DURATION = 180;
+const ARRIVAL_DURATION = 150;
 const ENTER_DURATION = 300;
-const REORDER_DURATION = 350;
+const REORDER_DURATION = 250;
 const COMPLETION_STYLES = `
   .checklist-item-new { animation: checklist-enter 300ms ease-out; }
   @keyframes checklist-enter { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-  .checklist-transition { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 400ms ease, opacity 400ms ease; }
+  .checklist-transition { display: grid; grid-template-rows: 1fr; transition: grid-template-rows ${COMPLETION_DURATION}ms ease, opacity ${COMPLETION_DURATION}ms ease; }
   .checklist-transition-content { min-height: 0; }
+  .checklist-card-row { padding-bottom: 0.5rem; }
+  .checklist-transition:last-child > .checklist-card-row { padding-bottom: 0; }
   .checklist-transition:last-child .checklist-dense-row { border-bottom: 0; }
   .checklist-departing { grid-template-rows: 0fr; opacity: 0; }
   .checklist-departing > .checklist-transition-content, .checklist-arriving > .checklist-transition-content { overflow: hidden; }
-  .checklist-arriving { animation: checklist-arrive 400ms ease-out; }
-  @keyframes checklist-arrive { from { grid-template-rows: 0fr; opacity: 0; translate: 0 -4px; } to { grid-template-rows: 1fr; opacity: 1; translate: 0 0; } }
+  .checklist-arriving { animation: checklist-arrive ${ARRIVAL_DURATION}ms ease-out; }
+  @keyframes checklist-arrive { from { opacity: 0; } to { opacity: 1; } }
   .checklist-populating { animation: checklist-populate 200ms ease-out backwards; }
   @keyframes checklist-populate { from { opacity: 0; translate: 0 -6px; } to { opacity: 1; translate: 0 0; } }
   @media (prefers-reduced-motion: reduce) {
@@ -221,8 +227,11 @@ const ROW_CLASS = {
     'flex items-center gap-3 py-1.5 border-b border-[var(--gray-a4)]',
 } as const;
 
+// Card rows space themselves with `checklist-card-row` padding instead of a list
+// gap, so a collapsing row takes its spacing with it rather than leaving a gap
+// that pops away when it unmounts.
 const LIST_CLASS = {
-  [ROW_VARIANT.CARD]: 'flex flex-col gap-2',
+  [ROW_VARIANT.CARD]: 'flex flex-col',
   [ROW_VARIANT.DENSE]: 'flex flex-col',
 } as const;
 
@@ -397,7 +406,7 @@ export const CheckListBase = <T extends CheckListBaseItem>({
               setTimeout(() => {
                 setArriving(without(key));
                 timers.current.delete(key);
-              }, COMPLETION_DURATION),
+              }, ARRIVAL_DURATION),
             );
           },
           reducedMotion ? 0 : COMPLETION_DURATION,
@@ -421,8 +430,13 @@ export const CheckListBase = <T extends CheckListBaseItem>({
 
   // FLIP: compare each row's top with the previous commit and play the
   // difference as a transform, so a re-sort visibly shuffles the rows.
-  // Rows mid-transition animate their own height, so they are skipped.
+  // Rows mid-transition animate their own height, so they are skipped. While
+  // any transition runs, the rows around it shift without a commit, so a commit
+  // landing mid-way (the write settling) would stack a second slide on the
+  // height transition and flicker.
   useLayoutEffect(() => {
+    const transitioning =
+      departing.size > 0 || arriving.size > 0 || entering.size > 0;
     const rows = Array.from(
       container.current?.querySelectorAll<HTMLElement>('[data-checklist-id]') ??
         [],
@@ -433,19 +447,17 @@ export const CheckListBase = <T extends CheckListBaseItem>({
     const reduceMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches;
-    if (animateReorder && !reduceMotion && !pointerHeld.current) {
+    if (
+      animateReorder &&
+      !reduceMotion &&
+      !pointerHeld.current &&
+      !transitioning
+    ) {
       rows.forEach(row => {
         const key = row.dataset.checklistId ?? '';
         const before = rowTops.current.get(key);
         const after = tops.get(key);
-        if (
-          before === undefined ||
-          after === undefined ||
-          before === after ||
-          departing.has(key) ||
-          arriving.has(key) ||
-          entering.has(key)
-        )
+        if (before === undefined || after === undefined || before === after)
           return;
         row.animate(
           [
@@ -536,6 +548,7 @@ export const CheckListBase = <T extends CheckListBaseItem>({
       ? [
           {
             label: deleteLabel,
+            icon: <Trash2 size={14} />,
             color: 'red' as const,
             onSelect: () => onDeleteItem(item),
             confirm: { confirmLabel: deleteLabel },
@@ -572,7 +585,12 @@ export const CheckListBase = <T extends CheckListBaseItem>({
             : undefined
         }
       >
-        <div className="checklist-transition-content">
+        <div
+          className={cn(
+            'checklist-transition-content',
+            rowVariant === ROW_VARIANT.CARD && 'checklist-card-row',
+          )}
+        >
           <Frame
             item={item}
             isActive={isActive}

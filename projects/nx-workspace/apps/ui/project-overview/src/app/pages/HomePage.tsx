@@ -7,22 +7,26 @@ import {
   GitPullRequest,
   GitPullRequestArrow,
   Globe,
+  Layers,
   LayoutGrid,
   Network,
   Play,
   ScrollText,
   Server,
 } from 'lucide-react';
+import { BroccoliIcon } from '@vigilant-broccoli/react-lib';
 import { useTranslation } from '../i18n';
 import { CardLink } from '../components/CardLink';
 import { CardGrid } from '../components/CardGrid';
 import { SectionHeading } from '../components/SectionHeading';
 import { SearchButton } from '../components/SearchButton';
+import { StickyHeader } from '../components/StickyHeader';
 import { DockerIcon, GithubIcon, NpmIcon } from '../components/BrandIcons';
 import { usePageTitle } from '../use-page-title';
 import { PAGE_CLASS } from '../consts/layout';
 import { REPO_URL } from '../consts/repo';
 import {
+  TECHNICAL_OVERVIEW_ROUTE,
   CHANGELOG_ROUTE,
   GAMES_ROUTE,
   PROJECT_GRAPH_ROUTE,
@@ -38,12 +42,16 @@ export function HomePage() {
 
   return (
     <main className={PAGE_CLASS}>
-      <header className="mb-6 flex items-center justify-between gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">{t('HOME.TITLE')}</h1>
+      <StickyHeader>
+        <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight">
+          {t('HOME.TITLE')}
+          <BroccoliIcon size={32} aria-hidden />
+        </h1>
         <SearchButton />
-      </header>
+      </StickyHeader>
 
       <section className="mb-8">
+        <SectionHeading>{t('HOME.SECTION_REPOSITORY')}</SectionHeading>
         <CardGrid>
           <li>
             <CardLink
@@ -57,19 +65,19 @@ export function HomePage() {
           <li>
             <CardLink
               route
-              href={CHANGELOG_ROUTE}
-              title={t('HOME.CHANGELOG.TITLE')}
-              description={t('HOME.CHANGELOG.DESCRIPTION')}
-              icon={<ScrollText className={ICON_CLASS} />}
+              href={TECHNICAL_OVERVIEW_ROUTE}
+              title={t('HOME.TECHNICAL_OVERVIEW.TITLE')}
+              description={t('HOME.TECHNICAL_OVERVIEW.DESCRIPTION')}
+              icon={<Layers className={ICON_CLASS} />}
             />
           </li>
           <li>
             <CardLink
               route
-              href="/repo-timeline"
-              title={t('HOME.REPO_TIMELINE.TITLE')}
-              description={t('HOME.REPO_TIMELINE.DESCRIPTION')}
-              icon={<ChartColumn className={ICON_CLASS} />}
+              href={CHANGELOG_ROUTE}
+              title={t('HOME.CHANGELOG.TITLE')}
+              description={t('HOME.CHANGELOG.DESCRIPTION')}
+              icon={<ScrollText className={ICON_CLASS} />}
             />
           </li>
           <li>
@@ -87,6 +95,15 @@ export function HomePage() {
               title={t('HOME.CLAUDE_CONTEXT.TITLE')}
               description={t('HOME.CLAUDE_CONTEXT.DESCRIPTION')}
               icon={<Bot className={ICON_CLASS} />}
+            />
+          </li>
+          <li>
+            <CardLink
+              route
+              href="/repo-timeline"
+              title={t('HOME.REPO_TIMELINE.TITLE')}
+              description={t('HOME.REPO_TIMELINE.DESCRIPTION')}
+              icon={<ChartColumn className={ICON_CLASS} />}
             />
           </li>
         </CardGrid>
@@ -132,8 +149,8 @@ export function HomePage() {
         </CardGrid>
       </section>
 
-      <section>
-        <SectionHeading>{t('HOME.SECTION_SOFTWARE_PROJECTS')}</SectionHeading>
+      <section className="mb-8">
+        <SectionHeading>{t('HOME.SECTION_PACKAGES_IMAGES')}</SectionHeading>
         <CardGrid>
           <li>
             <CardLink
@@ -162,6 +179,12 @@ export function HomePage() {
               icon={<NpmIcon />}
             />
           </li>
+        </CardGrid>
+      </section>
+
+      <section>
+        <SectionHeading>{t('HOME.SECTION_APPS_SERVICES')}</SectionHeading>
+        <CardGrid>
           <li>
             <CardLink
               route

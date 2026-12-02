@@ -3,7 +3,9 @@
     "PAGE_TITLE": "Home",
     "TITLE": "vigilant-broccoli",
     "SECTION_MONITORING": "Monitoring",
-    "SECTION_SOFTWARE_PROJECTS": "Software Projects",
+    "SECTION_REPOSITORY": "Repository",
+    "SECTION_PACKAGES_IMAGES": "Packages & Images",
+    "SECTION_APPS_SERVICES": "Apps & Services",
     "STATUS": {
       "TITLE": "Status",
       "DESCRIPTION": "Live health of deployed services and applications."
@@ -59,6 +61,10 @@
     "CHANGELOG": {
       "TITLE": "Changelog",
       "DESCRIPTION": "See what shipped in recently merged pull requests."
+    },
+    "TECHNICAL_OVERVIEW": {
+      "TITLE": "Technical Overview",
+      "DESCRIPTION": "Techniques and patterns used in the repo, and where."
     },
     "CLAUDE_CONTEXT": {
       "TITLE": "Agent Context",
@@ -233,6 +239,9 @@
   "DEPLOYMENTS_PAGE": {
     "TITLE": "Deployments"
   },
+  "TECHNICAL_OVERVIEW_PAGE": {
+    "TITLE": "Technical Overview"
+  },
   "CHANGELOG_PAGE": {
     "TITLE": "Changelog"
   },
@@ -262,9 +271,9 @@
     "LOADING": "Loading timeline…",
     "ERROR": "Failed to load timeline: {message}",
     "VIEW_LABEL": "View",
-    "VIEW_GRAPH": "Graph",
-    "VIEW_TIMELINE": "Timeline",
-    "METRIC_LABEL": "Metric",
+    "VIEW_GRAPH": "Graph view",
+    "VIEW_TIMELINE": "Timeline view",
+    "METRIC_LABEL": "Count type",
     "GRANULARITY_LABEL": "Timeline",
     "METRIC_LINES_OF_CODE": "Lines",
     "METRIC_COMMITS": "Commits",
@@ -297,7 +306,6 @@
     "FILTER_ALL": "All",
     "FILTER_APPS": "Apps",
     "FILTER_LIBS": "Libs",
-    "COUNT": "{visible} of {total} projects",
     "EMPTY": "No projects match.",
     "GRAPH_LABEL": "Project dependency graph. Drag or use arrow keys to pan, scroll or use plus and minus to zoom, 0 resets the view. Tab moves between projects and Enter selects one.",
     "TYPE_APP": "App",
@@ -434,6 +442,16 @@
   "GAMES_PAGE": {
     "TITLE": "Games",
     "DESCRIPTION": "Pick a game and play in your browser."
+  },
+  "BACK_TO_TOP": "Back to top",
+  "SEARCH_TYPE": {
+    "PAGE": "Page",
+    "WEB_APPLICATION": "Web application",
+    "GAME": "Game",
+    "DOCKER_IMAGE": "Docker image",
+    "NPM_PACKAGE": "npm package",
+    "API_SERVICE": "API service",
+    "GITHUB_REPO": "GitHub repo"
   },
   "SEARCH": {
     "OPEN": "Search pages",

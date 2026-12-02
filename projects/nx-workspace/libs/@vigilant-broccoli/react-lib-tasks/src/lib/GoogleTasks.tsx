@@ -1,14 +1,15 @@
 'use client';
 import { HTTP_METHOD, HTTP_HEADERS } from '@vigilant-broccoli/common-js';
-import { Repeat } from 'lucide-react';
+import { Pencil, Repeat } from 'lucide-react';
 import {
   describeDays,
   fromDateKey,
-  getNextOccurrences,
+  getPendingOccurrenceDate,
   TaskSchedule,
   toDateKey,
 } from './recurrence';
-import { TaskRepeatDialog } from './TaskRepeatDialog';
+import type { SortModeStore } from './kanban/kanban-store';
+import { TaskEditDialog } from './TaskEditDialog';
 import {
   SORT_MODE,
   SORT_MODE_LABELS,
@@ -92,9 +93,34 @@ interface Task {
   isRemoving?: boolean;
   // Set only by adapters that store it (Local and Database); Google Tasks has none.
   recurrence?: TaskSchedule | null;
+  // First local YYYY-MM-DD an occurrence counts: the day the schedule was set,
+  // then the day after each completion.
+  recurrenceFrom?: string | null;
 }
 
 const completionTime = (task: Task) => task.completed ?? task.updated ?? '';
+
+const addDays = (date: Date, days: number) => {
+  const next = new Date(date);
+  next.setDate(next.getDate() + days);
+  return next;
+};
+
+// A repeating task is one row whose pending instance is computed from its
+// schedule and `recurrenceFrom`; completing it only moves `recurrenceFrom`, so
+// nothing is stored for a future occurrence. Rows from before this model have
+// no `recurrenceFrom` and fall back to their stored due date.
+const getPendingDate = (task: Task, enableRecurrence: boolean) => {
+  if (!enableRecurrence || !task.recurrence || task.status === 'completed') {
+    return undefined;
+  }
+  const from =
+    task.recurrenceFrom ?? task.due?.slice(0, 10) ?? toDateKey(new Date());
+  return getPendingOccurrenceDate(task.recurrence, from, new Date());
+};
+
+const formatShortDate = (date: Date) =>
+  date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 
 interface TaskList {
   id: string;
@@ -314,39 +340,65 @@ const useTasks = (
     }
   };
 
-  // Completing a repeating task adds its next occurrence, as Google's own apps
-  // do. It starts after today, or after the task's due date when that is later.
-  const createNextOccurrence = async (task: Task) => {
-    if (!task.recurrence) return;
-    const after = new Date();
-    if (task.due && task.due.slice(0, 10) > toDateKey(after)) {
-      after.setTime(fromDateKey(task.due.slice(0, 10)).getTime());
-    }
-    after.setDate(after.getDate() + 1);
-    const [next] = getNextOccurrences(task.recurrence, after, 1);
-    if (!next) return;
-    try {
+  // Completing a repeating task logs the instance as a finished one-off row, so
+  // it lands in Completed, and moves the task's own `recurrenceFrom` to
+  // tomorrow. The task stays one row; its next instance is computed once a
+  // scheduled day arrives.
+  const completeRecurringTask = async (task: Task) => {
+    const recurrenceFrom = toDateKey(addDays(new Date(), 1));
+    const now = new Date().toISOString();
+    const loggedId = `logged-${task.id}-${now}`;
+    const send = async (method: string, body: object) => {
       const response = await authFetch(TASKS_ENDPOINT, {
-        method: HTTP_METHOD.POST,
+        method,
         headers: { ...HTTP_HEADERS.CONTENT_TYPE.JSON },
-        body: JSON.stringify({
-          taskListId,
-          title: task.title,
-          notes: task.notes,
-          due: `${toDateKey(next)}T00:00:00.000Z`,
-          recurrence: task.recurrence,
-        }),
+        body: JSON.stringify({ taskListId, ...body }),
       });
       const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to create next occurrence');
-      }
-      setTasks(prevTasks => [
-        { ...data.task, status: data.task.status || 'needsAction' },
-        ...prevTasks,
+      if (!response.ok) throw new Error(data.error || 'Failed to update task');
+      return data.task as Task;
+    };
+    setTasks(prevTasks => [
+      {
+        id: loggedId,
+        title: task.title,
+        notes: task.notes,
+        status: 'completed',
+        completed: now,
+        updated: now,
+        isRemoving: true,
+      },
+      ...prevTasks.map(t =>
+        t.id === task.id ? { ...t, recurrenceFrom, isRemoving: false } : t,
+      ),
+    ]);
+    try {
+      const [logged] = await Promise.all([
+        send(HTTP_METHOD.POST, {
+          title: task.title,
+          notes: task.notes,
+          status: 'completed',
+        }),
+        send(HTTP_METHOD.PATCH, { taskId: task.id, recurrenceFrom }),
       ]);
+      setTasks(prevTasks =>
+        prevTasks.map(t =>
+          t.id === loggedId
+            ? { ...logged, status: 'completed', isRemoving: false }
+            : t,
+        ),
+      );
     } catch (err) {
-      setError(handleApiError(err, 'Failed to create next occurrence'));
+      setTasks(prevTasks =>
+        prevTasks
+          .filter(t => t.id !== loggedId)
+          .map(t =>
+            t.id === task.id
+              ? { ...t, recurrenceFrom: task.recurrenceFrom }
+              : t,
+          ),
+      );
+      setError(handleApiError(err, 'Failed to update task'));
     }
   };
 
@@ -354,16 +406,35 @@ const useTasks = (
     taskId: string,
     recurrence: TaskSchedule | null,
   ) => {
+    // The schedule counts from today, or from a one-time date already past.
+    const today = toDateKey(new Date());
+    const recurrenceFrom =
+      recurrence?.onceDate && recurrence.onceDate < today
+        ? recurrence.onceDate
+        : today;
     try {
       const response = await authFetch(TASKS_ENDPOINT, {
         method: HTTP_METHOD.PATCH,
         headers: { ...HTTP_HEADERS.CONTENT_TYPE.JSON },
-        body: JSON.stringify({ taskListId, taskId, recurrence }),
+        body: JSON.stringify({
+          taskListId,
+          taskId,
+          recurrence,
+          recurrenceFrom: recurrence ? recurrenceFrom : null,
+        }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Failed to update task');
       setTasks(prevTasks =>
-        prevTasks.map(t => (t.id === taskId ? { ...t, recurrence } : t)),
+        prevTasks.map(t =>
+          t.id === taskId
+            ? {
+                ...t,
+                recurrence,
+                recurrenceFrom: recurrence ? recurrenceFrom : null,
+              }
+            : t,
+        ),
       );
     } catch (err) {
       setError(handleApiError(err, 'Failed to update task'));
@@ -372,6 +443,9 @@ const useTasks = (
 
   const toggleTaskComplete = async (task: Task) => {
     if (task.isRemoving) return;
+    if (task.recurrence && task.status !== 'completed') {
+      return completeRecurringTask(task);
+    }
 
     const originalStatus = task.status;
     const nextStatus =
@@ -422,7 +496,6 @@ const useTasks = (
             : t,
         ),
       );
-      if (nextStatus === 'completed') await createNextOccurrence(task);
     } catch (err) {
       setTasks(prevTasks =>
         prevTasks.map(t =>
@@ -564,27 +637,63 @@ const useTaskLists = (
   return { taskLists, authError, loading };
 };
 
-const useSortModeStorage = (taskListId: string, enabled = true) => {
-  const [sortMode, setSortMode] = useState<SortMode>(() => {
+const isSortMode = (value: unknown): value is SortMode =>
+  value === SORT_MODE.EISENHOWER ||
+  value === SORT_MODE.COMMIT_TYPE ||
+  value === SORT_MODE.DATE_CREATED_NEWEST ||
+  value === SORT_MODE.DATE_CREATED_OLDEST;
+
+// With a remote store the saved modes override localStorage once loaded; the
+// local copy still paints first and stays the fallback if the load fails.
+const useSortModeStorage = (
+  taskListId: string,
+  enabled = true,
+  remoteStore?: SortModeStore,
+  isAuthenticated = false,
+) => {
+  const [remoteModes, setRemoteModes] = useState<Record<
+    string,
+    SortMode
+  > | null>(null);
+
+  useEffect(() => {
+    if (!enabled || !remoteStore || !isAuthenticated) return;
+    let cancelled = false;
+    remoteStore.load().then(modes => {
+      if (!cancelled && modes) setRemoteModes(modes);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, remoteStore, isAuthenticated]);
+
+  const [sortMode, setSortModeState] = useState<SortMode>(() => {
     if (enabled && typeof window !== 'undefined') {
       const saved = localStorage.getItem(getStorageKey.sortMode(taskListId));
-      if (
-        saved === SORT_MODE.EISENHOWER ||
-        saved === SORT_MODE.COMMIT_TYPE ||
-        saved === SORT_MODE.DATE_CREATED_NEWEST ||
-        saved === SORT_MODE.DATE_CREATED_OLDEST
-      ) {
-        return saved;
-      }
+      if (isSortMode(saved)) return saved;
     }
     return SORT_MODE.DEFAULT;
   });
+
+  useEffect(() => {
+    const remote = remoteModes?.[taskListId];
+    if (remote) setSortModeState(remote);
+  }, [remoteModes, taskListId]);
 
   useEffect(() => {
     if (enabled) {
       localStorage.setItem(getStorageKey.sortMode(taskListId), sortMode);
     }
   }, [sortMode, taskListId, enabled]);
+
+  const setSortMode = useCallback(
+    (mode: SortMode) => {
+      setSortModeState(mode);
+      setRemoteModes(prev => (prev ? { ...prev, [taskListId]: mode } : prev));
+      void remoteStore?.save(taskListId, mode);
+    },
+    [remoteStore, taskListId],
+  );
 
   return [sortMode, setSortMode] as const;
 };
@@ -962,6 +1071,7 @@ export const GoogleTasksComponent = ({
   dragOverTask,
   sortMode: controlledSortMode,
   onSortModeChange,
+  sortModeStore,
   wrapInCard = true,
   addTaskActions,
   enableVoiceInput = true,
@@ -980,13 +1090,16 @@ export const GoogleTasksComponent = ({
   dragOverTask?: DragOverTask | null;
   sortMode?: SortMode;
   onSortModeChange?: (taskListId: string, sortMode: SortMode) => void;
+  // Saves the uncontrolled sort mode remotely, for views whose own storage
+  // does not persist (an embed in an iframe).
+  sortModeStore?: SortModeStore;
   wrapInCard?: boolean;
   addTaskActions?: ReactNode;
   // Voice input needs the app's /api/speech-to-text and /api/tasks/parse-text.
   enableVoiceInput?: boolean;
   // Search icon in the header; opens a dialog over the tasks of every list.
   enableSearch?: boolean;
-  // Repeat action and label on each task. Needs an adapter that stores a task's
+  // Schedule fields in the Edit dialog and a label on each task. Needs an adapter that stores a task's
   // `recurrence`; Google Tasks' API has none, so leave it off there.
   enableRecurrence?: boolean;
   // Header slots: `titleProps` makes the title region a drag handle (grip plus
@@ -1037,12 +1150,14 @@ export const GoogleTasksComponent = ({
     loadOlderCompleted,
     completedLoading,
   } = useTasks(taskListId, authFetch);
-  const [repeatTaskId, setRepeatTaskId] = useState<string | null>(null);
-  const repeatTask = tasks.find(t => t.id === repeatTaskId);
+  const [editDialogTaskId, setEditDialogTaskId] = useState<string | null>(null);
+  const editDialogTask = tasks.find(t => t.id === editDialogTaskId);
   const isControlledSort = controlledSortMode !== undefined;
   const [localSortMode, setLocalSortMode] = useSortModeStorage(
     taskListId,
     !isControlledSort,
+    sortModeStore,
+    status === 'authenticated',
   );
   const sortMode = isControlledSort ? controlledSortMode : localSortMode;
   const setSortMode = useCallback(
@@ -1215,17 +1330,19 @@ export const GoogleTasksComponent = ({
 
   const rawChecklistItems: CheckListItem[] = useMemo(
     () =>
-      tasks.map(t => ({
-        id: t.id,
-        title: t.title,
-        checked: t.status === 'completed',
-        notes: t.notes,
-        due: t.due,
-        updatedAt: t.updated,
-        completedAt: t.completed,
-        isRemoving: t.isRemoving,
-      })),
-    [tasks],
+      tasks
+        .filter(t => getPendingDate(t, enableRecurrence) !== null)
+        .map(t => ({
+          id: t.id,
+          title: t.title,
+          checked: t.status === 'completed',
+          notes: t.notes,
+          due: t.due,
+          updatedAt: t.updated,
+          completedAt: t.completed,
+          isRemoving: t.isRemoving,
+        })),
+    [tasks, enableRecurrence],
   );
 
   const {
@@ -1237,7 +1354,11 @@ export const GoogleTasksComponent = ({
 
   const renderItemMeta = useCallback(
     (item: CheckListItem) => {
-      const recurrence = tasks.find(t => t.id === item.id)?.recurrence;
+      const task = tasks.find(t => t.id === item.id);
+      const recurrence = task?.recurrence;
+      const pendingDate = task ? getPendingDate(task, enableRecurrence) : null;
+      const missedDate =
+        pendingDate && pendingDate < toDateKey(new Date()) ? pendingDate : null;
       return (
         <>
           {renderBaseItemMeta(item)}
@@ -1251,6 +1372,11 @@ export const GoogleTasksComponent = ({
               {describeDays(recurrence)}
             </Text>
           )}
+          {missedDate && (
+            <Text size="1" color="red">
+              (missed {formatShortDate(fromDateKey(missedDate))})
+            </Text>
+          )}
         </>
       );
     },
@@ -1259,16 +1385,16 @@ export const GoogleTasksComponent = ({
 
   const itemActions = useCallback(
     (item: CheckListItem) =>
-      enableRecurrence && !item.checked
-        ? [
+      item.checked
+        ? []
+        : [
             {
-              label: 'Repeat',
-              icon: <Repeat size={14} />,
-              onSelect: () => setRepeatTaskId(item.id),
+              label: 'Edit',
+              icon: <Pencil size={14} />,
+              onSelect: () => setEditDialogTaskId(item.id),
             },
-          ]
-        : [],
-    [enableRecurrence],
+          ],
+    [],
   );
 
   const handleDragEnd = useCallback(
@@ -1390,16 +1516,20 @@ export const GoogleTasksComponent = ({
           )
         }
       />
-      {repeatTask && (
-        <TaskRepeatDialog
-          key={repeatTask.id}
+      {editDialogTask && (
+        <TaskEditDialog
+          key={editDialogTask.id}
           open
-          initial={repeatTask.recurrence ?? null}
-          onSave={schedule => {
-            setTaskRecurrence(repeatTask.id, schedule);
-            setRepeatTaskId(null);
+          initialTitle={editDialogTask.title}
+          initial={editDialogTask.recurrence ?? null}
+          showSchedule={!!enableRecurrence}
+          onSave={async (title, schedule) => {
+            const { id } = editDialogTask;
+            setEditDialogTaskId(null);
+            if (title !== editDialogTask.title) await updateTask(id, title);
+            if (enableRecurrence) await setTaskRecurrence(id, schedule);
           }}
-          onClose={() => setRepeatTaskId(null)}
+          onClose={() => setEditDialogTaskId(null)}
         />
       )}
       {enableSearch && (

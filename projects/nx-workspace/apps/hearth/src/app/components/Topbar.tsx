@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Popover } from '@vigilant-broccoli/react-lib';
-import { Home, Menu, User } from 'lucide-react';
+import { Menu, Plus, User } from 'lucide-react';
 import { SIDEBAR_TOGGLE_PROPS } from '@vigilant-broccoli/sidebar';
 import { supabase } from '../../../libs/supabase';
 import { useHome } from '../providers/home-provider';
@@ -18,6 +18,7 @@ import {
   IconButton,
   Select,
   SignOutLabel,
+  TeamAvatar,
   Text,
   UserAvatar,
 } from '@vigilant-broccoli/react-lib';
@@ -142,23 +143,34 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
           </Popover.Root>
         )}
         {homes.length > 0 && (
-          <div className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
-            <Home size={14} />
-            <Select
-              value={homes.find(h => h.id === selectedHomeId)}
-              onValueChange={home =>
-                home.id === ADD_HOME_ID
-                  ? setCreateHomeOpen(true)
-                  : setSelectedHomeId(home.id)
-              }
-              options={[
-                ...homes,
-                { id: ADD_HOME_ID, name: t('TOPBAR.ADD_HOME') },
-              ]}
-              optionIdentifier="id"
-              optionDisplayKey="name"
-            />
-          </div>
+          <Select
+            value={homes.find(h => h.id === selectedHomeId)}
+            onValueChange={home =>
+              home.id === ADD_HOME_ID
+                ? setCreateHomeOpen(true)
+                : setSelectedHomeId(home.id)
+            }
+            options={[
+              ...homes,
+              { id: ADD_HOME_ID, name: t('TOPBAR.ADD_HOME') },
+            ]}
+            optionIdentifier="id"
+            optionDisplayKey="name"
+            renderItem={home => (
+              <span className="flex items-center gap-2">
+                {home.id === ADD_HOME_ID ? (
+                  <Plus size={20} />
+                ) : (
+                  <TeamAvatar
+                    name={String(home.id)}
+                    size="xsmall"
+                    variant="marble"
+                  />
+                )}
+                {home.name}
+              </span>
+            )}
+          />
         )}
 
         <CreateHomeDialog

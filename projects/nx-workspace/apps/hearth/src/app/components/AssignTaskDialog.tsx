@@ -12,7 +12,10 @@ import {
 import { TaskAssignee, getAssigneeLabel } from './tasks.utils';
 
 const OPTION_CLASS =
-  'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-muted';
+  'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left border border-border bg-muted hover:bg-accent';
+// Matches the highlight of an assigned row in the task list.
+const SELECTED_OPTION_CLASS =
+  'border-blue-500 bg-blue-200 hover:bg-blue-200 dark:bg-blue-900/50 dark:hover:bg-blue-900/50';
 
 type Props = {
   /** Title of the task being assigned; the dialog is closed when null. */
@@ -41,7 +44,10 @@ export function AssignTaskDialog({
     <button
       key={userId ?? 'unassigned'}
       type="button"
-      className={cn(OPTION_CLASS, assignedUserId === userId && 'bg-muted')}
+      className={cn(
+        OPTION_CLASS,
+        assignedUserId === userId && SELECTED_OPTION_CLASS,
+      )}
       onClick={() => onAssign(userId)}
     >
       {icon}

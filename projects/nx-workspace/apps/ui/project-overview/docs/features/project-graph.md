@@ -21,7 +21,8 @@ The host passes `nodes`, `edges`, `groups` (id, label, color), `edgeKinds` (labe
 - Hover dims all but a node and its neighbors; the selected project is highlighted and opens the detail panel
 - Lib edges are solid in the default link color; embeds (dashed teal) and calls (dotted orange) pass through `GraphView`'s `linkStyles`, keeping their color while a node is focused. Lib is deliberately left out of `linkStyles` so it keeps the default focus highlight
 - The Lib/Embeds/Calls toggles double as the edge legend and filter the canvas edges and search neighbors; the last enabled kind cannot be turned off
-- Search keeps matching projects plus their direct neighbors over the enabled edge kinds; the Apps/Libs filter applies first
+- Search fuzzy-matches (`fuzzyMatch`) project names and keeps matches plus their direct neighbors over the enabled edge kinds; the Apps/Libs filter (icon per option, label only on the selected option below `sm`) applies first. There is no visible-count line
+- Below `md` the detail panel opens in a dialog instead of beside the canvas, with the group badge beside the title and the tag row omitted when empty
 - The detail panel lists Depends on and Depended on by (lib edges) and, for apps, Runtime dependencies and Runtime dependents with each edge's kind, all from the full data regardless of the toggles; picking a project hidden by the filters clears them so it appears on the canvas
 - `project`, `type`, `q` and `edges` (comma-separated kinds) live in the query string (`/project-graph?project=hearth&edges=embeds,calls`); defaults are omitted from the URL
 

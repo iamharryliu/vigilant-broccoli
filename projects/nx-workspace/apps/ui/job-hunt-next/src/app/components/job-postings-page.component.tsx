@@ -3,15 +3,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
+  AlertTriangle,
   Archive,
   ArchiveRestore,
   ArrowUpDown,
   CheckCheck,
+  CheckCircle2,
+  EyeOff,
   Filter,
   Loader2,
   RefreshCw,
   Sparkles,
   Trash2,
+  X,
 } from 'lucide-react';
 import {
   Badge,
@@ -42,7 +46,11 @@ import {
 } from '../hooks/use-start-application-run';
 import { useTranslation } from '../i18n';
 import { undoToast } from '../utils/undo-toast.utils';
-import { getCaptureProgress } from '../utils/capture-progress.utils';
+import {
+  dismissFinishedCapture,
+  getCaptureProgress,
+  getFinishedCapture,
+} from '../utils/capture-progress.utils';
 import {
   fetchDeletedSavedPostings,
   fetchSavedPostings,
@@ -67,6 +75,7 @@ import {
   type JobPostingsView,
   type MatchLevel,
   type PostedWithin,
+  type PostingsView,
   type SortOption,
   filterMatches,
   matchPosting,
@@ -134,7 +143,7 @@ const JobPostingCard = ({
     >
       <div className="min-h-0 overflow-hidden">
         <Card className="flex shrink-0 flex-col gap-2 p-4">
-          <div className="flex items-start justify-between gap-2">
+          <div className="flex items-start justify-between gap-2 -mx-3 px-3">
             <div className="flex min-w-0 flex-col">
               <a
                 href={match.url}
@@ -262,7 +271,7 @@ const JobPostingCard = ({
           />
           {(match.matched.length > 0 || match.gaps.length > 0) && (
             <div
-              className={`-mx-3 grid gap-2 ${match.matched.length > 0 && match.gaps.length > 0 ? 'sm:grid-cols-2' : ''}`}
+              className={`grid gap-2 ${match.matched.length > 0 && match.gaps.length > 0 ? 'sm:grid-cols-2' : ''}`}
             >
               {match.matched.length > 0 && (
                 <div className={`flex flex-col gap-1 ${BLOCK_CLASS}`}>
@@ -312,11 +321,13 @@ export const JobPostingsPage = () => {
   const [ownedSkills, setOwnedSkills] = useState<string[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [progress, setProgress] = useState(getCaptureProgress);
+  const [finishedCapture, setFinishedCapture] = useState(getFinishedCapture);
   const [levelFilter, setLevelFilter] = useState<LevelFilter>(LEVEL_FILTER_ALL);
   const [easyApplyOnly, setEasyApplyOnly] = useState(false);
   const [languages, setLanguages] = useState<string[]>([]);
   const [hideInternships, setHideInternships] = useState(false);
   const [hideGraduate, setHideGraduate] = useState(false);
+  const [showHidden, setShowHidden] = useState(false);
   const [postedWithin, setPostedWithin] = useState<PostedWithin>(
     POSTED_WITHIN.ANY,
   );
@@ -451,7 +462,10 @@ export const JobPostingsPage = () => {
   };
 
   useEffect(() => {
-    const update = () => setProgress(getCaptureProgress());
+    const update = () => {
+      setProgress(getCaptureProgress());
+      setFinishedCapture(getFinishedCapture());
+    };
     update();
     window.addEventListener(CAPTURE_PROGRESS_EVENT, update);
     return () => window.removeEventListener(CAPTURE_PROGRESS_EVENT, update);
@@ -616,9 +630,9 @@ export const JobPostingsPage = () => {
         : [],
     [postings, ownedSkills, customTerms, sortOption],
   );
-  const matches = useMemo(
-    () =>
-      filterMatches(allMatches, {
+  const viewCounts = useMemo(() => {
+    const countFor = (postingsView: PostingsView) => {
+      const filters = {
         level: levelFilter,
         easyApplyOnly,
         languages,
@@ -626,24 +640,75 @@ export const JobPostingsPage = () => {
         hideGraduate,
         hiddenEmploymentTypes,
         postedWithin,
-        view:
-          view === JOB_POSTINGS_VIEW.DELETED ||
-          view === JOB_POSTINGS_VIEW.SETTINGS
-            ? JOB_POSTINGS_VIEW.ACTIVE
-            : view,
-      }),
-    [
-      view,
-      allMatches,
-      levelFilter,
+        view: postingsView,
+      };
+      return {
+        shown: filterMatches(allMatches, filters).length,
+        total: filterMatches(allMatches, {
+          ...filters,
+          level: LEVEL_FILTER_ALL,
+          easyApplyOnly: false,
+          languages: [],
+          hideInternships: false,
+          hideGraduate: false,
+          hiddenEmploymentTypes: [],
+          postedWithin: POSTED_WITHIN.ANY,
+        }).length,
+      };
+    };
+    return {
+      [JOB_POSTINGS_VIEW.ACTIVE]: countFor(JOB_POSTINGS_VIEW.ACTIVE),
+      [JOB_POSTINGS_VIEW.APPLIED]: countFor(JOB_POSTINGS_VIEW.APPLIED),
+      [JOB_POSTINGS_VIEW.ARCHIVED]: countFor(JOB_POSTINGS_VIEW.ARCHIVED),
+    };
+  }, [
+    allMatches,
+    levelFilter,
+    easyApplyOnly,
+    languages,
+    hideInternships,
+    hideGraduate,
+    hiddenEmploymentTypes,
+    postedWithin,
+  ]);
+  // "n of total" only while the filters hide some of the tab's postings.
+  const tabCount = (postingsView: keyof typeof viewCounts) => {
+    const { shown, total } = viewCounts[postingsView];
+    return shown === total
+      ? String(total)
+      : t('JOB_POSTINGS.TAB_COUNT_FILTERED', {
+          shown: String(shown),
+          total: String(total),
+        });
+  };
+  const matches = useMemo(() => {
+    const activeView =
+      view === JOB_POSTINGS_VIEW.DELETED || view === JOB_POSTINGS_VIEW.SETTINGS
+        ? JOB_POSTINGS_VIEW.ACTIVE
+        : view;
+    return filterMatches(allMatches, {
+      level: levelFilter,
       easyApplyOnly,
       languages,
       hideInternships,
       hideGraduate,
       hiddenEmploymentTypes,
       postedWithin,
-    ],
-  );
+      view: activeView,
+      showHidden,
+    });
+  }, [
+    showHidden,
+    view,
+    allMatches,
+    levelFilter,
+    easyApplyOnly,
+    languages,
+    hideInternships,
+    hideGraduate,
+    hiddenEmploymentTypes,
+    postedWithin,
+  ]);
   const deletedMatches = useMemo(
     () =>
       ownedSkills
@@ -677,6 +742,33 @@ export const JobPostingsPage = () => {
           })}
         </div>
       )}
+      {finishedCapture && (
+        <div className="flex shrink-0 items-center gap-2 rounded-md bg-muted p-3 text-sm">
+          {finishedCapture.captured < finishedCapture.seen ? (
+            <AlertTriangle className="size-4 text-amber-500" />
+          ) : (
+            <CheckCircle2 className="size-4 text-green-600" />
+          )}
+          <span className="flex-1">
+            {t('JOB_POSTINGS.CAPTURE_FINISHED', {
+              captured: String(finishedCapture.captured),
+              seen: String(finishedCapture.seen),
+            })}
+            {finishedCapture.captured < finishedCapture.seen &&
+              ` ${t('JOB_POSTINGS.CAPTURE_FINISHED_FAILED', {
+                count: String(finishedCapture.seen - finishedCapture.captured),
+              })}`}
+          </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t('JOB_POSTINGS.CAPTURE_FINISHED_DISMISS')}
+            onClick={dismissFinishedCapture}
+          >
+            <X className="size-4" />
+          </Button>
+        </div>
+      )}
       <TabbedListContainer
         showTabs={allMatches.length > 0 || deletedMatches.length > 0}
         view={view}
@@ -686,27 +778,21 @@ export const JobPostingsPage = () => {
           {
             value: JOB_POSTINGS_VIEW.ACTIVE,
             label: t('JOB_POSTINGS.SECTION_ACTIVE', {
-              count: String(allMatches.filter(match => !match.archived).length),
+              count: tabCount(JOB_POSTINGS_VIEW.ACTIVE),
             }),
           },
           {
             value: JOB_POSTINGS_VIEW.APPLIED,
             icon: <CheckCheck size={14} />,
             label: t('JOB_POSTINGS.SECTION_APPLIED', {
-              count: String(
-                allMatches.filter(match => match.archived && match.applied)
-                  .length,
-              ),
+              count: tabCount(JOB_POSTINGS_VIEW.APPLIED),
             }),
           },
           {
             value: JOB_POSTINGS_VIEW.ARCHIVED,
             icon: <Archive size={14} />,
             label: t('JOB_POSTINGS.SECTION_ARCHIVED', {
-              count: String(
-                allMatches.filter(match => match.archived && !match.applied)
-                  .length,
-              ),
+              count: tabCount(JOB_POSTINGS_VIEW.ARCHIVED),
             }),
           },
           {
@@ -740,6 +826,14 @@ export const JobPostingsPage = () => {
               <Filter />
               {t('JOB_POSTINGS.FILTERS')}
               {activeFilterCount > 0 && ` · ${activeFilterCount}`}
+            </Button>
+            <Button
+              variant={showHidden ? 'default' : 'outline'}
+              aria-pressed={showHidden}
+              onClick={() => setShowHidden(!showHidden)}
+            >
+              <EyeOff />
+              {t('JOB_POSTINGS.SHOW_HIDDEN')}
             </Button>
             <Button
               variant={easyApplyOnly ? 'default' : 'outline'}
@@ -790,7 +884,11 @@ export const JobPostingsPage = () => {
         />
         {!isDeletedView && allMatches.length > 0 && matches.length === 0 && (
           <p className="text-sm text-muted-foreground">
-            {t('JOB_POSTINGS.NO_FILTER_MATCHES')}
+            {t(
+              showHidden
+                ? 'JOB_POSTINGS.NO_HIDDEN'
+                : 'JOB_POSTINGS.NO_FILTER_MATCHES',
+            )}
           </p>
         )}
         <RecapturePostingDialog

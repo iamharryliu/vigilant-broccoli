@@ -140,6 +140,8 @@ Format canonical sources, not adapters ([why](../projects/nx-workspace/CONTEXT.m
 
 Both platform installers use `bash setup/common/agent-skills.sh` from the repo root. An optional destination home supports isolated checks. Setup adds skill links under `.agents/skills` and `.claude/skills`, and command links under `.claude/commands`; it preserves matching links and legacy caches, reports conflicting entries without replacing them, and exits nonzero on conflicts.
 
+Personal Codex settings stay in the untracked `~/.codex/config.toml`. Setup never symlinks it; it only prepends `check_for_update_on_startup = false` when that key is missing (creating the file if needed) and leaves everything else untouched.
+
 `bash setup/common/agent-skills-smoketest.sh` checks fresh/repeated installs, legacy caches, conflicts and command compatibility. Installed commands route through committed adapters. Restart the agent session if newly installed skills are not visible; setup does not manage credentials, plugins or personal settings. `edit-file`, `ship-pr` and `serve-local` require explicit invocation and disable Codex implicit invocation in their metadata.
 
 ## Context discovery

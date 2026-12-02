@@ -1,6 +1,13 @@
-import { useCallback, useMemo, useRef } from 'react';
-import { X } from 'lucide-react';
-import { SegmentedControl } from '@vigilant-broccoli/react-lib';
+import { useCallback, useMemo, useRef, type ReactNode } from 'react';
+import { Layers, X } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  fuzzyMatch,
+  SegmentedControl,
+  useMediaQuery,
+} from '@vigilant-broccoli/react-lib';
 import {
   GRAPH_COLOR_SCHEMES,
   type GraphColorScheme,
@@ -37,6 +44,7 @@ export interface DependencyGraphGroup {
   label: string;
   // Segmented filter option.
   filterLabel: string;
+  filterIcon?: ReactNode;
   // Concrete #rrggbb or hsl(): the canvas cannot resolve CSS variables.
   color: string;
 }
@@ -80,7 +88,6 @@ export interface DependencyGraphLabels {
   closeDetails: string;
   none: string;
   empty: string;
-  count: (counts: { visible: number; total: number }) => string;
 }
 
 export const DEFAULT_DEPENDENCY_GRAPH_LABELS: DependencyGraphLabels = {
@@ -97,7 +104,6 @@ export const DEFAULT_DEPENDENCY_GRAPH_LABELS: DependencyGraphLabels = {
   closeDetails: 'Close details',
   none: 'None',
   empty: 'Nothing matches.',
-  count: ({ visible, total }) => `${visible} of ${total}`,
 };
 
 interface Neighbor {
@@ -151,14 +157,14 @@ const getVisibleNodes = (
     group === DEPENDENCY_GRAPH_ALL_GROUPS
       ? nodes
       : nodes.filter(node => node.group === group);
-  const query = search.trim().toLowerCase();
+  const query = search.trim();
   if (!query) return byGroup;
   const keep = new Set(
     byGroup
       .filter(
         node =>
-          node.id.toLowerCase().includes(query) ||
-          node.label.toLowerCase().includes(query),
+          fuzzyMatch(query, node.id).matched ||
+          fuzzyMatch(query, node.label).matched,
       )
       .flatMap(node => [node.id, ...getNeighborIds(adjacency, node.id)]),
   );
@@ -317,6 +323,9 @@ function NeighborList({
   );
 }
 
+// Below Tailwind's md breakpoint, where the detail panel moves to a dialog.
+const MOBILE_QUERY = '(max-width: 767px)';
+
 interface DetailPanelProps {
   node: DependencyGraphNode;
   groupLabel: string;
@@ -328,6 +337,8 @@ interface DetailPanelProps {
   action?: DependencyGraphDetailAction;
   onSelect: (id: string) => void;
   onClose: () => void;
+  // Inside the mobile dialog the dialog supplies the border and sizing.
+  isInDialog?: boolean;
 }
 
 function DetailPanel({
@@ -341,6 +352,7 @@ function DetailPanel({
   action,
   onSelect,
   onClose,
+  isInDialog = false,
 }: DetailPanelProps) {
   const neighborsFor = (section: DependencyGraphDetailSection) =>
     [...(adjacency[section.direction].get(node.id) ?? EMPTY_LIST)]
@@ -352,11 +364,22 @@ function DetailPanel({
       );
 
   return (
-    <aside className="max-h-[40%] shrink-0 overflow-y-auto rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-800 md:max-h-none md:w-72">
+    <aside
+      className={
+        isInDialog
+          ? 'overflow-y-auto'
+          : 'shrink-0 overflow-y-auto rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-800 md:w-72'
+      }
+    >
       <div className="flex items-start justify-between gap-2">
-        <h2 className="break-all text-sm font-semibold">
-          {node.title ?? node.id}
-        </h2>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <h2 className="break-all text-sm font-semibold">
+            {node.title ?? node.id}
+          </h2>
+          <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium dark:bg-gray-700">
+            {groupLabel}
+          </span>
+        </div>
         <button
           type="button"
           aria-label={labels.closeDetails}
@@ -367,19 +390,18 @@ function DetailPanel({
           <X className={ICON_CLASS} />
         </button>
       </div>
-      <div className="mt-2 flex flex-wrap gap-1">
-        <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium dark:bg-gray-700">
-          {groupLabel}
-        </span>
-        {node.tags?.map(tag => (
-          <span
-            key={tag}
-            className="rounded border border-gray-200 px-1.5 py-0.5 text-xs text-gray-600 dark:border-gray-600 dark:text-gray-300"
-          >
-            {tag}
-          </span>
-        ))}
-      </div>
+      {node.tags && node.tags.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {node.tags.map(tag => (
+            <span
+              key={tag}
+              className="rounded border border-gray-200 px-1.5 py-0.5 text-xs text-gray-600 dark:border-gray-600 dark:text-gray-300"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      )}
       {action && (
         <button
           type="button"
@@ -581,56 +603,66 @@ export function DependencyGraph({
         : { selected: id, group: DEPENDENCY_GRAPH_ALL_GROUPS, search: '' },
     );
 
+  const isMobile = useMediaQuery(MOBILE_QUERY);
+  // The dialog keeps the last node while it animates closed, so it does not
+  // flash empty.
+  const lastNode = useRef(selectedNode);
+  if (selectedNode) lastNode.current = selectedNode;
+  const panelNode = selectedNode ?? lastNode.current;
+  const detailPanel = panelNode && (
+    <DetailPanel
+      node={panelNode}
+      groupLabel={
+        groups.find(group => group.id === panelNode.group)?.label ??
+        panelNode.group
+      }
+      adjacency={adjacency}
+      titles={titles}
+      kindLabels={kindLabels}
+      sections={detailSections}
+      labels={labels}
+      action={detailAction}
+      onSelect={selectFromPanel}
+      onClose={() => onStateChange({ selected: null })}
+      isInDialog={isMobile}
+    />
+  );
+
   return (
     <>
-      <div className="mb-3 flex shrink-0 flex-wrap items-center gap-2">
+      <div className="mb-3 flex shrink-0 items-center gap-2">
         <input
           type="search"
           value={state.search}
           onChange={event => onStateChange({ search: event.target.value })}
           aria-label={labels.searchLabel}
           placeholder={labels.searchPlaceholder}
-          className="h-9 min-w-0 flex-1 basis-48 rounded-md border border-gray-200 bg-white px-3 text-sm placeholder:text-gray-400 focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-gray-700 dark:bg-gray-800 dark:placeholder:text-gray-500"
+          className="h-9 min-w-0 flex-1 rounded-md border border-gray-200 bg-white px-3 text-sm placeholder:text-gray-400 focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-gray-700 dark:bg-gray-800 dark:placeholder:text-gray-500"
         />
         {showGroupFilter && groups.length > 1 && (
           <SegmentedControl
             label={labels.groupFilterLabel}
+            expandSelectedLabel
+            className="shrink-0"
             value={state.group}
             onChange={group => onStateChange({ group })}
             options={[
               {
                 value: DEPENDENCY_GRAPH_ALL_GROUPS,
                 label: labels.groupFilterAll,
+                icon: <Layers size={16} />,
               },
               ...groups.map(group => ({
                 value: group.id,
                 label: group.filterLabel,
+                icon: group.filterIcon,
               })),
             ]}
           />
         )}
       </div>
-      <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-3">
-          {showLegend && <Legend groups={groups} colors={groupColors} />}
-          {edgeKinds.length > 1 && (
-            <EdgeKindToggles
-              kinds={edgeKinds}
-              enabled={state.edgeKinds}
-              label={labels.edgeFilterLabel}
-              onChange={kinds => onStateChange({ edgeKinds: kinds })}
-            />
-          )}
-        </div>
-        <p
-          className="text-xs text-gray-500 dark:text-gray-400"
-          aria-live="polite"
-        >
-          {labels.count({ visible: visibleNodes.length, total: nodes.length })}
-        </p>
-      </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 md:flex-row">
+      <div className="flex min-h-0 flex-1 gap-3">
         {visibleNodes.length === 0 ? (
           <p className="flex-1 text-sm text-gray-500 dark:text-gray-400">
             {labels.empty}
@@ -647,21 +679,33 @@ export function DependencyGraph({
             labels={labels}
           />
         )}
-        {selectedNode && (
-          <DetailPanel
-            node={selectedNode}
-            groupLabel={
-              groups.find(group => group.id === selectedNode.group)?.label ??
-              selectedNode.group
-            }
-            adjacency={adjacency}
-            titles={titles}
-            kindLabels={kindLabels}
-            sections={detailSections}
-            labels={labels}
-            action={detailAction}
-            onSelect={selectFromPanel}
-            onClose={() => onStateChange({ selected: null })}
+        {!isMobile && selectedNode && detailPanel}
+      </div>
+      {isMobile && (
+        <Dialog
+          open={Boolean(selectedNode)}
+          onOpenChange={open => !open && onStateChange({ selected: null })}
+        >
+          <DialogContent
+            showCloseButton={false}
+            aria-describedby={undefined}
+            className="max-h-[85dvh] overflow-y-auto"
+          >
+            <DialogTitle className="sr-only">
+              {panelNode?.title ?? panelNode?.id}
+            </DialogTitle>
+            {detailPanel}
+          </DialogContent>
+        </Dialog>
+      )}
+      <div className="mt-2 flex shrink-0 flex-wrap items-center gap-3">
+        {showLegend && <Legend groups={groups} colors={groupColors} />}
+        {edgeKinds.length > 1 && (
+          <EdgeKindToggles
+            kinds={edgeKinds}
+            enabled={state.edgeKinds}
+            label={labels.edgeFilterLabel}
+            onChange={kinds => onStateChange({ edgeKinds: kinds })}
           />
         )}
       </div>

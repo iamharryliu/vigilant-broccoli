@@ -64,6 +64,7 @@ type Props = {
   unreadCount: number;
   notifications: NotificationRecord[];
   onClearNotifications: () => void;
+  onSearch: () => void;
 };
 
 export const RightSidebar = ({
@@ -72,6 +73,7 @@ export const RightSidebar = ({
   unreadCount,
   notifications,
   onClearNotifications,
+  onSearch,
 }: Props) => {
   const session = useAuth();
   const router = useRouter();
@@ -129,7 +131,12 @@ export const RightSidebar = ({
           />
         </div>
       </div>
-      <Sidebar items={items} side="right" align="space-evenly" />
+      <Sidebar
+        items={items}
+        side="right"
+        align="space-evenly"
+        onSearch={onSearch}
+      />
     </div>
   );
 };

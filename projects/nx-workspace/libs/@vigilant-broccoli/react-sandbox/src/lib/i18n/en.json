@@ -9,6 +9,22 @@
     "CONFIRM": "Delete item",
     "COUNT": "Confirmed {count} times"
   },
+  "SEARCH_TRIGGER": {
+    "TITLE": "Search field",
+    "LABEL": "Open search",
+    "PLACEHOLDER": "Search pages...",
+    "OPENED": "Opened {count} times; press / or click the field."
+  },
+  "BACK_TO_TOP": {
+    "TITLE": "Back to top",
+    "LABEL": "Back to top",
+    "NOTE": "Scroll down 200px and the button appears at the bottom right; click it to scroll smoothly to the top."
+  },
+  "BROCCOLI_ICON": {
+    "SIZES": "Sizes",
+    "COLOR": "Inherits text color",
+    "COLOR_NOTE": "Follows the surrounding text color"
+  },
   "SEARCH_DIALOG": {
     "OPEN": "Open search",
     "HINT": "Press / or the button, type to filter, then Enter to select.",
@@ -84,7 +100,7 @@
     },
     "SEGMENTED_CONTROL": {
       "NAME": "Segmented Control",
-      "SUMMARY": "Picks one value for a setting, like a theme preference, in both sizes, with icons, short labels and a selected-value readout. It does not switch views; use Tabs for that."
+      "SUMMARY": "Picks one value for a setting, like a theme preference, in both sizes, with icons, short labels, a selected-label-only mode for phones and a selected-value readout. It does not switch views; use Tabs for that."
     }
   },
   "FOUNDATION_DEMO": {
@@ -150,6 +166,7 @@
     "SEGMENTED_DEFAULT": "Default size",
     "SEGMENTED_RESPONSIVE": "Icons and short labels",
     "SEGMENTED_FULL_WIDTH": "Full width with icons and labels",
+    "SEGMENTED_EXPAND_SELECTED": "Selected label only on phones",
     "THEME": {
       "LIGHT": "Light theme",
       "DARK": "Dark theme",

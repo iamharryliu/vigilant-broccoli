@@ -5,6 +5,7 @@
 - [Cooking Techniques](#cooking-techniques)
 - [Types of Cuts](#types-of-cuts)
 - [Food Science & Components](#food-science--components)
+- [Cooking Science](#cooking-science)
 - [Ingredients & Food Products](#ingredients--food-products)
 - [Kitchen](#kitchen)
 - [Culinary Culture](#culinary-culture)
@@ -69,6 +70,15 @@
 | **Starch** | The primary storage carbohydrate in plants, found in foods such as potatoes, rice, corn, and wheat. Starch thickens sauces and soups when heated with liquid and gelatinizes during cooking. |
 | **Sweet** | One of the five basic tastes. Associated with sugars and some sweeteners, providing a pleasant sugary flavor found in fruits, honey, and desserts. |
 | **Umami** | One of the five basic tastes. A savory, rich flavor associated with glutamates and nucleotides, commonly found in mushrooms, tomatoes, aged cheeses, soy sauce, and meats. |
+
+---
+
+## Cooking Science
+
+| Term | Description |
+| --- | --- |
+| **Diffusion** | The movement of molecules from an area of higher concentration to lower concentration until evenly spread, with no membrane required. In cooking it is how salt, marinade flavors, and aromas travel into food, and why salting early gives more even seasoning. |
+| **Osmosis** | The movement of water across a semi-permeable membrane, such as a cell wall, toward the side with more dissolved solutes (salt or sugar). It draws water out of vegetables and meat when salted, and is the principle behind curing, brining, and pickling. |
 
 ---
 

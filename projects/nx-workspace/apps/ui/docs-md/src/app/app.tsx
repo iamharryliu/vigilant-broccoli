@@ -28,6 +28,7 @@ export function App() {
           getGraph={fetchGraph}
           urlSync={urlSync}
           enableMultiSelect
+          enableChecklist
         />
       </div>
     </ThemeProvider>
