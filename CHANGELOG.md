@@ -63,7 +63,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### personal-website-react
 
-- `harryliu.dev/cv` serves the same resume PDF as `/resume`. (PR: pending)
+- `harryliu.dev/cv` serves the same resume PDF as `/resume`. ([#1869](https://github.com/iamharryliu/vigilant-broccoli/pull/1869))
 
 ### project-overview
 
