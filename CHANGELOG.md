@@ -34,7 +34,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### local-manager-next
 
-- The Feature Sandbox has a Google Maps List Export bookmarklet that exports one open list, or every saved list, to CSV, KML or JSON from google.com/maps. (PR: pending)
+- The Feature Sandbox has a Google Maps List Export bookmarklet that exports one open list, or every saved list, to CSV, KML or JSON from google.com/maps. ([#1860](https://github.com/iamharryliu/vigilant-broccoli/pull/1860))
 - The quick links include Google Takeout after Google Drive. ([#1856](https://github.com/iamharryliu/vigilant-broccoli/pull/1856))
 - The right sidebar has a Search row with a `/` hint that opens the quick-links search. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
 
