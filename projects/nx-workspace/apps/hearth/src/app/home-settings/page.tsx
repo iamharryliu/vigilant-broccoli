@@ -24,6 +24,7 @@ import { HomeCreateForm } from '../homes/components/HomeCreateForm';
 import { HomeDetailSkeleton } from '../homes/components/HomeDetailSkeleton';
 import { supabase } from '../../../libs/supabase';
 import { HOME_DATA_EXPORT_GROUPS } from '../../lib/export-groups';
+import { useRememberedTab } from '../hooks/use-remembered-tab';
 import { PAGE_TITLES, usePageTitle } from '../../lib/page-title';
 import { useTranslation } from '../i18n';
 import { ROUTES } from '../../lib/routes';
@@ -34,6 +35,8 @@ import {
 } from '../../lib/home-settings-tabs';
 
 const TAB = HOME_SETTINGS_TAB;
+const HOME_SETTINGS_TAB_IDS = HOME_SETTINGS_TABS.map(({ id }) => id);
+const TAB_STORAGE_KEY = 'home-settings:active-tab';
 
 type Translate = ReturnType<typeof useTranslation>['t'];
 
@@ -88,7 +91,10 @@ function HomeSettings() {
   const { homes, homesLoaded, selectedHomeId, refreshHomes } = useHome();
   const selectedHome = homes.find(h => h.id === selectedHomeId);
 
-  const [tab, setTab] = useState<string>(TAB.GENERAL);
+  const [tab, setTab] = useRememberedTab(
+    TAB_STORAGE_KEY,
+    HOME_SETTINGS_TAB_IDS,
+  );
 
   // A `?tab=` link (sidebar search) selects its tab, including when the
   // search navigates while this page is already mounted.

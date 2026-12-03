@@ -30,6 +30,7 @@ import { useTranslation } from '../i18n';
 import { useAuth } from '../providers/auth-provider';
 import { useHome } from '../providers/home-provider';
 import { useAuthHeader } from '../hooks/use-auth-headers';
+import { useRememberedTab } from '../hooks/use-remembered-tab';
 import { Receipt } from '../../lib/types';
 import { ROUTES } from '../../lib/routes';
 import { PAGE_TITLES, usePageTitle } from '../../lib/page-title';
@@ -49,7 +50,8 @@ const TAB = {
   SETTINGS: 'settings',
 } as const;
 
-type Tab = (typeof TAB)[keyof typeof TAB];
+const TABS = [TAB.RECEIPTS, TAB.ITEMS, TAB.SETTINGS];
+const TAB_STORAGE_KEY = 'receipts:active-tab';
 
 const ALL_MERCHANTS = '';
 
@@ -112,7 +114,7 @@ export default function ReceiptsPage() {
   const [receipts, setReceipts] = useState<Receipt[]>([]);
   const [query, setQuery] = useState('');
   const [merchantFilter, setMerchantFilter] = useState<string>(ALL_MERCHANTS);
-  const [tab, setTab] = useState<Tab>(TAB.RECEIPTS);
+  const [tab, setTab] = useRememberedTab(TAB_STORAGE_KEY, TABS);
   const [scanning, setScanning] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
@@ -223,11 +225,7 @@ export default function ReceiptsPage() {
         />
       )}
 
-      <Tabs
-        value={tab}
-        onValueChange={value => setTab(value as Tab)}
-        variant={TABS_VARIANT.UNDERLINE}
-      >
+      <Tabs value={tab} onValueChange={setTab} variant={TABS_VARIANT.UNDERLINE}>
         <TabsList>
           <TabsTrigger value={TAB.RECEIPTS} className="gap-2">
             <ReceiptIcon size={16} />

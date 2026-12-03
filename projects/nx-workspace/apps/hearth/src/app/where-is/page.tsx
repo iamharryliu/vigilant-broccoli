@@ -9,26 +9,31 @@ import {
   useRef,
 } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { DoorOpen, Eye, Package } from 'lucide-react';
+import { DoorOpen, Eye, Package, Settings, Share2 } from 'lucide-react';
 import {
   Text,
   Badge,
   Skeleton,
   Tabs,
   TabsContent,
-  TabsList,
-  TabsTrigger,
+  IconTabList,
   cn,
 } from '@vigilant-broccoli/react-lib';
-import {
-  CRUDItemFormDialog,
-  CRUDItemList,
-} from '@vigilant-broccoli/react-lib-crud-list';
+import { CRUDItemList } from '@vigilant-broccoli/react-lib-crud-list';
 import { FORM_TYPE } from '@vigilant-broccoli/common-js';
 import { useTranslation } from '../i18n';
 import { useAuth } from '../providers/auth-provider';
 import { useHome } from '../providers/home-provider';
 import { WhereIsItem, WhereIsRoom } from '../../lib/types';
+import { SimpleListSkeleton } from '../components/SimpleListSkeleton';
+import {
+  WHERE_IS_TAB,
+  WHERE_IS_TAB_PARAM,
+  WHERE_IS_TABS,
+} from '../../lib/where-is-tabs';
+import { WhereIsSettings } from './where-is-settings';
+import { WhereIsShareDialog } from './where-is-share-dialog';
+import { useRememberedTab } from '../hooks/use-remembered-tab';
 import {
   ROUTES,
   WHERE_IS_ENDPOINT,
@@ -47,7 +52,6 @@ import { useMobileReady } from '../../lib/use-mobile-view';
 import { WhereIsDetailPageContent } from './WhereIsDetailPageContent';
 import { PAGE_TITLES, usePageTitle } from '../../lib/page-title';
 import {
-  CreateRoomButton,
   ManageRooms,
   WhereIsRoomsContext,
   useWhereIsRooms,
@@ -65,7 +69,9 @@ const DEFAULT_FORM: WhereIsFormValues = {
   images: [],
 };
 
-const TAB = { STORAGE_AREAS: 'storage-areas', ROOMS: 'rooms' } as const;
+const TAB = WHERE_IS_TAB;
+const TABS = WHERE_IS_TABS;
+const TAB_STORAGE_KEY = 'where-is:active-tab';
 type Translate = ReturnType<typeof useTranslation>['t'];
 
 const getCopy = (t: Translate) => ({
@@ -147,13 +153,28 @@ function WhereIsPageContent() {
   const { selectedHomeId } = useHome();
   const [items, setItems] = useState<WhereIsItem[]>([]);
   const [rooms, setRooms] = useState<WhereIsRoom[]>([]);
-  const [tab, setTab] = useState<string>(TAB.STORAGE_AREAS);
+  const [tab, setTab] = useRememberedTab(TAB_STORAGE_KEY, TABS);
+  const tabParam = searchParams.get(WHERE_IS_TAB_PARAM);
+
+  // A `?tab=` link (sidebar search) wins over the remembered tab, including
+  // when the search navigates while this page is already mounted.
+  useEffect(() => {
+    if (tabParam && TABS.includes(tabParam)) setTab(tabParam);
+  }, [tabParam, setTab]);
+
+  // Drop the link's param so searching for the same tab again is a URL
+  // change and re-applies it.
+  const handleTabChange = (value: string) => {
+    setTab(value);
+    if (tabParam) router.replace(pathname);
+  };
   // Room of each item whose form is open, so a room change keeps its row (and dialog) mounted.
   const [pinnedRoomIds, setPinnedRoomIds] = useState<
     Map<string, string | null>
   >(new Map());
   const [query, setQuery] = useState('');
   const [loaded, setLoaded] = useState(false);
+  const [shareItemId, setShareItemId] = useState<string | null>(null);
 
   const selectedItemId = searchParams.get(WHERE_IS_ITEM_PARAM);
 
@@ -315,35 +336,22 @@ function WhereIsPageContent() {
     );
   };
 
+  const shareItem = items.find(i => i.id === shareItemId);
+
   const renderList = (onItemClick: (item: { id: string }) => void) => (
-    <Tabs value={tab} onValueChange={setTab}>
+    <Tabs value={tab} onValueChange={handleTabChange}>
       <div className="flex items-center justify-between gap-2">
-        <TabsList>
-          <TabsTrigger value={TAB.STORAGE_AREAS} className="gap-2">
-            <Package size={16} />
-            {t('TABS.STORAGE_AREAS')}
-          </TabsTrigger>
-          <TabsTrigger value={TAB.ROOMS} className="gap-2">
-            <DoorOpen size={16} />
-            {t('TABS.ROOMS')}
-          </TabsTrigger>
-        </TabsList>
-        {tab === TAB.STORAGE_AREAS ? (
-          <CRUDItemFormDialog<WhereIsFormValues>
-            formType={FORM_TYPE.CREATE}
-            initialFormValues={DEFAULT_FORM}
-            FormComponent={WhereIsFormComponent as never}
-            submitHandler={async form => {
-              const created = await createItem(form);
-              setItems(prev => [...prev, created as never]);
-            }}
-            copy={COPY}
-            createLabel={t('WHERE_IS.CREATE')}
-            showCloseButton
-          />
-        ) : (
-          <CreateRoomButton homeId={selectedHomeId} setRooms={setRooms} />
-        )}
+        <IconTabList
+          tabs={[
+            {
+              value: TAB.STORAGE_AREAS,
+              Icon: Package,
+              label: t('TABS.STORAGE_AREAS'),
+            },
+            { value: TAB.ROOMS, Icon: DoorOpen, label: t('TABS.ROOMS') },
+            { value: TAB.SETTINGS, Icon: Settings, label: t('TABS.SETTINGS') },
+          ]}
+        />
       </div>
 
       <TabsContent value={TAB.STORAGE_AREAS} className="space-y-6">
@@ -358,6 +366,13 @@ function WhereIsPageContent() {
             FormComponent={WhereIsFormComponent as never}
             ListItemComponent={WhereIsListItem as never}
             compact
+            outlined
+            createItem={createItem as never}
+            createItemFormDefaultValues={DEFAULT_FORM as never}
+            createLabel={t('WHERE_IS.CREATE')}
+            createButtonVariant="outline"
+            createButtonSize="lg"
+            createButtonClassName="px-3"
             copy={COPY}
             search={{
               value: query,
@@ -375,6 +390,11 @@ function WhereIsPageContent() {
                 icon: <Eye size={16} />,
                 onSelect: () => onItemClick(item),
               },
+              {
+                label: t('WHERE_IS.SHARE'),
+                icon: <Share2 size={16} />,
+                onSelect: () => setShareItemId(item.id),
+              },
             ]}
             showDialogCloseButton
           />
@@ -382,17 +402,34 @@ function WhereIsPageContent() {
       </TabsContent>
 
       <TabsContent value={TAB.ROOMS}>
-        <ManageRooms
-          rooms={rooms}
-          setRooms={setRooms}
-          onRoomDeleted={handleRoomDeleted}
-        />
+        {!loaded ? (
+          <SimpleListSkeleton />
+        ) : (
+          <ManageRooms
+            homeId={selectedHomeId}
+            rooms={rooms}
+            setRooms={setRooms}
+            onRoomDeleted={handleRoomDeleted}
+          />
+        )}
+      </TabsContent>
+
+      <TabsContent value={TAB.SETTINGS}>
+        <WhereIsSettings items={items} />
       </TabsContent>
     </Tabs>
   );
 
   return (
     <WhereIsRoomsContext.Provider value={roomsContext}>
+      {shareItem && (
+        <WhereIsShareDialog
+          itemId={shareItem.id}
+          title={shareItem.title}
+          open
+          onOpenChange={() => setShareItemId(null)}
+        />
+      )}
       {/* Mobile: unchanged page-to-page navigation */}
       <div className="md:hidden max-w-5xl mx-auto p-2 sm:p-6 space-y-6">
         {renderList(item => router.push(ROUTES.WHERE_IS_DETAIL(item.id)))}

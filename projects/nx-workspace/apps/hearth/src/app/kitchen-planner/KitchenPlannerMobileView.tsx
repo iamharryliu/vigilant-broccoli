@@ -25,7 +25,7 @@ import {
   MOBILE_CALENDAR_TAB,
   GROCERY_LIST,
   MOBILE_IN_SEASON_TAB,
-  MOBILE_KITCHEN_LISTS,
+  KITCHEN_LISTS,
   MOBILE_KITCHEN_PLANNER_TABS,
   MOBILE_LISTS_TAB,
   MOBILE_PROJECTS_TAB,
@@ -53,7 +53,7 @@ const TABS = MOBILE_KITCHEN_PLANNER_TABS;
 const CONTENT_CLASS = 'mt-3 min-h-0 flex-1 flex-col data-[state=active]:flex';
 const TAB_STORAGE_KEY = 'kitchen-planner:mobile-active-tab';
 const LIST_STORAGE_KEY = 'kitchen-planner:mobile-active-list';
-const LISTS = MOBILE_KITCHEN_LISTS;
+const LISTS = KITCHEN_LISTS;
 
 export function KitchenPlannerMobileView() {
   const [activeTab, setActiveTab] = useState(MOBILE_LISTS_TAB);
