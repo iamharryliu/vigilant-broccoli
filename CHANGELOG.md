@@ -16,6 +16,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The code-server GitHub token refresh runs every 10 minutes instead of every 30, so several delayed or dropped scheduled runs no longer let the 1-hour token expire on the VM. ([#1857](https://github.com/iamharryliu/vigilant-broccoli/pull/1857))
 
+### deploy
+
+- Each push to `main` now gets one Claude security review before anything deploys: a high or critical verdict stops every staging deploy (so it never reaches production) and emails the findings, while any other outcome deploys as before with a note in the run summary. It replaces the advisory per-PR `ci-pr-security-review`, and `gh workflow run deploy -f skip_security_gate=true` deploys a blocked commit after review. The review starts from the last commit the gate cleared, so a push whose run was cancelled or failed open, or a flagged commit under a later clean push, is still reviewed, and pushes touching only workflows, scripts, infrastructure or dependency manifests now run `deploy` too. ([#1864](https://github.com/iamharryliu/vigilant-broccoli/pull/1864))
+
 ### test-smoke-backup-restore
 
 - The weekly Neon restore check restores into Postgres 18 with a v18 `psql`, matching the server the dump comes from. ([#1853](https://github.com/iamharryliu/vigilant-broccoli/pull/1853))

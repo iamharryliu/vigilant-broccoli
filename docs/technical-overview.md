@@ -41,7 +41,7 @@
 | Deploy fan-out | `deploy.yml` fans staging deploys out per app; `manual-deploy-app` deploys one app to a chosen environment; `deploy-demo-apps` runs after each successful staging fan-out | [workflow-conventions.md](./ci/workflow-conventions.md) |
 | Keyless cloud auth | GCP Workload Identity Federation as the only required repo secrets; every other credential read from GCP Secret Manager or Vault | [workflow-conventions.md](./ci/workflow-conventions.md) |
 | npm package publishing | Published React libs released through `nx-release-publish` | [app-development.md](./app-development/app-development.md) |
-| PR checks | `ci-pr-check`, `ci-pr-security-review` and commitlint on PR titles | [workflow-conventions.md](./ci/workflow-conventions.md) |
+| PR checks | `ci-pr-check` and commitlint on PR titles | [workflow-conventions.md](./ci/workflow-conventions.md) |
 | PR preview deploys | `deploy-preview` deploys each affected project with a `deploy:preview` target to a `preview-<site>` Cloudflare Pages project | [workflow-conventions.md](./ci/workflow-conventions.md) |
 | Pull-based deploys | Watchtower polls Docker Hub every 5 minutes, so a new `socket-server-socketio` image goes live after the fan-out | [self-hosting.md](../projects/nx-workspace/apps/socket-server-socketio/docs/features/self-hosting.md) |
 | Workflow prefix routing | Filename prefixes (`ci-`, `cron-`, `deploy-`, `manual-`, `test-`) decide a workflow's trigger, permissions and concurrency rules | [workflow-conventions.md](./ci/workflow-conventions.md) |
@@ -96,7 +96,7 @@
 | Commit contract and pre-commit hooks | `pre-commit` running commitlint (`<type>(<scope>): <Capitalized subject>.`), lint-staged, Prettier, Black and file hygiene hooks locally and in `ci-pr-check` | [code-quality-tools.md](./code-quality-tools.md) |
 | Generated repo stats | `repo-stats` pre-commit hook keeps the app, service, image and package counts in the README current | [code-quality-tools.md](./code-quality-tools.md) |
 | Root scripts and cheatsheets | Root `package.json` scripts documented in `docs/cheatsheet.md` and browsed through `scripts/node/cheatsheet.mjs`; shell aliases under `setup/dotfiles` | [cheatsheet.md](./cheatsheet.md) |
-| Static analysis and secret scanning | ESLint (including `import/no-cycle` and `require-dark-variant`), CodeQL, Gitleaks and the PR security review | [code-quality-tools.md](./code-quality-tools.md) |
+| Static analysis and secret scanning | ESLint (including `import/no-cycle` and `require-dark-variant`), CodeQL, Gitleaks and the deploy security gate | [code-quality-tools.md](./code-quality-tools.md) |
 | Testing | Vitest for Nx projects, Playwright end-to-end tests for `component-library` and `local-manager-next`, `unittest` for Grind 75 | [code-quality-tools.md](./code-quality-tools.md) |
 | Toolchain pinning | `mise.toml` for tool versions and `.nvmrc` for Node |  |
 
