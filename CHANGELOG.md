@@ -18,7 +18,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### deploy
 
-- Each push to `main` now gets one Claude security review before anything deploys: a high or critical verdict stops every staging deploy (so it never reaches production) and emails the findings, while any other outcome deploys as before with a note in the run summary. It replaces the advisory per-PR `ci-pr-security-review`, and `gh workflow run deploy -f skip_security_gate=true` deploys a blocked commit after review. (PR: pending)
+- Each push to `main` now gets one Claude security review before anything deploys: a high or critical verdict stops every staging deploy (so it never reaches production) and emails the findings, while any other outcome deploys as before with a note in the run summary. It replaces the advisory per-PR `ci-pr-security-review`, and `gh workflow run deploy -f skip_security_gate=true` deploys a blocked commit after review. ([#1864](https://github.com/iamharryliu/vigilant-broccoli/pull/1864))
 
 ### test-smoke-backup-restore
 
