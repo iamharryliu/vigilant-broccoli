@@ -28,6 +28,7 @@
 | --- | --- | --- |
 | BaaS (Backend as a Service), shared | One Supabase project for auth across `hearth`, `employee-handler-ui`, `local-manager-next` and others | [supabase-auth-pattern.md](./app-development/ui/auth/supabase-auth-pattern.md) |
 | BFF (Backend for Frontend) / gateway | `local-manager-next` rewrites path prefixes to `cloud-services-next` and other Next.js apps |  |
+| Distributed system | Independently deployed services across Fly, Cloudflare Workers and Pages, an OCI VM and a LAN Pi, talking over HTTP, SSE and Socket.IO, with state split across Supabase Postgres, MongoDB, R2 and SQLite volumes | [repo-operations.md](./repo-operations.md) |
 | Edge proxy | `status-proxy` Cloudflare Worker fronting the project-overview build; Nx remote cache Worker |  |
 | Microservices | Fastify services on Fly: `bucket-service`, `email-service`, `email-subscription-service`, `llm-service`, `media-service`, `office-presence-service`, `vb-express` | [fly-service-pattern.md](./app-development/api/deployment/fly-service-pattern.md) |
 | Modular boundaries | Nx `@nx/enforce-module-boundaries` with `visibility:public` and `visibility:private` tags across apps and libs | [app-development.md](./app-development/app-development.md) |
