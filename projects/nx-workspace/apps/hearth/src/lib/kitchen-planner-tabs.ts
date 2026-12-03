@@ -1,9 +1,5 @@
 export const KITCHEN_PLANNER_TAB_PARAM = 'tab';
 
-export const PLANNER_TAB = 'planner';
-export const RECIPES_TAB = 'recipes';
-export const CALENDAR_TAB = 'calendar';
-
 export const MOBILE_LISTS_TAB = 'lists';
 export const MOBILE_IN_SEASON_TAB = 'in-season';
 export const MOBILE_WHITEBOARD_TAB = 'whiteboard';
@@ -11,17 +7,16 @@ export const MOBILE_PROJECTS_TAB = 'projects';
 export const MOBILE_CALENDAR_TAB = 'calendar';
 export const MOBILE_ASSISTANT_TAB = 'assistant';
 
-// Switched with a list selector inside the Lists tab, not their own tabs.
+// Switched with a list selector, not their own tabs.
 export const GROCERY_LIST = 'grocery';
 export const CHORES_LIST = 'chores';
-export const MOBILE_KITCHEN_LISTS = [GROCERY_LIST, CHORES_LIST];
+export const KITCHEN_LISTS = [GROCERY_LIST, CHORES_LIST];
 
-// The first tab is the default. Mobile splits the planner column into
-// per-list tabs, so the id sets differ by device.
+// The first tab is the default. Desktop folds the lists and In Season into
+// tabs beside the notes; mobile gives every section its own tab.
 export const DESKTOP_KITCHEN_PLANNER_TABS = [
-  PLANNER_TAB,
-  RECIPES_TAB,
-  CALENDAR_TAB,
+  MOBILE_LISTS_TAB,
+  MOBILE_IN_SEASON_TAB,
 ];
 
 export const MOBILE_KITCHEN_PLANNER_TABS = [
@@ -35,12 +30,8 @@ export const MOBILE_KITCHEN_PLANNER_TABS = [
 
 // Search targets: the Lists tab is reached as either of its lists.
 export const MOBILE_KITCHEN_PLANNER_LINKS = MOBILE_KITCHEN_PLANNER_TABS.flatMap(
-  tab => (tab === MOBILE_LISTS_TAB ? MOBILE_KITCHEN_LISTS : [tab]),
+  tab => (tab === MOBILE_LISTS_TAB ? KITCHEN_LISTS : [tab]),
 );
-
-// Desktop and Home keep Projects in the list selector; mobile gives it a tab.
-export const PROJECTS_LIST = 'projects';
-export const KITCHEN_LISTS = [GROCERY_LIST, CHORES_LIST, PROJECTS_LIST];
 
 // Below the three-column layout's width the phone view replaces it, so the
 // page has two designs rather than a third stacked one.

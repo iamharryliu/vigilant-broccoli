@@ -2,6 +2,7 @@ import { HOME_SETTINGS_TAB_PARAM } from './home-settings-tabs';
 import { ACTIVITY_PLANNER_TAB_PARAM } from './activity-planner-tabs';
 import { HOME_TAB_PARAM } from './home-tabs';
 import { KITCHEN_PLANNER_TAB_PARAM } from './kitchen-planner-tabs';
+import { WHERE_IS_TAB_PARAM } from './where-is-tabs';
 
 export const WHERE_IS_ITEM_PARAM = 'item';
 export const WHERE_IS_ENDPOINT = '/api/where-is';
@@ -17,6 +18,7 @@ export const ROUTES = {
   JOIN: (token: string) => `/join/${encodeURIComponent(token)}`,
   WHERE_IS: '/where-is',
   WHERE_IS_DETAIL: (id: string) => `/where-is/${id}`,
+  WHERE_IS_TAB: (tab: string) => `/where-is?${WHERE_IS_TAB_PARAM}=${tab}`,
   WHERE_IS_DASHBOARD_ITEM: (id: string) =>
     `/where-is?${WHERE_IS_ITEM_PARAM}=${id}`,
   LOCATOR: '/locator',
@@ -27,6 +29,7 @@ export const ROUTES = {
   HOME_CALENDAR: (id: string | number) => `/homes/${id}/calendar`,
   LEISURE_DETAIL: (id: string) => `/leisure/${id}`,
   ACTIVITY_PLANNER: '/activity-planner',
+  LEISURE: '/leisure',
   ACTIVITY_PLANNER_TAB: (tab: string) =>
     `/activity-planner?${ACTIVITY_PLANNER_TAB_PARAM}=${tab}`,
   RESOURCES: '/resources',
@@ -37,6 +40,9 @@ export const ROUTES = {
   TASKS: '/tasks',
   PRICE_TRACKER: '/price-tracker',
   PRICE_TRACKER_DETAIL: (id: string) => `/price-tracker/${id}`,
+  RECIPES: '/recipes',
+  KITCHEN_EVENTS: '/kitchen-events',
+  KITCHEN_PROJECTS: '/kitchen-projects',
   RECEIPTS: '/receipts',
   RECEIPTS_DETAIL: (id: string) => `/receipts/${id}`,
   PROJECTS: '/projects',
@@ -51,4 +57,5 @@ export const ROUTES = {
   HOME_SETTINGS_TAB: (tab: string) =>
     `/home-settings?${HOME_SETTINGS_TAB_PARAM}=${tab}`,
   USER_SETTINGS: '/user-settings',
+  USER_SETTINGS_SECTION: (section: string) => `/user-settings#${section}`,
 } as const;

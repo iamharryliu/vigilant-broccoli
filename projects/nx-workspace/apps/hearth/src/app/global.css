@@ -57,3 +57,13 @@
     --panel-offset: 29rem;
   }
 }
+
+@media print {
+  body:has(> [data-print-root]) > :not([data-print-root]) {
+    display: none !important;
+  }
+
+  [data-print-root] {
+    display: block !important;
+  }
+}

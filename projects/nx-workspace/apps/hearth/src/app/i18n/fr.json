@@ -173,8 +173,6 @@
     "ADD_LABEL": "Ajouter {name} à la liste de courses",
     "ON_LIST_LABEL": "{name} est sur la liste de courses",
     "LAST_CHANCE": "Dernière chance, la saison se termine ce mois-ci",
-    "LEGEND_LABEL": "Afficher la légende des saisons",
-    "LEGEND_TITLE": "Légende des saisons",
     "PREVIOUS_MONTH": "Afficher le mois précédent",
     "NEXT_MONTH": "Afficher le mois suivant",
     "CURRENT_MONTH": "Retour au mois en cours"
@@ -225,13 +223,13 @@
   "NAV": {
     "HOME": "Accueil",
     "WHERE_IS": "Où est-ce",
-    "RECEIPT_TRACKER": "Suivi des reçus",
     "KITCHEN_PLANNER": "Planificateur de cuisine",
     "ACTIVITY_PLANNER": "Planificateur d'activités",
     "FIND_MEMBERS": "Trouver les membres",
     "HOME_SETTINGS": "Réglages du foyer"
   },
   "SETTINGS": {
+    "PAGE_TITLE": "Paramètres du compte",
     "LANGUAGE": {
       "TITLE": "Langue",
       "LABEL": "Choisir la langue"
@@ -311,7 +309,8 @@
     "RULES": "Règles du foyer",
     "RECURRING_TASKS": "Tâches récurrentes",
     "IMPORT": "Importer",
-    "EXPORT": "Exporter"
+    "EXPORT": "Exporter",
+    "SETTINGS": "Paramètres"
   },
   "GROCERY": {
     "SORT": {
@@ -358,8 +357,12 @@
   },
   "WHERE_IS": {
     "EMPTY": "Aucune zone de rangement pour le moment.",
-    "CREATE": "Créer une zone de rangement",
+    "CREATE": "Zone",
     "VIEW_DETAILS": "Voir les détails",
+    "SHARE": "Partager",
+    "PRINT_ALL": "Imprimer toutes les zones de rangement",
+    "PRINT_ALL_TITLE": "Imprimer les étiquettes QR",
+    "PRINT_ALL_DESCRIPTION": "Imprime le code QR et le nom de chaque zone de rangement en lignes, avec des pointillés pour découper.",
     "SEARCH_PLACEHOLDER": "Rechercher des objets (p. ex. ciseaux, piles)...",
     "FORM_CREATE_TITLE": "Ajouter une zone de rangement",
     "FORM_CREATE_DESCRIPTION": "Ajoutez les détails manuellement, ou téléversez des photos et analysez-les pour suggérer des étiquettes.",

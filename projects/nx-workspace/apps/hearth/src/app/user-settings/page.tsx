@@ -17,6 +17,7 @@ import {
 import { useAuth } from '../providers/auth-provider';
 import { supabase } from '../../../libs/supabase';
 import { PAGE_TITLES, usePageTitle } from '../../lib/page-title';
+import { USER_SETTINGS_SECTION } from '../../lib/user-settings-sections';
 import { LANGUAGE_OPTIONS, useI18n } from '../i18n';
 
 const USER_API = '/api/user';
@@ -72,7 +73,7 @@ export default function UserPage() {
 
   return (
     <div className="max-w-2xl mx-auto p-6 space-y-8">
-      <section className="space-y-3">
+      <section id={USER_SETTINGS_SECTION.ACCOUNT} className="space-y-3">
         <Text size="3" weight="medium">
           {t('SETTINGS.ACCOUNT.TITLE')}
         </Text>
@@ -125,7 +126,7 @@ export default function UserPage() {
         </div>
       </section>
 
-      <section className="space-y-3">
+      <section id={USER_SETTINGS_SECTION.LANGUAGE} className="space-y-3">
         <Text size="3" weight="medium">
           {t('SETTINGS.LANGUAGE.TITLE')}
         </Text>
@@ -140,7 +141,7 @@ export default function UserPage() {
         />
       </section>
 
-      <section className="space-y-3">
+      <section id={USER_SETTINGS_SECTION.APPEARANCE} className="space-y-3">
         <Text size="3" weight="medium">
           {t('SETTINGS.APPEARANCE.TITLE')}
         </Text>
