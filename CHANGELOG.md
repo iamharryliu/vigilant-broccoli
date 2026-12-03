@@ -49,6 +49,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - Changing a member's role in the Update Member dialog now saves right away instead of being discarded, and promoting someone to admin asks for confirmation first. ([#1859](https://github.com/iamharryliu/vigilant-broccoli/pull/1859))
 - Every list search (Where Is Rooms and Storage Areas, Docs, Recipes, Price Tracker and Receipts) shows a search icon and an × that clears it. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
+- Where Is has a Share option in each storage area's menu with a QR code you can save, copy, share or print as a dashed-outline label, a Settings tab that prints every storage area's QR label in rows to cut out, and sidebar search for its storage areas, rooms and tabs (plus Account Settings). Its tabs, and those of Receipts, Master List and Home Settings, are remembered across a refresh; the create buttons sit beside the search as + Area and + Room; the Kitchen Planner and Home tabs are reordered and its In Season list uses buttons with a footnote; and Recipes, Kitchen Events, Kitchen Projects, Receipt Tracker and Activity Planner moved into a dev-only Dev Sandbox that is hidden and returns 404 in production. ([#1863](https://github.com/iamharryliu/vigilant-broccoli/pull/1863))
 
 ### local-manager-next
 
@@ -72,6 +73,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - New `BackToTopButton`, and `SearchDialog` results can carry a `type` badge and use a `tokens` match mode that matches each word in any order. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
 - New `AnimatedHeight` that animates a block's height as its content changes (`SearchDialog` uses it), and `EllipsisCTA` actions can draw a divider above an item with `separatorBefore`. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
 - `SearchInput` is the one inline search field: pass `onClear` for an × that clears and refocuses, and `inputSize={SEARCH_INPUT_SIZE.DEFAULT}` for full height; `ClearableInput` takes `containerClassName` too. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
+- `IconTabList` takes an optional `wrapperClassName` so tabs in a row with a button measure the leftover space when deciding to hide their labels. ([#1863](https://github.com/iamharryliu/vigilant-broccoli/pull/1863))
 
 ### react-lib-checklist
 
@@ -80,6 +82,11 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### react-lib-crud-list
 
 - The `search` field shows a search icon beside its ×. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
+- `CRUDItemList` can draw an outline around each row (`outlined`) and style its create button (`createButtonVariant`, `createButtonSize`, `createButtonClassName`), and `CRUDItemFormDialog` takes `triggerVariant`, `triggerSize` and `triggerClassName`. ([#1863](https://github.com/iamharryliu/vigilant-broccoli/pull/1863))
+
+### react-lib-media
+
+- The image gallery's Stack layout flips images with a tap on its left or right half or a horizontal swipe, has arrow-shaped previous and next buttons, and an open button that replaces click-to-open. ([#1863](https://github.com/iamharryliu/vigilant-broccoli/pull/1863))
 
 ### react-lib-tasks
 
@@ -96,6 +103,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### sidebar
 
 - `Sidebar` accepts `onSearch` to show its Search row for an app's own search instead of the built-in page dialog. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
+- Search results show their parents as a breadcrumb with `>` (for example `Where Is > Rooms`), and the separator is exported as `SEARCH_PATH_SEPARATOR`. ([#1863](https://github.com/iamharryliu/vigilant-broccoli/pull/1863))
 
 ### tasks-next
 

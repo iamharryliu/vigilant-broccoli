@@ -173,8 +173,6 @@
     "ADD_LABEL": "Lägg till {name} i inköpslistan",
     "ON_LIST_LABEL": "{name} finns på inköpslistan",
     "LAST_CHANCE": "Sista chansen, säsongen slutar den här månaden",
-    "LEGEND_LABEL": "Visa teckenförklaring för säsong",
-    "LEGEND_TITLE": "Säsongsförklaring",
     "PREVIOUS_MONTH": "Visa föregående månad",
     "NEXT_MONTH": "Visa nästa månad",
     "CURRENT_MONTH": "Tillbaka till den här månaden"
@@ -225,13 +223,13 @@
   "NAV": {
     "HOME": "Hem",
     "WHERE_IS": "Var finns det",
-    "RECEIPT_TRACKER": "Kvittospårare",
     "KITCHEN_PLANNER": "Köksplanerare",
     "ACTIVITY_PLANNER": "Aktivitetsplanerare",
     "FIND_MEMBERS": "Hitta medlemmar",
     "HOME_SETTINGS": "Heminställningar"
   },
   "SETTINGS": {
+    "PAGE_TITLE": "Kontoinställningar",
     "LANGUAGE": {
       "TITLE": "Språk",
       "LABEL": "Välj språk"
@@ -311,7 +309,8 @@
     "RULES": "Hemregler",
     "RECURRING_TASKS": "Återkommande uppgifter",
     "IMPORT": "Importera",
-    "EXPORT": "Exportera"
+    "EXPORT": "Exportera",
+    "SETTINGS": "Inställningar"
   },
   "GROCERY": {
     "SORT": {
@@ -358,8 +357,12 @@
   },
   "WHERE_IS": {
     "EMPTY": "Inga förvaringsplatser ännu.",
-    "CREATE": "Skapa förvaringsplats",
+    "CREATE": "Plats",
     "VIEW_DETAILS": "Visa detaljer",
+    "SHARE": "Dela",
+    "PRINT_ALL": "Skriv ut alla förvaringsplatser",
+    "PRINT_ALL_TITLE": "Skriv ut QR-etiketter",
+    "PRINT_ALL_DESCRIPTION": "Skriver ut varje förvaringsplats QR-kod och namn i rader, med streckade linjer att klippa längs.",
     "SEARCH_PLACEHOLDER": "Sök föremål (t.ex. sax, batterier)...",
     "FORM_CREATE_TITLE": "Lägg till förvaringsplats",
     "FORM_CREATE_DESCRIPTION": "Lägg till detaljer manuellt, eller ladda upp foton och analysera dem för att föreslå taggar.",

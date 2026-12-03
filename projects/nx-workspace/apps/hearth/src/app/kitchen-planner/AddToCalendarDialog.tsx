@@ -13,18 +13,16 @@ import {
   CalendarEventForm,
   type CalendarEventFormData,
 } from '../calendar/components/CalendarEventForm';
+import { ROUTES } from '../../lib/routes';
 import { Recipe } from './recipes.types';
 
 const CALENDAR_EVENTS_ENDPOINT = '/api/calendar/events';
 const EVENT_DEFAULT_DURATION_MS = 60 * 60 * 1000;
-const TAB_PARAM = 'tab';
 const RECIPE_PARAM = 'recipe';
-const RECIPES_TAB_VALUE = 'recipes';
 const DIALOG_TITLE = 'Add to Calendar';
 
 const buildRecipeBacklink = (recipe: Recipe): string => {
-  const url = new URL('/kitchen-planner', window.location.origin);
-  url.searchParams.set(TAB_PARAM, RECIPES_TAB_VALUE);
+  const url = new URL(ROUTES.RECIPES, window.location.origin);
   url.searchParams.set(RECIPE_PARAM, recipe.id);
   return `Recipe: ${recipe.title}\n${url.toString()}`;
 };

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { BrushCleaning, Hammer, LucideIcon, ShoppingCart } from 'lucide-react';
+import { BrushCleaning, LucideIcon, ShoppingCart } from 'lucide-react';
 import {
   CardContainer,
   Select,
@@ -19,17 +19,11 @@ import {
 } from '../grocery/grocery-sections.consts';
 import { useGrocerySortMode } from '../grocery/use-grocery-sort-mode';
 import { KitchenChoresList } from '../kitchen-chores/KitchenChoresList';
-import { KitchenProjectsList } from '../kitchen-projects/KitchenProjectsList';
-import {
-  CHORES_LIST,
-  GROCERY_LIST,
-  PROJECTS_LIST,
-} from '../../lib/kitchen-planner-tabs';
+import { CHORES_LIST, GROCERY_LIST } from '../../lib/kitchen-planner-tabs';
 
 const LIST_ICONS: Record<string, LucideIcon> = {
   [GROCERY_LIST]: ShoppingCart,
   [CHORES_LIST]: BrushCleaning,
-  [PROJECTS_LIST]: Hammer,
 };
 
 /** Remembers the selected list in localStorage under `storageKey`. */
@@ -130,7 +124,6 @@ export function KitchenListsCard({
           fill={fill}
         />
       )}
-      {activeList === PROJECTS_LIST && <KitchenProjectsList />}
     </CardContainer>
   );
 }

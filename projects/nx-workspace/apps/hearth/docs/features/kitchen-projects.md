@@ -39,8 +39,7 @@ nearest deadline — the order a walk-in check reads in.
   retard, marinate, thaw, cooked component, stock, freezer)
 - Terminal actions are "Used it up" / "Tossed it", not "complete" — discards
   stay visible under Finished so waste is countable
-- Shown as the third sub-tab of the Kitchen Planner list column (Grocery / Chores /
-  Projects), and as the Projects tab of the mobile Kitchen Planner
+- Shown as the dev-only Kitchen Projects page (`/kitchen-projects`, Dev Sandbox), and as the Projects tab of the mobile Kitchen Planner
 
 ## RLS
 

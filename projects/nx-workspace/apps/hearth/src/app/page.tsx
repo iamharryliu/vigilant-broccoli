@@ -50,7 +50,7 @@ import {
   TASKS_TAB,
   WHITEBOARD_TAB,
 } from '../lib/home-tabs';
-import { MOBILE_KITCHEN_LISTS } from '../lib/kitchen-planner-tabs';
+import { KITCHEN_LISTS } from '../lib/kitchen-planner-tabs';
 import { useAuthHeader, useJsonAuthHeaders } from './hooks/use-auth-headers';
 
 type ModalState =
@@ -66,11 +66,11 @@ const TAB_ICONS: Record<string, LucideIcon> = {
   [LISTS_TAB]: ShoppingCart,
   [CALENDAR_TAB]: CalendarIcon,
 };
-// Separate keys so a mobile-only Calendar choice never lands on desktop.
+// Separate keys so a mobile-only Whiteboard choice never lands on desktop.
 const TAB_STORAGE_KEY = 'home:active-tab';
 const MOBILE_TAB_STORAGE_KEY = 'home:mobile-active-tab';
 const HOME_LIST_STORAGE_KEY = 'home:active-list';
-const HOME_LISTS = MOBILE_KITCHEN_LISTS;
+const HOME_LISTS = KITCHEN_LISTS;
 
 function HomeDashboard({ isMobile }: { isMobile: boolean }) {
   usePageTitle(PAGE_TITLES.HOME);
@@ -189,6 +189,15 @@ function HomeDashboard({ isMobile }: { isMobile: boolean }) {
     />
   );
 
+  const whiteboard = homeId && session?.user.id && (
+    <WhiteboardEditor
+      homeId={homeId}
+      token={token}
+      userId={session.user.id}
+      username={session.user.email ?? session.user.id}
+    />
+  );
+
   return (
     <div className={PAGE_PADDING_CLASS}>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -209,20 +218,6 @@ function HomeDashboard({ isMobile }: { isMobile: boolean }) {
               label: t(TAB_LABEL_KEYS[tab]),
             }))}
           />
-
-          <TabsContent
-            value={WHITEBOARD_TAB}
-            className="mt-3 min-h-0 flex-1 flex-col data-[state=active]:flex"
-          >
-            {homeId && session?.user.id && (
-              <WhiteboardEditor
-                homeId={homeId}
-                token={token}
-                userId={session.user.id}
-                username={session.user.email ?? session.user.id}
-              />
-            )}
-          </TabsContent>
 
           <TabsContent
             value={TASKS_TAB}
@@ -247,15 +242,26 @@ function HomeDashboard({ isMobile }: { isMobile: boolean }) {
 
           {isMobile && (
             <TabsContent
-              value={CALENDAR_TAB}
-              className="mt-3 min-h-0 flex-1 overflow-y-auto"
+              value={WHITEBOARD_TAB}
+              className="mt-3 min-h-0 flex-1 flex-col data-[state=active]:flex"
             >
-              {calendar}
+              {whiteboard}
             </TabsContent>
           )}
+
+          <TabsContent
+            value={CALENDAR_TAB}
+            className="mt-3 min-h-0 flex-1 overflow-y-auto"
+          >
+            {calendar}
+          </TabsContent>
         </Tabs>
 
-        {!isMobile && <div>{calendar}</div>}
+        {!isMobile && (
+          <div className={cn('flex min-h-0 flex-col', PAGE_BODY_HEIGHT_CLASS)}>
+            {whiteboard}
+          </div>
+        )}
       </div>
 
       <Dialog

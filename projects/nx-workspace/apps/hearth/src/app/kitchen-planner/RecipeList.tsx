@@ -129,7 +129,7 @@ const RecipeListItem = ({ item }: { item: Recipe }) => (
 );
 
 type Props = {
-  onGroceryAdded: () => void;
+  onGroceryAdded?: () => void;
   onCalendarEventAdded?: () => void;
 };
 
@@ -635,7 +635,7 @@ export function RecipeList({ onGroceryAdded, onCalendarEventAdded }: Props) {
       <AddToGroceryDialog
         recipe={groceryTarget}
         onClose={() => setGroceryTarget(null)}
-        onAdded={onGroceryAdded}
+        onAdded={() => onGroceryAdded?.()}
       />
 
       <AddToCalendarDialog
