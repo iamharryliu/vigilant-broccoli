@@ -42,6 +42,10 @@
       "TITLE": "npm",
       "DESCRIPTION": "vigilant-broccoli npm packages."
     },
+    "LIBS": {
+      "TITLE": "Libs",
+      "DESCRIPTION": "Workspace libraries on the project graph and their READMEs."
+    },
     "WEB_APPLICATIONS": {
       "TITLE": "Web Applications",
       "DESCRIPTION": "Deployed apps and demos."
@@ -314,6 +318,7 @@
     "ZOOM_OUT": "Zoom out",
     "RESET_VIEW": "Reset view",
     "CLOSE": "Close details",
+    "OPEN_README": "Open README.md",
     "DEPENDS_ON": "Depends on",
     "DEPENDED_ON_BY": "Depended on by",
     "RUNTIME_DEPENDS_ON": "Runtime dependencies",
@@ -390,6 +395,9 @@
       "DESCRIPTION": "Hands-free games to watch while queuing or travelling, served by nginx."
     }
   },
+  "LIBS_PAGE": {
+    "TITLE": "Libs"
+  },
   "NPM_PACKAGES_PAGE": {
     "TITLE": "npm Packages",
     "REACT_LIB": {
@@ -450,6 +458,7 @@
     "GAME": "Game",
     "DOCKER_IMAGE": "Docker image",
     "NPM_PACKAGE": "npm package",
+    "LIB": "Lib",
     "API_SERVICE": "API service",
     "GITHUB_REPO": "GitHub repo"
   },

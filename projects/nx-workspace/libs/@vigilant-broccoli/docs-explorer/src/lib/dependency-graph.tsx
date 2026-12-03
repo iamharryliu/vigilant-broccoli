@@ -1,4 +1,10 @@
-import { useCallback, useMemo, useRef, type ReactNode } from 'react';
+import {
+  useCallback,
+  useMemo,
+  useRef,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { Layers, X } from 'lucide-react';
 import {
   Dialog,
@@ -328,6 +334,32 @@ function NeighborList({
 // Below Tailwind's md breakpoint, where the detail panel moves to a dialog.
 const MOBILE_QUERY = '(max-width: 767px)';
 
+const isPlainLeftClick = (event: MouseEvent<HTMLAnchorElement>) =>
+  event.button === 0 &&
+  !event.metaKey &&
+  !event.ctrlKey &&
+  !event.shiftKey &&
+  !event.altKey;
+
+function DetailLink({ link }: { link: DependencyGraphDetailLink }) {
+  const { label, href, onNavigate } = link;
+  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!onNavigate || !isPlainLeftClick(event)) return;
+    event.preventDefault();
+    onNavigate();
+  };
+
+  return (
+    <a
+      href={href}
+      onClick={handleClick}
+      className="mt-3 inline-block rounded-md border border-gray-200 px-2 py-1 text-xs font-medium hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-gray-600 dark:hover:bg-gray-700"
+    >
+      {label}
+    </a>
+  );
+}
+
 interface DetailPanelProps {
   node: DependencyGraphNode;
   groupLabel: string;
@@ -337,6 +369,7 @@ interface DetailPanelProps {
   sections: DependencyGraphDetailSection[];
   labels: DependencyGraphLabels;
   action?: DependencyGraphDetailAction;
+  link?: DependencyGraphDetailLink;
   onSelect: (id: string) => void;
   onClose: () => void;
   // Inside the mobile dialog the dialog supplies the border and sizing.
@@ -352,6 +385,7 @@ function DetailPanel({
   sections,
   labels,
   action,
+  link,
   onSelect,
   onClose,
   isInDialog = false,
@@ -404,6 +438,7 @@ function DetailPanel({
           ))}
         </div>
       )}
+      {link && <DetailLink link={link} />}
       {action && (
         <button
           type="button"
@@ -525,6 +560,14 @@ export interface DependencyGraphDetailAction {
   onSelect: (id: string) => void;
 }
 
+export interface DependencyGraphDetailLink {
+  label: string;
+  href: string;
+  // Lets the host's router handle a plain click on an internal link; modified
+  // clicks keep the browser's default so the href still opens in a new tab.
+  onNavigate?: () => void;
+}
+
 export interface DependencyGraphProps {
   nodes: DependencyGraphNode[];
   edges: DependencyGraphEdge[];
@@ -538,6 +581,7 @@ export interface DependencyGraphProps {
   settingsStoragePrefix: string;
   labels?: Partial<DependencyGraphLabels>;
   detailAction?: DependencyGraphDetailAction;
+  detailLink?: (id: string) => DependencyGraphDetailLink | undefined;
   // Hosts with many groups can drop the group filter and legend; groups still
   // color the nodes.
   showGroupFilter?: boolean;
@@ -558,6 +602,7 @@ export function DependencyGraph({
   settingsStoragePrefix,
   labels: labelOverrides,
   detailAction,
+  detailLink,
   showGroupFilter = true,
   showLegend = true,
 }: DependencyGraphProps) {
@@ -624,6 +669,7 @@ export function DependencyGraph({
       sections={detailSections}
       labels={labels}
       action={detailAction}
+      link={detailLink?.(panelNode.id)}
       onSelect={selectFromPanel}
       onClose={() => onStateChange({ selected: null })}
       isInDialog={isMobile}

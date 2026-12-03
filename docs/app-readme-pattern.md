@@ -15,7 +15,7 @@ Every README gets a `## Table of Contents` right after the one-line purpose, lin
 
 ## Apps and publishable libs
 
-Each app under `projects/nx-workspace/apps/*`, and each `libs/@vigilant-broccoli/*` lib with a `publish-package` target, has a `README.md` with:
+Each app under `projects/nx-workspace/apps/*`, and each `libs/@vigilant-broccoli/*` lib with a `publish-package` target, has a `README.md` with the sections below. Every other lib not tagged `visibility:private` carries the same title, purpose line, ToC and `## Stack` (project-overview's `/libs/<name>` page renders it, and the Project Graph links each lib there); a private lib needs none.
 
 - `# <Title>` — human-readable name (title case, not the dir/package slug)
 - One line on what it does (skip if the title already says it)
