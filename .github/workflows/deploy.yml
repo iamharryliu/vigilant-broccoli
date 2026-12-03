@@ -15,6 +15,19 @@ on:
       - 'setup/dotfiles/agent-skills/**'
       - '**/CONTEXT.md'
       - 'projects/grind-75/**'
+      # security-gate's high-risk paths (deploy-security-gate.sh
+      # HIGH_RISK_PATTERNS), so a push touching only these is still reviewed.
+      - '.github/**'
+      - 'infrastructure/**'
+      - 'setup/dotfiles/**'
+      - '.pre-commit-config.yaml'
+      - '.gitleaks.toml'
+      - 'mise.toml'
+      - '.nvmrc'
+      - '.npmrc'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
   workflow_dispatch:
     inputs:
       environment:
@@ -146,6 +159,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
+      actions: read
       contents: read
       id-token: write
     env:
@@ -260,6 +274,14 @@ jobs:
           VERDICT_ERROR: ${{ steps.review.outputs.verdict_error }}
           EMAIL_OUTCOME: ${{ steps.email.outcome }}
         run: bash repo/.github/scripts/deploy-security-gate.sh report
+
+      # Later runs read this step's conclusion through the jobs API to find the
+      # last commit the gate cleared (deploy-security-gate.sh find_gated_sha),
+      # so a failed-open, blocked or cancelled run is reviewed again by the
+      # next push. Keep the name in sync with GATE_MARK_STEP.
+      - name: Mark commit reviewed
+        if: ${{ !cancelled() && steps.report.outputs.result == 'passed' }}
+        run: echo "Security gate cleared ${GITHUB_SHA}; the next push is reviewed from here."
 
       # The only step that can fail this job, and so block the deploy.
       - name: Block deploy on a high or critical verdict

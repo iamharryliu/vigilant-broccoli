@@ -3,8 +3,9 @@
 # before anything deploys. Commit messages and the diff are untrusted data:
 # they are fetched with the API and never executed.
 #
-#   collect  resolve the pushed range (BEFORE_SHA...HEAD_SHA, falling back to
-#            the head commit alone for a new ref or an unknown before), fetch
+#   collect  resolve the range (from the last commit the gate passed or a human
+#            overrode, else BEFORE_SHA, else the head commit alone for a new
+#            ref or an unknown before, to HEAD_SHA), fetch
 #            its diff pinned to HEAD_SHA, list high-risk paths (deterministic)
 #            and build a byte-budgeted diff excerpt.
 #            Env: GH_TOKEN, REPO, BEFORE_SHA, HEAD_SHA, WORK_DIR.
@@ -38,6 +39,11 @@ RANGE_FORCE_PUSH=force-push
 RANGE_NO_NEW_COMMITS=no-new-commits
 RANGE_NEW_REF=new-ref-head-commit-only
 RANGE_UNKNOWN_BEFORE=unknown-before-head-commit-only
+RANGE_SINCE_GATED=since-last-gated
+
+# Must match the step name in deploy.yml's security-gate job.
+GATE_MARK_STEP='Mark commit reviewed'
+GATE_RUN_LOOKBACK=30
 
 RESULT_PASSED=passed
 RESULT_BLOCKED=blocked
@@ -116,6 +122,33 @@ risk_category() {
   done
 }
 
+# Prints the head SHA of the newest completed deploy run on main that cleared
+# the gate (its `Mark commit reviewed` step ran, which only a `passed` result
+# does) or that a human overrode with skip_security_gate, provided it is an
+# ancestor of HEAD_SHA. Reviewing from there covers a push whose run a newer
+# push cancelled, a push that failed open, and a flagged commit under a later
+# clean push. Prints nothing when none is found, and resolve_range then falls
+# back to BEFORE_SHA. A push's display_title is its commit message, so only a
+# dispatch run's title counts as an override.
+find_gated_sha() {
+  local id event sha overridden state
+  while IFS=$'\t' read -r id event sha overridden; do
+    if [ "$event" = workflow_dispatch ]; then
+      [ "$overridden" = true ] || continue
+    else
+      gh api "repos/$REPO/actions/runs/$id/jobs?per_page=100" 2> /dev/null |
+        jq -e --arg step "$GATE_MARK_STEP" \
+          'any(.jobs[]; .name == "security-gate" and any(.steps[]?; .name == $step and .conclusion == "success"))' > /dev/null || continue
+    fi
+    state=$(gh api "repos/$REPO/compare/$sha...$HEAD_SHA" --jq .status 2> /dev/null) || continue
+    if [ "$state" = ahead ]; then
+      echo "$sha"
+      return
+    fi
+  done < <(gh api "repos/$REPO/actions/workflows/deploy.yml/runs?branch=main&status=completed&per_page=$GATE_RUN_LOOKBACK" \
+    --jq '.workflow_runs[] | [.id, .event, .head_sha, (.event == "workflow_dispatch" and (.display_title | contains("security gate override")))] | @tsv' 2> /dev/null || true)
+}
+
 # Sets BASE_SHA and RANGE_MODE and writes compare.json. Three-dot compare
 # diffs from the merge base, so a force-push reviews everything new since the
 # common ancestor. A new ref or a before the API no longer knows (a
@@ -123,6 +156,14 @@ risk_category() {
 # commit leaves BASE_SHA empty.
 resolve_range() {
   BASE_SHA=
+  local gated
+  gated=$(find_gated_sha)
+  if [ -n "$gated" ] && [ "$gated" != "${BEFORE_SHA:-}" ] &&
+    gh api "repos/$REPO/compare/$gated...$HEAD_SHA" > "$WORK_DIR/compare.json" 2> /dev/null; then
+    BASE_SHA=$gated
+    RANGE_MODE=$RANGE_SINCE_GATED
+    return
+  fi
   if [[ -n ${BEFORE_SHA:-} && ! $BEFORE_SHA =~ ^0+$ ]] &&
     gh api "repos/$REPO/compare/$BEFORE_SHA...$HEAD_SHA" > "$WORK_DIR/compare.json" 2> /dev/null; then
     BASE_SHA=$BEFORE_SHA
