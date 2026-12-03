@@ -5,7 +5,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
-import { ExternalLink, Layers, X } from 'lucide-react';
+import { Layers, X } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -340,9 +340,9 @@ const isPlainLeftClick = (event: MouseEvent<HTMLAnchorElement>) =>
   !event.altKey;
 
 function DetailLink({ link }: { link: DependencyGraphDetailLink }) {
-  const { label, href, external = false, onNavigate } = link;
+  const { label, href, onNavigate } = link;
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (!onNavigate || external || !isPlainLeftClick(event)) return;
+    if (!onNavigate || !isPlainLeftClick(event)) return;
     event.preventDefault();
     onNavigate();
   };
@@ -351,11 +351,9 @@ function DetailLink({ link }: { link: DependencyGraphDetailLink }) {
     <a
       href={href}
       onClick={handleClick}
-      {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
-      className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-sky-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-sky-500 dark:text-sky-400"
+      className="mt-3 inline-block text-xs font-medium text-sky-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-sky-500 dark:text-sky-400"
     >
       {label}
-      {external && <ExternalLink className="h-3 w-3 shrink-0" />}
     </a>
   );
 }
@@ -563,8 +561,6 @@ export interface DependencyGraphDetailAction {
 export interface DependencyGraphDetailLink {
   label: string;
   href: string;
-  // Opens in a new tab with an external-link icon.
-  external?: boolean;
   // Lets the host's router handle a plain click on an internal link; modified
   // clicks keep the browser's default so the href still opens in a new tab.
   onNavigate?: () => void;

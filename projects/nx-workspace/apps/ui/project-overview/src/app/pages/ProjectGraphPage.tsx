@@ -32,7 +32,7 @@ import {
   TYPE_FILTER_GROUP,
   TypeFilter,
 } from '../consts/projectGraph';
-import { toProjectLink } from '../consts/projectLinks';
+import { toProjectRoute } from '../consts/projectLinks';
 
 const PARAM = {
   PROJECT: 'project',
@@ -252,19 +252,13 @@ export function ProjectGraphPage() {
   const detailLink = useCallback(
     (id: string): DependencyGraphDetailLink | undefined => {
       const project = projectsByName.get(id);
-      if (!project) return undefined;
-      const link = toProjectLink(project);
-      return link.external
-        ? {
-            label: t('PROJECT_GRAPH_PAGE.VIEW_SOURCE'),
-            href: link.href,
-            external: true,
-          }
-        : {
-            label: t('PROJECT_GRAPH_PAGE.OPEN_PAGE'),
-            href: `${basePath}${link.route}`,
-            onNavigate: () => navigate(link.route),
-          };
+      const route = project && toProjectRoute(project);
+      if (!route) return undefined;
+      return {
+        label: t('PROJECT_GRAPH_PAGE.OPEN_PAGE'),
+        href: `${basePath}${route}`,
+        onNavigate: () => navigate(route),
+      };
     },
     [projectsByName, basePath, navigate],
   );

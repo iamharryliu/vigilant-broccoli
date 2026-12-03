@@ -11,13 +11,17 @@ import {
   GAMES_ROUTE,
   GITHUB_ROUTE,
   HOME_ROUTE,
+  LIBS_ROUTE,
   NPM_ROUTE,
   PROJECT_GRAPH_ROUTE,
   REPO_TIMELINE_ROUTE,
   STATUS_ROUTE,
   WEB_APPLICATIONS_ROUTE,
+  toLibRoute,
   toWebApplicationRoute,
 } from './routes';
+import { toLibDescription, toLibSlug } from './libs';
+import type { GraphProject } from './projectGraph';
 import WEB_APPLICATIONS from './webApplications.json';
 
 export type SearchEntry = {
@@ -55,6 +59,7 @@ const PAGE_ENTRIES = [
   [GITHUB_ROUTE, 'HOME.GITHUB.TITLE', 'HOME.GITHUB.DESCRIPTION'],
   [DOCKER_ROUTE, 'HOME.DOCKER_HUB.TITLE', 'HOME.DOCKER_HUB.DESCRIPTION'],
   [NPM_ROUTE, 'HOME.NPM.TITLE', 'HOME.NPM.DESCRIPTION'],
+  [LIBS_ROUTE, 'HOME.LIBS.TITLE', 'HOME.LIBS.DESCRIPTION'],
   [
     WEB_APPLICATIONS_ROUTE,
     'HOME.WEB_APPLICATIONS.TITLE',
@@ -152,5 +157,18 @@ export const buildGithubSearchEntries = (
     description: description ?? undefined,
     type: t('SEARCH_TYPE.GITHUB_REPO' as never),
     href: `${GITHUB_ROUTE}/${encodeURIComponent(name)}`,
+    route: true,
+  }));
+
+export const buildLibSearchEntries = (
+  t: Translate,
+  libs: GraphProject[],
+): SearchEntry[] =>
+  libs.map(lib => ({
+    id: toLibRoute(toLibSlug(lib.name)),
+    title: lib.name,
+    description: toLibDescription(lib),
+    type: t('SEARCH_TYPE.LIB' as never),
+    href: toLibRoute(toLibSlug(lib.name)),
     route: true,
   }));

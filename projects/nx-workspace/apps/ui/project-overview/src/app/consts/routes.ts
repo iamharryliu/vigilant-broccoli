@@ -15,4 +15,6 @@ export const REPO_TIMELINE_ROUTE = '/repo-timeline';
 export const GITHUB_ROUTE = '/github';
 export const DOCKER_ROUTE = '/docker';
 export const NPM_ROUTE = '/npm';
+export const LIBS_ROUTE = '/libs';
+export const toLibRoute = (slug: string) => `${LIBS_ROUTE}/${slug}`;
 export const API_SERVICES_ROUTE = '/api-services';

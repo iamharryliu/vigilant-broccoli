@@ -8,8 +8,11 @@ import {
 import { useTranslation } from '../i18n';
 import {
   buildGithubSearchEntries,
+  buildLibSearchEntries,
   buildSearchEntries,
 } from '../consts/searchEntries';
+import { fetchGraphLibs } from '../consts/libs';
+import type { GraphProject } from '../consts/projectGraph';
 import type { SearchEntry } from '../consts/searchEntries';
 import { fetchGithubRepos } from '../consts/githubRepos';
 import type { GithubRepoInfo } from '../consts/githubRepos';
@@ -20,24 +23,30 @@ export function SearchProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [repos, setRepos] = useState<GithubRepoInfo[]>([]);
+  const [libs, setLibs] = useState<GraphProject[]>([]);
   const [reposRequested, setReposRequested] = useState(false);
 
   // Repos come from the unauthenticated GitHub API (rate limited), so fetch
-  // once on first open; a failure just leaves repos out of the results.
+  // once on first open, with the libs from the project graph; a failure just
+  // leaves them out of the results.
   useEffect(() => {
     if (!open || reposRequested) return;
     setReposRequested(true);
     fetchGithubRepos(new AbortController().signal)
       .then(setRepos)
       .catch(() => undefined);
+    fetchGraphLibs()
+      .then(setLibs)
+      .catch(() => undefined);
   }, [open, reposRequested]);
 
   const entries = useMemo(
     () => [
       ...buildSearchEntries(t as (key: never) => string),
+      ...buildLibSearchEntries(t as (key: never) => string, libs),
       ...buildGithubSearchEntries(t as (key: never) => string, repos),
     ],
-    [t, repos],
+    [t, libs, repos],
   );
 
   const openDialog = useCallback(() => setOpen(true), []);

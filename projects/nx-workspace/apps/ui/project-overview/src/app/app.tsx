@@ -19,6 +19,8 @@ import { DockerImagesPage } from './pages/DockerImagesPage';
 import { DockerImageReadmePage } from './pages/DockerImageReadmePage';
 import { NpmPackagesPage } from './pages/NpmPackagesPage';
 import { NpmPackageReadmePage } from './pages/NpmPackageReadmePage';
+import { LibsPage } from './pages/LibsPage';
+import { LibReadmePage } from './pages/LibReadmePage';
 import { WebApplicationReadmePage } from './pages/WebApplicationReadmePage';
 import { WebApplicationsPage } from './pages/WebApplicationsPage';
 import { ApiServicesPage } from './pages/ApiServicesPage';
@@ -41,6 +43,7 @@ import {
   TECHNICAL_OVERVIEW_ROUTE,
   CHANGELOG_ROUTE,
   DEPLOYMENTS_ROUTE,
+  LIBS_ROUTE,
   PROJECT_GRAPH_ROUTE,
   STATUS_ROUTE,
   WEB_APPLICATIONS_ROUTE,
@@ -144,6 +147,8 @@ function ProjectsRoutes() {
         <Route path="/docker/:image" element={<DockerImageReadmePage />} />
         <Route path="/npm" element={<NpmPackagesPage />} />
         <Route path="/npm/:pkg" element={<NpmPackageReadmePage />} />
+        <Route path={LIBS_ROUTE} element={<LibsPage />} />
+        <Route path={`${LIBS_ROUTE}/:lib`} element={<LibReadmePage />} />
         <Route
           path={WEB_APPLICATIONS_ROUTE}
           element={<WebApplicationsPage />}
