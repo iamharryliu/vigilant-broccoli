@@ -78,6 +78,8 @@ Read [ui-app-pattern.md](./docs/app-development/ui/ui-app-pattern.md) before UI 
 
 Never use native browser dialogs (`window.confirm`, `alert`, `prompt`) unless explicitly told to; use react-lib's `DeleteItemConfirmationDialog` or another in-app confirmation dialog.
 
+Every inline search or filter field uses react-lib's `SearchInput` with `value` and `onClear` wired to the state that empties the query, never a bare `Input` or raw `<input>`; palette dialogs keep `SearchDialog`/`SearchTrigger`. Sizing and ref details: [search-input.md](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib/docs/features/search-input.md).
+
 Build task and checklist UIs on react-lib-checklist's `CheckList` and follow its [completion contract](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-checklist/docs/features/checklist-completion.md#consumer-contract): mount after first load, stable ids or `transitionFromId`, optimistic updates with `isRemoving` while pending, rollback on failure, and row deletion through the ellipsis menu (`onDeleteItem`, extra commands in `itemActions`).
 
 Give every `TabsTrigger` a leading lucide icon (`<Icon size={16} />` with `className="gap-2"`, as on Hearth's home page) when adding or changing tabs, unless told not to.
