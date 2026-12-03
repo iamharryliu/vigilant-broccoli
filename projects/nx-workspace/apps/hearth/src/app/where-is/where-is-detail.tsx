@@ -2,18 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, DoorOpen } from 'lucide-react';
-import {
-  Badge,
-  cn,
-  FULL_SCREEN_ON_MOBILE_DIALOG_CLASS,
-  IconButton,
-  Text,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  EllipsisCTA,
-} from '@vigilant-broccoli/react-lib';
+import { ChevronRight, DoorOpen, Pencil, Share2, Trash2 } from 'lucide-react';
+import { Badge, Text, EllipsisCTA } from '@vigilant-broccoli/react-lib';
 import {
   IMAGE_GALLERY_LAYOUT,
   ImageCarouselDialog,
@@ -25,7 +15,7 @@ import { useAuth } from '../providers/auth-provider';
 import { WhereIsItem } from '../../lib/types';
 import { ROUTES, WHERE_IS_ENDPOINT } from '../../lib/routes';
 import { WhereIsFormComponent, WhereIsFormValues } from './where-is-form';
-import { WhereIsLabel } from './where-is-label';
+import { WhereIsShareDialog } from './where-is-share-dialog';
 import { sortTags } from './where-is-tags';
 import { saveWhereIsUpdate, toWhereIsFormValues } from './save-where-is';
 import {
@@ -54,7 +44,7 @@ export const WhereIsDetail = ({ id, variant, onUpdated, onDeleted }: Props) => {
   const session = useAuth();
   const [item, setItem] = useState<WhereIsItem | null>(null);
   const [updateOpen, setUpdateOpen] = useState(false);
-  const [qrOpen, setQrOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [carouselIndex, setCarouselIndex] = useState<number | null>(null);
   const roomsContext = useWhereIsRoomsOrFetch(item?.homeId);
 
@@ -117,15 +107,26 @@ export const WhereIsDetail = ({ id, variant, onUpdated, onDeleted }: Props) => {
             {item.title}
           </Text>
           <div className="flex items-center gap-1 shrink-0">
-            <IconButton
-              variant="ghost"
-              icon="qr-code"
-              aria-label="Show QR code"
-              onClick={() => setQrOpen(true)}
-            />
             <EllipsisCTA
-              onUpdate={() => setUpdateOpen(true)}
-              onDelete={handleDelete}
+              actions={[
+                {
+                  label: 'Share',
+                  icon: <Share2 size={16} />,
+                  onSelect: () => setShareOpen(true),
+                },
+                {
+                  label: 'Update',
+                  icon: <Pencil size={16} />,
+                  onSelect: () => setUpdateOpen(true),
+                },
+                {
+                  label: 'Delete',
+                  icon: <Trash2 size={16} />,
+                  color: 'red',
+                  onSelect: handleDelete,
+                  confirm: { confirmLabel: 'Delete' },
+                },
+              ]}
             />
           </div>
         </div>
@@ -197,34 +198,12 @@ export const WhereIsDetail = ({ id, variant, onUpdated, onDeleted }: Props) => {
         </Text>
       </div>
 
-      <Dialog open={qrOpen} onOpenChange={setQrOpen}>
-        <DialogContent
-          aria-describedby={undefined}
-          showCloseButton={false}
-          className={cn(
-            'block w-[calc(100%-2rem)] max-w-[600px] max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto',
-            FULL_SCREEN_ON_MOBILE_DIALOG_CLASS,
-            'max-sm:flex max-sm:flex-col',
-          )}
-          style={{ maxWidth: 320 }}
-        >
-          <div className="relative flex shrink-0 items-center justify-center">
-            <IconButton
-              variant="ghost"
-              icon="arrow-left"
-              aria-label="Back"
-              onClick={() => setQrOpen(false)}
-              className="absolute left-0 sm:hidden"
-            />
-            <DialogTitle className="mb-3 text-xl font-bold leading-7 tracking-normal text-center">
-              QR Code
-            </DialogTitle>
-          </div>
-          <div className="max-sm:flex max-sm:flex-1 max-sm:items-center max-sm:justify-center">
-            <WhereIsLabel itemId={item.id} title={item.title} />
-          </div>
-        </DialogContent>
-      </Dialog>
+      <WhereIsShareDialog
+        itemId={item.id}
+        title={item.title}
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+      />
     </div>
   );
 };

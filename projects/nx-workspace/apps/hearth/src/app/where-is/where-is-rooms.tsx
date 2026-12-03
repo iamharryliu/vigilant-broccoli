@@ -11,7 +11,6 @@ import {
 import { Button, Input, Select, Text } from '@vigilant-broccoli/react-lib';
 import {
   CRUDFormProps,
-  CRUDItemFormDialog,
   CRUDItemList,
 } from '@vigilant-broccoli/react-lib-crud-list';
 import {
@@ -32,7 +31,7 @@ const LABEL = {
   ADD: 'Add',
   ADD_NEW_ROOM: '+ Add new room…',
   CANCEL: 'Cancel',
-  CREATE_ROOM: 'Create Room',
+  CREATE_ROOM: 'Room',
   DELETE_DESCRIPTION:
     'Delete this room? Its storage areas are kept and become unassigned.',
   DELETE_TITLE: 'Delete Room',
@@ -317,39 +316,13 @@ const sortingSetter =
   (next: SetStateAction<WhereIsRoom[]>) =>
     setRooms(prev => sortRooms(typeof next === 'function' ? next(prev) : next));
 
-export const CreateRoomButton = ({
-  homeId,
-  setRooms,
-}: {
-  homeId: number;
-  setRooms: Dispatch<SetStateAction<WhereIsRoom[]>>;
-}) => {
-  const session = useAuth();
-
-  return (
-    <CRUDItemFormDialog<WhereIsRoom>
-      formType={FORM_TYPE.CREATE}
-      initialFormValues={{ id: '', homeId, name: '' }}
-      FormComponent={RoomForm}
-      submitHandler={async room => {
-        const created = await roomRequest(
-          session?.access_token ?? '',
-          HTTP_METHOD.POST,
-          { name: room.name, homeId, userId: session?.user.id },
-        );
-        sortingSetter(setRooms)(prev => [...prev, created]);
-      }}
-      copy={ROOMS_COPY}
-      createLabel={LABEL.CREATE_ROOM}
-    />
-  );
-};
-
 export const ManageRooms = ({
+  homeId,
   rooms,
   setRooms,
   onRoomDeleted,
 }: {
+  homeId: number;
   rooms: WhereIsRoom[];
   setRooms: Dispatch<SetStateAction<WhereIsRoom[]>>;
   onRoomDeleted: (roomId: string) => void;
@@ -365,6 +338,18 @@ export const ManageRooms = ({
     <CRUDItemList
       items={filtered}
       setItems={sortingSetter(setRooms)}
+      createItem={room =>
+        roomRequest(accessToken, HTTP_METHOD.POST, {
+          name: room.name,
+          homeId,
+          userId: session?.user.id,
+        })
+      }
+      createItemFormDefaultValues={{ id: '', homeId, name: '' }}
+      createLabel={LABEL.CREATE_ROOM}
+      createButtonVariant="outline"
+      createButtonSize="lg"
+      createButtonClassName="px-3"
       updateItem={room =>
         roomRequest(accessToken, HTTP_METHOD.PATCH, {
           id: room.id,
@@ -378,6 +363,7 @@ export const ManageRooms = ({
       FormComponent={RoomForm}
       ListItemComponent={RoomListItem}
       compact
+      outlined
       copy={ROOMS_COPY}
       search={{
         value: query,

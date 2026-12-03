@@ -11,6 +11,8 @@ import {
   DialogContent,
   DialogTitle,
   fuzzyMatch,
+  SEARCH_INPUT_SIZE,
+  SearchInput,
   SegmentedControl,
   useMediaQuery,
 } from '@vigilant-broccoli/react-lib';
@@ -677,13 +679,16 @@ export function DependencyGraph({
   return (
     <>
       <div className="mb-3 flex shrink-0 items-center gap-2">
-        <input
+        <SearchInput
+          inputSize={SEARCH_INPUT_SIZE.DEFAULT}
           type="search"
           value={state.search}
           onChange={event => onStateChange({ search: event.target.value })}
+          onClear={() => onStateChange({ search: '' })}
           aria-label={labels.searchLabel}
           placeholder={labels.searchPlaceholder}
-          className="h-9 min-w-0 flex-1 rounded-md border border-gray-200 bg-white px-3 text-sm placeholder:text-gray-400 focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-gray-700 dark:bg-gray-800 dark:placeholder:text-gray-500"
+          className="h-9"
+          containerClassName="min-w-0 flex-1"
         />
         {showGroupFilter && groups.length > 1 && (
           <SegmentedControl

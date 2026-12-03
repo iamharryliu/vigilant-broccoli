@@ -6,7 +6,6 @@ import {
   Pencil,
   Pin,
   PinOff,
-  Search,
   Settings,
   SquarePen,
   Trash,
@@ -17,6 +16,7 @@ import {
   IconButton,
   Input,
   ScrollArea,
+  SearchInput,
   Text,
 } from '@vigilant-broccoli/react-lib';
 import type { ChatbotMessage } from './chatbot.types';
@@ -231,22 +231,17 @@ export const ChatHistorySidebar = ({
       ) : (
         <>
           <div className="px-3 pb-2 pt-4">
-            <div className="relative">
-              <Search
-                size={14}
-                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
-              />
-              <Input
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-                onKeyDown={e => {
-                  if (e.key === KEY_ESCAPE) setQuery('');
-                }}
-                placeholder={SEARCH_PLACEHOLDER}
-                aria-label={SEARCH_PLACEHOLDER}
-                className="h-8 pl-8"
-              />
-            </div>
+            <SearchInput
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              onClear={() => setQuery('')}
+              onKeyDown={e => {
+                if (e.key === KEY_ESCAPE) setQuery('');
+              }}
+              placeholder={SEARCH_PLACEHOLDER}
+              aria-label={SEARCH_PLACEHOLDER}
+              className="h-8 text-base md:text-sm"
+            />
           </div>
           <div className="flex flex-col gap-1 px-3 pb-2">
             <Button

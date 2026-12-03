@@ -883,7 +883,8 @@ const ALL_ENTRIES: SandboxEntry[] = [
   {
     id: 'search-input',
     label: 'Search Input',
-    description: 'Compact input with a leading search icon.',
+    description:
+      'Search field with a leading search icon and a clear button once it has a value; compact by default, full height with inputSize="default".',
     lib: LIB.REACT_LIB,
     content: <SearchInputDemo />,
   },

@@ -1,5 +1,6 @@
 import { ChevronDown, Pencil, Plus, Trash2 } from 'lucide-react';
 import {
+  ComponentProps,
   ComponentType,
   Dispatch,
   ReactNode,
@@ -12,7 +13,6 @@ import { FORM_TYPE, FormType } from '@vigilant-broccoli/common-js';
 import {
   Button,
   Card,
-  ClearableInput,
   cn,
   Dialog,
   DialogContent,
@@ -24,6 +24,8 @@ import {
   FULL_SCREEN_ON_MOBILE_DIALOG_CLASS,
   Heading,
   IconButton,
+  SEARCH_INPUT_SIZE,
+  SearchInput,
   StackedImages,
 } from '@vigilant-broccoli/react-lib';
 
@@ -124,7 +126,11 @@ export const CRUDItemList = <T extends CRUDItem>({
   showDialogCloseButton,
   search,
   createLabel,
+  createButtonVariant,
+  createButtonSize,
+  createButtonClassName,
   compact,
+  outlined,
   chevronAfterActions = false,
 }: {
   items: T[];
@@ -154,7 +160,13 @@ export const CRUDItemList = <T extends CRUDItem>({
   showDialogCloseButton?: boolean;
   search?: ListSearch;
   createLabel?: string;
+  // Style the create button beside the search field.
+  createButtonVariant?: ComponentProps<typeof Button>['variant'];
+  createButtonSize?: ComponentProps<typeof Button>['size'];
+  createButtonClassName?: string;
   compact?: boolean;
+  // Draws a border around each row.
+  outlined?: boolean;
   // Puts the expand chevron at the far right, after the ellipsis menu.
   chevronAfterActions?: boolean;
 }) => {
@@ -249,10 +261,15 @@ export const CRUDItemList = <T extends CRUDItem>({
       </div>
     );
 
+    const rowClass = cn(
+      'rounded-lg hover:bg-muted transition-colors',
+      outlined && 'border',
+    );
+
     const row = (() => {
       if (fullWidthImage && imageUrls.length > 0) {
         return (
-          <div className="flex flex-col gap-2 p-2 rounded-lg hover:bg-muted transition-colors">
+          <div className={cn('flex flex-col gap-2 p-2', rowClass)}>
             <img
               src={imageUrls[0]}
               alt={title}
@@ -264,7 +281,9 @@ export const CRUDItemList = <T extends CRUDItem>({
       }
 
       return (
-        <div className="flex items-start sm:items-center gap-3 p-2 rounded-lg hover:bg-muted transition-colors">
+        <div
+          className={cn('flex items-start sm:items-center gap-3 p-2', rowClass)}
+        >
           {imageUrls.length > 0 && (
             <StackedImages urls={imageUrls} alt={title} />
           )}
@@ -302,7 +321,8 @@ export const CRUDItemList = <T extends CRUDItem>({
       <div className="flex justify-between items-center gap-2">
         {search ? (
           <div className="flex-1 min-w-0">
-            <ClearableInput
+            <SearchInput
+              inputSize={SEARCH_INPUT_SIZE.DEFAULT}
               value={search.value}
               placeholder={search.placeholder}
               onChange={e => search.onChange(e.target.value)}
@@ -321,6 +341,9 @@ export const CRUDItemList = <T extends CRUDItem>({
             copy={copy}
             showCloseButton={showDialogCloseButton}
             createLabel={createLabel}
+            triggerVariant={createButtonVariant}
+            triggerSize={createButtonSize}
+            triggerClassName={createButtonClassName}
           />
         )}
       </div>
@@ -448,6 +471,9 @@ export const CRUDItemFormDialog = <T,>({
   onOpenChange,
   showCloseButton = false,
   createLabel,
+  triggerVariant = 'ghost',
+  triggerSize,
+  triggerClassName,
 }: {
   formType: FormType;
   initialFormValues: T;
@@ -458,6 +484,10 @@ export const CRUDItemFormDialog = <T,>({
   onOpenChange?: (open: boolean) => void;
   showCloseButton?: boolean;
   createLabel?: string;
+  // Styles the uncontrolled trigger button.
+  triggerVariant?: ComponentProps<typeof Button>['variant'];
+  triggerSize?: ComponentProps<typeof Button>['size'];
+  triggerClassName?: string;
 }) => {
   const [internalOpen, setInternalOpen] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -493,7 +523,11 @@ export const CRUDItemFormDialog = <T,>({
     >
       {!isControlled && (
         <DialogTrigger asChild>
-          <Button variant="ghost">
+          <Button
+            variant={triggerVariant}
+            size={triggerSize}
+            className={triggerClassName}
+          >
             {formType === FORM_TYPE.CREATE ? (
               <>
                 <Plus />

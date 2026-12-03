@@ -27,9 +27,12 @@ Row menus use react-lib's `EllipsisCTA` (see [ellipsis-cta.md](../../../react-li
 - `copy` — override titles/labels
 - `showDialogCloseButton` — passes `showCloseButton` to the create and update dialogs
 - `deleteConfirmation` — `{ title, description }` override for the delete confirmation dialog
-- `search` — `{ value, onChange, placeholder }` replaces the title with a clearable search input inline with the create button; the list stays controlled, so the consumer filters `items` itself
+- `search` — `{ value, onChange, placeholder }` replaces the title with a full-height react-lib `SearchInput` (leading search icon, trailing × that clears and refocuses) inline with the create button; the list stays controlled, so the consumer filters `items` itself
 - `createLabel` — text beside the create button's `+` icon (icon only by default)
 - `compact` — tightens the gap between rows (`space-y-1` instead of `space-y-4`)
+- `outlined` — draws a border around each row
+- `createButtonVariant` / `createButtonSize` / `createButtonClassName` — style the create button the list shows beside its search field (with `createItem`, `createItemFormDefaultValues` and `createLabel`)
+- `CRUDItemFormDialog` `triggerVariant` / `triggerSize` — style its create button (default `ghost`, default size)
 - `HeaderComponent`, `FooterComponent` — optional slots
 
 ## Behaviour

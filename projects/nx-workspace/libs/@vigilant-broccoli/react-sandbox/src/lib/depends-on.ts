@@ -44,6 +44,7 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
     { name: 'IconButton', entryId: 'icon-button' },
     { name: 'Input', entryId: 'input' },
     { name: 'ScrollArea', entryId: 'scroll-area' },
+    { name: 'SearchInput', entryId: 'search-input' },
     { name: 'Text', entryId: 'typography' },
   ],
   'chat-input-area': [
@@ -100,6 +101,7 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
     { name: 'EllipsisCTA', entryId: 'ellipsis-cta' },
     { name: 'Heading', entryId: 'typography' },
     { name: 'IconButton', entryId: 'icon-button' },
+    { name: 'SearchInput', entryId: 'search-input' },
     { name: 'StackedImages', entryId: 'stacked-images' },
   ],
   'currency-converter': [
@@ -115,7 +117,6 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
   ],
   'docs-explorer': [
     { name: 'Card', entryId: 'card' },
-    { name: 'ClearableInput', entryId: 'clearable-input' },
     {
       name: 'DeleteItemConfirmationDialog',
       entryId: 'delete-item-confirmation-dialog',
@@ -123,6 +124,7 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
     { name: 'DropdownMenu', entryId: 'dropdown-menu' },
     { name: 'HighlightMatch', entryId: 'highlight-match' },
     { name: 'IconButton', entryId: 'icon-button' },
+    { name: 'SearchInput', entryId: 'search-input' },
   ],
   'docs-viewer': [
     { name: 'Button', entryId: 'buttons' },
@@ -166,10 +168,10 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
   'entry-directory': [
     { name: 'Button', entryId: 'buttons' },
     { name: 'ButtonList', entryId: 'button-list' },
-    { name: 'ClearableInput', entryId: 'clearable-input' },
     { name: 'CopyButton', entryId: 'buttons' },
     { name: 'EllipsisCTA', entryId: 'ellipsis-cta' },
     { name: 'IconButton', entryId: 'icon-button' },
+    { name: 'SearchInput', entryId: 'search-input' },
     { name: 'Tabs', entryId: 'tabs' },
     { name: 'Text', entryId: 'typography' },
   ],
@@ -179,6 +181,7 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
     { name: 'ContextMenu', entryId: 'context-menu' },
     { name: 'Dialog', entryId: 'dialog' },
     { name: 'DropdownMenu', entryId: 'dropdown-menu' },
+    { name: 'SearchInput', entryId: 'search-input' },
   ],
   'github-actions-badges': [{ name: 'Text', entryId: 'typography' }],
   'google-sign-in-page': [{ name: 'GoogleSigninButton', entryId: 'buttons' }],

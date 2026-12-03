@@ -3,7 +3,8 @@ import {
   Badge,
   CloseButton,
   IconButton,
-  Input,
+  SEARCH_INPUT_SIZE,
+  SearchInput,
   SortSelect,
 } from '@vigilant-broccoli/react-lib';
 import {
@@ -150,10 +151,14 @@ export const KanbanBoardDemo = () => {
         renderLaneToolbar={lane => (
           <div className="flex flex-col gap-2">
             {typeof searches[lane.id] === 'string' && (
-              <Input
+              <SearchInput
+                inputSize={SEARCH_INPUT_SIZE.DEFAULT}
                 value={searches[lane.id] ?? ''}
                 onChange={e =>
                   setSearches(prev => ({ ...prev, [lane.id]: e.target.value }))
+                }
+                onClear={() =>
+                  setSearches(prev => ({ ...prev, [lane.id]: '' }))
                 }
                 placeholder="Search cards..."
               />

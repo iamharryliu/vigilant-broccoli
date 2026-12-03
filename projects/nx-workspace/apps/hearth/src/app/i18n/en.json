@@ -173,8 +173,6 @@
     "ADD_LABEL": "Add {name} to grocery list",
     "ON_LIST_LABEL": "{name} is on the grocery list",
     "LAST_CHANCE": "Last chance, season ends this month",
-    "LEGEND_LABEL": "Show season legend",
-    "LEGEND_TITLE": "Season legend",
     "PREVIOUS_MONTH": "Show previous month",
     "NEXT_MONTH": "Show next month",
     "CURRENT_MONTH": "Back to this month"
@@ -225,13 +223,13 @@
   "NAV": {
     "HOME": "Home",
     "WHERE_IS": "Where Is",
-    "RECEIPT_TRACKER": "Receipt Tracker",
     "KITCHEN_PLANNER": "Kitchen Planner",
     "ACTIVITY_PLANNER": "Activity Planner",
     "FIND_MEMBERS": "Find Members",
     "HOME_SETTINGS": "Home Settings"
   },
   "SETTINGS": {
+    "PAGE_TITLE": "Account Settings",
     "LANGUAGE": {
       "TITLE": "Language",
       "LABEL": "Select language"
@@ -311,7 +309,8 @@
     "RULES": "Household Rules",
     "RECURRING_TASKS": "Recurring tasks",
     "IMPORT": "Import",
-    "EXPORT": "Export"
+    "EXPORT": "Export",
+    "SETTINGS": "Settings"
   },
   "GROCERY": {
     "SORT": {
@@ -358,8 +357,12 @@
   },
   "WHERE_IS": {
     "EMPTY": "No storage areas yet.",
-    "CREATE": "Create Storage Area",
+    "CREATE": "Area",
     "VIEW_DETAILS": "View details",
+    "SHARE": "Share",
+    "PRINT_ALL": "Print all storage areas",
+    "PRINT_ALL_TITLE": "Print QR labels",
+    "PRINT_ALL_DESCRIPTION": "Prints every storage area's QR code and name in rows, with dashed lines to cut along.",
     "SEARCH_PLACEHOLDER": "Search items (e.g. scissors, batteries)...",
     "FORM_CREATE_TITLE": "Add Storage Area",
     "FORM_CREATE_DESCRIPTION": "Add details manually, or upload photos and analyze them to suggest tags.",

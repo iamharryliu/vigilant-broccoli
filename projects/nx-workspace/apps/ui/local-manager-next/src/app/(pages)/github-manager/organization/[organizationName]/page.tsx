@@ -439,6 +439,7 @@ const RepositoriesList = ({
           placeholder="Search repositories..."
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
+          onClear={() => setSearchQuery('')}
         />
       </div>
       <AddItemDialog
@@ -528,6 +529,7 @@ const MembersList = ({
           placeholder="Search members..."
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
+          onClear={() => setSearchQuery('')}
         />
       </div>
       <AddItemDialog
@@ -654,6 +656,7 @@ const TeamsList = ({
           placeholder="Search teams..."
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
+          onClear={() => setSearchQuery('')}
         />
       </div>
       <AddItemDialog

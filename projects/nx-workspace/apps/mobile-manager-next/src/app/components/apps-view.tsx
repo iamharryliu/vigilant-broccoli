@@ -55,6 +55,7 @@ const AppsContent = () => {
           placeholder={t('APPS.SEARCH')}
           value={search}
           onChange={event => setSearch(event.target.value)}
+          onClear={() => setSearch('')}
           className="h-11 text-base text-foreground"
         />
       </div>

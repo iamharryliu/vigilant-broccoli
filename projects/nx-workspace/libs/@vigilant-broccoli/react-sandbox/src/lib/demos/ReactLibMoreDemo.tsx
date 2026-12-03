@@ -17,10 +17,11 @@ import {
   EmbedDialog,
   HighlightMatch,
   ImageCropDialog,
-  Input,
   MultiSelect,
   Progress,
   ScrollArea,
+  SEARCH_INPUT_SIZE,
+  SearchInput,
   Skeleton,
   StackedImages,
   TeamAvatar,
@@ -125,9 +126,11 @@ export const HighlightMatchDemo = () => {
   const [query, setQuery] = useState('quick');
   return (
     <div className="flex max-w-md flex-col gap-2">
-      <Input
+      <SearchInput
+        inputSize={SEARCH_INPUT_SIZE.DEFAULT}
         value={query}
         onChange={event => setQuery(event.target.value)}
+        onClear={() => setQuery('')}
         placeholder="Query"
       />
       <Text size="2">

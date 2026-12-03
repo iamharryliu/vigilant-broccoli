@@ -169,7 +169,8 @@ const labelClassFor = (expandable: boolean) =>
 
 type SearchResult = SearchDialogItem & { href: string };
 
-const SEARCH_PATH_SEPARATOR = ' › ';
+// Breadcrumb separator for a search result's parents, e.g. "Where Is > Rooms".
+export const SEARCH_PATH_SEPARATOR = ' > ';
 
 // Only items with a destination are searchable; a group header without an
 // href has nothing to open. Parent labels become the description so nested

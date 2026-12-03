@@ -173,8 +173,6 @@
     "ADD_LABEL": "Añadir {name} a la lista de la compra",
     "ON_LIST_LABEL": "{name} está en la lista de la compra",
     "LAST_CHANCE": "Última oportunidad, la temporada termina este mes",
-    "LEGEND_LABEL": "Mostrar leyenda de temporadas",
-    "LEGEND_TITLE": "Leyenda de temporadas",
     "PREVIOUS_MONTH": "Mostrar mes anterior",
     "NEXT_MONTH": "Mostrar mes siguiente",
     "CURRENT_MONTH": "Volver a este mes"
@@ -225,13 +223,13 @@
   "NAV": {
     "HOME": "Inicio",
     "WHERE_IS": "Dónde está",
-    "RECEIPT_TRACKER": "Control de recibos",
     "KITCHEN_PLANNER": "Planificador de cocina",
     "ACTIVITY_PLANNER": "Planificador de actividades",
     "FIND_MEMBERS": "Encontrar miembros",
     "HOME_SETTINGS": "Ajustes del hogar"
   },
   "SETTINGS": {
+    "PAGE_TITLE": "Ajustes de la cuenta",
     "LANGUAGE": {
       "TITLE": "Idioma",
       "LABEL": "Seleccionar idioma"
@@ -311,7 +309,8 @@
     "RULES": "Normas del hogar",
     "RECURRING_TASKS": "Tareas recurrentes",
     "IMPORT": "Importar",
-    "EXPORT": "Exportar"
+    "EXPORT": "Exportar",
+    "SETTINGS": "Ajustes"
   },
   "GROCERY": {
     "SORT": {
@@ -358,8 +357,12 @@
   },
   "WHERE_IS": {
     "EMPTY": "Aún no hay zonas de almacenamiento.",
-    "CREATE": "Crear zona de almacenamiento",
+    "CREATE": "Área",
     "VIEW_DETAILS": "Ver detalles",
+    "SHARE": "Compartir",
+    "PRINT_ALL": "Imprimir todas las áreas de almacenamiento",
+    "PRINT_ALL_TITLE": "Imprimir etiquetas QR",
+    "PRINT_ALL_DESCRIPTION": "Imprime el código QR y el nombre de cada área de almacenamiento en filas, con líneas discontinuas para recortar.",
     "SEARCH_PLACEHOLDER": "Buscar objetos (p. ej. tijeras, pilas)...",
     "FORM_CREATE_TITLE": "Añadir zona de almacenamiento",
     "FORM_CREATE_DESCRIPTION": "Añade los detalles manualmente, o sube fotos y analízalas para sugerir etiquetas.",

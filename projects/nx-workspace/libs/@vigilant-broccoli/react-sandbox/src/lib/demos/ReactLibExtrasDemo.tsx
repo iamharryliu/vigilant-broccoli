@@ -10,6 +10,7 @@ import {
   Input,
   KeyboardAccessoryToolbar,
   Popover,
+  SEARCH_INPUT_SIZE,
   SearchInput,
   SignOutButton,
   SignOutLabel,
@@ -120,12 +121,21 @@ export const PopoverDemo = () => (
 );
 
 export const SearchInputDemo = () => {
-  const [value, setValue] = useState('');
+  const [compactValue, setCompactValue] = useState('Clear me');
+  const [defaultValue, setDefaultValue] = useState('');
   return (
-    <div className="max-w-xs">
+    <div className="flex max-w-xs flex-col gap-3">
       <SearchInput
-        value={value}
-        onChange={event => setValue(event.target.value)}
+        value={compactValue}
+        onChange={event => setCompactValue(event.target.value)}
+        onClear={() => setCompactValue('')}
+        placeholder="Search..."
+      />
+      <SearchInput
+        inputSize={SEARCH_INPUT_SIZE.DEFAULT}
+        value={defaultValue}
+        onChange={event => setDefaultValue(event.target.value)}
+        onClear={() => setDefaultValue('')}
         placeholder="Search..."
       />
     </div>
