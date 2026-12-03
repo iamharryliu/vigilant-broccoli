@@ -43,6 +43,12 @@ variable "machine_type" {
   default     = "e2-small"
 }
 
+variable "build_service_account_id" {
+  type        = string
+  description = "Account id of the role-less build VM service account (google_service_account.vb_vm_packer_build in Terraform)"
+  default     = "vb-vm-packer-build"
+}
+
 variable "disk_size" {
   type        = number
   description = "Disk size in GB"
@@ -73,6 +79,9 @@ source "googlecompute" "vb-vm" {
   omit_external_ip = false
   use_iap          = true
 
+  # Never the default compute SA: a build VM must not reach secrets or the
+  # Vault unseal key.
+  service_account_email = "${var.build_service_account_id}@${var.project_id}.iam.gserviceaccount.com"
   scopes = [
     "https://www.googleapis.com/auth/cloud-platform",
   ]
