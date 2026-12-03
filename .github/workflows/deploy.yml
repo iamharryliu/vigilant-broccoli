@@ -1,5 +1,5 @@
 name: deploy
-run-name: deploy (${{ inputs.environment || 'staging' }})
+run-name: deploy (${{ inputs.environment || 'staging' }})${{ inputs.skip_security_gate && ' with security gate override' || '' }}
 on:
   push:
     branches: ['main']
@@ -24,6 +24,12 @@ on:
         options:
           - staging
           - production
+      # security-gate runs only on push, so a dispatch never reviews; this
+      # records that a human reviewed a flagged commit and deploys it anyway.
+      skip_security_gate:
+        description: 'Deploy a commit the security gate blocked, after human review'
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       environment:
@@ -124,9 +130,151 @@ jobs:
           path: results.sarif
           if-no-files-found: ignore
 
+  # One read-only Claude review of each push to main, beside gitleaks and
+  # before anything deploys: a high or critical verdict fails this job and
+  # every deploy job waits on it. Everything else fails open (every step but
+  # the last is continue-on-error), with a reason code in the summary.
+  # Dispatches and workflow_call (deploy-release, ci-rotate-secrets) skip it.
+  #
+  # Push to main runs main's own YAML (OIDC ref refs/heads/main), so the
+  # shared Vault role is safe; the diff is API data and never executed. The
+  # repo is public: the model's text stays in verdict.json in this job and
+  # goes only to the owner's email. Never pass it through step env, job
+  # outputs, summaries or echo. See docs/infrastructure/secret-management.md.
+  security-gate:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && !inputs.environment }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      MODEL: sonnet
+    outputs:
+      result: ${{ steps.report.outputs.result }}
+      reason: ${{ steps.report.outputs.reason }}
+      severity: ${{ steps.review.outputs.severity }}
+    steps:
+      # Claude reads the pushed commit for context. No persisted credentials,
+      # so .git/config holds no token for it to read.
+      - name: Checkout pushed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        continue-on-error: true
+        with:
+          ref: ${{ github.sha }}
+          path: repo
+          persist-credentials: false
+
+      - name: Collect pushed diff and high-risk paths
+        id: collect
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          WORK_DIR: ${{ runner.temp }}/security-gate
+        run: bash repo/.github/scripts/deploy-security-gate.sh collect
+
+      - name: Import Claude Secrets from Vault
+        if: steps.collect.outputs.status == 'review'
+        continue-on-error: true
+        uses: ./repo/.github/actions/vault-secrets
+        with:
+          gcp_workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          gcp_service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          secrets: |
+            kv/data/secrets CLAUDE_CODE_OAUTH_TOKEN | CLAUDE_CODE_OAUTH_TOKEN ;
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.collect.outputs.status == 'review'
+        continue-on-error: true
+        with:
+          node-version-file: repo/.nvmrc
+
+      # Exact pin at or above the agent sandbox image's floor (>=2.1.277); the
+      # file-tool confinement in deploy-security-gate.sh was verified on it.
+      - name: Install Claude Code
+        if: steps.collect.outputs.status == 'review'
+        continue-on-error: true
+        run: npm install -g '@anthropic-ai/claude-code@2.1.311'
+
+      # Its own timeout, so a hung Claude call fails open instead of timing
+      # out the job.
+      - name: Review diff
+        id: review
+        if: steps.collect.outputs.status == 'review'
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ env.CLAUDE_CODE_OAUTH_TOKEN }}
+          WORK_DIR: ${{ runner.temp }}/security-gate
+          REPO_DIR: ${{ github.workspace }}/repo
+        run: bash repo/.github/scripts/deploy-security-gate.sh review
+
+      # The email steps stay in this job, after Claude has exited, because
+      # the verdict file must not cross a job boundary (outputs end up in the
+      # public log as step env).
+      - name: Import email Secrets from Vault
+        if: steps.review.outputs.notify == 'true'
+        continue-on-error: true
+        uses: ./repo/.github/actions/vault-secrets
+        with:
+          gcp_workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          gcp_service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          secrets: |
+            kv/data/secrets SHARED_APP_TOKEN | SHARED_APP_TOKEN ;
+            kv/data/secrets FLY_API_TOKEN | FLY_API_TOKEN ;
+
+      - name: Tunnel to email service
+        if: steps.review.outputs.notify == 'true'
+        continue-on-error: true
+        uses: ./repo/.github/actions/fly-private-tunnel
+        with:
+          app: staging-vb-email-service
+
+      - name: Email security alert
+        id: email
+        if: steps.review.outputs.notify == 'true'
+        continue-on-error: true
+        env:
+          SHARED_APP_TOKEN: ${{ env.SHARED_APP_TOKEN }}
+          VERDICT_FILE: ${{ runner.temp }}/security-gate/verdict.json
+          CHANGE_FILE: ${{ runner.temp }}/security-gate/change.json
+          META_FILE: ${{ runner.temp }}/security-gate/meta.json
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node repo/.github/scripts/deploy-security-gate-email.mjs
+
+      - name: Write summary
+        id: report
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          WORK_DIR: ${{ runner.temp }}/security-gate
+          COLLECT_OUTCOME: ${{ steps.collect.outcome }}
+          STATUS: ${{ steps.collect.outputs.status }}
+          REVIEW_OUTCOME: ${{ steps.review.outcome }}
+          SEVERITY: ${{ steps.review.outputs.severity }}
+          FLAGGED: ${{ steps.review.outputs.flagged }}
+          NOTIFY: ${{ steps.review.outputs.notify }}
+          VERDICT_ERROR: ${{ steps.review.outputs.verdict_error }}
+          EMAIL_OUTCOME: ${{ steps.email.outcome }}
+        run: bash repo/.github/scripts/deploy-security-gate.sh report
+
+      # The only step that can fail this job, and so block the deploy.
+      - name: Block deploy on a high or critical verdict
+        if: ${{ !cancelled() && steps.review.outputs.notify == 'true' }}
+        env:
+          SEVERITY: ${{ steps.review.outputs.severity }}
+        run: |
+          echo "Security review verdict: $SEVERITY. Revert the change, or after review run: gh workflow run deploy -f skip_security_gate=true"
+          exit 1
+
   deploy-npm-packages:
-    needs: gitleaks
-    if: ${{ (inputs.environment || 'staging') == 'production' }}
+    needs: [gitleaks, security-gate]
+    # security-gate is skipped on dispatch and workflow_call, so the default
+    # success() would skip every deploy there.
+    if: ${{ !cancelled() && needs.gitleaks.result == 'success' && needs.security-gate.result != 'failure' && (inputs.environment || 'staging') == 'production' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
@@ -192,7 +340,8 @@ jobs:
     concurrency:
       group: ${{ vars.RENDER_LLM_STAGING_ENABLED == 'true' && (inputs.environment || 'staging') == 'staging' && 'render-llm-staging' || format('deploy-apps-{0}', github.run_id) }}
       cancel-in-progress: false
-    needs: gitleaks
+    needs: [gitleaks, security-gate]
+    if: ${{ !cancelled() && needs.gitleaks.result == 'success' && needs.security-gate.result != 'failure' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     outputs:
@@ -387,8 +536,8 @@ jobs:
             || flyctl certs add staging-api.vigilant-broccoli.app -a staging-vb-express
 
   deploy-github-pages:
-    needs: gitleaks
-    if: ${{ github.ref_name == 'main' && !inputs.skip_pages }}
+    needs: [gitleaks, security-gate]
+    if: ${{ !cancelled() && needs.gitleaks.result == 'success' && needs.security-gate.result != 'failure' && github.ref_name == 'main' && !inputs.skip_pages }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment:
@@ -486,7 +635,7 @@ jobs:
           artifact_name: github-pages-${{ github.run_attempt }}
 
   notify-followers:
-    needs: [gitleaks, deploy-npm-packages, deploy-apps, deploy-github-pages]
+    needs: [gitleaks, security-gate, deploy-npm-packages, deploy-apps, deploy-github-pages]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -499,6 +648,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GITLEAKS_RESULT: ${{ needs.gitleaks.result }}
+          SECURITY_GATE_RESULT: ${{ needs.security-gate.result }}
           NPM_RESULT: ${{ needs.deploy-npm-packages.result }}
           APPS_RESULT: ${{ needs.deploy-apps.result }}
           PAGES_RESULT: ${{ needs.deploy-github-pages.result }}
@@ -517,6 +667,11 @@ jobs:
               CONCLUSION=failure
             fi
           done
+          # Only a blocking verdict fails the run; a cancelled (timed-out)
+          # gate failed open and the deploy jobs ran.
+          if [[ "$SECURITY_GATE_RESULT" == "failure" ]]; then
+            CONCLUSION=failure
+          fi
 
           DEPLOYED_APPS=""
           if [[ "$HAS_APPS" == "true" ]]; then
@@ -553,10 +708,15 @@ jobs:
         continue-on-error: true
         env:
           GITLEAKS_RESULT: ${{ needs.gitleaks.result }}
+          SECURITY_GATE_RESULT: ${{ needs.security-gate.result }}
           NPM_RESULT: ${{ needs.deploy-npm-packages.result }}
           APPS_RESULT: ${{ needs.deploy-apps.result }}
           PAGES_RESULT: ${{ needs.deploy-github-pages.result }}
           DISPATCH_OUTCOME: ${{ steps.dispatch.outcome }}
+          SECURITY_GATE_OUTCOME: ${{ needs.security-gate.outputs.result }}
+          SECURITY_GATE_REASON: ${{ needs.security-gate.outputs.reason }}
+          SECURITY_GATE_SEVERITY: ${{ needs.security-gate.outputs.severity }}
+          SKIP_SECURITY_GATE: ${{ inputs.skip_security_gate }}
           HAS_PACKAGES: ${{ needs.deploy-npm-packages.outputs.has_packages }}
           NPM_PACKAGES: ${{ needs.deploy-npm-packages.outputs.packages }}
           HAS_APPS: ${{ needs.deploy-apps.outputs.has_deployments }}

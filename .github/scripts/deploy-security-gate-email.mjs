@@ -1,9 +1,10 @@
-// Sends the ci-pr-security-review alert email for a high or critical verdict.
+// Sends deploy.yml's security-gate alert email for a high or critical verdict.
 // This email is the only place the model's summary, findings and evidence go:
-// the repo is public, so the verdict is read from VERDICT_FILE in the review
-// job and never passes through step env, job outputs or logs. PR and META come
-// from step outputs. All of it is PR- or LLM-derived, so every value is
-// HTML-escaped. EMAIL_DRY_RUN=true prints the message instead of sending it.
+// the repo is public, so the verdict, the pushed range (CHANGE_FILE) and the
+// diff facts (META_FILE) are read from files in the security-gate job and
+// never pass through step env, job outputs or logs. All of it is commit- or
+// LLM-derived, so every value is HTML-escaped. EMAIL_DRY_RUN=true prints the
+// message instead of sending it.
 
 import { readFileSync } from 'node:fs';
 
@@ -11,18 +12,19 @@ const EMAIL_URL =
   process.env.EMAIL_URL ?? 'http://127.0.0.1:3000/api/send-email';
 const EMAIL_TO = process.env.EMAIL_TO ?? 'harryliu1995@gmail.com';
 const EMAIL_FROM =
-  process.env.EMAIL_FROM ??
-  'PR Security Review <ci-pr-security-review@harryliu.dev>';
+  process.env.EMAIL_FROM ?? 'Deploy Security Gate <ci-deploy@harryliu.dev>';
 const API_KEY_HEADER = 'x-api-key';
 const CONTENT_TYPE_HEADER = 'Content-Type';
 const JSON_CONTENT_TYPE = 'application/json';
+const RECOVERY_COMMAND = 'gh workflow run deploy -f skip_security_gate=true';
 
 const DRY_RUN = process.env.EMAIL_DRY_RUN === 'true';
 const RUN_URL = process.env.RUN_URL ?? '';
 const SHARED_APP_TOKEN = process.env.SHARED_APP_TOKEN ?? '';
-const PR = JSON.parse(process.env.PR || '{}');
-const VERDICT = JSON.parse(readFileSync(process.env.VERDICT_FILE, 'utf8'));
-const META = JSON.parse(process.env.META || '{}');
+const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
+const VERDICT = readJson(process.env.VERDICT_FILE);
+const CHANGE = readJson(process.env.CHANGE_FILE);
+const META = readJson(process.env.META_FILE);
 
 const SEVERITY_COLOR = {
   critical: '#82071e',
@@ -51,9 +53,11 @@ const severity = String(VERDICT.severity ?? 'unknown');
 const severityColor = SEVERITY_COLOR[severity] ?? COLOR.text;
 const findings = Array.isArray(VERDICT.findings) ? VERDICT.findings : [];
 const highRisk = Array.isArray(META.high_risk) ? META.high_risk : [];
-// A newline in a PR title would otherwise inject extra mail headers downstream.
-const subjectTitle = String(PR.title ?? '').replace(/[\r\n]+/g, ' ');
-const subject = `PR security review ${severity.toUpperCase()}: ${subjectTitle} (#${PR.number})`;
+const shortSha = String(CHANGE.head_sha ?? '').slice(0, 7);
+const range = `${String(CHANGE.base ?? '').slice(0, 7)}...${shortSha}`;
+// A newline in a commit subject would otherwise inject extra mail headers downstream.
+const headSubject = String(CHANGE.head_subject ?? '').replace(/[\r\n]+/g, ' ');
+const subject = `Deploy blocked, security review ${severity.toUpperCase()}: ${headSubject} (${shortSha})`;
 
 const paragraph = content => `<p style="margin:0 0 12px 0;">${content}</p>`;
 const link = (url, label) =>
@@ -84,25 +88,34 @@ const truncatedHtml = META.truncated
       `<strong>The diff was truncated</strong>; ${escapeHtml(META.omitted_total ?? 0)} file(s) were not reviewed.`,
     )
   : '';
+const links = [
+  CHANGE.pr_url &&
+    link(CHANGE.pr_url, `Pull request #${escapeHtml(CHANGE.pr_number)}`),
+  link(CHANGE.compare_url, 'View pushed range'),
+  link(RUN_URL, 'View run'),
+].filter(Boolean);
 
 const html =
   `<div style="font-family:${SANS_FONT};font-size:14px;color:${COLOR.text};padding:16px;">` +
   paragraph(
-    `Security review flagged ${link(PR.url, `#${escapeHtml(PR.number)}`)} ${escapeHtml(PR.title)} as <strong style="color:${severityColor};">${escapeHtml(severity)}</strong>. Check it before merging.`,
+    `The deploy security gate flagged ${link(CHANGE.commit_url, `<code>${escapeHtml(shortSha)}</code>`)} ${escapeHtml(headSubject)} as <strong style="color:${severityColor};">${escapeHtml(severity)}</strong>. Nothing from this push deployed.`,
   ) +
   paragraph(
-    `<span style="color:${COLOR.muted};">Author ${escapeHtml(PR.author)} · head <code>${escapeHtml(String(PR.head_sha ?? '').slice(0, 7))}</code></span>`,
+    `<span style="color:${COLOR.muted};">Range <code>${escapeHtml(range)}</code> (${escapeHtml(CHANGE.range_mode)}), ${escapeHtml(CHANGE.commit_total)} commit(s)</span>`,
   ) +
   paragraph(escapeHtml(VERDICT.summary)) +
   findingsHtml +
   highRiskHtml +
   truncatedHtml +
-  `<p style="margin:0;">${link(PR.url, 'View pull request')} · ${link(RUN_URL, 'View run')}</p>` +
+  paragraph(
+    `Revert the change with a PR, or after review deploy anyway with <code>${escapeHtml(RECOVERY_COMMAND)}</code>.`,
+  ) +
+  `<p style="margin:0;">${links.join(' · ')}</p>` +
   `</div>`;
 
 const text = [
-  `Security review flagged #${PR.number} ${subjectTitle} as ${severity}. Check it before merging.`,
-  `Author ${PR.author ?? ''}, head ${String(PR.head_sha ?? '').slice(0, 7)}`,
+  `The deploy security gate flagged ${shortSha} ${headSubject} as ${severity}. Nothing from this push deployed.`,
+  `Range ${range} (${CHANGE.range_mode ?? ''}), ${CHANGE.commit_total ?? 0} commit(s)`,
   '',
   VERDICT.summary ?? '',
   ...(findings.length
@@ -124,7 +137,10 @@ const text = [
     : []),
   ...(META.truncated ? ['', 'The diff was truncated.'] : []),
   '',
-  PR.url ?? '',
+  `Revert the change with a PR, or after review deploy anyway with: ${RECOVERY_COMMAND}`,
+  '',
+  ...(CHANGE.pr_url ? [CHANGE.pr_url] : []),
+  CHANGE.compare_url ?? '',
   RUN_URL,
 ].join('\n');
 
@@ -141,7 +157,8 @@ if (DRY_RUN) {
     },
     body: JSON.stringify(message),
   });
-  console.log(`pr-security-review-email: ${response.status}`);
-  // A dropped security alert must be visible, so a failed send fails the job.
+  console.log(`deploy-security-gate-email: ${response.status}`);
+  // The step is continue-on-error; a failed send surfaces as email-failed in
+  // the gate's summary, and the deploy stays blocked either way.
   if (!response.ok) process.exit(1);
 }
