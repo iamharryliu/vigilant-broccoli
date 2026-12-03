@@ -20,6 +20,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The weekly Neon restore check restores into Postgres 18 with a v18 `psql`, matching the server the dump comes from. ([#1853](https://github.com/iamharryliu/vigilant-broccoli/pull/1853))
 
+### chatbot
+
+- The chat history search has an × that clears it. (PR: pending)
+
 ### context-md
 
 - The Agent Context site no longer offers the Checklist view; notes open as Markdown. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
@@ -27,14 +31,29 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### docs-explorer
 
 - `DocsViewer` shows the Checklist view mode only with the new `enableChecklist` option (off by default; `docs-md` turns it on). ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
+- The docs search and the dependency graph filter both show a search icon and an × that clears them. (PR: pending)
+
+### entry-directory
+
+- The directory search shows a search icon beside its ×. (PR: pending)
+
+### file-explorer
+
+- The toolbar search has an × that clears it. (PR: pending)
 
 ### hearth
 
 - Changing a member's role in the Update Member dialog now saves right away instead of being discarded, and promoting someone to admin asks for confirmation first. ([#1859](https://github.com/iamharryliu/vigilant-broccoli/pull/1859))
+- Every list search (Where Is Rooms and Storage Areas, Docs, Recipes, Price Tracker and Receipts) shows a search icon and an × that clears it. (PR: pending)
 
 ### local-manager-next
 
 - The quick links include Google Takeout after Google Drive. ([#1856](https://github.com/iamharryliu/vigilant-broccoli/pull/1856))
+- The GitHub organization page's repository, member and team searches have an × that clears them. (PR: pending)
+
+### mobile-manager-next
+
+- The `/apps` search and the language picker have an × that clears them. (PR: pending)
 - The right sidebar has a Search row with a `/` hint that opens the quick-links search. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
 
 ### project-overview
@@ -48,20 +67,27 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - New `SearchTrigger` field that opens a search dialog, `BroccoliIcon`, and a `SegmentedControl` `expandSelectedLabel` option that keeps only the selected option's label visible on phones. ([#1847](https://github.com/iamharryliu/vigilant-broccoli/pull/1847))
 - New `BackToTopButton`, and `SearchDialog` results can carry a `type` badge and use a `tokens` match mode that matches each word in any order. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
 - New `AnimatedHeight` that animates a block's height as its content changes (`SearchDialog` uses it), and `EllipsisCTA` actions can draw a divider above an item with `separatorBefore`. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
+- `SearchInput` is the one inline search field: pass `onClear` for an × that clears and refocuses, and `inputSize={SEARCH_INPUT_SIZE.DEFAULT}` for full height; `ClearableInput` takes `containerClassName` too. (PR: pending)
 
 ### react-lib-checklist
 
 - Checking off a row finishes in about 330 ms instead of 800 ms: the row collapses, then fades in at its new place, and card rows no longer leave an 8 px gap that popped away. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
 
+### react-lib-crud-list
+
+- The `search` field shows a search icon beside its ×. (PR: pending)
+
 ### react-lib-tasks
 
 - New shared `TaskListsManager` (search, sort, a dashed Create New Task List button, rename, set default, delete, and an optional per-board checkbox) used by both the board's Board Task Lists dialog and Tasks' header dialog; it replaces the board's Add Lane dialog. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
 - `KanbanBoards` moves rename, delete and the task lists dialog into each board's sidebar menu, closes its sidebar with a hide icon like the docs explorer, uses a `SearchTrigger` that `/` opens, and `GoogleTasksComponent` can save its sort order remotely through `sortModeStore`. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
+- The `TaskListsManager` search has an × that clears it. (PR: pending)
 
 ### react-sandbox
 
 - The component library has new Search Trigger and Broccoli Icon entries, and Segmented Control gains a selected-label-only example. ([#1847](https://github.com/iamharryliu/vigilant-broccoli/pull/1847))
 - The component library has a new Back To Top Button entry. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
+- The Search Input entry shows compact and full-height fields with a clearing ×, and the Highlight Match and Kanban Board searches use it. (PR: pending)
 
 ### sidebar
 
@@ -73,6 +99,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The embedded task list keeps its sort order on the server, so it survives an iframe's cleared storage. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
 - A task's due date shows on the day it is set instead of the day before in timezones west of UTC, in the list and on the Kanban board. ([#1855](https://github.com/iamharryliu/vigilant-broccoli/pull/1855))
 - Checking a repeating task twice quickly logs one completed entry instead of two. ([#1855](https://github.com/iamharryliu/vigilant-broccoli/pull/1855))
+
+### utilities-ui
+
+- The utilities search shows a search icon and an × that clears it. (PR: pending)
 
 </details>
 

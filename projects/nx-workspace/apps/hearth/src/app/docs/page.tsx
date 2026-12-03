@@ -6,7 +6,8 @@ import {
   Badge,
   Button,
   FULL_SCREEN_ON_MOBILE_DIALOG_CLASS,
-  Input,
+  SEARCH_INPUT_SIZE,
+  SearchInput,
   Text,
   Dialog,
   DialogContent,
@@ -146,11 +147,13 @@ export default function DocsPage() {
       </div>
 
       <div className="flex gap-2 flex-wrap">
-        <Input
+        <SearchInput
+          inputSize={SEARCH_INPUT_SIZE.DEFAULT}
           placeholder="Search documents..."
           value={query}
           onChange={e => setQuery(e.target.value)}
-          className="flex-1 min-w-48"
+          onClear={() => setQuery('')}
+          containerClassName="flex-1 min-w-48"
         />
         <div className="flex gap-1 flex-wrap">
           {(['All', ...DOC_CATEGORIES] as const).map(cat => (

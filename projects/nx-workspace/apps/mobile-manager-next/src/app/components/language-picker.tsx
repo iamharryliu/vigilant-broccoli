@@ -1,7 +1,7 @@
 'use client';
 
 import { KeyboardEvent, useState } from 'react';
-import { Search } from 'lucide-react';
+import { SEARCH_INPUT_SIZE, SearchInput } from '@vigilant-broccoli/react-lib';
 import { EntryList, ListViewToggle, useListView } from './entry-list';
 import {
   LANGUAGE_META,
@@ -55,22 +55,24 @@ export const LanguagePicker = ({ selected, onChange }: LanguagePickerProps) => {
     <div className="flex flex-col gap-3">
       <div className="flex items-start gap-2">
         <div className="relative min-w-0 flex-1">
-          <div className="flex items-center gap-2 rounded-md border border-gray-300 px-3 dark:border-gray-600">
-            <Search size={16} aria-hidden="true" className="shrink-0" />
-            <input
-              value={query}
-              onChange={e => {
-                setQuery(e.target.value);
-                setActiveIndex(0);
-              }}
-              onFocus={() => setIsFocused(true)}
-              onBlur={() => setIsFocused(false)}
-              onKeyDown={handleKeyDown}
-              placeholder={SEARCH_PLACEHOLDER}
-              aria-label={SEARCH_PLACEHOLDER}
-              className="h-10 w-full bg-transparent text-base text-gray-900 outline-none placeholder:text-gray-400 dark:text-gray-100"
-            />
-          </div>
+          <SearchInput
+            inputSize={SEARCH_INPUT_SIZE.DEFAULT}
+            value={query}
+            onChange={e => {
+              setQuery(e.target.value);
+              setActiveIndex(0);
+            }}
+            onClear={() => {
+              setQuery('');
+              setActiveIndex(0);
+            }}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
+            onKeyDown={handleKeyDown}
+            placeholder={SEARCH_PLACEHOLDER}
+            aria-label={SEARCH_PLACEHOLDER}
+            className="text-base md:text-base"
+          />
           {isFocused && (
             <ul className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-md border border-gray-200 bg-white p-1 shadow-md dark:border-gray-700 dark:bg-gray-900">
               {results.length === 0 && (

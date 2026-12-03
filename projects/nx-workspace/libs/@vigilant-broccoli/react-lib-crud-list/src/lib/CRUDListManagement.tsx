@@ -12,7 +12,6 @@ import { FORM_TYPE, FormType } from '@vigilant-broccoli/common-js';
 import {
   Button,
   Card,
-  ClearableInput,
   cn,
   Dialog,
   DialogContent,
@@ -24,6 +23,8 @@ import {
   FULL_SCREEN_ON_MOBILE_DIALOG_CLASS,
   Heading,
   IconButton,
+  SEARCH_INPUT_SIZE,
+  SearchInput,
   StackedImages,
 } from '@vigilant-broccoli/react-lib';
 
@@ -302,7 +303,8 @@ export const CRUDItemList = <T extends CRUDItem>({
       <div className="flex justify-between items-center gap-2">
         {search ? (
           <div className="flex-1 min-w-0">
-            <ClearableInput
+            <SearchInput
+              inputSize={SEARCH_INPUT_SIZE.DEFAULT}
               value={search.value}
               placeholder={search.placeholder}
               onChange={e => search.onChange(e.target.value)}
