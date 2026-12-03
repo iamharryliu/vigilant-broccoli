@@ -353,7 +353,7 @@ function DetailLink({ link }: { link: DependencyGraphDetailLink }) {
     <a
       href={href}
       onClick={handleClick}
-      className="mt-3 inline-block text-xs font-medium text-sky-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-sky-500 dark:text-sky-400"
+      className="mt-3 inline-block rounded-md border border-gray-200 px-2 py-1 text-xs font-medium hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-sky-500 dark:border-gray-600 dark:hover:bg-gray-700"
     >
       {label}
     </a>

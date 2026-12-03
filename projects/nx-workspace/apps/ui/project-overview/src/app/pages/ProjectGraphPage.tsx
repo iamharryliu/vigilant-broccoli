@@ -173,7 +173,6 @@ export function ProjectGraphPage() {
         id: project.name,
         label: toShortName(project.name),
         group: project.type,
-        tags: project.tags,
       })),
     [data],
   );
@@ -255,7 +254,7 @@ export function ProjectGraphPage() {
       const route = project && toProjectRoute(project);
       if (!route) return undefined;
       return {
-        label: t('PROJECT_GRAPH_PAGE.OPEN_PAGE'),
+        label: t('PROJECT_GRAPH_PAGE.OPEN_README'),
         href: `${basePath}${route}`,
         onNavigate: () => navigate(route),
       };
