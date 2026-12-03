@@ -13,7 +13,8 @@ import {
 import {
   Badge,
   Button,
-  Input,
+  SEARCH_INPUT_SIZE,
+  SearchInput,
   TABS_VARIANT,
   Tabs,
   TabsList,
@@ -248,7 +249,9 @@ export default function ReceiptsPage() {
       ) : (
         <>
           <div className="flex flex-col sm:flex-row gap-2">
-            <Input
+            <SearchInput
+              inputSize={SEARCH_INPUT_SIZE.DEFAULT}
+              containerClassName="w-full"
               placeholder={
                 tab === TAB.RECEIPTS
                   ? t('RECEIPTS.SEARCH_ALL')
@@ -256,6 +259,7 @@ export default function ReceiptsPage() {
               }
               value={query}
               onChange={e => setQuery(e.target.value)}
+              onClear={() => setQuery('')}
             />
             <select
               value={merchantFilter}
