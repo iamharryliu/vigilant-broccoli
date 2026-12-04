@@ -1,11 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { BrushCleaning, LucideIcon, ShoppingCart } from 'lucide-react';
+import {
+  BrushCleaning,
+  ListTodo,
+  LucideIcon,
+  ShoppingCart,
+} from 'lucide-react';
 import {
   CardContainer,
   Select,
   SortSelect,
+  cn,
 } from '@vigilant-broccoli/react-lib';
 import { useTranslation } from '../i18n';
 import { TAB_LABEL_KEYS } from '../i18n/tab-labels';
@@ -19,16 +25,26 @@ import {
 } from '../grocery/grocery-sections.consts';
 import { useGrocerySortMode } from '../grocery/use-grocery-sort-mode';
 import { KitchenChoresList } from '../kitchen-chores/KitchenChoresList';
-import { CHORES_LIST, GROCERY_LIST } from '../../lib/kitchen-planner-tabs';
+import { TaskList } from '../components/TaskList';
+import {
+  CHORES_LIST,
+  GROCERY_LIST,
+  HOME_TASKS_LIST,
+} from '../../lib/kitchen-planner-tabs';
 
 const LIST_ICONS: Record<string, LucideIcon> = {
+  [HOME_TASKS_LIST]: ListTodo,
   [GROCERY_LIST]: ShoppingCart,
   [CHORES_LIST]: BrushCleaning,
 };
 
 /** Remembers the selected list in localStorage under `storageKey`. */
-export const useStoredKitchenList = (storageKey: string, lists: string[]) => {
-  const [activeList, setActiveList] = useState(lists[0]);
+export const useStoredKitchenList = (
+  storageKey: string,
+  lists: string[],
+  defaultList = lists[0],
+) => {
+  const [activeList, setActiveList] = useState(defaultList);
 
   useEffect(() => {
     const stored = localStorage.getItem(storageKey);
@@ -47,32 +63,82 @@ export const useStoredKitchenList = (storageKey: string, lists: string[]) => {
   return [activeList, selectList] as const;
 };
 
+/** List and sort state shared by the selector and the card, which may sit apart. */
+export const useKitchenLists = (
+  storageKey: string,
+  lists: string[],
+  defaultList?: string,
+) => {
+  const [activeList, selectList] = useStoredKitchenList(
+    storageKey,
+    lists,
+    defaultList,
+  );
+  const [sortMode, setSortMode] = useGrocerySortMode(
+    GROCERY_STORAGE_KEY_PREFIX,
+  );
+  return { lists, activeList, selectList, sortMode, setSortMode };
+};
+
+export type KitchenListsState = ReturnType<typeof useKitchenLists>;
+
+/** Switches between the lists. */
+export function KitchenListSelector({
+  state: { lists, activeList, selectList },
+  className,
+}: {
+  state: KitchenListsState;
+  className?: string;
+}) {
+  const { t } = useTranslation();
+  const listOptions = lists.map(id => ({
+    id,
+    label: t(TAB_LABEL_KEYS[id]),
+  }));
+
+  return (
+    <div className={cn('flex items-center gap-2', className)}>
+      <Select
+        value={listOptions.find(list => list.id === activeList)}
+        onValueChange={({ id }) => selectList(id)}
+        options={listOptions}
+        optionIdentifier="id"
+        optionDisplayKey="label"
+        renderItem={({ id, label }) => {
+          const Icon = LIST_ICONS[id];
+          return (
+            <span className="flex items-center gap-2">
+              <Icon size={16} className="shrink-0" />
+              <span className="truncate">{label}</span>
+            </span>
+          );
+        }}
+        aria-label={t('KITCHEN_PLANNER.LIST_LABEL')}
+        triggerClassName="w-full"
+      />
+    </div>
+  );
+}
+
 type Props = {
-  lists: string[];
-  activeList: string;
-  onListChange: (id: string) => void;
+  state: KitchenListsState;
+  /** The selector lives elsewhere, e.g. beside the tabs. */
+  hideSelector?: boolean;
   refreshSignal?: number;
   onCalendarEventAdded?: () => void;
   fill?: boolean;
 };
 
-/** One card whose selector switches between the kitchen lists. */
+/** One card showing the selected list, with its own selector unless hidden. */
 export function KitchenListsCard({
-  lists,
-  activeList,
-  onListChange,
+  state,
+  hideSelector,
   refreshSignal,
   onCalendarEventAdded,
   fill,
 }: Props) {
   const { t } = useTranslation();
-  const [sortMode, setSortMode] = useGrocerySortMode(
-    GROCERY_STORAGE_KEY_PREFIX,
-  );
-  const listOptions = lists.map(id => ({
-    id,
-    label: t(TAB_LABEL_KEYS[id]),
-  }));
+  const { activeList, sortMode, setSortMode } = state;
   const sortLabels = {
     [GROCERY_SORT_MODE.DEFAULT]: t('GROCERY.SORT.DEFAULT'),
     [GROCERY_SORT_MODE.STORE_SECTION]: t('GROCERY.SORT.STORE_SECTION'),
@@ -80,27 +146,11 @@ export function KitchenListsCard({
 
   return (
     <CardContainer fill={fill}>
-      <div className="flex items-center gap-2">
-        <Select
-          value={listOptions.find(list => list.id === activeList)}
-          onValueChange={({ id }) => onListChange(id)}
-          options={listOptions}
-          optionIdentifier="id"
-          optionDisplayKey="label"
-          renderItem={({ id, label }) => {
-            const Icon = LIST_ICONS[id];
-            return (
-              <span className="flex items-center gap-2">
-                <Icon size={16} className="shrink-0" />
-                <span className="truncate">{label}</span>
-              </span>
-            );
-          }}
-          aria-label={t('KITCHEN_PLANNER.LIST_LABEL')}
-          triggerClassName="w-full"
-        />
-        {activeList === GROCERY_LIST && (
-          <div className="ml-auto">
+      {!hideSelector && <KitchenListSelector state={state} />}
+      {activeList === HOME_TASKS_LIST && <TaskList />}
+      {activeList === GROCERY_LIST && (
+        <>
+          <div className="flex justify-end">
             <SortSelect
               value={sortMode}
               onValueChange={setSortMode}
@@ -108,15 +158,13 @@ export function KitchenListsCard({
               labels={sortLabels}
             />
           </div>
-        )}
-      </div>
-      {activeList === GROCERY_LIST && (
-        <GroceryList
-          sortMode={sortMode}
-          refreshSignal={refreshSignal}
-          onCalendarEventAdded={onCalendarEventAdded}
-          fill={fill}
-        />
+          <GroceryList
+            sortMode={sortMode}
+            refreshSignal={refreshSignal}
+            onCalendarEventAdded={onCalendarEventAdded}
+            fill={fill}
+          />
+        </>
       )}
       {activeList === CHORES_LIST && (
         <KitchenChoresList

@@ -3,7 +3,6 @@
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
-  CardContainer,
   Text,
   FULL_SCREEN_ON_MOBILE_DIALOG_CLASS,
   Dialog,
@@ -30,12 +29,11 @@ import {
   ListTodo,
   LucideIcon,
   PenLine,
-  ShoppingCart,
 } from 'lucide-react';
-import { TaskList } from './components/TaskList';
 import {
+  KitchenListSelector,
   KitchenListsCard,
-  useStoredKitchenList,
+  useKitchenLists,
 } from './kitchen-planner/KitchenListsCard';
 import { PAGE_TITLES, usePageTitle } from '../lib/page-title';
 import { PAGE_BODY_HEIGHT_CLASS, PAGE_PADDING_CLASS } from '../lib/page-layout';
@@ -44,13 +42,12 @@ import { ROUTES } from '../lib/routes';
 import {
   CALENDAR_TAB,
   DESKTOP_HOME_TABS,
-  LISTS_TAB,
   HOME_TAB_PARAM,
   MOBILE_HOME_TABS,
   TASKS_TAB,
   WHITEBOARD_TAB,
 } from '../lib/home-tabs';
-import { KITCHEN_LISTS } from '../lib/kitchen-planner-tabs';
+import { TASK_LISTS } from '../lib/kitchen-planner-tabs';
 import { useAuthHeader, useJsonAuthHeaders } from './hooks/use-auth-headers';
 
 type ModalState =
@@ -63,14 +60,12 @@ const EVENTS_ENDPOINT = '/api/calendar/events';
 const TAB_ICONS: Record<string, LucideIcon> = {
   [WHITEBOARD_TAB]: PenLine,
   [TASKS_TAB]: ListTodo,
-  [LISTS_TAB]: ShoppingCart,
   [CALENDAR_TAB]: CalendarIcon,
 };
 // Separate keys so a mobile-only Whiteboard choice never lands on desktop.
 const TAB_STORAGE_KEY = 'home:active-tab';
 const MOBILE_TAB_STORAGE_KEY = 'home:mobile-active-tab';
 const HOME_LIST_STORAGE_KEY = 'home:active-list';
-const HOME_LISTS = KITCHEN_LISTS;
 
 function HomeDashboard({ isMobile }: { isMobile: boolean }) {
   usePageTitle(PAGE_TITLES.HOME);
@@ -83,10 +78,7 @@ function HomeDashboard({ isMobile }: { isMobile: boolean }) {
     null,
   );
 
-  const [activeList, selectList] = useStoredKitchenList(
-    HOME_LIST_STORAGE_KEY,
-    HOME_LISTS,
-  );
+  const kitchenLists = useKitchenLists(HOME_LIST_STORAGE_KEY, TASK_LISTS);
 
   const tabs = isMobile ? MOBILE_HOME_TABS : DESKTOP_HOME_TABS;
   const tabStorageKey = isMobile ? MOBILE_TAB_STORAGE_KEY : TAB_STORAGE_KEY;
@@ -211,33 +203,28 @@ function HomeDashboard({ isMobile }: { isMobile: boolean }) {
           }}
           className={cn('flex min-h-0 flex-col', PAGE_BODY_HEIGHT_CLASS)}
         >
-          <IconTabList
-            tabs={tabs.map(tab => ({
-              value: tab,
-              Icon: TAB_ICONS[tab],
-              label: t(TAB_LABEL_KEYS[tab]),
-            }))}
-          />
+          <div className="flex items-center gap-2">
+            <IconTabList
+              wrapperClassName="w-auto flex-1"
+              tabs={tabs.map(tab => ({
+                value: tab,
+                Icon: TAB_ICONS[tab],
+                label: t(TAB_LABEL_KEYS[tab]),
+              }))}
+            />
+            {activeTab === TASKS_TAB && (
+              <KitchenListSelector
+                state={kitchenLists}
+                className="w-56 shrink-0"
+              />
+            )}
+          </div>
 
           <TabsContent
             value={TASKS_TAB}
             className="mt-3 min-h-0 flex-1 flex-col data-[state=active]:flex"
           >
-            <CardContainer fill>
-              <TaskList />
-            </CardContainer>
-          </TabsContent>
-
-          <TabsContent
-            value={LISTS_TAB}
-            className="mt-3 min-h-0 flex-1 flex-col data-[state=active]:flex"
-          >
-            <KitchenListsCard
-              lists={HOME_LISTS}
-              activeList={activeList}
-              onListChange={selectList}
-              fill
-            />
+            <KitchenListsCard state={kitchenLists} hideSelector fill />
           </TabsContent>
 
           {isMobile && (

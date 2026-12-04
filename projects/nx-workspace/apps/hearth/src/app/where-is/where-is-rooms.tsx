@@ -8,7 +8,16 @@ import {
   useEffect,
   useState,
 } from 'react';
-import { Button, Input, Select, Text } from '@vigilant-broccoli/react-lib';
+import {
+  Badge,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  Input,
+  Select,
+  Text,
+} from '@vigilant-broccoli/react-lib';
 import {
   CRUDFormProps,
   CRUDItemList,
@@ -19,8 +28,9 @@ import {
   HTTP_METHOD,
 } from '@vigilant-broccoli/common-js';
 import { useAuth } from '../providers/auth-provider';
-import { WhereIsRoom } from '../../lib/types';
+import { WhereIsItem, WhereIsRoom } from '../../lib/types';
 import { WHERE_IS_ROOMS_ENDPOINT } from '../../lib/routes';
+import { sortTags } from './where-is-tags';
 
 const ERROR_ROOM_SAVE = 'Saving the room failed. Please try again.';
 // Radix Select reserves the empty string, so "No room" and the add option need their own values.
@@ -36,6 +46,7 @@ const LABEL = {
     'Delete this room? Its storage areas are kept and become unassigned.',
   DELETE_TITLE: 'Delete Room',
   EMPTY: 'No rooms yet.',
+  EMPTY_ROOM: 'No storage areas in this room yet.',
   NEW_ROOM_PLACEHOLDER: 'New room (e.g. Kitchen, Garage)',
   NO_ROOM: 'No room',
   SAVE: 'Save',
@@ -254,10 +265,77 @@ const ROOMS_COPY = {
   [FORM_TYPE.UPDATE]: { TITLE: 'Rename Room', DESCRIPTION: '' },
 };
 
-const RoomListItem = ({ item }: { item: WhereIsRoom }) => (
-  <Text size="2" weight="medium" as="p">
-    {item.name}
-  </Text>
+// The list's row component only receives the room, so counts come by context.
+const RoomCountsContext = createContext<Record<string, number>>({});
+
+const RoomListItem = ({ item }: { item: WhereIsRoom }) => {
+  const counts = useContext(RoomCountsContext);
+  return (
+    <Text size="2" weight="medium" as="p">
+      {item.name} ({counts[item.id] ?? 0})
+    </Text>
+  );
+};
+
+const RoomItemsDialog = ({
+  room,
+  items,
+  onItemClick,
+  onClose,
+}: {
+  room: WhereIsRoom;
+  items: WhereIsItem[];
+  onItemClick: (itemId: string) => void;
+  onClose: () => void;
+}) => (
+  <Dialog open onOpenChange={open => !open && onClose()}>
+    <DialogContent aria-describedby={undefined} className="max-w-md">
+      <DialogTitle>
+        {room.name} ({items.length})
+      </DialogTitle>
+      {items.length ? (
+        <ul className="flex max-h-[60vh] flex-col gap-1 overflow-y-auto">
+          {items.map(item => (
+            <li key={item.id}>
+              <button
+                type="button"
+                className="flex w-full items-center gap-3 rounded-md p-2 text-left hover:bg-gray-3"
+                onClick={() => {
+                  onClose();
+                  onItemClick(item.id);
+                }}
+              >
+                {item.thumbnailUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={item.thumbnailUrl}
+                    alt=""
+                    className="h-12 w-12 shrink-0 rounded object-cover"
+                  />
+                )}
+                <div className="min-w-0">
+                  <Text weight="bold" size="2" as="p">
+                    {item.title}
+                  </Text>
+                  <div className="mt-1 flex flex-wrap gap-1">
+                    {sortTags(item.tags).map(tag => (
+                      <Badge key={tag} variant="soft" size="1">
+                        {tag}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Text size="2" color="gray" as="p">
+          {LABEL.EMPTY_ROOM}
+        </Text>
+      )}
+    </DialogContent>
+  </Dialog>
 );
 
 const RoomForm = ({
@@ -320,60 +398,83 @@ export const ManageRooms = ({
   homeId,
   rooms,
   setRooms,
+  items,
+  onItemClick,
   onRoomDeleted,
 }: {
   homeId: number;
   rooms: WhereIsRoom[];
   setRooms: Dispatch<SetStateAction<WhereIsRoom[]>>;
+  items: WhereIsItem[];
+  // Opens a storage area the way the Storage Areas tab does.
+  onItemClick: (itemId: string) => void;
   onRoomDeleted: (roomId: string) => void;
 }) => {
   const session = useAuth();
   const accessToken = session?.access_token ?? '';
   const [query, setQuery] = useState('');
+  const [openRoomId, setOpenRoomId] = useState<string | null>(null);
+  const openRoom = rooms.find(room => room.id === openRoomId);
   const filtered = rooms.filter(room =>
     room.name.toLowerCase().includes(query.trim().toLowerCase()),
   );
 
+  const counts = items.reduce<Record<string, number>>((acc, item) => {
+    if (item.roomId) acc[item.roomId] = (acc[item.roomId] ?? 0) + 1;
+    return acc;
+  }, {});
+
   return (
-    <CRUDItemList
-      items={filtered}
-      setItems={sortingSetter(setRooms)}
-      createItem={room =>
-        roomRequest(accessToken, HTTP_METHOD.POST, {
-          name: room.name,
-          homeId,
-          userId: session?.user.id,
-        })
-      }
-      createItemFormDefaultValues={{ id: '', homeId, name: '' }}
-      createLabel={LABEL.CREATE_ROOM}
-      createButtonVariant="outline"
-      createButtonSize="lg"
-      createButtonClassName="px-3"
-      updateItem={room =>
-        roomRequest(accessToken, HTTP_METHOD.PATCH, {
-          id: room.id,
-          name: room.name,
-        })
-      }
-      deleteItem={async id => {
-        await roomRequest(accessToken, HTTP_METHOD.DELETE, { id });
-        onRoomDeleted(String(id));
-      }}
-      FormComponent={RoomForm}
-      ListItemComponent={RoomListItem}
-      compact
-      outlined
-      copy={ROOMS_COPY}
-      search={{
-        value: query,
-        onChange: setQuery,
-        placeholder: LABEL.SEARCH_PLACEHOLDER,
-      }}
-      deleteConfirmation={{
-        title: LABEL.DELETE_TITLE,
-        description: LABEL.DELETE_DESCRIPTION,
-      }}
-    />
+    <RoomCountsContext.Provider value={counts}>
+      {openRoom && (
+        <RoomItemsDialog
+          room={openRoom}
+          items={items.filter(item => item.roomId === openRoom.id)}
+          onItemClick={onItemClick}
+          onClose={() => setOpenRoomId(null)}
+        />
+      )}
+      <CRUDItemList
+        onItemClick={room => setOpenRoomId(room.id)}
+        items={filtered}
+        setItems={sortingSetter(setRooms)}
+        createItem={room =>
+          roomRequest(accessToken, HTTP_METHOD.POST, {
+            name: room.name,
+            homeId,
+            userId: session?.user.id,
+          })
+        }
+        createItemFormDefaultValues={{ id: '', homeId, name: '' }}
+        createLabel={LABEL.CREATE_ROOM}
+        createButtonVariant="outline"
+        createButtonSize="lg"
+        createButtonClassName="px-3"
+        updateItem={room =>
+          roomRequest(accessToken, HTTP_METHOD.PATCH, {
+            id: room.id,
+            name: room.name,
+          })
+        }
+        deleteItem={async id => {
+          await roomRequest(accessToken, HTTP_METHOD.DELETE, { id });
+          onRoomDeleted(String(id));
+        }}
+        FormComponent={RoomForm}
+        ListItemComponent={RoomListItem}
+        compact
+        outlined
+        copy={ROOMS_COPY}
+        search={{
+          value: query,
+          onChange: setQuery,
+          placeholder: LABEL.SEARCH_PLACEHOLDER,
+        }}
+        deleteConfirmation={{
+          title: LABEL.DELETE_TITLE,
+          description: LABEL.DELETE_DESCRIPTION,
+        }}
+      />
+    </RoomCountsContext.Provider>
   );
 };

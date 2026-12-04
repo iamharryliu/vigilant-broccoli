@@ -25,7 +25,7 @@ export const HomeDetailSkeleton = ({ section, showTabs }: Props) => {
 
   return (
     <div aria-busy="true" aria-label={t('HOME_SETTINGS.LOADING_HOME')}>
-      {showTabs && <Skeleton className="mb-4 h-8 w-60 rounded-md" />}
+      {showTabs && <Skeleton className="mb-3 h-8 w-60 rounded-md" />}
       <div className="space-y-5">
         {showGeneral && (
           <div className="flex flex-col gap-3">
