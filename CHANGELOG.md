@@ -66,6 +66,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### personal-website-react
 
 - `harryliu.dev/cv` serves the same resume PDF as `/resume`. ([#1869](https://github.com/iamharryliu/vigilant-broccoli/pull/1869))
+- A change to the resume source now rebuilds the site instead of redeploying the cached resume PDF. ([#1873](https://github.com/iamharryliu/vigilant-broccoli/pull/1873))
 
 ### project-overview
 
