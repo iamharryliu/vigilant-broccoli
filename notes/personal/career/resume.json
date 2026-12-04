@@ -87,7 +87,6 @@
   ],
   "skills": {
     "technical": [
-      "AI-Driven Development",
       "Node",
       "TypeScript",
       "React",
@@ -95,10 +94,11 @@
       "Express",
       "Java",
       "Cloud Infrastructure",
+      "Terraform",
+      "CI/CD",
       "AWS",
       "GCP",
-      "Terraform",
-      "CI/CD"
+      "AI-Driven Development"
     ]
   }
 }
