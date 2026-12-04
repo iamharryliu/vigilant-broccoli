@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Leaf, ShoppingCart, LucideIcon } from 'lucide-react';
+import { Leaf, ListTodo, LucideIcon } from 'lucide-react';
 import {
   cn,
   IconTabList,
@@ -13,7 +13,11 @@ import { useTranslation } from '../i18n';
 import { TAB_LABEL_KEYS } from '../i18n/tab-labels';
 import { InSeasonCard } from '../components/InSeasonCard';
 import { KitchenNotes } from '../kitchen-notes/KitchenNotes';
-import { KitchenListsCard, useStoredKitchenList } from './KitchenListsCard';
+import {
+  KitchenListSelector,
+  KitchenListsCard,
+  useKitchenLists,
+} from './KitchenListsCard';
 import { useMobileReady } from '../../lib/use-mobile-view';
 import { KitchenPlannerMobileView } from './KitchenPlannerMobileView';
 import { PAGE_TITLES, usePageTitle } from '../../lib/page-title';
@@ -23,16 +27,17 @@ import {
 } from '../../lib/page-layout';
 import {
   DESKTOP_KITCHEN_PLANNER_TABS,
-  KITCHEN_LISTS,
+  GROCERY_LIST,
   KITCHEN_PLANNER_COMPACT_QUERY,
   KITCHEN_PLANNER_TAB_PARAM,
   MOBILE_IN_SEASON_TAB,
-  MOBILE_LISTS_TAB,
+  MOBILE_TASKS_TAB,
+  TASK_LISTS,
 } from '../../lib/kitchen-planner-tabs';
 
 const TABS = DESKTOP_KITCHEN_PLANNER_TABS;
 const TAB_ICONS: Record<string, LucideIcon> = {
-  [MOBILE_LISTS_TAB]: ShoppingCart,
+  [MOBILE_TASKS_TAB]: ListTodo,
   [MOBILE_IN_SEASON_TAB]: Leaf,
 };
 // Fills the remaining height so each tab scrolls inside its own body.
@@ -46,9 +51,10 @@ function KitchenPlannerContent() {
   const pathname = usePathname();
   const tabParam = useSearchParams().get(KITCHEN_PLANNER_TAB_PARAM);
   const [activeTab, setActiveTab] = useState(TABS[0]);
-  const [activeList, selectList] = useStoredKitchenList(
+  const kitchenLists = useKitchenLists(
     LIST_STORAGE_KEY,
-    KITCHEN_LISTS,
+    TASK_LISTS,
+    GROCERY_LIST,
   );
 
   // A `?tab=` link (sidebar search) wins over the remembered tab, including
@@ -79,21 +85,25 @@ function KitchenPlannerContent() {
             onValueChange={handleTabChange}
             className="flex min-h-0 flex-col"
           >
-            <IconTabList
-              tabs={TABS.map(tab => ({
-                value: tab,
-                Icon: TAB_ICONS[tab],
-                label: t(TAB_LABEL_KEYS[tab]),
-              }))}
-            />
-
-            <TabsContent value={MOBILE_LISTS_TAB} className={CONTENT_CLASS}>
-              <KitchenListsCard
-                lists={KITCHEN_LISTS}
-                activeList={activeList}
-                onListChange={selectList}
-                fill
+            <div className="flex items-center gap-2">
+              <IconTabList
+                wrapperClassName="w-auto flex-1"
+                tabs={TABS.map(tab => ({
+                  value: tab,
+                  Icon: TAB_ICONS[tab],
+                  label: t(TAB_LABEL_KEYS[tab]),
+                }))}
               />
+              {activeTab === MOBILE_TASKS_TAB && (
+                <KitchenListSelector
+                  state={kitchenLists}
+                  className="w-56 shrink-0"
+                />
+              )}
+            </div>
+
+            <TabsContent value={MOBILE_TASKS_TAB} className={CONTENT_CLASS}>
+              <KitchenListsCard state={kitchenLists} hideSelector fill />
             </TabsContent>
 
             <TabsContent

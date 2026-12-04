@@ -601,7 +601,10 @@ export function TaskList() {
                     aria-label={t('TASKS.COMPLETED_ARIA')}
                   />
                   <Text size="1" color="gray" className="shrink-0">
-                    {completedCount}/{progressItems.length}
+                    {t('TASKS.RECURRING_PROGRESS', {
+                      done: completedCount,
+                      total: progressItems.length,
+                    })}
                   </Text>
                 </>
               )}

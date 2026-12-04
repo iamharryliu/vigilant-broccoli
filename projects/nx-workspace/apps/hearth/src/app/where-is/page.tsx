@@ -51,6 +51,7 @@ import { WhereIsDetailPanel } from './where-is-detail-panel';
 import { useMobileReady } from '../../lib/use-mobile-view';
 import { WhereIsDetailPageContent } from './WhereIsDetailPageContent';
 import { PAGE_TITLES, usePageTitle } from '../../lib/page-title';
+import { PAGE_PADDING_CLASS } from '../../lib/page-layout';
 import {
   ManageRooms,
   WhereIsRoomsContext,
@@ -354,7 +355,7 @@ function WhereIsPageContent() {
         />
       </div>
 
-      <TabsContent value={TAB.STORAGE_AREAS} className="space-y-6">
+      <TabsContent value={TAB.STORAGE_AREAS} className="mt-3 space-y-6">
         {!loaded ? (
           <ListSkeleton />
         ) : (
@@ -401,7 +402,7 @@ function WhereIsPageContent() {
         )}
       </TabsContent>
 
-      <TabsContent value={TAB.ROOMS}>
+      <TabsContent value={TAB.ROOMS} className="mt-3">
         {!loaded ? (
           <SimpleListSkeleton />
         ) : (
@@ -409,12 +410,14 @@ function WhereIsPageContent() {
             homeId={selectedHomeId}
             rooms={rooms}
             setRooms={setRooms}
+            items={items}
+            onItemClick={id => onItemClick({ id })}
             onRoomDeleted={handleRoomDeleted}
           />
         )}
       </TabsContent>
 
-      <TabsContent value={TAB.SETTINGS}>
+      <TabsContent value={TAB.SETTINGS} className="mt-3">
         <WhereIsSettings items={items} />
       </TabsContent>
     </Tabs>
@@ -431,7 +434,12 @@ function WhereIsPageContent() {
         />
       )}
       {/* Mobile: unchanged page-to-page navigation */}
-      <div className="md:hidden max-w-5xl mx-auto p-2 sm:p-6 space-y-6">
+      <div
+        className={cn(
+          'md:hidden max-w-5xl mx-auto space-y-6',
+          PAGE_PADDING_CLASS,
+        )}
+      >
         {renderList(item => router.push(ROUTES.WHERE_IS_DETAIL(item.id)))}
       </div>
 
@@ -439,7 +447,8 @@ function WhereIsPageContent() {
       <div className="hidden md:block">
         <div
           className={cn(
-            'p-6 space-y-6 transition-[padding] duration-300',
+            'space-y-6 transition-[padding] duration-300',
+            PAGE_PADDING_CLASS,
             selectedItemId && 'md:pr-[29rem]',
           )}
         >

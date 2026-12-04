@@ -6,12 +6,13 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Button,
   Checkbox,
+  IconTabList,
   Tabs,
   TabsContent,
-  TabsList,
-  TabsTrigger,
   Text,
+  cn,
 } from '@vigilant-broccoli/react-lib';
+import { PAGE_PADDING_CLASS } from '../../lib/page-layout';
 import { JSON_CONTENT_TYPE } from '@vigilant-broccoli/common-js';
 import { useAuth } from '../providers/auth-provider';
 import { useHome } from '../providers/home-provider';
@@ -171,23 +172,22 @@ function HomeSettings() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto p-6 space-y-6">
+    <div className={cn('max-w-2xl mx-auto space-y-6', PAGE_PADDING_CLASS)}>
       {!homesLoaded ? (
         <HomeDetailSkeleton section={HOME_SECTION.GENERAL} showTabs />
       ) : !selectedHome ? (
         <HomeCreateForm onSubmit={handleCreateHome} />
       ) : (
         <Tabs value={tab} onValueChange={handleTabChange}>
-          <TabsList>
-            {HOME_SETTINGS_TABS.map(({ id, Icon }) => (
-              <TabsTrigger key={id} value={id} className="gap-2">
-                <Icon size={16} />
-                {t(TAB_LABEL_KEYS[id])}
-              </TabsTrigger>
-            ))}
-          </TabsList>
+          <IconTabList
+            tabs={HOME_SETTINGS_TABS.map(({ id, Icon }) => ({
+              value: id,
+              Icon,
+              label: t(TAB_LABEL_KEYS[id]),
+            }))}
+          />
 
-          <TabsContent value={TAB.GENERAL} className="space-y-6">
+          <TabsContent value={TAB.GENERAL} className="mt-3 space-y-6">
             <HomeDetailView
               homeId={String(selectedHome.id)}
               section={HOME_SECTION.GENERAL}
@@ -197,14 +197,14 @@ function HomeSettings() {
             )}
           </TabsContent>
 
-          <TabsContent value={TAB.MEMBERS}>
+          <TabsContent value={TAB.MEMBERS} className="mt-3">
             <HomeDetailView
               homeId={String(selectedHome.id)}
               section={HOME_SECTION.MEMBERS}
             />
           </TabsContent>
 
-          <TabsContent value={TAB.DATA} className="space-y-3">
+          <TabsContent value={TAB.DATA} className="mt-3 space-y-3">
             <Text size="3" weight="medium">
               {t('HOME_SETTINGS.EXPORT.TITLE')}
             </Text>

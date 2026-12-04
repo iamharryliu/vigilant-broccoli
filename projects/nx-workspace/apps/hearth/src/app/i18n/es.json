@@ -293,7 +293,7 @@
     "CALENDAR": "Calendario",
     "PLANNER": "Planificador",
     "RECIPES": "Recetas",
-    "LISTS": "Listas",
+    "HOME_TASKS": "Tareas del hogar",
     "GROCERY_LIST": "Lista de la compra",
     "KITCHEN_CHORES": "Tareas de cocina",
     "IN_SEASON": "De temporada",
@@ -412,6 +412,7 @@
     "UNASSIGNED": "Sin asignar",
     "LOADING": "Cargando tareas",
     "COMPLETED_ARIA": "Tareas completadas",
+    "RECURRING_PROGRESS": "{done}/{total} recurrentes",
     "ADD_PLACEHOLDER": "Añadir una tarea",
     "MANAGE_ARIA": "Gestionar tareas recurrentes",
     "NO_DUE_TODAY": "No hay tareas para hoy"
