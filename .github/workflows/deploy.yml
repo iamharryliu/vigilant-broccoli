@@ -427,6 +427,9 @@ jobs:
             if echo "$CHANGED_FILES" | grep -qE "^projects/grind-75/|^notes/tech/software/leetcode\.md$"; then
               AFFECTED_COMMA+=",grind-75-react"
             fi
+            if echo "$CHANGED_FILES" | grep -q "^notes/personal/career/resume\.json$"; then
+              AFFECTED_COMMA+=",personal-website-react"
+            fi
             AFFECTED_COMMA=$(echo "$AFFECTED_COMMA" | tr ',' '\n' | sed '/^$/d' | sort -u | paste -sd, -)
             if [[ -n "$AFFECTED_COMMA" ]]; then
               echo "has_deployments=true" >> $GITHUB_OUTPUT
