@@ -30,7 +30,7 @@ type Translate = ReturnType<typeof useTranslation>['t'];
 // Labels not listed here (the dev-only links) stay in English.
 const NAV_LABEL_KEYS: Record<string, Parameters<Translate>[0]> = {
   Home: 'NAV.HOME',
-  'Where Is': 'NAV.WHERE_IS',
+  'Storage Manager': 'NAV.WHERE_IS',
   'Kitchen Planner': 'NAV.KITCHEN_PLANNER',
   'Activity Planner': 'NAV.ACTIVITY_PLANNER',
   'Find Members': 'NAV.FIND_MEMBERS',

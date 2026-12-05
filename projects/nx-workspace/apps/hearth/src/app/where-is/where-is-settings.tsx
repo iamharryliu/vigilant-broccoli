@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { IconButton, Text } from '@vigilant-broccoli/react-lib';
+import { Printer } from 'lucide-react';
+import { ActionCard } from '@vigilant-broccoli/react-lib';
 import { useTranslation } from '../i18n';
 import { generateQrDataUrl, whereIsShareUrl } from './where-is-qr';
 import {
@@ -35,26 +36,17 @@ export const WhereIsSettings = ({ items }: Props) => {
   };
 
   return (
-    <div className="flex items-center justify-between gap-3">
-      <div className="min-w-0">
-        <Text size="3" weight="bold" as="p">
-          {t('WHERE_IS.PRINT_ALL_TITLE')}
-        </Text>
-        <Text size="2" color="gray" as="p">
-          {t('WHERE_IS.PRINT_ALL_DESCRIPTION')}
-        </Text>
-      </div>
-      <IconButton
-        variant="outline"
-        icon="printer"
-        aria-label={t('WHERE_IS.PRINT_ALL')}
-        title={t('WHERE_IS.PRINT_ALL')}
-        disabled={preparing || items.length === 0}
-        onClick={handlePrintAll}
-      />
+    <ActionCard
+      title={t('WHERE_IS.PRINT_ALL_TITLE')}
+      description={t('WHERE_IS.PRINT_ALL_DESCRIPTION')}
+      actionLabel={t('WHERE_IS.PRINT')}
+      actionIcon={<Printer size={14} />}
+      actionDisabled={preparing || items.length === 0}
+      onAction={handlePrintAll}
+    >
       {areas && (
         <WhereIsPrintSheet areas={areas} onAfterPrint={() => setAreas(null)} />
       )}
-    </div>
+    </ActionCard>
   );
 };

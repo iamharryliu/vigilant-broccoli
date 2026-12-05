@@ -25,10 +25,10 @@ import {
 } from './where-is-rooms';
 
 const WHERE_IS_COPY = {
-  LIST: { TITLE: 'Storage Areas', EMPTY_MESSAGE: '' },
-  [FORM_TYPE.CREATE]: { TITLE: 'Add Storage Area', DESCRIPTION: '' },
+  LIST: { TITLE: 'Storage Units', EMPTY_MESSAGE: '' },
+  [FORM_TYPE.CREATE]: { TITLE: 'Add Storage Unit', DESCRIPTION: '' },
   [FORM_TYPE.UPDATE]: {
-    TITLE: 'Update Storage Area',
+    TITLE: 'Update Storage Unit',
     DESCRIPTION: '',
   },
 };
@@ -93,7 +93,7 @@ export const WhereIsDetail = ({ id, variant, onUpdated, onDeleted }: Props) => {
         {variant === 'page' && (
           <div className="flex items-center gap-1 text-sm text-muted-foreground">
             <Link href={ROUTES.WHERE_IS} className="hover:text-gray-700">
-              Storage Areas
+              Storage Units
             </Link>
             <ChevronRight size={14} />
             <Text size="2" color="gray" className="truncate">

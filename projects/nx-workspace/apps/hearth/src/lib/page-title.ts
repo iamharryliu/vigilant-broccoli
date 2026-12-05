@@ -39,8 +39,8 @@ export const PAGE_TITLES = {
   HOME_SETTINGS: 'Home Settings',
   TASKS: 'Tasks',
   USER: 'User',
-  WHERE_IS: 'Where Is',
-  WHERE_IS_DETAIL: 'Storage Area',
+  WHERE_IS: 'Storage Manager',
+  WHERE_IS_DETAIL: 'Storage Unit',
   WHITEBOARD: 'Whiteboard',
 } as const;
 

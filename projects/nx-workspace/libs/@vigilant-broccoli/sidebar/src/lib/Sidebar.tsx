@@ -169,7 +169,7 @@ const labelClassFor = (expandable: boolean) =>
 
 type SearchResult = SearchDialogItem & { href: string };
 
-// Breadcrumb separator for a search result's parents, e.g. "Where Is > Rooms".
+// Breadcrumb separator for a search result's parents, e.g. "Storage Manager > Rooms".
 export const SEARCH_PATH_SEPARATOR = ' > ';
 
 // Only items with a destination are searchable; a group header without an
