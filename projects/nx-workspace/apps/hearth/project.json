@@ -38,6 +38,14 @@
         "command": "VB_EXPRESS_URL=https://staging-vb-express.fly.dev MEDIA_SERVICE_URL=https://staging-media-service.fly.dev NODE_EXTRA_CA_CERTS=./scripts/vault-ca.crt node --import tsx scripts/fetch-secrets.ts --env-file apps/hearth/.env.local.example --env-file scripts/.env.scripts.example 'node --import tsx scripts/migrate.ts --migrations-dir=apps/hearth/supabase/migrations && nx serve:local hearth'"
       }
     },
+    "serve:demo": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/hearth",
+        "envFile": "apps/hearth/.env.demo",
+        "command": "node --import tsx scripts/generate-in-season-produce.ts && next dev --webpack"
+      }
+    },
     "serve:local": {
       "executor": "nx:run-commands",
       "defaultConfiguration": "development",

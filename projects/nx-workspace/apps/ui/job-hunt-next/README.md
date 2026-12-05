@@ -33,3 +33,4 @@ Tailors a resume and cover letter to each job posting with Claude Code, from car
 ## Environment
 
 - [.env.example](./.env.example)
+- [.env.demo](./.env.demo)
