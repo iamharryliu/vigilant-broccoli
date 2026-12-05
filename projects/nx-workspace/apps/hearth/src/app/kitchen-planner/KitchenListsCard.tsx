@@ -1,7 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ListTodo, LucideIcon, ShoppingCart, UtensilsCrossed } from 'lucide-react';
+import {
+  ListTodo,
+  LucideIcon,
+  ShoppingCart,
+  UtensilsCrossed,
+} from 'lucide-react';
 import {
   CardContainer,
   Select,
