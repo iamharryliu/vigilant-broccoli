@@ -105,7 +105,7 @@ export async function POST(request: NextRequest) {
     insertChecklistItems(supabase, TASK_LIST.GROCERY, homeId, groceryItems),
     insertChecklistItems(
       supabase,
-      TASK_LIST.HOME_TASKS,
+      TASK_LIST.KITCHEN_TASKS,
       homeId,
       kitchenChoreItems,
     ),

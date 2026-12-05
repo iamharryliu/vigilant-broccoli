@@ -6,9 +6,9 @@ The home page's Tasks tab (`src/app/components/TaskList.tsx`) lists the selected
 
 ## Lists
 
-`TaskList` takes a `list` prop and renders every task list from the same logic: Home Tasks (`home-tasks`, which includes what used to be the separate Kitchen Tasks list) and the Grocery List (`grocery`). Both support recurring tasks, one-off items, assignees, drag reorder and the Manage tasks dialog. The list key (`TASK_LIST` in `src/lib/task-lists.ts`) is the `list` column of `home_list_items` and `home_recurring_tasks`; requests without a list address `home-tasks`.
+`TaskList` takes a `list` prop and renders every task list from the same logic: Home Tasks (`home-tasks`), Kitchen Tasks (`kitchen-tasks`) and the Grocery List (`grocery`). All three support recurring tasks, one-off items, assignees, drag reorder and the Manage tasks dialog. The list key (`TASK_LIST` in `src/lib/task-lists.ts`) is the `list` column of `home_list_items` and `home_recurring_tasks`; requests without a list address `home-tasks`.
 
-- Per-list differences live in `LIST_CONFIG` in `TaskList.tsx`: the one-off endpoint (`/api/tasks/one-off` or `/api/grocery`, each a `createChecklistHandlers(list)`), the add placeholder and the empty copy. The progress bar always shows on Home Tasks and on the Grocery List only once it has recurring instances.
+- Per-list differences live in `LIST_CONFIG` in `TaskList.tsx`: the one-off endpoint (`/api/tasks/one-off`, `/api/kitchen-tasks` or `/api/grocery`, each a `createChecklistHandlers(list)`), the add placeholder and the empty copy. The progress bar always shows on Home Tasks and Kitchen Tasks and on the Grocery List only once it has recurring instances.
 - The kitchen planner passes `onCalendarEventAdded`, which adds an "Add to calendar (dev)" entry to each row's menu (`ItemCalendarEventDialog` posts a kitchen event). It shows only when `IS_DEV`, so production has no such entry for now; Home's own list passes no callback and has none either way.
 - The Grocery List's `sectionSortMode` (Default or Store section, held by `useGrocerySortMode` under `grocery-sort-mode`) shows a store-section badge on each active row (produce, bakery, meat & seafood, dairy, frozen, pantry, snacks, beverages, household, other) and, in Store section mode, orders rows by section and turns drag reorder off.
 - `refreshSignal` refetches without remounting `CheckList`, so rows the assistant adds slide in while the loaded ones do not.
@@ -27,9 +27,9 @@ The home page's Tasks tab (`src/app/components/TaskList.tsx`) lists the selected
 
 - `home_recurring_tasks`: `id`, `home_id`, `title`, `days` (`smallint[]`, 0 = Sunday as `Date.getDay`), `monthly_nth` (nullable `smallint[]` of 1-4 and -1 for last, non-empty when set; null repeats weekly), `monthly_dates` (nullable `smallint[]` of 1-31, non-empty when set; takes precedence over `days` and `monthly_nth`, and `days` is stored as all seven), `position`, `assigned_user_id`, `archived_at` (nullable; set by delete, cleared when an import lists the title again)
 - `home_recurring_task_completions`: `id`, `task_id` (cascade delete), `home_id`, `date` (client-local `YYYY-MM-DD`), `created_at`, `assigned_user_id`, unique (`task_id`, `date`)
-- `home_list_items`: the one-off items of every list: `id`, `list` (`home-tasks` or `grocery`), `name`, `completed`, `completed_at`, `position`, `home_id`, `assigned_user_id`, indexed by (`home_id`, `list`, `position`)
+- `home_list_items`: the one-off items of every list: `id`, `list` (`home-tasks`, `kitchen-tasks` or `grocery`), `name`, `completed`, `completed_at`, `position`, `home_id`, `assigned_user_id`, indexed by (`home_id`, `list`, `position`)
 - `home_recurring_tasks.list` scopes a recurring task to its list (default `home-tasks`); its completions follow through `task_id`
-- `home_one_off_tasks`, `grocery_items` and `kitchen_chore_items` were copied into `home_list_items` (ids kept, kitchen chores placed after the home tasks of their home) and are no longer read or written; a later cleanup drops them
+- `home_one_off_tasks`, `grocery_items` and `kitchen_chore_items` were copied into `home_list_items` (ids kept; kitchen chores were first filed under `home-tasks`, then moved to `kitchen-tasks` by `20261205000058_split_kitchen_tasks_list.sql`) and are no longer read or written; a later cleanup drops them
 
 Every `assigned_user_id` is a nullable `auth.users` reference that is set null when the user is deleted.
 
@@ -45,7 +45,7 @@ Every table is exported under the Tasks option of [Export Data](./export-data.md
 - `GET /api/tasks/completions?homeId=&list=` — every completion of the list's tasks as `{ id, taskId, date, completedAt, assignedUserId }` (`completedAt` is `created_at`), by `date`
 - `POST /api/tasks/completions` — set (`completed: true`: copies the task's assignee onto the completion, clears it on the task, returns the completion) or clear a completion for `taskId` on `date`
 - `PATCH /api/tasks/completions` — set one completion's `assignedUserId` (null clears) by `id`
-- `/api/tasks/one-off` and `/api/grocery` — `createChecklistHandlers(list)` for `home-tasks` and `grocery` (`GET`, `POST`, `PATCH`, `DELETE` on `home_list_items`), so items carry `assignedUserId` and `PATCH` accepts it
+- `/api/tasks/one-off`, `/api/kitchen-tasks` and `/api/grocery` — `createChecklistHandlers(list)` for `home-tasks`, `kitchen-tasks` and `grocery` (`GET`, `POST`, `PATCH`, `DELETE` on `home_list_items`), so items carry `assignedUserId` and `PATCH` accepts it
 - `GET /api/homes/[id]/members` — assignee choices: accepted rows with a `user_id`, labelled by `display_name`
 
 ## RLS

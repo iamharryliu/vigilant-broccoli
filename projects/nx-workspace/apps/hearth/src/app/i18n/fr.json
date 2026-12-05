@@ -295,6 +295,7 @@
     "RECIPES": "Recettes",
     "HOME_TASKS": "Tâches de la maison",
     "GROCERY_LIST": "Liste de courses",
+    "KITCHEN_CHORES": "Tâches de cuisine",
     "IN_SEASON": "De saison",
     "PROJECTS": "Projets",
     "ASSISTANT": "Assistant",
@@ -325,6 +326,10 @@
     "DELETE": "Supprimer",
     "EDIT": "Modifier",
     "SAVE": "Enregistrer"
+  },
+  "KITCHEN_CHORES": {
+    "ADD_PLACEHOLDER": "Ajouter une corvée",
+    "EMPTY": "Aucune corvée de cuisine pour le moment"
   },
   "LEISURE": {
     "MORE_INFO": "Plus d'infos",

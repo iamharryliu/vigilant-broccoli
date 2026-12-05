@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
       .from(LIST_ITEMS_TABLE)
       .select('*')
       .eq('home_id', homeId)
-      .eq('list', TASK_LIST.HOME_TASKS)
+      .eq('list', TASK_LIST.KITCHEN_TASKS)
       .order('position', { ascending: true }),
     supabase
       .from('whiteboards')

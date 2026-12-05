@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Popover } from '@vigilant-broccoli/react-lib';
 import { Menu, Plus, User } from 'lucide-react';
@@ -12,6 +13,7 @@ import { useTopbarSlotNode } from '../providers/topbar-slot-provider';
 import { CreateHomeDialog } from '../homes/components/CreateHomeDialog';
 import { ROUTES } from '../../lib/routes';
 import { useTranslation } from '../i18n';
+import { getActivePageIcon } from './Sidebar';
 import {
   Button,
   DropdownMenu,
@@ -42,6 +44,7 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
   const { homes, selectedHomeId, setSelectedHomeId } = useHome();
   const session = useAuth();
   const setSlotNode = useTopbarSlotNode();
+  const PageIcon = getActivePageIcon(usePathname());
   const [invites, setInvites] = useState<PendingInvite[]>([]);
   const [createHomeOpen, setCreateHomeOpen] = useState(false);
 
@@ -89,6 +92,12 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
       >
         <Menu size={20} />
       </button>
+
+      {PageIcon && (
+        <span className="shrink-0 text-gray-500 dark:text-gray-400 md:hidden">
+          <PageIcon size={20} />
+        </span>
+      )}
 
       <div
         ref={setSlotNode}

@@ -237,7 +237,7 @@ export async function POST(request: NextRequest) {
 
   const [groceryItems, kitchenChores, events] = await Promise.all([
     insertItems(supabase, TASK_LIST.GROCERY, homeId, turn.groceryItems),
-    insertItems(supabase, TASK_LIST.HOME_TASKS, homeId, turn.kitchenChores),
+    insertItems(supabase, TASK_LIST.KITCHEN_TASKS, homeId, turn.kitchenChores),
     insertEvents(supabase, homeId, user.id, turn.events),
   ]);
 

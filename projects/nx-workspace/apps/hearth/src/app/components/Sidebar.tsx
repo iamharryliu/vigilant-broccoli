@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import Link from 'next/link';
+import { User } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   SEARCH_PATH_SEPARATOR,
@@ -46,14 +47,36 @@ const isLinkActive = (link: NavLink, pathname: string): boolean =>
   (link.href ? matchesHref(link.href, pathname) : false) ||
   (link.children?.some(child => isLinkActive(child, pathname)) ?? false);
 
+const translateNavLabel = (label: string, t: Translate): string =>
+  NAV_LABEL_KEYS[label] ? t(NAV_LABEL_KEYS[label]) : label;
+
+type NavIcon = NonNullable<NavLink['icon']>;
+
+// Children without an icon inherit their parent's; the deepest match wins.
+const findActiveIcon = (
+  links: NavLink[],
+  pathname: string,
+  inherited?: NavIcon,
+): NavIcon | undefined => {
+  for (const link of links) {
+    const icon = link.icon ?? inherited;
+    const match = findActiveIcon(link.children ?? [], pathname, icon);
+    if (match) return match;
+    if (link.href && matchesHref(link.href, pathname)) return icon;
+  }
+};
+
+export const getActivePageIcon = (pathname: string): NavIcon | undefined =>
+  pathname.startsWith(ROUTES.USER_SETTINGS)
+    ? User
+    : findActiveIcon(NAV_LINKS, pathname);
+
 const toSidebarCTA = (
   link: NavLink,
   pathname: string,
   t: Translate,
 ): SidebarCTA => ({
-  label: NAV_LABEL_KEYS[link.label]
-    ? t(NAV_LABEL_KEYS[link.label])
-    : link.label,
+  label: translateNavLabel(link.label, t),
   href: link.href,
   icon: link.icon,
   isActive: isLinkActive(link, pathname),
