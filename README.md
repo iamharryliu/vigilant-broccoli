@@ -2,7 +2,7 @@
 
 <!-- managed:repo-stats:start -->
 
-Personal monorepo, supporting **32 applications**, **7 API services**, **15 Docker images** and **4 npm packages**. Learn more at [projects.vigilant-broccoli.app](https://projects.vigilant-broccoli.app/).
+Personal monorepo, supporting **33 applications**, **7 API services**, **15 Docker images** and **4 npm packages**. Learn more at [projects.vigilant-broccoli.app](https://projects.vigilant-broccoli.app/).
 
 <!-- managed:repo-stats:end -->
 
@@ -55,7 +55,7 @@ Personal monorepo, supporting **32 applications**, **7 API services**, **15 Dock
 | [Gitea](./infrastructure/terraform/oci-gitea.tf) | Git repository hosting. | — | — | ![Oracle Cloud](https://img.shields.io/badge/Oracle%20Cloud-F80000?style=flat-square&logo=oracle&logoColor=white) | 🔒 Cloudflare Access - [git.vigilant-broccoli.app](https://git.vigilant-broccoli.app/) |
 | [Grafana](./infrastructure/terraform/aws-grafana.tf) | Metrics and log dashboards. | — | — | ![AWS](https://img.shields.io/badge/AWS-FF9900?style=flat-square) | 🔒 Cloudflare Access - [grafana.vigilant-broccoli.app](https://grafana.vigilant-broccoli.app/) |
 | <img src="./projects/nx-workspace/apps/ui/gravity-guy/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Gravity Guy](./projects/nx-workspace/apps/ui/gravity-guy) | Gravity-flipping arcade runner with local two-player and online four-player play. | Supabase | `main` `production` | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) | 🌐 [gravity-guy.vigilant-broccoli.app](https://gravity-guy.vigilant-broccoli.app/) |
-| <img src="./projects/nx-workspace/apps/hearth/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Hearth](./projects/nx-workspace/apps/hearth) | Shared home and community management. | Google Tasks, Media Service, Supabase, VB Express | `main` `production` | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) | 🌐 [hearth.harryliu.dev](https://hearth.harryliu.dev/) |
+| <img src="./projects/nx-workspace/apps/hearth/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Hearth](./projects/nx-workspace/apps/hearth) | Shared home and community management. | Google Tasks, Media Service, Supabase, VB Express | `main` `production` `demo` | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) | 🌐 [hearth.harryliu.dev](https://hearth.harryliu.dev/) · [demo-hearth.vercel.app](https://demo-hearth.vercel.app/) |
 | [Immich](./infrastructure/terraform/aws-immich.tf) | Photo and video library management. | — | — | ![AWS](https://img.shields.io/badge/AWS-FF9900?style=flat-square) | 🔒 Cloudflare Access - [images.harryliu.dev](https://images.harryliu.dev/) |
 | [Jellyfin](./infrastructure/jellyfin-pi) | Homelab media streaming server. | — | — | ![Raspberry Pi](https://img.shields.io/badge/Raspberry%20Pi-A22846?style=flat-square&logo=raspberrypi&logoColor=white) | 🔒 LAN/Tailnet - [jellyfin-pi.echidna-rohu.ts.net:8096](http://jellyfin-pi.echidna-rohu.ts.net:8096/) |
 | <img src="./projects/nx-workspace/apps/ui/job-hunt-next/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Job Hunt](./projects/nx-workspace/apps/ui/job-hunt-next) | Read-only job application demo with fictional career files and documents. | None | `demo` | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) | 🌐 [demo-job-hunt-next.vercel.app](https://demo-job-hunt-next.vercel.app/) |

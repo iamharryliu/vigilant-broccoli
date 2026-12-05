@@ -75,6 +75,7 @@ vercel.app                                Vercel (production projects created on
 ├── staging-hearth.vercel.app                 Hearth (staging)
 ├── production-hearth.vercel.app              Hearth (production)
 ├── demo-employee-handler-ui.vercel.app       Employee Handler UI (demo — its only Vercel deploy)
+├── demo-hearth.vercel.app                    Hearth (demo)
 ├── staging-weather-next.vercel.app    Weather (staging)
 ├── production-weather-next.vercel.app Weather (production)
 ├── staging-tasks-next.vercel.app      Tasks (staging)

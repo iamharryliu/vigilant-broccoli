@@ -198,6 +198,8 @@ sites:
     url: https://pomodoro.vigilant-broccoli.app/
   - name: demo-employee-handler-ui
     url: https://demo-employee-handler-ui.vercel.app/
+  - name: demo-hearth
+    url: https://demo-hearth.vercel.app/
   - name: demo-job-hunt-next
     url: https://demo-job-hunt-next.vercel.app/
   - name: demo-office-presence-ui
