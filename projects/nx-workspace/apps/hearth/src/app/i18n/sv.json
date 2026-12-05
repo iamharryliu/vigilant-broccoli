@@ -295,7 +295,6 @@
     "RECIPES": "Recept",
     "HOME_TASKS": "Hemuppgifter",
     "GROCERY_LIST": "Inköpslista",
-    "KITCHEN_CHORES": "Köksuppgifter",
     "IN_SEASON": "I säsong",
     "PROJECTS": "Projekt",
     "ASSISTANT": "Assistent",
@@ -326,13 +325,6 @@
     "DELETE": "Ta bort",
     "EDIT": "Redigera",
     "SAVE": "Spara"
-  },
-  "CHECKLIST": {
-    "LOADING": "Laddar objekt"
-  },
-  "KITCHEN_CHORES": {
-    "ADD_PLACEHOLDER": "Lägg till en syssla",
-    "EMPTY": "Inga köksysslor ännu"
   },
   "LEISURE": {
     "MORE_INFO": "Mer info",

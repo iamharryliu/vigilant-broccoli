@@ -1,19 +1,23 @@
 import { NextRequest } from 'next/server';
 import { createServerClient, getBearerToken } from '../../libs/supabase-server';
 import { HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
+import { TaskListKey } from './task-lists';
+
+export const LIST_ITEMS_TABLE = 'home_list_items';
 
 const getSupabase = (req: NextRequest) => {
   const accessToken = getBearerToken(req);
   return createServerClient(accessToken);
 };
 
-const toBaseItem = (row: Record<string, unknown>) => ({
+const toItem = (row: Record<string, unknown>) => ({
   id: row.id,
   name: row.name,
   completed: row.completed,
   completedAt: row.completed_at ?? null,
   position: row.position,
   homeId: row.home_id,
+  assignedUserId: row.assigned_user_id ?? null,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 });
@@ -24,37 +28,16 @@ const serverError = (message: string) =>
     { status: HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR },
   );
 
-type ChecklistHandlerOptions = {
-  /** The table has an `assigned_user_id` column (grocery and kitchen chores don't). */
-  assignable?: boolean;
-};
-
-export const createChecklistHandlers = (
-  table: string,
-  { assignable = false }: ChecklistHandlerOptions = {},
-) => {
-  const toItem = (row: Record<string, unknown>) =>
-    assignable
-      ? { ...toBaseItem(row), assignedUserId: row.assigned_user_id ?? null }
-      : toBaseItem(row);
-
-  const toAssignmentUpdate = ({
-    assignedUserId,
-  }: {
-    assignedUserId?: string | null;
-  }) =>
-    assignable && assignedUserId !== undefined
-      ? { assigned_user_id: assignedUserId }
-      : {};
-
+export const createChecklistHandlers = (list: TaskListKey) => {
   const GET = async (req: NextRequest) => {
     const { searchParams } = new URL(req.url);
     const homeId = searchParams.get('homeId');
     const supabase = getSupabase(req);
 
     let query = supabase
-      .from(table)
+      .from(LIST_ITEMS_TABLE)
       .select('*')
+      .eq('list', list)
       .order('position', { ascending: true });
 
     if (homeId) query = query.eq('home_id', homeId);
@@ -71,9 +54,10 @@ export const createChecklistHandlers = (
 
     // New items land above every existing one.
     const { data: firstItem, error: positionError } = await supabase
-      .from(table)
+      .from(LIST_ITEMS_TABLE)
       .select('position')
       .eq('home_id', body.homeId)
+      .eq('list', list)
       .order('position', { ascending: true })
       .limit(1)
       .maybeSingle();
@@ -81,8 +65,9 @@ export const createChecklistHandlers = (
     if (positionError) return serverError(positionError.message);
 
     const { data, error } = await supabase
-      .from(table)
+      .from(LIST_ITEMS_TABLE)
       .insert({
+        list,
         name: body.name,
         position: (firstItem?.position ?? 1) - 1,
         home_id: body.homeId,
@@ -102,7 +87,7 @@ export const createChecklistHandlers = (
     if (Array.isArray(body.order)) {
       const results = await Promise.all(
         body.order.map(({ id, position }: { id: string; position: number }) =>
-          supabase.from(table).update({ position }).eq('id', id),
+          supabase.from(LIST_ITEMS_TABLE).update({ position }).eq('id', id),
         ),
       );
       const error = results.find(result => result.error)?.error;
@@ -120,8 +105,9 @@ export const createChecklistHandlers = (
 
     const updates: Record<string, unknown> = {
       updated_at: new Date().toISOString(),
-      ...toAssignmentUpdate(body),
     };
+    if (body.assignedUserId !== undefined)
+      updates.assigned_user_id = body.assignedUserId;
     if (body.name !== undefined) updates.name = body.name;
     if (body.position !== undefined) updates.position = body.position;
     if (body.completed !== undefined) {
@@ -130,7 +116,7 @@ export const createChecklistHandlers = (
     }
 
     const { data, error } = await supabase
-      .from(table)
+      .from(LIST_ITEMS_TABLE)
       .update(updates)
       .eq('id', id)
       .select()
@@ -151,7 +137,10 @@ export const createChecklistHandlers = (
         { status: HTTP_STATUS_CODES.BAD_REQUEST },
       );
 
-    const { error } = await supabase.from(table).delete().eq('id', id);
+    const { error } = await supabase
+      .from(LIST_ITEMS_TABLE)
+      .delete()
+      .eq('id', id);
 
     if (error) return serverError(error.message);
 

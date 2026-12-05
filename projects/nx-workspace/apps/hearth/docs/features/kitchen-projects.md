@@ -44,7 +44,7 @@ nearest deadline — the order a walk-in check reads in.
 ## RLS
 
 Accepted home members get full CRUD via the `homes` + `home_members` subquery
-policy, matching `kitchen_chore_items`.
+policy, matching `home_list_items`.
 
 ## Routes
 

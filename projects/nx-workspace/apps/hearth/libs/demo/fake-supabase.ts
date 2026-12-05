@@ -50,9 +50,8 @@ const EMBEDS: Record<string, Record<string, Embed>> = {
 
 const INSERT_DEFAULTS: Record<string, Row> = {
   home_members: { status: 'pending', role: 'HOME_MEMBER' },
-  home_one_off_tasks: { completed: false, position: 0 },
-  grocery_items: { completed: false, position: 0 },
-  kitchen_chore_items: { completed: false, position: 0 },
+  home_list_items: { completed: false, position: 0 },
+  home_recurring_tasks: { list: 'home-tasks' },
   kitchen_project_items: { kind: 'COMPONENT', location: 'FRIDGE' },
   home_projects: { status: 'Todo' },
 };

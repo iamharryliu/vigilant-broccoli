@@ -3,6 +3,7 @@ import {
   createServerClient,
   getBearerToken,
 } from '../../../../../libs/supabase-server';
+import { toTaskList } from '../../../../lib/task-lists';
 import {
   RECURRING_TASKS_TABLE,
   RECURRING_TASK_COMPLETIONS_TABLE,
@@ -33,13 +34,27 @@ const toCompletion = ({
 
 // Every completed occurrence stays listed, so the whole history is returned.
 export const GET = async (req: NextRequest) => {
-  const homeId = new URL(req.url).searchParams.get('homeId');
+  const { searchParams } = new URL(req.url);
+  const homeId = searchParams.get('homeId');
   if (!homeId) return badRequest('homeId is required');
+  const list = toTaskList(searchParams.get('list'));
 
-  const { data, error } = await getSupabase(req)
+  const supabase = getSupabase(req);
+  const { data: tasks, error: tasksError } = await supabase
+    .from(RECURRING_TASKS_TABLE)
+    .select('id')
+    .eq('home_id', homeId)
+    .eq('list', list);
+  if (tasksError) return serverError(tasksError.message);
+
+  const { data, error } = await supabase
     .from(RECURRING_TASK_COMPLETIONS_TABLE)
     .select(COMPLETION_COLUMNS)
     .eq('home_id', homeId)
+    .in(
+      'task_id',
+      (tasks ?? []).map(({ id }) => id),
+    )
     .order('date');
   if (error) return serverError(error.message);
 

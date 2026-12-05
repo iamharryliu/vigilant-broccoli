@@ -7,11 +7,11 @@ import {
   getMaxDaysInMonth,
 } from '@vigilant-broccoli/react-lib-tasks/recurrence';
 import { DefaultTask } from '../app/components/tasks.utils';
+import { TaskListKey } from './task-lists';
 
 export const RECURRING_TASKS_TABLE = 'home_recurring_tasks';
 export const RECURRING_TASK_COMPLETIONS_TABLE =
   'home_recurring_task_completions';
-export const ONE_OFF_TASKS_TABLE = 'home_one_off_tasks';
 
 export const toRecurringTask = (row: Record<string, unknown>) => ({
   id: row.id,
@@ -103,12 +103,14 @@ export const isValidImportedTask = (value: unknown): value is DefaultTask => {
 export const importRecurringTasks = async (
   supabase: SupabaseClient,
   homeId: string,
+  list: TaskListKey,
   tasks: DefaultTask[],
 ) => {
   const { data, error } = await supabase
     .from(RECURRING_TASKS_TABLE)
     .select('id, title, position')
-    .eq('home_id', homeId);
+    .eq('home_id', homeId)
+    .eq('list', list);
   if (error) return { error };
 
   const existing = [...(data ?? [])].sort((a, b) => a.position - b.position);
@@ -149,9 +151,12 @@ export const importRecurringTasks = async (
   const additions = imported.filter(({ id }) => !id);
   if (additions.length === 0) return { error: null };
 
-  return supabase
-    .from(RECURRING_TASKS_TABLE)
-    .insert(
-      additions.map(({ title, row }) => ({ home_id: homeId, title, ...row })),
-    );
+  return supabase.from(RECURRING_TASKS_TABLE).insert(
+    additions.map(({ title, row }) => ({
+      home_id: homeId,
+      list,
+      title,
+      ...row,
+    })),
+  );
 };

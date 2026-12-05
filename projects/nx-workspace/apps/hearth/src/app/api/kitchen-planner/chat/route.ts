@@ -11,12 +11,12 @@ import {
   createServerClient,
   getBearerToken,
 } from '../../../../../libs/supabase-server';
+import { LIST_ITEMS_TABLE } from '../../../../lib/checklist-route';
+import { TASK_LIST, TaskListKey } from '../../../../lib/task-lists';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const GROCERY_TABLE = 'grocery_items';
-const KITCHEN_CHORES_TABLE = 'kitchen_chore_items';
 const CALENDAR_EVENTS_TABLE = 'calendar_events';
 
 const SYSTEM_PROMPT =
@@ -162,15 +162,23 @@ const runChatTurn = async (
 
 const insertItems = async (
   supabase: ReturnType<typeof createServerClient>,
-  table: string,
+  list: TaskListKey,
   homeId: string | number,
   names: string[],
 ): Promise<string[]> => {
   if (names.length === 0) return [];
-  const rows = names.map(name => ({ name, position: 0, home_id: homeId }));
-  const { data, error } = await supabase.from(table).insert(rows).select();
+  const rows = names.map(name => ({
+    list,
+    name,
+    position: 0,
+    home_id: homeId,
+  }));
+  const { data, error } = await supabase
+    .from(LIST_ITEMS_TABLE)
+    .insert(rows)
+    .select();
   if (error) {
-    console.warn(`kitchen-planner chat insert ${table}: ${error.message}`);
+    console.warn(`kitchen-planner chat insert ${list}: ${error.message}`);
     return [];
   }
   return (data ?? []).map(row => row.name as string);
@@ -228,8 +236,8 @@ export async function POST(request: NextRequest) {
   const turn = await runChatTurn(messages);
 
   const [groceryItems, kitchenChores, events] = await Promise.all([
-    insertItems(supabase, GROCERY_TABLE, homeId, turn.groceryItems),
-    insertItems(supabase, KITCHEN_CHORES_TABLE, homeId, turn.kitchenChores),
+    insertItems(supabase, TASK_LIST.GROCERY, homeId, turn.groceryItems),
+    insertItems(supabase, TASK_LIST.HOME_TASKS, homeId, turn.kitchenChores),
     insertEvents(supabase, homeId, user.id, turn.events),
   ]);
 

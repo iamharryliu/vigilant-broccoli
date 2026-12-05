@@ -53,16 +53,19 @@ const rowTimestamps = {
 const inHome = { home_id: DEMO_HOME_ID };
 
 const checklist = (
+  list: string,
   base: number,
   names: string[],
   assigned: (string | null)[] = [],
+  firstPosition = 0,
 ) =>
   names.map((name, index) => ({
     id: id(base + index),
+    list,
     name,
     completed: index === 0,
     completed_at: index === 0 ? daysFromNow(-1).toISOString() : null,
-    position: index,
+    position: firstPosition + index,
     assigned_user_id: assigned[index] ?? null,
     ...inHome,
     ...rowTimestamps,
@@ -120,6 +123,7 @@ export const createSeed = (): Store => ({
     ['Clean the fridge shelves', [0], null],
   ].map(([title, days, assigned], index) => ({
     id: id(10 + index),
+    list: 'home-tasks',
     title,
     days,
     position: index,
@@ -139,30 +143,39 @@ export const createSeed = (): Store => ({
     },
     { id: id(21), task_id: id(11), date: dateKey(-2), assigned_user_id: null },
   ].map(row => ({ ...row, ...inHome, ...timestamps })),
-  home_one_off_tasks: checklist(
-    30,
-    [
-      'Book the landlord walkthrough',
-      'Fix the squeaky pantry door',
-      'Order a second dish rack',
-      'Recycle the moving boxes',
-    ],
-    [null, SAM.id, null, PRIYA.id],
-  ),
-  grocery_items: checklist(40, [
-    'Oat milk',
-    'Sourdough flour',
-    'Cherry tomatoes',
-    'Basil',
-    'Free-range eggs',
-    'Lemons',
-  ]),
-  kitchen_chore_items: checklist(50, [
-    'Empty the dishwasher',
-    'Descale the kettle',
-    'Wipe the counters',
-    'Rotate the pantry',
-  ]),
+  home_list_items: [
+    ...checklist(
+      'home-tasks',
+      30,
+      [
+        'Book the landlord walkthrough',
+        'Fix the squeaky pantry door',
+        'Order a second dish rack',
+        'Recycle the moving boxes',
+      ],
+      [null, SAM.id, null, PRIYA.id],
+    ),
+    ...checklist(
+      'home-tasks',
+      50,
+      [
+        'Empty the dishwasher',
+        'Descale the kettle',
+        'Wipe the counters',
+        'Rotate the pantry',
+      ],
+      [],
+      4,
+    ),
+    ...checklist('grocery', 40, [
+      'Oat milk',
+      'Sourdough flour',
+      'Cherry tomatoes',
+      'Basil',
+      'Free-range eggs',
+      'Lemons',
+    ]),
+  ],
   kitchen_project_items: [
     {
       id: id(60),
