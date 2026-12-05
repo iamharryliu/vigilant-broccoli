@@ -66,11 +66,11 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### office-presence-service
 
-- `nx serve:demo office-presence-service` runs the real service in HTTP demo mode locally from a committed `.env.demo`, with an in-memory database and no Vault or Slack credentials; the standalone `serve:mock` page is removed. (PR: pending)
+- `nx serve:demo office-presence-service` runs the real service in HTTP demo mode locally from a committed `.env.demo`, with an in-memory database and no Vault or Slack credentials; the standalone `serve:mock` page is removed. ([#1879](https://github.com/iamharryliu/vigilant-broccoli/pull/1879))
 
 ### office-presence-ui
 
-- `pnpm serve:demo office-presence-ui` runs the demo locally exactly as deployed: the React UI on port 3000 against the demo-mode service on port 3001. (PR: pending)
+- `pnpm serve:demo office-presence-ui` runs the demo locally exactly as deployed: the React UI on port 3000 against the demo-mode service on port 3001. ([#1879](https://github.com/iamharryliu/vigilant-broccoli/pull/1879))
 
 ### personal-website-react
 
