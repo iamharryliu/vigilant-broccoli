@@ -67,7 +67,7 @@ const LABEL = {
   SELECT_ALL: 'Select all',
   SUGGEST_TAGS: 'Suggest tags',
   REMOVE: 'Remove',
-  REMOVE_PHOTO_DESCRIPTION: 'Remove this photo from the storage area?',
+  REMOVE_PHOTO_DESCRIPTION: 'Remove this photo from the storage unit?',
   REMOVE_PHOTO_TITLE: 'Remove Photo',
   REORDER_PHOTO: 'Drag to reorder photo',
   SAVED: 'Saved',

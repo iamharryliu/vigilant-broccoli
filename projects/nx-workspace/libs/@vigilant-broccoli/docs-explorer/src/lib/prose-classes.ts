@@ -1,5 +1,6 @@
-// Phone-width typography below `sm`, all behind `max-sm:` so `sm` and up stay
-// plain `prose`: `prose-sm sm:prose-base` is not identical, because a size
+// Phone-width typography below `sm` is behind `max-sm:`, and `sm` and up keep
+// base `prose` font sizes with only its vertical margins and line height
+// tightened: `prose-sm sm:prose-base` is not identical, because a size
 // modifier's `code` rule outranks base `prose`'s `pre code { font-size: inherit }`
 // and shrinks code blocks (hence the explicit inherit below).
 // Tables scroll sideways instead of widening the page. Every note view adds
@@ -16,4 +17,7 @@ export const COMPACT_PROSE_CLS = [
   'max-sm:prose-pre:my-3 max-sm:prose-pre:px-3 max-sm:prose-pre:py-2 max-sm:[&_pre>code]:text-[length:inherit]',
   'max-sm:prose-table:text-xs max-sm:prose-th:px-1.5 max-sm:prose-td:px-1.5 max-sm:prose-td:py-1',
   'max-sm:prose-img:my-3',
+  'sm:prose-p:my-3 sm:prose-p:leading-relaxed sm:prose-ul:my-3 sm:prose-ol:my-3 sm:prose-li:my-1 sm:prose-li:leading-relaxed',
+  'sm:prose-h2:mt-7 sm:prose-h3:mt-5 sm:prose-headings:mb-2',
+  'sm:prose-pre:my-4 sm:prose-img:my-4',
 ].join(' ');

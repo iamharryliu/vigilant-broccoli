@@ -32,27 +32,27 @@ import { WhereIsItem, WhereIsRoom } from '../../lib/types';
 import { WHERE_IS_ROOMS_ENDPOINT } from '../../lib/routes';
 import { sortTags } from './where-is-tags';
 
-const ERROR_ROOM_SAVE = 'Saving the room failed. Please try again.';
+const ERROR_ROOM_SAVE = 'Saving the storage area failed. Please try again.';
 // Radix Select reserves the empty string, so "No room" and the add option need their own values.
 const NO_ROOM_ID = 'none';
 const ADD_ROOM_ID = 'add-new';
 
 const LABEL = {
   ADD: 'Add',
-  ADD_NEW_ROOM: '+ Add new room…',
+  ADD_NEW_ROOM: '+ Add new storage area…',
   CANCEL: 'Cancel',
-  CREATE_ROOM: 'Room',
+  CREATE_ROOM: 'Area',
   DELETE_DESCRIPTION:
-    'Delete this room? Its storage areas are kept and become unassigned.',
-  DELETE_TITLE: 'Delete Room',
-  EMPTY: 'No rooms yet.',
-  EMPTY_ROOM: 'No storage areas in this room yet.',
-  NEW_ROOM_PLACEHOLDER: 'New room (e.g. Kitchen, Garage)',
-  NO_ROOM: 'No room',
+    'Delete this storage area? Its storage units are kept and become unassigned.',
+  DELETE_TITLE: 'Delete Storage Area',
+  EMPTY: 'No storage areas yet.',
+  EMPTY_ROOM: 'No storage units in this storage area yet.',
+  NEW_ROOM_PLACEHOLDER: 'New storage area (e.g. Kitchen, Garage)',
+  NO_ROOM: 'No storage area',
   SAVE: 'Save',
-  SEARCH_PLACEHOLDER: 'Search rooms...',
-  ROOM: 'Room',
-  ROOM_NAME: 'Room name',
+  SEARCH_PLACEHOLDER: 'Search storage areas...',
+  ROOM: 'Storage area',
+  ROOM_NAME: 'Storage area name',
 } as const;
 
 type WhereIsRoomsContextValue = {
@@ -83,7 +83,7 @@ export const usePinRoomWhileEditing = (itemId: string, enabled: boolean) => {
   }, [enabled, itemId, onEditStart, onEditEnd]);
 };
 
-// The Where Is page provides its rooms; the mobile detail page loads its own.
+// The Storage Manager page provides its rooms; the mobile detail page loads its own.
 export const useWhereIsRoomsOrFetch = (homeId: number | undefined) => {
   const session = useAuth();
   const pageRooms = useWhereIsRooms();
@@ -257,12 +257,12 @@ export const fetchWhereIsRooms = async (
 };
 
 const ROOMS_COPY = {
-  LIST: { TITLE: 'Rooms', EMPTY_MESSAGE: LABEL.EMPTY },
+  LIST: { TITLE: 'Storage Areas', EMPTY_MESSAGE: LABEL.EMPTY },
   [FORM_TYPE.CREATE]: {
-    TITLE: 'Add Room',
-    DESCRIPTION: 'Group storage areas by the room they are in.',
+    TITLE: 'Add Storage Area',
+    DESCRIPTION: 'Group storage units by the storage area they are in.',
   },
-  [FORM_TYPE.UPDATE]: { TITLE: 'Rename Room', DESCRIPTION: '' },
+  [FORM_TYPE.UPDATE]: { TITLE: 'Rename Storage Area', DESCRIPTION: '' },
 };
 
 // The list's row component only receives the room, so counts come by context.
@@ -406,7 +406,7 @@ export const ManageRooms = ({
   rooms: WhereIsRoom[];
   setRooms: Dispatch<SetStateAction<WhereIsRoom[]>>;
   items: WhereIsItem[];
-  // Opens a storage area the way the Storage Areas tab does.
+  // Opens a storage unit the way the Storage Units tab does.
   onItemClick: (itemId: string) => void;
   onRoomDeleted: (roomId: string) => void;
 }) => {

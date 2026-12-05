@@ -222,7 +222,7 @@
   },
   "NAV": {
     "HOME": "Hem",
-    "WHERE_IS": "Var finns det",
+    "WHERE_IS": "Förvaringshanterare",
     "KITCHEN_PLANNER": "Köksplanerare",
     "ACTIVITY_PLANNER": "Aktivitetsplanerare",
     "FIND_MEMBERS": "Hitta medlemmar",
@@ -301,8 +301,8 @@
     "ASSISTANT": "Assistent",
     "ACTIVITIES": "Aktiviteter",
     "EVENTS": "Händelser",
-    "STORAGE_AREAS": "Förvaringsplatser",
-    "ROOMS": "Rum",
+    "STORAGE_AREAS": "Förvaringsenheter",
+    "ROOMS": "Förvaringsplatser",
     "LEISURE": "Fritid",
     "MEALS": "Måltider",
     "RESOURCES": "Resurser",
@@ -356,17 +356,17 @@
     }
   },
   "WHERE_IS": {
-    "EMPTY": "Inga förvaringsplatser ännu.",
-    "CREATE": "Plats",
+    "EMPTY": "Inga förvaringsenheter ännu.",
+    "CREATE": "Enhet",
     "VIEW_DETAILS": "Visa detaljer",
     "SHARE": "Dela",
-    "PRINT_ALL": "Skriv ut alla förvaringsplatser",
+    "PRINT": "Skriv ut",
     "PRINT_ALL_TITLE": "Skriv ut QR-etiketter",
-    "PRINT_ALL_DESCRIPTION": "Skriver ut varje förvaringsplats QR-kod och namn i rader, med streckade linjer att klippa längs.",
+    "PRINT_ALL_DESCRIPTION": "Skriver ut varje förvaringsenhets QR-kod och namn i rader, med streckade linjer att klippa längs.",
     "SEARCH_PLACEHOLDER": "Sök föremål (t.ex. sax, batterier)...",
-    "FORM_CREATE_TITLE": "Lägg till förvaringsplats",
+    "FORM_CREATE_TITLE": "Lägg till förvaringsenhet",
     "FORM_CREATE_DESCRIPTION": "Lägg till detaljer manuellt, eller ladda upp foton och analysera dem för att föreslå taggar.",
-    "FORM_UPDATE_TITLE": "Uppdatera förvaringsplats"
+    "FORM_UPDATE_TITLE": "Uppdatera förvaringsenhet"
   },
   "RECEIPTS": {
     "TAB_RECEIPTS": "Kvitton ({count})",

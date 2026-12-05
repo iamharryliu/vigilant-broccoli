@@ -222,7 +222,7 @@
   },
   "NAV": {
     "HOME": "首页",
-    "WHERE_IS": "物品在哪",
+    "WHERE_IS": "存储管理器",
     "KITCHEN_PLANNER": "厨房计划",
     "ACTIVITY_PLANNER": "活动计划",
     "FIND_MEMBERS": "查找成员",
@@ -301,8 +301,8 @@
     "ASSISTANT": "助手",
     "ACTIVITIES": "活动",
     "EVENTS": "日程",
-    "STORAGE_AREAS": "存放区域",
-    "ROOMS": "房间",
+    "STORAGE_AREAS": "存储单元",
+    "ROOMS": "存放区域",
     "LEISURE": "休闲",
     "MEALS": "餐食",
     "RESOURCES": "资源",
@@ -356,17 +356,17 @@
     }
   },
   "WHERE_IS": {
-    "EMPTY": "还没有存放区域。",
-    "CREATE": "区域",
+    "EMPTY": "还没有存储单元。",
+    "CREATE": "单元",
     "VIEW_DETAILS": "查看详情",
     "SHARE": "分享",
-    "PRINT_ALL": "打印所有存储区域",
+    "PRINT": "打印",
     "PRINT_ALL_TITLE": "打印二维码标签",
-    "PRINT_ALL_DESCRIPTION": "按行打印每个存储区域的二维码和名称，并带有虚线便于裁剪。",
+    "PRINT_ALL_DESCRIPTION": "按行打印每个存储单元的二维码和名称，并带有虚线便于裁剪。",
     "SEARCH_PLACEHOLDER": "搜索物品（例如剪刀、电池）...",
-    "FORM_CREATE_TITLE": "添加存放区域",
+    "FORM_CREATE_TITLE": "添加存储单元",
     "FORM_CREATE_DESCRIPTION": "手动添加详情，或上传照片并分析以获取标签建议。",
-    "FORM_UPDATE_TITLE": "更新存放区域"
+    "FORM_UPDATE_TITLE": "更新存储单元"
   },
   "RECEIPTS": {
     "TAB_RECEIPTS": "收据（{count}）",

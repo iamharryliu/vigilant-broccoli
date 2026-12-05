@@ -222,7 +222,7 @@
   },
   "NAV": {
     "HOME": "Accueil",
-    "WHERE_IS": "Où est-ce",
+    "WHERE_IS": "Gestionnaire de rangement",
     "KITCHEN_PLANNER": "Planificateur de cuisine",
     "ACTIVITY_PLANNER": "Planificateur d'activités",
     "FIND_MEMBERS": "Trouver les membres",
@@ -301,8 +301,8 @@
     "ASSISTANT": "Assistant",
     "ACTIVITIES": "Activités",
     "EVENTS": "Événements",
-    "STORAGE_AREAS": "Zones de rangement",
-    "ROOMS": "Pièces",
+    "STORAGE_AREAS": "Unités de rangement",
+    "ROOMS": "Zones de rangement",
     "LEISURE": "Loisirs",
     "MEALS": "Repas",
     "RESOURCES": "Ressources",
@@ -356,17 +356,17 @@
     }
   },
   "WHERE_IS": {
-    "EMPTY": "Aucune zone de rangement pour le moment.",
-    "CREATE": "Zone",
+    "EMPTY": "Aucune unité de rangement pour le moment.",
+    "CREATE": "Unité",
     "VIEW_DETAILS": "Voir les détails",
     "SHARE": "Partager",
-    "PRINT_ALL": "Imprimer toutes les zones de rangement",
+    "PRINT": "Imprimer",
     "PRINT_ALL_TITLE": "Imprimer les étiquettes QR",
-    "PRINT_ALL_DESCRIPTION": "Imprime le code QR et le nom de chaque zone de rangement en lignes, avec des pointillés pour découper.",
+    "PRINT_ALL_DESCRIPTION": "Imprime le code QR et le nom de chaque unité de rangement en lignes, avec des pointillés pour découper.",
     "SEARCH_PLACEHOLDER": "Rechercher des objets (p. ex. ciseaux, piles)...",
-    "FORM_CREATE_TITLE": "Ajouter une zone de rangement",
+    "FORM_CREATE_TITLE": "Ajouter une unité de rangement",
     "FORM_CREATE_DESCRIPTION": "Ajoutez les détails manuellement, ou téléversez des photos et analysez-les pour suggérer des étiquettes.",
-    "FORM_UPDATE_TITLE": "Modifier la zone de rangement"
+    "FORM_UPDATE_TITLE": "Modifier l'unité de rangement"
   },
   "RECEIPTS": {
     "TAB_RECEIPTS": "Reçus ({count})",

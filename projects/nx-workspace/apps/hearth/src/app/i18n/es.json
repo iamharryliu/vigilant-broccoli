@@ -222,7 +222,7 @@
   },
   "NAV": {
     "HOME": "Inicio",
-    "WHERE_IS": "Dónde está",
+    "WHERE_IS": "Gestor de almacenamiento",
     "KITCHEN_PLANNER": "Planificador de cocina",
     "ACTIVITY_PLANNER": "Planificador de actividades",
     "FIND_MEMBERS": "Encontrar miembros",
@@ -301,8 +301,8 @@
     "ASSISTANT": "Asistente",
     "ACTIVITIES": "Actividades",
     "EVENTS": "Eventos",
-    "STORAGE_AREAS": "Zonas de almacenamiento",
-    "ROOMS": "Habitaciones",
+    "STORAGE_AREAS": "Unidades de almacenamiento",
+    "ROOMS": "Áreas de almacenamiento",
     "LEISURE": "Ocio",
     "MEALS": "Comidas",
     "RESOURCES": "Recursos",
@@ -356,17 +356,17 @@
     }
   },
   "WHERE_IS": {
-    "EMPTY": "Aún no hay zonas de almacenamiento.",
-    "CREATE": "Área",
+    "EMPTY": "Aún no hay unidades de almacenamiento.",
+    "CREATE": "Unidad",
     "VIEW_DETAILS": "Ver detalles",
     "SHARE": "Compartir",
-    "PRINT_ALL": "Imprimir todas las áreas de almacenamiento",
+    "PRINT": "Imprimir",
     "PRINT_ALL_TITLE": "Imprimir etiquetas QR",
-    "PRINT_ALL_DESCRIPTION": "Imprime el código QR y el nombre de cada área de almacenamiento en filas, con líneas discontinuas para recortar.",
+    "PRINT_ALL_DESCRIPTION": "Imprime el código QR y el nombre de cada unidad de almacenamiento en filas, con líneas discontinuas para recortar.",
     "SEARCH_PLACEHOLDER": "Buscar objetos (p. ej. tijeras, pilas)...",
-    "FORM_CREATE_TITLE": "Añadir zona de almacenamiento",
+    "FORM_CREATE_TITLE": "Añadir unidad de almacenamiento",
     "FORM_CREATE_DESCRIPTION": "Añade los detalles manualmente, o sube fotos y analízalas para sugerir etiquetas.",
-    "FORM_UPDATE_TITLE": "Actualizar zona de almacenamiento"
+    "FORM_UPDATE_TITLE": "Actualizar unidad de almacenamiento"
   },
   "RECEIPTS": {
     "TAB_RECEIPTS": "Recibos ({count})",

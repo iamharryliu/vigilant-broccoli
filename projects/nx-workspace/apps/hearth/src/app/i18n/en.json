@@ -222,7 +222,7 @@
   },
   "NAV": {
     "HOME": "Home",
-    "WHERE_IS": "Where Is",
+    "WHERE_IS": "Storage Manager",
     "KITCHEN_PLANNER": "Kitchen Planner",
     "ACTIVITY_PLANNER": "Activity Planner",
     "FIND_MEMBERS": "Find Members",
@@ -301,8 +301,8 @@
     "ASSISTANT": "Assistant",
     "ACTIVITIES": "Activities",
     "EVENTS": "Events",
-    "STORAGE_AREAS": "Storage Areas",
-    "ROOMS": "Rooms",
+    "STORAGE_AREAS": "Storage Units",
+    "ROOMS": "Storage Areas",
     "LEISURE": "Leisure",
     "MEALS": "Meals",
     "RESOURCES": "Resources",
@@ -356,17 +356,17 @@
     }
   },
   "WHERE_IS": {
-    "EMPTY": "No storage areas yet.",
-    "CREATE": "Area",
+    "EMPTY": "No storage units yet.",
+    "CREATE": "Unit",
     "VIEW_DETAILS": "View details",
     "SHARE": "Share",
-    "PRINT_ALL": "Print all storage areas",
+    "PRINT": "Print",
     "PRINT_ALL_TITLE": "Print QR labels",
-    "PRINT_ALL_DESCRIPTION": "Prints every storage area's QR code and name in rows, with dashed lines to cut along.",
+    "PRINT_ALL_DESCRIPTION": "Prints every storage unit's QR code and name in rows, with dashed lines to cut along.",
     "SEARCH_PLACEHOLDER": "Search items (e.g. scissors, batteries)...",
-    "FORM_CREATE_TITLE": "Add Storage Area",
+    "FORM_CREATE_TITLE": "Add Storage Unit",
     "FORM_CREATE_DESCRIPTION": "Add details manually, or upload photos and analyze them to suggest tags.",
-    "FORM_UPDATE_TITLE": "Update Storage Area"
+    "FORM_UPDATE_TITLE": "Update Storage Unit"
   },
   "RECEIPTS": {
     "TAB_RECEIPTS": "Receipts ({count})",

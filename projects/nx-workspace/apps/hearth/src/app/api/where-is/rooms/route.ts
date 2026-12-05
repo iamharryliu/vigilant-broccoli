@@ -8,8 +8,8 @@ import { HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
 import { WhereIsRoom } from '../../../../lib/types';
 
 const UNIQUE_VIOLATION = '23505';
-const ERROR_NAME_REQUIRED = 'A room name is required.';
-const ERROR_DUPLICATE_NAME = 'A room with that name already exists.';
+const ERROR_NAME_REQUIRED = 'A storage area name is required.';
+const ERROR_DUPLICATE_NAME = 'A storage area with that name already exists.';
 
 interface RoomRow {
   id: string;

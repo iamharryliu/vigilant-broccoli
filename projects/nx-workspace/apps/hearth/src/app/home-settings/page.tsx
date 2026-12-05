@@ -52,7 +52,7 @@ const IMPORTABLE_KEYS: string[] = ['where-is', 'kitchen-planner'];
 
 const EXPORT_OPTIONS = [
   { key: 'kitchen-planner', label: 'Kitchen Planner' },
-  { key: 'where-is', label: 'Where Is' },
+  { key: 'where-is', label: 'Storage Manager' },
   ...HOME_DATA_EXPORT_GROUPS,
 ]
   .map(({ key, label }) => ({ key, label }))
