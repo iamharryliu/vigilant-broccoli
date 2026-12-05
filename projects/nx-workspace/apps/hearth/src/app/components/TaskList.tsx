@@ -42,6 +42,7 @@ import { AssignTaskDialog } from './AssignTaskDialog';
 import { ChecklistSkeleton } from './ChecklistSkeleton';
 import { ItemCalendarEventDialog } from './ItemCalendarEventDialog';
 import { TASK_LIST, TaskListKey } from '../../lib/task-lists';
+import { IS_DEV } from '../app.consts';
 import {
   GROCERY_SECTION_LABEL,
   GROCERY_SORT_MODE,
@@ -650,10 +651,11 @@ export function TaskList({
       icon: <UserPlus size={14} />,
       onSelect: () => setAssigningItem(item),
     },
-    ...(onCalendarEventAdded
+    // Dev only for now; the label says so.
+    ...(IS_DEV && onCalendarEventAdded
       ? [
           {
-            label: t('LEISURE.ADD_TO_CALENDAR'),
+            label: `${t('LEISURE.ADD_TO_CALENDAR')} (dev)`,
             onSelect: () => setCalendarTitle(item.title),
           },
         ]
