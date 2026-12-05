@@ -23,6 +23,7 @@ Shell aliases and functions from `setup/dotfiles/`, available in any shell. Brow
   newfile <path>              Create file (with parents) and open in VS Code
   zipDirs <dir...>            Zip each directory into <dir>.zip
   killport <port>             Kill whatever is listening on a port
+  runbackup [-n]              Pick a plugged-in drive under /Volumes (arrows or number) and rsync ~/resilio-sync/backup to <drive>/backup and backup-media to <drive>/backup-media (-n previews; never deletes)
 
 🔀 GIT
   gs                          git status
@@ -104,7 +105,7 @@ Shell aliases and functions from `setup/dotfiles/`, available in any shell. Brow
   sshocivm [cmd]              SSH into the OCI VM (IP from terraform output)
   vbvault                     Open the Vault UI
   cpvaulttoken                Copy the Vault root token to clipboard
-  vbbackup                    Back up secrets, the repo and the Spotify library
+  vbbackup                    Back up secrets, the repo, the Gitea repos and the Spotify library
   awsprofiles                 Open ~/.aws/credentials
   vbactions / vbnpm           Open the repo's Actions / npm packages
 
