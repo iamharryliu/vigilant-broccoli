@@ -273,6 +273,22 @@ function parseEnvKeys(filePath: string): EnvKey[] {
   });
 }
 
+// Empty values are guards for local serving (see .env.demo), not Vercel variables.
+function readDemoEnv(projectPath: string): Record<string, string> {
+  const filePath = resolve(`${projectPath}/.env.demo`);
+  return Object.fromEntries(
+    readFileSync(filePath, 'utf-8')
+      .split('\n')
+      .map(line => line.trim())
+      .filter(line => line && !line.startsWith('#'))
+      .map(line => {
+        const separator = line.indexOf('=');
+        return [line.slice(0, separator), line.slice(separator + 1)];
+      })
+      .filter(([, value]) => value),
+  );
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const projectName = args[0];
@@ -350,7 +366,7 @@ async function main() {
     'employee-handler-ui': {
       hardcodedSecrets: {
         ...RUNTIME_SUPABASE_SECRETS,
-        ...(environment === DEMO && { DEMO_MODE: 'true' }),
+        ...(environment === DEMO && readDemoEnv('apps/ui/employee-handler-ui')),
       },
       envExamplePath: 'apps/ui/employee-handler-ui/.env.example',
       settings: NX_VERCEL_SETTINGS(
@@ -359,7 +375,7 @@ async function main() {
       ),
     },
     'job-hunt-next': {
-      hardcodedSecrets: { NEXT_PUBLIC_JOB_HUNT_DEMO: 'true' },
+      hardcodedSecrets: readDemoEnv('apps/ui/job-hunt-next'),
       settings: {
         ...NX_VERCEL_SETTINGS(
           'job-hunt-next',
