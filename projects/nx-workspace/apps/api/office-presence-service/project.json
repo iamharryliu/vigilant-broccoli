@@ -73,39 +73,12 @@
         }
       }
     },
-    "build-mock": {
-      "executor": "@nx/esbuild:esbuild",
-      "outputs": ["{options.outputPath}"],
-      "defaultConfiguration": "development",
-      "options": {
-        "platform": "node",
-        "outputPath": "dist/apps/api/office-presence-service-mock",
-        "format": ["cjs"],
-        "bundle": true,
-        "thirdParty": true,
-        "external": ["better-sqlite3", "node-cron"],
-        "main": "apps/api/office-presence-service/src/mock.main.ts",
-        "tsConfig": "apps/api/office-presence-service/tsconfig.app.json",
-        "assets": [],
-        "esbuildOptions": {
-          "sourcemap": true,
-          "outExtension": {
-            ".js": ".js"
-          }
-        }
-      },
-      "configurations": {
-        "development": {}
-      },
-      "dependsOn": ["^build"]
-    },
-    "serve:mock": {
+    "serve:demo": {
       "continuous": true,
-      "executor": "@nx/js:node",
-      "dependsOn": ["build-mock"],
+      "executor": "nx:run-commands",
       "options": {
-        "buildTarget": "office-presence-service:build-mock:development",
-        "runBuildTargetDependencies": false
+        "envFile": "apps/api/office-presence-service/.env.demo",
+        "command": "nx serve:local office-presence-service"
       }
     },
     "lint": {

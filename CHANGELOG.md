@@ -64,6 +64,14 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The `/apps` search and the language picker have an × that clears them. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - The right sidebar has a Search row with a `/` hint that opens the quick-links search. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
 
+### office-presence-service
+
+- `nx serve:demo office-presence-service` runs the real service in HTTP demo mode locally from a committed `.env.demo`, with an in-memory database and no Vault or Slack credentials; the standalone `serve:mock` page is removed. (PR: pending)
+
+### office-presence-ui
+
+- `pnpm serve:demo office-presence-ui` runs the demo locally exactly as deployed: the React UI on port 3000 against the demo-mode service on port 3001. (PR: pending)
+
 ### personal-website-react
 
 - `harryliu.dev/cv` serves the same resume PDF as `/resume`. ([#1869](https://github.com/iamharryliu/vigilant-broccoli/pull/1869))
