@@ -121,10 +121,18 @@ resource "google_compute_instance" "vb_free_vm" {
   tags = ["wireguard"]
 
   service_account {
+    email = google_service_account.vb_free_vm.email
     scopes = [
       "https://www.googleapis.com/auth/cloud-platform",
     ]
   }
+
+  # Vault auto-unseals through KMS as soon as the VM restarts onto this SA, and
+  # a replacement VM's first boot reads its secrets, so grant both beforehand.
+  depends_on = [
+    google_kms_crypto_key_iam_member.vault_unseal,
+    google_secret_manager_secret_iam_member.vb_free_vm_secret_accessor,
+  ]
 }
 
 resource "google_compute_firewall" "wireguard" {
@@ -242,7 +250,7 @@ resource "google_kms_crypto_key" "vault_unseal" {
 resource "google_kms_crypto_key_iam_member" "vault_unseal" {
   crypto_key_id = google_kms_crypto_key.vault_unseal.id
   role          = "roles/cloudkms.cryptoKeyEncrypterDecrypter"
-  member        = "serviceAccount:${data.google_project.project.number}-compute@developer.gserviceaccount.com"
+  member        = "serviceAccount:${google_service_account.vb_free_vm.email}"
 }
 
 resource "google_iam_workload_identity_pool" "github_actions" {
@@ -333,12 +341,6 @@ resource "google_secret_manager_secret_iam_member" "github_actions_secret_access
   secret_id = google_secret_manager_secret.vault_cf_access_client_secret.secret_id
   role      = "roles/secretmanager.secretAccessor"
   member    = "serviceAccount:${google_service_account.github_actions.email}"
-}
-
-resource "google_project_iam_member" "vm_default_sa_secret_accessor" {
-  project = data.google_project.project.project_id
-  role    = "roles/secretmanager.secretAccessor"
-  member  = "serviceAccount:${data.google_project.project.number}-compute@developer.gserviceaccount.com"
 }
 
 resource "google_secret_manager_secret" "wg_server_private_key" {

@@ -24,6 +24,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The weekly Neon restore check restores into Postgres 18 with a v18 `psql`, matching the server the dump comes from. ([#1853](https://github.com/iamharryliu/vigilant-broccoli/pull/1853))
 
+### vb-free-vm
+
+- The Vault and WireGuard VM runs as its own service account that can read only its three first-boot secrets and use the Vault unseal key, and Packer image builds run as a service account with no access at all, so a compromised VM can no longer read the Vault root token or every other project secret. ([#1866](https://github.com/iamharryliu/vigilant-broccoli/pull/1866))
+
 ### chatbot
 
 - The chat history search has an × that clears it. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
