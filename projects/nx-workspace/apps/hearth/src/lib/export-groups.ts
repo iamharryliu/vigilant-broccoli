@@ -100,7 +100,7 @@ export const HOME_DATA_EXPORT_GROUPS: ExportGroup[] = [
         name: 'recurringTaskCompletions',
         table: 'home_recurring_task_completions',
       },
-      { name: 'oneOffTasks', table: 'home_one_off_tasks' },
+      { name: 'listItems', table: 'home_list_items' },
     ],
   },
   {

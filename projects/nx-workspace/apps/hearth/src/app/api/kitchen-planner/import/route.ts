@@ -4,6 +4,8 @@ import {
   getBearerToken,
 } from '../../../../../libs/supabase-server';
 import { HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
+import { LIST_ITEMS_TABLE } from '../../../../lib/checklist-route';
+import { TASK_LIST, TaskListKey } from '../../../../lib/task-lists';
 
 export const runtime = 'nodejs';
 
@@ -27,14 +29,15 @@ interface KitchenPlannerImport {
 
 const insertChecklistItems = async (
   supabase: ReturnType<typeof createServerClient>,
-  table: string,
+  list: TaskListKey,
   homeId: number,
   items: ImportChecklistItem[],
 ) => {
   let imported = 0;
 
   for (const item of items) {
-    const { error } = await supabase.from(table).insert({
+    const { error } = await supabase.from(LIST_ITEMS_TABLE).insert({
+      list,
       name: item.name,
       completed: item.completed ?? false,
       completed_at: item.completed ? (item.completedAt ?? null) : null,
@@ -99,10 +102,10 @@ export async function POST(request: NextRequest) {
   }
 
   const [importedGroceryItems, importedKitchenChoreItems] = await Promise.all([
-    insertChecklistItems(supabase, 'grocery_items', homeId, groceryItems),
+    insertChecklistItems(supabase, TASK_LIST.GROCERY, homeId, groceryItems),
     insertChecklistItems(
       supabase,
-      'kitchen_chore_items',
+      TASK_LIST.HOME_TASKS,
       homeId,
       kitchenChoreItems,
     ),

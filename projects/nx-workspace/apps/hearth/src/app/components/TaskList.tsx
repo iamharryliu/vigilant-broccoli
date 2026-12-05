@@ -1,6 +1,6 @@
 'use client';
 
-import { KeyboardEvent, useCallback, useEffect, useState } from 'react';
+import { KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
 import {
   DndContext,
   DragEndEvent,
@@ -40,6 +40,18 @@ import { TaskManagerDialog } from './TaskManagerDialog';
 import { EditTaskDialog, TaskDraft } from './EditTaskDialog';
 import { AssignTaskDialog } from './AssignTaskDialog';
 import { ChecklistSkeleton } from './ChecklistSkeleton';
+import { ItemCalendarEventDialog } from './ItemCalendarEventDialog';
+import { TASK_LIST, TaskListKey } from '../../lib/task-lists';
+import { IS_DEV } from '../app.consts';
+import {
+  GROCERY_SECTION_LABEL,
+  GROCERY_SORT_MODE,
+  type GrocerySortMode,
+} from '../grocery/grocery-sections.consts';
+import {
+  compareGrocerySections,
+  getGrocerySection,
+} from '../grocery/grocery-sections';
 import {
   LEGACY_TASK_STORAGE_KEYS,
   RecurringTask,
@@ -49,6 +61,7 @@ import {
   formatInstanceDate,
   getAssigneeLabel,
   getPendingOccurrenceDate,
+  withList,
 } from './tasks.utils';
 
 const ACCEPTED_STATUS = 'accepted';
@@ -86,8 +99,49 @@ const toAssignees = (members: unknown): TaskAssignee[] =>
         }))
     : [];
 
-export function TaskList() {
+// What differs between the lists: where their one-off items live and the
+// copy around them. Recurring tasks and completions take a `list` parameter.
+const LIST_CONFIG = {
+  [TASK_LIST.HOME_TASKS]: {
+    oneOffEndpoint: TASKS_API.ONE_OFF,
+    addPlaceholder: 'TASKS.ADD_PLACEHOLDER',
+    emptyLabel: 'TASKS.NO_DUE_TODAY',
+    listId: 'recurring-tasks',
+  },
+  [TASK_LIST.GROCERY]: {
+    oneOffEndpoint: TASKS_API.GROCERY,
+    addPlaceholder: 'GROCERY.ADD_PLACEHOLDER',
+    emptyLabel: 'GROCERY.EMPTY',
+    listId: 'grocery',
+  },
+} as const;
+
+type Props = {
+  list?: TaskListKey;
+  /** Refetches when it changes, e.g. after the assistant adds items. */
+  refreshSignal?: number;
+  /** Grocery only: shows store-section badges, and in store-section mode orders rows by section. */
+  sectionSortMode?: GrocerySortMode;
+  onCalendarEventAdded?: () => void;
+};
+
+const renderSectionBadge = (item: CheckListItem) =>
+  item.checked ? null : (
+    <Badge variant="soft" size="1">
+      {GROCERY_SECTION_LABEL[getGrocerySection(item.title)]}
+    </Badge>
+  );
+
+export function TaskList({
+  list = TASK_LIST.HOME_TASKS,
+  refreshSignal,
+  sectionSortMode,
+  onCalendarEventAdded,
+}: Props) {
   const { t } = useTranslation();
+  const { oneOffEndpoint, addPlaceholder, emptyLabel, listId } =
+    LIST_CONFIG[list];
+  const isGrouped = sectionSortMode === GROCERY_SORT_MODE.STORE_SECTION;
   const session = useAuth();
   const { selectedHomeId: homeId } = useHome();
   const authHeader = useAuthHeader();
@@ -110,6 +164,7 @@ export function TaskList() {
   const [assigningItem, setAssigningItem] = useState<CheckListItem | null>(
     null,
   );
+  const [calendarTitle, setCalendarTitle] = useState<string | null>(null);
   // Recurring instances change id when completed or reopened; each new id maps
   // to the row it replaces so CheckList plays the completion transition.
   const [transitionFrom, setTransitionFrom] = useState<Record<string, string>>(
@@ -129,9 +184,9 @@ export function TaskList() {
     const headers = await authHeader();
     const [recurring, oneOff, completions, homeMembers] = await Promise.all(
       [
-        `${TASKS_API.RECURRING}?homeId=${homeId}`,
-        `${TASKS_API.ONE_OFF}?homeId=${homeId}`,
-        `${TASKS_API.COMPLETIONS}?homeId=${homeId}`,
+        withList(TASKS_API.RECURRING, homeId, list),
+        `${oneOffEndpoint}?homeId=${homeId}`,
+        withList(TASKS_API.COMPLETIONS, homeId, list),
         `/api/homes/${homeId}/members`,
       ].map(async url => (await fetch(url, { headers })).json()),
     );
@@ -141,21 +196,28 @@ export function TaskList() {
     setOneOffTasks(Array.isArray(oneOff) ? oneOff : []);
     setCompletions(Array.isArray(completions) ? completions : []);
     setMembers(toAssignees(homeMembers));
-  }, [homeId, token, authHeader]);
+  }, [homeId, token, authHeader, list, oneOffEndpoint]);
 
   useRefetchOnFocus(fetchTasks, {
     busy: pendingIds.size > 0 || !!editingId,
   });
 
+  // CheckList slides in rows added after it mounts, so it mounts behind the
+  // skeleton once the first fetch for a home or list resolves; a refreshSignal
+  // refetch keeps it mounted.
+  const loadedFetch = useRef<typeof fetchTasks | null>(null);
   useEffect(() => {
-    setTasks([]);
-    setArchivedTasks([]);
-    setOneOffTasks([]);
-    setCompletions([]);
-    setMembers([]);
-    setLoading(true);
+    if (loadedFetch.current !== fetchTasks) {
+      loadedFetch.current = fetchTasks;
+      setTasks([]);
+      setArchivedTasks([]);
+      setOneOffTasks([]);
+      setCompletions([]);
+      setMembers([]);
+      setLoading(true);
+    }
     fetchTasks().finally(() => setLoading(false));
-  }, [fetchTasks]);
+  }, [fetchTasks, refreshSignal]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -194,7 +256,7 @@ export function TaskList() {
     );
     return task ? [{ id, title: task.title, checked: true, completedAt }] : [];
   });
-  const items: CheckListItem[] = [
+  const baseItems: CheckListItem[] = [
     ...pendingItems,
     ...completedItems,
     ...oneOffTasks.map(task => ({
@@ -208,6 +270,16 @@ export function TaskList() {
     transitionFromId: transitionFrom[item.id],
     isRemoving: pendingIds.has(item.id),
   }));
+  // Array.sort is stable, so items keep their saved order inside a section;
+  // completed rows are sorted by the list itself.
+  const items = isGrouped
+    ? [...baseItems].sort((a, b) =>
+        compareGrocerySections(
+          getGrocerySection(a.title),
+          getGrocerySection(b.title),
+        ),
+      )
+    : baseItems;
 
   // Progress counts only today's recurring instances: one-off tasks and
   // instances completed on an earlier day stay listed but are left out.
@@ -230,6 +302,7 @@ export function TaskList() {
     if (!homeId) return;
     const res = await send(TASKS_API.RECURRING_IMPORT, HTTP_METHOD.POST, {
       homeId,
+      list,
       tasks: imported,
     });
     const result = await res.json();
@@ -243,7 +316,7 @@ export function TaskList() {
     const name = newTitle.trim();
     if (!name || !homeId) return;
     setNewTitle('');
-    const res = await send(TASKS_API.ONE_OFF, HTTP_METHOD.POST, {
+    const res = await send(oneOffEndpoint, HTTP_METHOD.POST, {
       name,
       homeId,
     });
@@ -273,7 +346,7 @@ export function TaskList() {
       task.id,
       async () =>
         assertOk(
-          await send(TASKS_API.ONE_OFF, HTTP_METHOD.PATCH, {
+          await send(oneOffEndpoint, HTTP_METHOD.PATCH, {
             id: task.id,
             completed,
           }),
@@ -363,7 +436,7 @@ export function TaskList() {
 
   const handleDeleteOneOff = (id: string) => {
     setOneOffTasks(prev => prev.filter(task => task.id !== id));
-    send(TASKS_API.ONE_OFF, HTTP_METHOD.DELETE, { id });
+    send(oneOffEndpoint, HTTP_METHOD.DELETE, { id });
   };
 
   const handleStartEdit = (item: CheckListItem) => {
@@ -382,7 +455,7 @@ export function TaskList() {
     const name = editingTitle.trim();
     if (editingId && name) {
       updateOneOff(editingId, { name });
-      send(TASKS_API.ONE_OFF, HTTP_METHOD.PATCH, { id: editingId, name });
+      send(oneOffEndpoint, HTTP_METHOD.PATCH, { id: editingId, name });
     }
     handleCancelEdit();
   };
@@ -402,7 +475,7 @@ export function TaskList() {
     if (isOneOff(String(active.id)) && isOneOff(String(over.id))) {
       const next = move(oneOffTasks);
       setOneOffTasks(next);
-      send(TASKS_API.ONE_OFF, HTTP_METHOD.PATCH, { order: toPositions(next) });
+      send(oneOffEndpoint, HTTP_METHOD.PATCH, { order: toPositions(next) });
     } else if (isTask(String(active.id)) && isTask(String(over.id))) {
       const next = move(tasks);
       setTasks(next);
@@ -451,6 +524,7 @@ export function TaskList() {
     if (!homeId) return;
     const res = await send(TASKS_API.RECURRING, HTTP_METHOD.POST, {
       homeId,
+      list,
       title,
       days,
       monthlyNth,
@@ -491,7 +565,7 @@ export function TaskList() {
     setAssigningItem(null);
     if (isOneOff(id)) {
       updateOneOff(id, { assignedUserId });
-      send(TASKS_API.ONE_OFF, HTTP_METHOD.PATCH, { id, assignedUserId });
+      send(oneOffEndpoint, HTTP_METHOD.PATCH, { id, assignedUserId });
       return;
     }
     if (completions.some(entry => entry.id === id)) {
@@ -512,11 +586,16 @@ export function TaskList() {
   const renderItemAccessory = (item: CheckListItem) => {
     const assignedUserId = getAssignedUserId(item.id);
     const assignee = members.find(member => member.userId === assignedUserId);
-    return assignee ? (
-      <Badge variant="soft" size="1" className="max-w-32 shrink-0 truncate">
-        {getAssigneeLabel(assignee)}
-      </Badge>
-    ) : null;
+    return (
+      <>
+        {sectionSortMode && renderSectionBadge(item)}
+        {assignee && (
+          <Badge variant="soft" size="1" className="max-w-32 shrink-0 truncate">
+            {getAssigneeLabel(assignee)}
+          </Badge>
+        )}
+      </>
+    );
   };
 
   // Recurring rows, pending and completed instances alike, are highlighted so
@@ -572,6 +651,15 @@ export function TaskList() {
       icon: <UserPlus size={14} />,
       onSelect: () => setAssigningItem(item),
     },
+    // Dev only for now; the label says so.
+    ...(IS_DEV && onCalendarEventAdded
+      ? [
+          {
+            label: `${t('LEISURE.ADD_TO_CALENDAR')} (dev)`,
+            onSelect: () => setCalendarTitle(item.title),
+          },
+        ]
+      : []),
     {
       label: t('COMMON.EDIT'),
       icon: <Pencil size={14} />,
@@ -588,31 +676,36 @@ export function TaskList() {
         className="min-h-0 flex-1 gap-3"
         header={
           <>
-            <div className="flex items-center gap-3">
-              {loading ? (
-                <>
-                  <Skeleton className="h-2 w-full rounded-full" />
-                  <Skeleton className="h-4 w-8 shrink-0 rounded-full" />
-                </>
-              ) : (
-                <>
-                  <Progress
-                    value={progress}
-                    aria-label={t('TASKS.COMPLETED_ARIA')}
-                  />
-                  <Text size="1" color="gray" className="shrink-0">
-                    {t('TASKS.RECURRING_PROGRESS', {
-                      done: completedCount,
-                      total: progressItems.length,
-                    })}
-                  </Text>
-                </>
-              )}
-            </div>
+            {/* The grocery list shows progress only once it has recurring items. */}
+            {(list === TASK_LIST.HOME_TASKS ||
+              loading ||
+              progressItems.length > 0) && (
+              <div className="flex items-center gap-3">
+                {loading ? (
+                  <>
+                    <Skeleton className="h-2 w-full rounded-full" />
+                    <Skeleton className="h-4 w-8 shrink-0 rounded-full" />
+                  </>
+                ) : (
+                  <>
+                    <Progress
+                      value={progress}
+                      aria-label={t('TASKS.COMPLETED_ARIA')}
+                    />
+                    <Text size="1" color="gray" className="shrink-0">
+                      {t('TASKS.RECURRING_PROGRESS', {
+                        done: completedCount,
+                        total: progressItems.length,
+                      })}
+                    </Text>
+                  </>
+                )}
+              </div>
+            )}
             <div className="flex gap-2">
               <Input
                 className="grow"
-                placeholder={t('TASKS.ADD_PLACEHOLDER')}
+                placeholder={t(addPlaceholder)}
                 value={newTitle}
                 onChange={e => setNewTitle(e.target.value)}
                 onKeyDown={onNewKeyDown}
@@ -642,8 +735,8 @@ export function TaskList() {
           ) : (
             <CheckList
               items={items}
-              enableDragDrop
-              listId="recurring-tasks"
+              enableDragDrop={!isGrouped}
+              listId={listId}
               editingItemId={editingId}
               editingItemTitle={editingTitle}
               onToggleCheck={handleToggle}
@@ -655,8 +748,8 @@ export function TaskList() {
               rowVariant="dense"
               size="3"
               editCompleted={false}
-              storageKeyPrefix="recurring-tasks"
-              emptyLabel={t('TASKS.NO_DUE_TODAY')}
+              storageKeyPrefix={listId}
+              emptyLabel={t(emptyLabel)}
               renderItemAccessory={renderItemAccessory}
               itemClassName={itemClassName}
               itemActions={itemActions}
@@ -684,7 +777,7 @@ export function TaskList() {
         onSave={task => {
           if (task.id && isOneOff(task.id)) {
             updateOneOff(task.id, { name: task.title });
-            send(TASKS_API.ONE_OFF, HTTP_METHOD.PATCH, {
+            send(oneOffEndpoint, HTTP_METHOD.PATCH, {
               id: task.id,
               name: task.title,
             });
@@ -706,6 +799,11 @@ export function TaskList() {
           if (deletingTask) handleDeleteTask(deletingTask.id);
           setDeletingTask(null);
         }}
+      />
+      <ItemCalendarEventDialog
+        title={calendarTitle}
+        onClose={() => setCalendarTitle(null)}
+        onCreated={onCalendarEventAdded}
       />
       <AssignTaskDialog
         taskTitle={assigningItem?.title ?? null}

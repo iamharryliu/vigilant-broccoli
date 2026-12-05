@@ -10,7 +10,6 @@ export const TAB_LABEL_KEYS: Record<string, Parameters<Translate>[0]> = {
   calendar: 'TABS.CALENDAR',
   'home-tasks': 'TABS.HOME_TASKS',
   grocery: 'TABS.GROCERY_LIST',
-  chores: 'TABS.KITCHEN_CHORES',
   'in-season': 'TABS.IN_SEASON',
   projects: 'TABS.PROJECTS',
   assistant: 'TABS.ASSISTANT',

@@ -16,7 +16,7 @@ import { MobileTab, MobileTabList } from '../components/MobileTabList';
 import { InSeasonCard } from '../components/InSeasonCard';
 import { KitchenNotes } from '../kitchen-notes/KitchenNotes';
 import { KitchenListSelector, KitchenListsCard } from './KitchenListsCard';
-import { GROCERY_STORAGE_KEY_PREFIX } from '../grocery/GroceryList';
+import { GROCERY_STORAGE_KEY_PREFIX } from '../grocery/grocery-sections.consts';
 import { useGrocerySortMode } from '../grocery/use-grocery-sort-mode';
 import { FoodChat } from './FoodChat';
 import { KitchenEventCalendar } from './KitchenEventCalendar';

@@ -295,7 +295,6 @@
     "RECIPES": "Recipes",
     "HOME_TASKS": "Home Tasks",
     "GROCERY_LIST": "Grocery List",
-    "KITCHEN_CHORES": "Kitchen Tasks",
     "IN_SEASON": "In Season",
     "PROJECTS": "Projects",
     "ASSISTANT": "Assistant",
@@ -326,13 +325,6 @@
     "DELETE": "Delete",
     "EDIT": "Edit",
     "SAVE": "Save"
-  },
-  "CHECKLIST": {
-    "LOADING": "Loading items"
-  },
-  "KITCHEN_CHORES": {
-    "ADD_PLACEHOLDER": "Add a chore",
-    "EMPTY": "No kitchen chores yet"
   },
   "LEISURE": {
     "MORE_INFO": "More info",

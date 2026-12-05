@@ -49,6 +49,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
+- The Grocery List and Home Tasks now share one task list design, so the Grocery List can have recurring items, assignees and Manage tasks like Home Tasks; Kitchen Tasks is merged into Home Tasks and its list selector option is gone. All of them are stored in one `home_list_items` table, with the old tables kept until a later cleanup. ([#1881](https://github.com/iamharryliu/vigilant-broccoli/pull/1881))
 - Changing a member's role in the Update Member dialog now saves right away instead of being discarded, and promoting someone to admin asks for confirmation first. ([#1859](https://github.com/iamharryliu/vigilant-broccoli/pull/1859))
 - Where Is is now Storage Manager, its storage areas are Storage Units and its rooms are Storage Areas (translated in every language), and its Settings tab prints QR labels from a card with a Print button. ([#1880](https://github.com/iamharryliu/vigilant-broccoli/pull/1880))
 - Every list search (Where Is Rooms and Storage Areas, Docs, Recipes, Price Tracker and Receipts) shows a search icon and an × that clears it. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))

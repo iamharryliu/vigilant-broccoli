@@ -1,12 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import {
-  BrushCleaning,
-  ListTodo,
-  LucideIcon,
-  ShoppingCart,
-} from 'lucide-react';
+import { ListTodo, LucideIcon, ShoppingCart } from 'lucide-react';
 import {
   CardContainer,
   Select,
@@ -16,26 +11,18 @@ import {
 import { useTranslation } from '../i18n';
 import { TAB_LABEL_KEYS } from '../i18n/tab-labels';
 import {
-  GROCERY_STORAGE_KEY_PREFIX,
-  GroceryList,
-} from '../grocery/GroceryList';
-import {
   GROCERY_SORT_MODE,
   GROCERY_SORT_MODE_OPTIONS,
+  GROCERY_STORAGE_KEY_PREFIX,
 } from '../grocery/grocery-sections.consts';
 import { useGrocerySortMode } from '../grocery/use-grocery-sort-mode';
-import { KitchenChoresList } from '../kitchen-chores/KitchenChoresList';
 import { TaskList } from '../components/TaskList';
-import {
-  CHORES_LIST,
-  GROCERY_LIST,
-  HOME_TASKS_LIST,
-} from '../../lib/kitchen-planner-tabs';
+import { TASK_LIST } from '../../lib/task-lists';
+import { GROCERY_LIST, HOME_TASKS_LIST } from '../../lib/kitchen-planner-tabs';
 
 const LIST_ICONS: Record<string, LucideIcon> = {
   [HOME_TASKS_LIST]: ListTodo,
   [GROCERY_LIST]: ShoppingCart,
-  [CHORES_LIST]: BrushCleaning,
 };
 
 /** Remembers the selected list in localStorage under `storageKey`. */
@@ -147,7 +134,13 @@ export function KitchenListsCard({
   return (
     <CardContainer fill={fill}>
       {!hideSelector && <KitchenListSelector state={state} />}
-      {activeList === HOME_TASKS_LIST && <TaskList />}
+      {activeList === HOME_TASKS_LIST && (
+        <TaskList
+          list={TASK_LIST.HOME_TASKS}
+          refreshSignal={refreshSignal}
+          onCalendarEventAdded={onCalendarEventAdded}
+        />
+      )}
       {activeList === GROCERY_LIST && (
         <>
           <div className="flex justify-end">
@@ -158,19 +151,13 @@ export function KitchenListsCard({
               labels={sortLabels}
             />
           </div>
-          <GroceryList
-            sortMode={sortMode}
+          <TaskList
+            list={TASK_LIST.GROCERY}
+            sectionSortMode={sortMode}
             refreshSignal={refreshSignal}
             onCalendarEventAdded={onCalendarEventAdded}
-            fill={fill}
           />
         </>
-      )}
-      {activeList === CHORES_LIST && (
-        <KitchenChoresList
-          onCalendarEventAdded={onCalendarEventAdded}
-          fill={fill}
-        />
       )}
     </CardContainer>
   );
