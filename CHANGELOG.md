@@ -56,7 +56,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - Where Is has a Share option in each storage area's menu with a QR code you can save, copy, share or print as a dashed-outline label, a Settings tab that prints every storage area's QR label in rows to cut out, and sidebar search for its storage areas, rooms and tabs (plus Account Settings). Its tabs, and those of Receipts, Master List and Home Settings, are remembered across a refresh; the create buttons sit beside the search as + Area and + Room; the Kitchen Planner and Home tabs are reordered and its In Season list uses buttons with a footnote; and Recipes, Kitchen Events, Kitchen Projects, Receipt Tracker and Activity Planner moved into a dev-only Dev Sandbox that is hidden and returns 404 in production. ([#1863](https://github.com/iamharryliu/vigilant-broccoli/pull/1863))
 - Home and the Kitchen Planner share one Tasks tab whose selector beside the tabs switches between Home Tasks, Grocery List and Kitchen Tasks (the Kitchen Planner opens on Grocery List and the grocery sort sits in a row above the input), the Home Tasks progress reads `n/n recurring`, a Where Is room opens a dialog of its storage areas and shows how many it has, and Where Is and Home Settings now use the same page padding and tab spacing as Home. ([#1872](https://github.com/iamharryliu/vigilant-broccoli/pull/1872))
 - Hearth can run a local demo on bundled sample data with `pnpm serve:demo hearth`, with a signed-in demo user and no Supabase or other services needed. ([#1878](https://github.com/iamharryliu/vigilant-broccoli/pull/1878))
-- The Hearth demo is now published at demo-hearth.vercel.app, with its own card on the project overview, on bundled sample data and without sign-in. (PR: pending)
+- The Hearth demo is now published at demo-hearth.vercel.app, with its own card on the project overview, on bundled sample data and without sign-in. ([#1882](https://github.com/iamharryliu/vigilant-broccoli/pull/1882))
 
 ### local-manager-next
 
@@ -518,7 +518,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### dotfiles
 
-- New `/edit-file` (`$edit-file`) skill edits a `.docx` working copy and shows a live LibreOffice PDF preview in macOS Preview, refreshed after every change (PR: pending).
+- New `/edit-file` (`$edit-file`) skill edits a `.docx` working copy and shows a live LibreOffice PDF preview in macOS Preview, refreshed after every change ([#1882](https://github.com/iamharryliu/vigilant-broccoli/pull/1882)).
 - `localcleanup` now removes Claude worktrees instantly by renaming each to a hidden `.trash-*` directory and deleting it in the background, measuring their sizes in parallel and sweeping leftovers from an interrupted run; `--keep-dirty` and locked worktrees are still skipped ([#1690](https://github.com/iamharryliu/vigilant-broccoli/pull/1690)).
 - `localcleanup` also deletes local branches except main and any still checked out in a worktree, and its summary lists how many were deleted and kept. It now removes worktrees with uncommitted changes by default; `--keep-dirty` skips them ([#1656](https://github.com/iamharryliu/vigilant-broccoli/pull/1656)).
 - `cheatsheet` and `pnpm cheatsheet` open an interactive picker: arrow keys browse header groups, typing filters every command, Enter runs the pick (asking for arguments first when it takes any), and Esc or Ctrl-C quits ([#1659](https://github.com/iamharryliu/vigilant-broccoli/pull/1659)).
