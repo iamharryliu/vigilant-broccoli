@@ -157,6 +157,10 @@
       "TITLE": "Hearth",
       "DESCRIPTION": "Shared home and community management app deployed on Vercel."
     },
+    "HEARTH_DEMO": {
+      "TITLE": "Hearth Demo",
+      "DESCRIPTION": "Explore a shared home on bundled sample data, with no sign-in or backend."
+    },
     "WHITEBOARD": {
       "TITLE": "Whiteboard",
       "DESCRIPTION": "Live collaborative whiteboard rooms deployed on Vercel."

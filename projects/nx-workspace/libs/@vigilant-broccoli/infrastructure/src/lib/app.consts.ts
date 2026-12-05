@@ -132,6 +132,10 @@ export const VB_APP_URL = {
     NAME: 'Employee Handler Demo',
     URL: 'https://demo-employee-handler-ui.vercel.app/',
   },
+  HEARTH_DEMO: {
+    NAME: 'Hearth Demo',
+    URL: 'https://demo-hearth.vercel.app/',
+  },
   JOB_HUNT_DEMO: {
     NAME: 'Job Hunt Demo',
     URL: 'https://demo-job-hunt-next.vercel.app/',

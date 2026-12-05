@@ -351,16 +351,22 @@ async function main() {
 
   const projectConfigs: Record<string, ProjectConfig> = {
     hearth: {
-      hardcodedSecrets: {
-        ...SUPABASE_PUBLIC_SECRETS,
-        NEXT_PUBLIC_APP_URL:
-          environment === STAGING
-            ? 'https://staging-hearth.harryliu.dev'
-            : `https://${environment}-hearth.vercel.app/`,
-        VB_EXPRESS_URL: `https://${environment}-vb-express.fly.dev`,
-        MEDIA_SERVICE_URL: `https://${environment}-media-service.fly.dev`,
-      },
-      envExamplePath: 'apps/hearth/.env.local.example',
+      hardcodedSecrets:
+        environment === DEMO
+          ? readDemoEnv('apps/hearth')
+          : {
+              ...SUPABASE_PUBLIC_SECRETS,
+              NEXT_PUBLIC_APP_URL:
+                environment === STAGING
+                  ? 'https://staging-hearth.harryliu.dev'
+                  : `https://${environment}-hearth.vercel.app/`,
+              VB_EXPRESS_URL: `https://${environment}-vb-express.fly.dev`,
+              MEDIA_SERVICE_URL: `https://${environment}-media-service.fly.dev`,
+            },
+      // The demo swaps Supabase and every backend for bundled data, so it
+      // needs nothing from Vault.
+      envExamplePath:
+        environment === DEMO ? undefined : 'apps/hearth/.env.local.example',
       settings: NX_VERCEL_SETTINGS('hearth', 'dist/apps/hearth/.next'),
     },
     'employee-handler-ui': {
