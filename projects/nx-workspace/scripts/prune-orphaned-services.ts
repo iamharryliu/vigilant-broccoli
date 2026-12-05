@@ -14,6 +14,9 @@ const FORCE_FLAG = '--force';
 const REPORT_JSON_FLAG = '--report-json';
 const REPORT_MD_FLAG = '--report-md';
 const MAX_DELETIONS_WITHOUT_FORCE = 6;
+// Mirrors PREVIEW_PROJECT_PREFIX in .github/scripts/preview-deployments.mjs,
+// which this script cannot import without crossing package boundaries.
+const PREVIEW_PROJECT_PREFIX = 'preview-';
 const VERCEL_API = 'https://api.vercel.com';
 const VERCEL_ORG_ID = 'team_K8XGLgKfYA0WKlMX80jaVSvg';
 const VERCEL_PAGE_SIZE = 100;
@@ -26,6 +29,8 @@ interface DashboardLinks {
 interface Provider {
   name: string;
   list: () => Promise<string[]> | string[];
+  // Maps a live name to the declared name that accounts for it.
+  declaredName?: (name: string) => string;
   destroy: (name: string) => Promise<void> | void;
   // Resolved once per run so a lookup (the Vercel team slug) is not repeated
   // per orphan. Null URLs mean the link cannot be built.
@@ -40,8 +45,8 @@ const run = (command: string, args: string[]): string =>
 
 // Every name-shaped token in the files that deploy or attach a service counts
 // as declared, so over-matching only ever protects a service. Any live
-// service whose exact name appears in none of them is an orphan, whatever its
-// prefix.
+// service whose exact name appears in none of them is an orphan, except that
+// a Cloudflare Pages `preview-<site>` project follows its declared `<site>`.
 function listDeclaredNames(): Set<string> {
   const root = execSync('git rev-parse --show-toplevel', {
     encoding: 'utf8',
@@ -74,6 +79,10 @@ const cloudflarePages: Provider = {
         run('npx', ['wrangler', 'pages', 'project', 'list', '--json']) || '[]',
       ) as { 'Project Name': string }[]
     ).map(project => project['Project Name']),
+  declaredName: name =>
+    name.startsWith(PREVIEW_PROJECT_PREFIX)
+      ? name.slice(PREVIEW_PROJECT_PREFIX.length)
+      : name,
   destroy: name => {
     run('npx', ['wrangler', 'pages', 'project', 'delete', name, '--yes']);
   },
@@ -194,7 +203,9 @@ async function inspectProvider(
       'Listing returned no services; check the credentials.',
     );
   }
-  report.orphans = report.live.filter(name => !declared.has(name));
+  report.orphans = report.live.filter(
+    name => !declared.has(provider.declaredName?.(name) ?? name),
+  );
   report.declaredCount = report.live.length - report.orphans.length;
   // A failed lookup only costs the links; the orphans are still reported.
   const links = report.orphans.length

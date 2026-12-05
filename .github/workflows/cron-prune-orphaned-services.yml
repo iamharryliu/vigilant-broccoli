@@ -1,7 +1,8 @@
 name: cron-prune-orphaned-services
 
 # Report-only: lists Cloudflare Pages, Vercel and Fly services that nothing in
-# the repo declares and keeps one Chore row in TODO.md in step with the result
+# the repo declares (a `preview-<site>` Pages project counts as declared while
+# `<site>` is, since deploy-preview creates those) and keeps one Chore row in TODO.md in step with the result
 # (`.github/scripts/orphaned-services-todo.mjs` adds, rewrites or removes it),
 # opening a PR whenever the row changes. Deleting stays a manual local
 # `--apply` run of scripts/prune-orphaned-services.ts. A listing error leaves
