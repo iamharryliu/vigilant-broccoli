@@ -112,6 +112,7 @@ export const TASKS_API = {
   RECURRING_IMPORT: '/api/tasks/recurring/import',
   COMPLETIONS: '/api/tasks/completions',
   ONE_OFF: '/api/tasks/one-off',
+  KITCHEN_TASKS: '/api/kitchen-tasks',
   GROCERY: '/api/grocery',
 };
 

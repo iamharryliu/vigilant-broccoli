@@ -295,6 +295,7 @@
     "RECIPES": "食谱",
     "HOME_TASKS": "家务任务",
     "GROCERY_LIST": "购物清单",
+    "KITCHEN_CHORES": "厨房任务",
     "IN_SEASON": "当季",
     "PROJECTS": "项目",
     "ASSISTANT": "助手",
@@ -325,6 +326,10 @@
     "DELETE": "删除",
     "EDIT": "编辑",
     "SAVE": "保存"
+  },
+  "KITCHEN_CHORES": {
+    "ADD_PLACEHOLDER": "添加家务",
+    "EMPTY": "还没有厨房家务"
   },
   "LEISURE": {
     "MORE_INFO": "更多信息",

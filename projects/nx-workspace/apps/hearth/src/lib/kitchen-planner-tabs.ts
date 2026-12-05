@@ -10,8 +10,9 @@ export const MOBILE_ASSISTANT_TAB = 'assistant';
 // Switched with a list selector, not their own tabs. Home and the kitchen
 // planner share these; the kitchen planner opens on the grocery list.
 export const HOME_TASKS_LIST = 'home-tasks';
+export const KITCHEN_TASKS_LIST = 'kitchen-tasks';
 export const GROCERY_LIST = 'grocery';
-export const TASK_LISTS = [HOME_TASKS_LIST, GROCERY_LIST];
+export const TASK_LISTS = [HOME_TASKS_LIST, KITCHEN_TASKS_LIST, GROCERY_LIST];
 
 // The first tab is the default. Desktop folds the tasks and In Season into
 // tabs beside the notes; mobile gives every section its own tab.

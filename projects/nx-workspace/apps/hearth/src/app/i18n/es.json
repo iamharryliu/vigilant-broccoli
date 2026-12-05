@@ -295,6 +295,7 @@
     "RECIPES": "Recetas",
     "HOME_TASKS": "Tareas del hogar",
     "GROCERY_LIST": "Lista de la compra",
+    "KITCHEN_CHORES": "Tareas de cocina",
     "IN_SEASON": "De temporada",
     "PROJECTS": "Proyectos",
     "ASSISTANT": "Asistente",
@@ -325,6 +326,10 @@
     "DELETE": "Eliminar",
     "EDIT": "Editar",
     "SAVE": "Guardar"
+  },
+  "KITCHEN_CHORES": {
+    "ADD_PLACEHOLDER": "Añadir una tarea",
+    "EMPTY": "Aún no hay tareas de cocina"
   },
   "LEISURE": {
     "MORE_INFO": "Más información",

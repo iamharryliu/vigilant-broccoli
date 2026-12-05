@@ -1,7 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ListTodo, LucideIcon, ShoppingCart } from 'lucide-react';
+import {
+  ListTodo,
+  LucideIcon,
+  ShoppingCart,
+  UtensilsCrossed,
+} from 'lucide-react';
 import {
   CardContainer,
   Select,
@@ -18,10 +23,15 @@ import {
 import { useGrocerySortMode } from '../grocery/use-grocery-sort-mode';
 import { TaskList } from '../components/TaskList';
 import { TASK_LIST } from '../../lib/task-lists';
-import { GROCERY_LIST, HOME_TASKS_LIST } from '../../lib/kitchen-planner-tabs';
+import {
+  GROCERY_LIST,
+  HOME_TASKS_LIST,
+  KITCHEN_TASKS_LIST,
+} from '../../lib/kitchen-planner-tabs';
 
 const LIST_ICONS: Record<string, LucideIcon> = {
   [HOME_TASKS_LIST]: ListTodo,
+  [KITCHEN_TASKS_LIST]: UtensilsCrossed,
   [GROCERY_LIST]: ShoppingCart,
 };
 
@@ -137,6 +147,13 @@ export function KitchenListsCard({
       {activeList === HOME_TASKS_LIST && (
         <TaskList
           list={TASK_LIST.HOME_TASKS}
+          refreshSignal={refreshSignal}
+          onCalendarEventAdded={onCalendarEventAdded}
+        />
+      )}
+      {activeList === KITCHEN_TASKS_LIST && (
+        <TaskList
+          list={TASK_LIST.KITCHEN_TASKS}
           refreshSignal={refreshSignal}
           onCalendarEventAdded={onCalendarEventAdded}
         />

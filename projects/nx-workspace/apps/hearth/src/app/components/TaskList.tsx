@@ -108,6 +108,12 @@ const LIST_CONFIG = {
     emptyLabel: 'TASKS.NO_DUE_TODAY',
     listId: 'recurring-tasks',
   },
+  [TASK_LIST.KITCHEN_TASKS]: {
+    oneOffEndpoint: TASKS_API.KITCHEN_TASKS,
+    addPlaceholder: 'KITCHEN_CHORES.ADD_PLACEHOLDER',
+    emptyLabel: 'KITCHEN_CHORES.EMPTY',
+    listId: 'kitchen-tasks',
+  },
   [TASK_LIST.GROCERY]: {
     oneOffEndpoint: TASKS_API.GROCERY,
     addPlaceholder: 'GROCERY.ADD_PLACEHOLDER',
@@ -677,7 +683,7 @@ export function TaskList({
         header={
           <>
             {/* The grocery list shows progress only once it has recurring items. */}
-            {(list === TASK_LIST.HOME_TASKS ||
+            {(list !== TASK_LIST.GROCERY ||
               loading ||
               progressItems.length > 0) && (
               <div className="flex items-center gap-3">

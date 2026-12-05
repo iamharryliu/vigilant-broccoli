@@ -1,7 +1,7 @@
 // Values of the `list` column on `home_list_items` and `home_recurring_tasks`.
-// Kitchen chores are part of the home tasks list.
 export const TASK_LIST = {
   HOME_TASKS: 'home-tasks',
+  KITCHEN_TASKS: 'kitchen-tasks',
   GROCERY: 'grocery',
 } as const;
 

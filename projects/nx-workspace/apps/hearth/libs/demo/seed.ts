@@ -57,7 +57,6 @@ const checklist = (
   base: number,
   names: string[],
   assigned: (string | null)[] = [],
-  firstPosition = 0,
 ) =>
   names.map((name, index) => ({
     id: id(base + index),
@@ -65,7 +64,7 @@ const checklist = (
     name,
     completed: index === 0,
     completed_at: index === 0 ? daysFromNow(-1).toISOString() : null,
-    position: firstPosition + index,
+    position: index,
     assigned_user_id: assigned[index] ?? null,
     ...inHome,
     ...rowTimestamps,
@@ -155,18 +154,12 @@ export const createSeed = (): Store => ({
       ],
       [null, SAM.id, null, PRIYA.id],
     ),
-    ...checklist(
-      'home-tasks',
-      50,
-      [
-        'Empty the dishwasher',
-        'Descale the kettle',
-        'Wipe the counters',
-        'Rotate the pantry',
-      ],
-      [],
-      4,
-    ),
+    ...checklist('kitchen-tasks', 50, [
+      'Empty the dishwasher',
+      'Descale the kettle',
+      'Wipe the counters',
+      'Rotate the pantry',
+    ]),
     ...checklist('grocery', 40, [
       'Oat milk',
       'Sourdough flour',
