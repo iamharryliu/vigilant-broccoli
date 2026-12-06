@@ -10,6 +10,8 @@ import {
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+const CACHE_CONTROL_HEADER = 'Cache-Control';
+const NO_STORE = 'no-store';
 const RABBITMQ_CONNECTION_STRING_FIELD = 'RABBITMQ_CONNECTION_STRING';
 // Both `next dev` and PM2 run from this app's directory.
 const VAULT_CA_CERT_PATH = path.resolve(
@@ -49,7 +51,10 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    return NextResponse.json({ value: await READ_CREDENTIAL[service]() });
+    return NextResponse.json(
+      { value: await READ_CREDENTIAL[service]() },
+      { headers: { [CACHE_CONTROL_HEADER]: NO_STORE } },
+    );
   } catch {
     return NextResponse.json(
       { error: `Failed to read the ${service} credential` },

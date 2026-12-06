@@ -63,7 +63,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### cloud-services-next
 
-- A new Cloud Credentials card on the Cloud Services tab copies the Vault root token (moved out of GCP Management) and the RabbitMQ admin password, each fetched when you click copy. ([#1900](https://github.com/iamharryliu/vigilant-broccoli/pull/1900))
+- A new Cloud Credentials card on the Cloud Services tab copies the Vault root token (moved out of GCP Management) and the RabbitMQ admin password, each fetched when you click copy, and every Cloud Services API route now answers only to the owner's account (other signed-in users get 403). ([#1900](https://github.com/iamharryliu/vigilant-broccoli/pull/1900))
 
 ### local-manager-next
 
