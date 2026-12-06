@@ -447,7 +447,7 @@ jobs:
           psql -q -v ON_ERROR_STOP=1 -f dump.sql > /dev/null
 
           awk '
-            $1 == "COPY" && $2 ~ /^vb_express_auth\./ { table = substr($2, 16); gsub(/"/, "", table); rows = 0; inblock = 1; next }
+            $1 == "COPY" && $2 ~ /^vb_express_auth\./ { table = substr($2, 17); gsub(/"/, "", table); rows = 0; inblock = 1; next }
             inblock && $0 == "\\." { print table "\t" rows; inblock = 0; next }
             inblock { rows++ }
           ' dump.sql > expected.tsv
