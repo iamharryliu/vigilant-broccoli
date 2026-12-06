@@ -253,6 +253,7 @@
     }
   },
   "HOME_SETTINGS": {
+    "NO_HOME_NON_ADMIN": "Aucun foyer pour l'instant. Demandez à un administrateur de l'application d'en ajouter un, ou rejoignez-en un avec un lien d'invitation.",
     "TABS": {
       "GENERAL": "Général",
       "MEMBERS": "Membres",
