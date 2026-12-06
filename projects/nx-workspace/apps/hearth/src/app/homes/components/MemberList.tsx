@@ -49,6 +49,13 @@ const MEMBER_COPY = {
   [FORM_TYPE.UPDATE]: { TITLE: 'Update Member', DESCRIPTION: '' },
 };
 
+const MEMBER_DELETE_CONFIRMATION = {
+  title: 'Remove user',
+  description:
+    'Remove this user from the home? They lose access immediately, and a pending invite is cancelled.',
+  label: 'Remove user',
+};
+
 const DEFAULT_MEMBER: HomeMember = {
   id: '',
   email: '',
@@ -145,13 +152,15 @@ const MemberFormComponent = ({
         </div>
       )}
       {formType === FORM_TYPE.CREATE && (
-        <Button
-          onClick={handleSubmit}
-          disabled={!email.trim() || submitting}
-          className="cursor-pointer"
-        >
-          Send Invite
-        </Button>
+        <div className="flex justify-end">
+          <Button
+            onClick={handleSubmit}
+            disabled={!email.trim() || submitting}
+            className="cursor-pointer"
+          >
+            Send Invite
+          </Button>
+        </div>
       )}
     </div>
   );
@@ -315,6 +324,8 @@ export const MemberList = ({
           : undefined
       }
       deleteItem={isOwner ? onDelete : undefined}
+      deleteConfirmation={MEMBER_DELETE_CONFIRMATION}
+      showDialogCloseButton
       FormComponent={MemberFormComponent}
       ListItemComponent={({ item }) => (
         <MemberListItem

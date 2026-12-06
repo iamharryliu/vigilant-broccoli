@@ -5,6 +5,7 @@ import { useDocumentTitle } from '@vigilant-broccoli/react-lib';
 export const APP_NAME = 'Hearth';
 
 export const PAGE_TITLES = {
+  ADMIN: 'Administration',
   HOME: 'Home',
   LOGIN: 'Log In',
   SIGNUP: 'Sign Up',

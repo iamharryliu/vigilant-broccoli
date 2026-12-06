@@ -9,7 +9,8 @@ import {
   Sidebar as SharedSidebar,
   SidebarCTA,
 } from '@vigilant-broccoli/sidebar';
-import { IS_DEV, NAV_LINKS, NavLink } from '../app.consts';
+import { ADMIN_LINK, IS_DEV, NAV_LINKS, NavLink } from '../app.consts';
+import { useIsAppAdmin } from '../hooks/use-is-app-admin';
 import { useTranslation } from '../i18n';
 import { TAB_LABEL_KEYS } from '../i18n/tab-labels';
 import { useIsMobile } from '../../lib/use-is-mobile';
@@ -69,7 +70,7 @@ const findActiveIcon = (
 export const getActivePageIcon = (pathname: string): NavIcon | undefined =>
   pathname.startsWith(ROUTES.USER_SETTINGS)
     ? User
-    : findActiveIcon(NAV_LINKS, pathname);
+    : findActiveIcon([...NAV_LINKS, ADMIN_LINK], pathname);
 
 const toSidebarCTA = (
   link: NavLink,
@@ -96,9 +97,11 @@ export default function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
   const { t } = useTranslation();
   const whereIsEntries = useWhereIsSearchEntries();
 
-  const items: SidebarCTA[] = NAV_LINKS.map(link =>
-    toSidebarCTA(link, pathname, t),
-  );
+  const isAppAdmin = useIsAppAdmin();
+
+  const items: SidebarCTA[] = (
+    isAppAdmin ? [...NAV_LINKS, ADMIN_LINK] : NAV_LINKS
+  ).map(link => toSidebarCTA(link, pathname, t));
 
   // Mobile folds the whiteboard in as a Home tab, so the set differs by device.
   const searchEntries = useMemo(

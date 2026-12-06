@@ -203,7 +203,7 @@ export async function POST(
       `You've been invited to a home`,
       `<p>Hi,</p>
 <p>You've been invited to join a home by ${user?.email}.</p>
-<p><a href="${process.env.NEXT_PUBLIC_APP_URL}/auth/callback">Click here to accept the invite</a></p>`,
+<p><a href="${request.nextUrl.origin}/auth/callback">Click here to accept the invite</a></p>`,
     );
   } catch (e) {
     return Response.json(

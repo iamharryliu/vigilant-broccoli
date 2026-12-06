@@ -75,6 +75,12 @@ type CreateItem<T> = (item: T) => Promise<T>;
 // An update may resolve with the saved item so autosaving forms can adopt server-assigned fields.
 type UpdateItem<T> = (item: T) => Promise<T | void>;
 type DeleteItem = (id: string | number) => Promise<void>;
+// `label` renames the menu entry and its confirm button together.
+type DeleteConfirmation = {
+  title?: string;
+  description?: string;
+  label?: string;
+};
 
 type CRUDFormSubmitHandler<T> = (
   item: T,
@@ -153,7 +159,7 @@ export const CRUDItemList = <T extends CRUDItem>({
   itemActions?: (item: T) => EllipsisAction[];
   leadingItemActions?: (item: T) => EllipsisAction[];
   updateLabel?: string;
-  deleteConfirmation?: { title?: string; description?: string };
+  deleteConfirmation?: DeleteConfirmation;
   getItemImages?: (item: T) => string[] | undefined;
   getItemTitle?: (item: T) => string;
   fullWidthImage?: boolean;
@@ -404,10 +410,11 @@ const EllipsisOptions = <T extends CRUDItem>({
   extraActions?: EllipsisAction[];
   leadingActions?: EllipsisAction[];
   updateLabel?: string;
-  deleteConfirmation?: { title?: string; description?: string };
+  deleteConfirmation?: DeleteConfirmation;
   showDialogCloseButton?: boolean;
 }) => {
   const [updateOpen, setUpdateOpen] = useState(false);
+  const deleteLabel = deleteConfirmation?.label ?? DEFAULT_DELETE_LABEL;
   const hasExtraActions = Boolean(
     extraActions?.length || leadingActions?.length,
   );
@@ -422,13 +429,14 @@ const EllipsisOptions = <T extends CRUDItem>({
           },
           ...(extraActions ?? []),
           {
-            label: DEFAULT_DELETE_LABEL,
+            label: deleteLabel,
             icon: <Trash2 size={ACTION_ICON_SIZE} />,
             color: 'red' as const,
             onSelect: () => deleteItem(item.id),
             confirm: {
-              ...deleteConfirmation,
-              confirmLabel: DEFAULT_DELETE_LABEL,
+              title: deleteConfirmation?.title,
+              description: deleteConfirmation?.description,
+              confirmLabel: deleteLabel,
             },
           },
         ],
@@ -438,6 +446,7 @@ const EllipsisOptions = <T extends CRUDItem>({
         onDelete: () => deleteItem(item.id),
         confirmTitle: deleteConfirmation?.title,
         confirmDescription: deleteConfirmation?.description,
+        deleteLabel,
       };
   return (
     <>
