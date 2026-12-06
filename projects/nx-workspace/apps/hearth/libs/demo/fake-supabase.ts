@@ -361,6 +361,10 @@ export const createFakeSupabase = ({
       signInWithOAuth: demoDisabled,
       signUp: demoDisabled,
       admin: {
+        listUsers: async () => ({
+          data: { users: DEMO_USERS },
+          error: null,
+        }),
         getUserById: async (userId: string) => ({
           data: { user: findUser(userId) },
           error: null,

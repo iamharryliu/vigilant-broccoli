@@ -71,6 +71,7 @@ const checklist = (
   }));
 
 export const createSeed = (): Store => ({
+  app_admins: [{ user_id: DEMO_USER.id, ...timestamps }],
   homes: [
     {
       id: DEMO_HOME_ID,
