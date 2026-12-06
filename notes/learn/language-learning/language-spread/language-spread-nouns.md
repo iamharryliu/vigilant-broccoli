@@ -3,6 +3,8 @@
 ## Table of Contents
 
 - [General](#general)
+- [People](#people)
+- [Body Parts](#body-parts)
 - [Housing](#housing)
 - [Financial](#financial)
 - [Work](#work)
@@ -15,10 +17,77 @@
 | subscription | abonnemang |  |  |
 | citizen | medborgare |  |  |
 
+## People
+
+| English | Swedish | French | Spanish |
+| :-- | :-- | :-- | :-- |
+| grandfather | farfar/morfar | grand-père |  |
+| grandmother | farmor/mormor | grand-mère |  |
+| parents | förälder | parente |  |
+| father | far | père |  |
+| mother | mor | mère |  |
+| uncle | farbror/morbror | oncle |  |
+| aunt | faster/moster | tante |  |
+| sibling | syskon | frère et sœur |  |
+| brother | bror | frère |  |
+| sister | syster | sœur |  |
+| cousin | kusin | cousin |  |
+| son | son | fils |  |
+| daughter | dotter | fille |  |
+| grandchild | barnbarn | petit enfant |  |
+| step- | styv- |  |  |
+| husband | man | mari |  |
+| wife | fru | femme | mujer |
+| neighbor | granne | voisin(e) |  |
+| girlfriend | flickvan | petite amie | novia |
+| boyfriend | pojkvän | petit ami | novio |
+| relationship | förhållande |  |  |
+| a couple | ett par |  |  |
+| married | gift | marié(e) | casado/a |
+| divorced | skild | divorcé(e) | divorciado/a |
+| wedding | bröllop |  |  |
+
+## Body Parts
+
+| English | Swedish | French | Spanish |
+| :-- | :-- | :-- | :-- |
+| ankle | fotled | cheville | tobillo |
+| arm | arm | bras | brazo |
+| back | rygg | dos | espalda |
+| body | kropp | corps | cuerpo |
+| cheek | kind | joue | mejilla |
+| chest | bröst | poitrine | pecho |
+| chin | haka | menton | barbilla |
+| ear | öra | oreille | oreja |
+| elbow | armbåge | coude | codo |
+| eye | öga | œil | ojo |
+| face | ansikte | visage | cara |
+| finger | finger | doigt | dedo |
+| foot | fot | pied | pie |
+| hair | hår | cheveux | pelo |
+| hand | hand | main | mano |
+| head | huvud | tête | cabeza |
+| heart | hjärta | cœur | corazón |
+| knee | knä | genou | rodilla |
+| leg | ben | jambe | pierna |
+| lip | läpp | lèvre | labio |
+| mouth | mun | bouche | boca |
+| neck | hals | cou | cuello |
+| nose | näsa | nez | nariz |
+| shoulder | axel | épaule | hombro |
+| skin | hud | peau | piel |
+| stomach | mage | estomac | estómago |
+| thumb | tumme | pouce | pulgar |
+| toe | tå | orteil | dedo del pie |
+| tongue | tunga | langue | lengua |
+| tooth | tand | dent | diente |
+| wrist | handled | poignet | muñeca |
+
 ## Housing
 
 | English | Swedish | French | Spanish |
 | :-- | :-- | :-- | :-- |
+| accommodation | boende | logement | alojamiento |
 | advance payment | förskott | paiement anticipé | pago por adelantado |
 | housing queue | bostadskö | file d'attente de logement | lista de espera de vivienda |
 | monthly rent | månadshyra | loyer mensuel | alquiler mensual |

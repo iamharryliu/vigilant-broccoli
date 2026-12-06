@@ -1,29 +1,45 @@
-# Swedish Nouns
+# Swedish Nouns (Substantiv)
 
-- _Bestämd_ (definite) and _obestämd_ (indefinite) are grammatical terms used in Swedish to describe nouns, adjectives, and articles.
-- _Obestämd_ form (Indefinite) - Used when talking about something in a general or non-specific way.
-- _Bestämd_ form (Definite) - Used when talking about something specific that is known to the speaker and listener.
+## Table of Contents
 
-| Form | Usage | Example (Singular) | Example (Plural) |
+- [Bestämd and Obestämd](#bestämd-and-obestämd)
+- [Ending Patterns](#ending-patterns)
+- [Examples](#examples)
+
+## Bestämd and Obestämd
+
+| Form | English | Usage | Example |
 | --- | --- | --- | --- |
-| **Bestämd form** (Definite form) | Used for specific or known nouns (like "the" in English). | _en bok_ → **boken** (the book) | _böcker_ → **böckerna** (the books) |
-|  |  | _en hund_ → **hunden** (the dog) | _hundar_ → **hundarna** (the dogs) |
-| **Obestämd form** (Indefinite form) | Used for non-specific nouns (like "a" or "an" in English). | _en bok_ (a book) | _böcker_ (books) |
-|  |  | _en hund_ (a dog) | _hundar_ (dogs) |
+| **Bestämd form** (Definite form) | the | Something specific, known to both people | boken (the book), böckerna (the books) |
+| **Obestämd form** (Indefinite form) | a / an, or nothing in the plural | Something general or non-specific | en bok (a book), böcker (books) |
+
+## Ending Patterns
+
+| Pattern | Bestämd (Singular) | Obestämd (Plural) | Bestämd (Plural) | Examples |
+| --- | --- | --- | --- | --- |
+| _en_-word ending in -a | -n | -or (drop -a) | -orna | flicka, flaska |
+| _en_-word, plural -ar | -en | -ar | -arna | glass, bil |
+| _en_-word, plural -er | -en | -er | -erna | katt, fåtölj |
+| _en_-word ending in -are | -n | no change | -na (drop -e) | lärare, invånare |
+| _en_-word with vowel change | -en | -er (+ vowel change) | -erna | bok |
+| _ett_-word ending in a consonant | -et | no change | -en | träd, hus |
+| _ett_-word ending in a vowel | -t | -n | -na | äpple, bälte, yrke |
+
+## Examples
 
 | Obestämd (Singular) | Bestämd (Singular) | Obestämd (Plural) | Bestämd (Plural) |
 | --- | --- | --- | --- |
 | en bok | boken | böcker | böckerna |
-| en glass | en | ar | na |
-| en bil | en | ar | na |
-| en flicka | n | or | na |
-| en flaska | n | or | na |
-| en katt | en | er | na |
-| en fatölj | en | er | na |
-| en lärare | en | lärare | lärarna |
-| en invänare | en | invänare | invänarna |
-| ett träd | et | träd | en |
-| ett hus | et | hus | en |
-| ett äpple | t | äpplen | äpplena |
-| ett bälte | t | bälten | bältena |
-| ett yrke | t | yrken | yrkena |
+| en glass | glassen | glassar | glassarna |
+| en bil | bilen | bilar | bilarna |
+| en flicka | flickan | flickor | flickorna |
+| en flaska | flaskan | flaskor | flaskorna |
+| en katt | katten | katter | katterna |
+| en fåtölj | fåtöljen | fåtöljer | fåtöljerna |
+| en lärare | läraren | lärare | lärarna |
+| en invånare | invånaren | invånare | invånarna |
+| ett träd | trädet | träd | träden |
+| ett hus | huset | hus | husen |
+| ett äpple | äpplet | äpplen | äpplena |
+| ett bälte | bältet | bälten | bältena |
+| ett yrke | yrket | yrken | yrkena |

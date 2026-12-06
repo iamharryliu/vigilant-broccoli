@@ -77,6 +77,7 @@
 | stop | sluta | sluta! | slutar | slutade | slutat |
 | study | studera | studera! | studerar | studerade | studerat |
 | talk | prata | prata! | pratar | pratade | pratat |
+| wonder | undra | undra! | undrar | undrade | undrat |
 | work | arbeta | arbeta! | arbetar | arbetade | arbetat |
 | **Group 2a** |  |  |  |  |  |
 | apply | gälla | gäll! | gäller | gällde | gällt |

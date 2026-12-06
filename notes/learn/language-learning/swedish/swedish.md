@@ -23,36 +23,6 @@
 - Phrases
   - [Time Phrases](./phrases/swedish-time-phrases.md)
 
-# Common Phrases
-
-My name is NAME
-I am from PLACE
-I am NUMBER years old
-I speak LANGUAGE
-
-jag ville ha - I will have
-Mitt nummer ar - my number is
-Hur mycket kostar den - hor much does it cost
-forlat, jag ar jatteledsen for det
-Jag har en fråga - I have a question
-Kan jag ställa en fråga? - Can I ask a question?
-Kan du repetera igen?
-Kan vi använda?
-Kan du omförklara det igen? (This is a better version of "kan du om förklara det igen," where "omförklara" means "re-explain")
-Hur säger man... på svenska? - How do you say... in Swedish?
-Varför det så? - Why is it like that?
-Hur stavas...? - How is it spelled...?
-Förstår ni? – Do you understand?
-Följer ni med? – Are you coming along? or Are you following?
-Är det otydligt? – Is it unclear?
-Nej, vi är emot, inte med. – No, we are against it, not with it.
-Jag skojar, ett uttal. – I'm joking, a pronunciation.
-Hur vågar du? – How dare you?
-
-Talar du engelska?
-Kan du tala engelska?
-Nej, jag talar inte engelska
-
 # Phrases
 
 pyte lite - very little
@@ -149,7 +119,6 @@ somn
 ett hormon
 brist pa
 bildar
-hud
 rekommenderar
 ett satt
 en mejeriprodukt
@@ -202,15 +171,12 @@ visar hansyn
 sager till
 i forvag
 rak och arlig
-en lapp
 aven om
 en barnpassing
 teven sallan ar pa
 ett eget rum
-arga lappar
 darfor/for att/dar foratt/eftersom
 är ni taggage/du taggad? - are you excited
-arga lappar
 rak och arlig
 ett kollectiv passar
 nagra regler
@@ -221,15 +187,10 @@ det finns nagra
 tvång
 möjlig
 knapp
-läpp
-lapp
-hos - with, at, by, among
 genom - through
 staket
 sjön
-hos
 genom
-Vad är det för fel på Pascals dotter?
 Får de tid på hälsocentralen samma dag?
 jag träggar dig
 Jag sticker nu / Jag gå nu
@@ -399,6 +360,3 @@ fabrik som tillverkar möbler.
 
 på grund av - because of
 ungefär - about
-
-lätt!=svår
-lätt!=tung
