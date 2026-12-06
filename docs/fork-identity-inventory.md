@@ -180,6 +180,7 @@ Hardcoded identity and account values a fork must change, plus values that must 
 | Value kind | Example value found | Files/locations (count + representative paths) | Consumed by | Notes |
 | --- | --- | --- | --- | --- |
 | API-key seed identity (keep literal) | `SEED_ACCOUNT_EMAIL = 'harryliu1995@gmail.com'` | `projects/nx-workspace/apps/api/vb-express/src/libs/api-key-seed.ts` | code | Per `AGENTS.md`, keep this literal so a contact change can't change access. A fork edits the literal and doesn't wire it to shared config. |
+| Cloud Services owner allowlist (keep literal) | `OWNER_EMAIL = 'harryliu1995@gmail.com'` | `projects/nx-workspace/apps/ui/cloud-services-next/libs/auth-policy.ts` | code | This is an auth allowlist. Keep it literal per `AGENTS.md`. |
 | Cloudflare Access allowlists (keep literal) | `harryliu1995@gmail.com` in `*_allowed_emails` | `infrastructure/terraform/variables.tf` (`gitea_`, `code_server_`, `seafile_`, `immich_`, `grafana_`, `rabbitmq_`, `sandbox_allowed_emails`), `cloudflare-staging-ui.tf` | Terraform | These are auth allowlists. Keep them literal per `AGENTS.md`. |
 | Mobile app allowlist (keep literal) | `ALLOWED_EMAIL = 'harryliu1995@gmail.com'` | `projects/nx-workspace/apps/mobile-manager-next/libs/auth-policy.ts` | code | This is an auth allowlist. Keep it literal per `AGENTS.md`. |
 | Notes and career narrative (personal) | `notes/` (incl. `notes/personal/career/career-experience.md`) | `notes/**` (523 files) | docs | This is personal content, not config. A fork deletes or replaces it. |

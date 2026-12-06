@@ -14,5 +14,7 @@ export * from './lib/render/render.service';
 export * from './lib/tailscale/tailscale.service';
 export * from './lib/vercel/vercel.consts';
 export * from './lib/vercel/vercel.service';
+export * from './lib/vault/vault.consts';
+export * from './lib/vault/vault.service';
 export * from './lib/wireguard/wireguard.service';
 export * from './lib/wrangler/wrangler.service';
