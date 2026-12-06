@@ -308,8 +308,15 @@ const demoDisabled = async () => ({
 });
 
 const channel = () => {
-  const handle: Record<string, unknown> = {};
-  for (const method of ['on', 'subscribe', 'send', 'track', 'unsubscribe'])
+  const handle: Record<string, unknown> = { presenceState: () => ({}) };
+  for (const method of [
+    'on',
+    'subscribe',
+    'send',
+    'track',
+    'untrack',
+    'unsubscribe',
+  ])
     handle[method] = () => handle;
   return handle;
 };
@@ -357,6 +364,10 @@ export const createFakeSupabase = ({
         queueMicrotask(() => callback('INITIAL_SESSION', session));
         return { data: { subscription: { unsubscribe: () => undefined } } };
       },
+      setSession: async () => ({
+        data: { session, user: DEMO_USER },
+        error: null,
+      }),
       signOut: async () => ({ error: null }),
       signInWithOAuth: demoDisabled,
       signUp: demoDisabled,
