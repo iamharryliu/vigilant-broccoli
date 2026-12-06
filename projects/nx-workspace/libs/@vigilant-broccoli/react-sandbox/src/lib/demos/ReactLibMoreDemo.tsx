@@ -6,7 +6,6 @@ import {
   CalloutIcon,
   CalloutText,
   CardSkeleton,
-  ClearableInput,
   ContextMenu,
   Dialog,
   DialogContent,
@@ -56,20 +55,6 @@ export const CalloutDemo = () => (
     ))}
   </div>
 );
-
-export const ClearableInputDemo = () => {
-  const [value, setValue] = useState('Clear me');
-  return (
-    <div className="max-w-xs">
-      <ClearableInput
-        value={value}
-        onChange={event => setValue(event.target.value)}
-        onClear={() => setValue('')}
-        placeholder="Type something"
-      />
-    </div>
-  );
-};
 
 export const ContextMenuDemo = () => (
   <>

@@ -262,7 +262,11 @@
       "TITLE": "Exportar datos",
       "SELECT_ALL": "Seleccionar todo",
       "EXPORT": "Exportar",
-      "IMPORT": "Importar"
+      "IMPORT": "Importar",
+      "EXPORT_DESCRIPTION": "Descarga las partes seleccionadas de este hogar como archivos JSON.",
+      "IMPORT_TITLE": "Importar datos",
+      "IMPORT_DESCRIPTION": "Carga un archivo JSON exportado de otro hogar en las partes seleccionadas.",
+      "CHOOSE_FILE": "Elegir archivo"
     },
     "FORM": {
       "NAME": "Nombre",
@@ -405,7 +409,6 @@
     "DELETE_TASK_TITLE": "Eliminar tarea recurrente",
     "DELETE_TASK_DESCRIPTION": "¿Eliminar \"{title}\"? Dejará de repetirse; el historial completado se conserva.",
     "ASSIGN": "Asignar",
-    "ASSIGN_TITLE": "Asignar {title}",
     "UNASSIGNED": "Sin asignar",
     "LOADING": "Cargando tareas",
     "COMPLETED_ARIA": "Tareas completadas",

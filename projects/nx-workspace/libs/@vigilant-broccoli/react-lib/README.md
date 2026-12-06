@@ -20,7 +20,6 @@ Shared React component library.
 | Callout | [View](https://components.vigilant-broccoli.app/callout) |
 | Card | [View](https://components.vigilant-broccoli.app/card) |
 | Checkbox | [View](https://components.vigilant-broccoli.app/checkbox) |
-| Clearable Input | [View](https://components.vigilant-broccoli.app/clearable-input) |
 | Collapsible Card | [View](https://components.vigilant-broccoli.app/collapsible-card) |
 | Collapsible List Item | [View](https://components.vigilant-broccoli.app/collapsible-list-item) |
 | Context Menu | [View](https://components.vigilant-broccoli.app/context-menu) |

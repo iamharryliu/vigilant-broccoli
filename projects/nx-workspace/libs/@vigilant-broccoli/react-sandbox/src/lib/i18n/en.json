@@ -216,6 +216,10 @@
       "WITH_ACTION": "With Action",
       "PROMISE": "Promise"
     },
+    "ACTION_CARD": {
+      "WITH_DESCRIPTION": "With Description",
+      "DISABLED": "Disabled"
+    },
     "DANGER_CARD": {
       "WITH_DESCRIPTION": "With Description",
       "DISABLED": "Disabled"

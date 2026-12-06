@@ -49,6 +49,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
+- The Data tab in Home Settings shows Export Data and Import Data as action cards that open dialogs, the Storage Area edit dialog has right-aligned Cancel (with an × icon) and Save buttons, and the Assign dialog titles itself "Assign" with the task text clamped below it instead of in the title. (PR: pending)
 - The Grocery List and Home Tasks now share one task list design, so the Grocery List can have recurring items, assignees and Manage tasks like Home Tasks; Kitchen Tasks is merged into Home Tasks and its list selector option is gone. All of them are stored in one `home_list_items` table, with the old tables kept until a later cleanup. ([#1881](https://github.com/iamharryliu/vigilant-broccoli/pull/1881))
 - Kitchen Tasks is its own list again beside Home Tasks and the Grocery List, on the same `home_list_items` table with a `kitchen-tasks` value in its `list` column, and the mobile top bar shows the current page's icon beside the menu button. ([#1883](https://github.com/iamharryliu/vigilant-broccoli/pull/1883))
 - Changing a member's role in the Update Member dialog now saves right away instead of being discarded, and promoting someone to admin asks for confirmation first. ([#1859](https://github.com/iamharryliu/vigilant-broccoli/pull/1859))
@@ -91,6 +92,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib
 
+- `ActionCard` takes a `tone` (`neutral` or `danger`) and `DangerCard` is now an `ActionCard` in the danger tone; `ClearableInput` is removed, since `SearchInput` covers inputs with a clear button. (PR: pending)
 - New `SearchTrigger` field that opens a search dialog, `BroccoliIcon`, and a `SegmentedControl` `expandSelectedLabel` option that keeps only the selected option's label visible on phones. ([#1847](https://github.com/iamharryliu/vigilant-broccoli/pull/1847))
 - New `BackToTopButton`, and `SearchDialog` results can carry a `type` badge and use a `tokens` match mode that matches each word in any order. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
 - New `AnimatedHeight` that animates a block's height as its content changes (`SearchDialog` uses it), and `EllipsisCTA` actions can draw a divider above an item with `separatorBefore`. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
@@ -118,6 +120,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-sandbox
 
+- The component library has a new Action Card entry, and its overview page groups the `react-lib` components into subsections (Action Card, Alerts, Avatar, Buttons, Dashboard, Data Visualization, Images, Links, Loading, Menu, Search, Text Input, User Selection). (PR: pending)
 - The component library has new Search Trigger and Broccoli Icon entries, and Segmented Control gains a selected-label-only example. ([#1847](https://github.com/iamharryliu/vigilant-broccoli/pull/1847))
 - The component library has a new Back To Top Button entry. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
 - The Search Input entry shows compact and full-height fields with a clearing ×, and the Highlight Match and Kanban Board searches use it. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))

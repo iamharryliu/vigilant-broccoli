@@ -8,6 +8,7 @@ import {
   useEffect,
   useState,
 } from 'react';
+import { X } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -342,6 +343,7 @@ const RoomForm = ({
   formType,
   initialFormValues,
   submitHandler,
+  onCancel,
 }: CRUDFormProps<WhereIsRoom>) => {
   const [name, setName] = useState(initialFormValues.name);
   const [saving, setSaving] = useState(false);
@@ -382,9 +384,15 @@ const RoomForm = ({
           {error}
         </Text>
       )}
-      <Button onClick={submit} disabled={saving || !name.trim()}>
-        {formType === FORM_TYPE.UPDATE ? LABEL.SAVE : LABEL.ADD}
-      </Button>
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" onClick={onCancel} disabled={saving}>
+          <X size={14} />
+          {LABEL.CANCEL}
+        </Button>
+        <Button onClick={submit} disabled={saving || !name.trim()}>
+          {formType === FORM_TYPE.UPDATE ? LABEL.SAVE : LABEL.ADD}
+        </Button>
+      </div>
     </div>
   );
 };

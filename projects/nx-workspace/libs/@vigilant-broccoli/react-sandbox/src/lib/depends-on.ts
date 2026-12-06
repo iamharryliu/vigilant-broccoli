@@ -79,7 +79,6 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
     { name: 'AlertDialog', entryId: 'alert-dialog' },
     { name: 'Button', entryId: 'buttons' },
   ],
-  'clearable-input': [{ name: 'Input', entryId: 'input' }],
   'cooking-conversions': [
     { name: 'Input', entryId: 'input' },
     { name: 'Text', entryId: 'typography' },
