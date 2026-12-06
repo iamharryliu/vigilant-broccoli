@@ -61,6 +61,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - Hearth can run a local demo on bundled sample data with `pnpm serve:demo hearth`, with a signed-in demo user and no Supabase or other services needed. ([#1878](https://github.com/iamharryliu/vigilant-broccoli/pull/1878))
 - The Hearth demo is now published at demo-hearth.vercel.app, with its own card on the project overview, on bundled sample data and without sign-in. ([#1882](https://github.com/iamharryliu/vigilant-broccoli/pull/1882))
 
+### cloud-services-next
+
+- A new Cloud Credentials card on the Cloud Services tab copies the Vault root token (moved out of GCP Management) and the RabbitMQ admin password, each fetched when you click copy. (PR: pending)
+
 ### local-manager-next
 
 - The quick links include Google Takeout after Google Drive. ([#1856](https://github.com/iamharryliu/vigilant-broccoli/pull/1856))
