@@ -253,6 +253,7 @@
     }
   },
   "HOME_SETTINGS": {
+    "NO_HOME_NON_ADMIN": "还没有家庭。请联系应用管理员添加,或通过邀请链接加入。",
     "TABS": {
       "GENERAL": "常规",
       "MEMBERS": "成员",

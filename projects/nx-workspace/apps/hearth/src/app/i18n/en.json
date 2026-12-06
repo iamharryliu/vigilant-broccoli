@@ -253,6 +253,7 @@
     }
   },
   "HOME_SETTINGS": {
+    "NO_HOME_NON_ADMIN": "No home yet. Ask an app administrator to add one, or join one with an invite link.",
     "TABS": {
       "GENERAL": "General",
       "MEMBERS": "Members",
