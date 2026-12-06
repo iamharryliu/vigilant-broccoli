@@ -1,8 +1,8 @@
 'use client';
 
 import {
-  Button,
   Dialog,
+  DialogActions,
   DialogContent,
   DialogTitle,
   Input,
@@ -66,19 +66,13 @@ export function EditTaskDialog({
                   }
                 />
               )}
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={onClose}>
-                  {t('COMMON.CANCEL')}
-                </Button>
-                <Button
-                  disabled={!canSave}
-                  onClick={() =>
-                    onSave({ ...draft, title: draft.title.trim() })
-                  }
-                >
-                  {draft.id ? t('COMMON.SAVE') : t('TASKS.ADD_TASK')}
-                </Button>
-              </div>
+              <DialogActions
+                onCancel={onClose}
+                cancelLabel={t('COMMON.CANCEL')}
+                submitLabel={draft.id ? t('COMMON.SAVE') : t('TASKS.ADD_TASK')}
+                submitDisabled={!canSave}
+                onSubmit={() => onSave({ ...draft, title: draft.title.trim() })}
+              />
             </div>
           </>
         )}

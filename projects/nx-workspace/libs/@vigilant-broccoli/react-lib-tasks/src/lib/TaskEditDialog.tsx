@@ -1,8 +1,8 @@
 'use client';
 import { useState } from 'react';
 import {
-  Button,
   Dialog,
+  DialogActions,
   DialogContent,
   DialogTitle,
   Input,
@@ -61,22 +61,17 @@ export const TaskEditDialog = ({
               }
             />
           )}
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button
-              disabled={!canSave}
-              onClick={() =>
-                onSave(
-                  title.trim(),
-                  showSchedule && !draft.onceDate ? draft : null,
-                )
-              }
-            >
-              Save
-            </Button>
-          </div>
+          <DialogActions
+            onCancel={onClose}
+            submitLabel="Save"
+            submitDisabled={!canSave}
+            onSubmit={() =>
+              onSave(
+                title.trim(),
+                showSchedule && !draft.onceDate ? draft : null,
+              )
+            }
+          />
         </div>
       </DialogContent>
     </Dialog>

@@ -138,6 +138,7 @@ import { CheckListDemo } from './demos/CheckListDemo';
 import { KanbanBoardDemo } from './demos/KanbanBoardDemo';
 import { CollapsibleCardDemo } from './demos/CollapsibleCardDemo';
 import { ActionCardDemo } from './demos/ActionCardDemo';
+import { DialogActionsDemo } from './demos/DialogActionsDemo';
 import { DangerCardDemo } from './demos/DangerCardDemo';
 import { CollapsibleListItemDemo } from './demos/CollapsibleListItemDemo';
 import { CRUDListNoImagesDemo } from './demos/CRUDListNoImagesDemo';
@@ -1128,6 +1129,14 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description: 'Modal dialog with a header, opened from a trigger.',
     lib: LIB.REACT_LIB,
     content: <DialogDemo />,
+  },
+  {
+    id: 'dialog-actions',
+    label: 'Dialog Actions',
+    description:
+      'The footer of a form dialog: Cancel with an × icon and the submit button, right-aligned side by side on every screen size.',
+    lib: LIB.REACT_LIB,
+    content: <DialogActionsDemo />,
   },
   {
     id: 'embed-dialog',

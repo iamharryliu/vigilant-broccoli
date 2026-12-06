@@ -220,6 +220,11 @@
       "WITH_DESCRIPTION": "With Description",
       "DISABLED": "Disabled"
     },
+    "DIALOG_ACTIONS": {
+      "INLINE": "Cancel and submit",
+      "DISABLED": "Submit disabled",
+      "IN_DIALOG": "In a dialog (submit is async)"
+    },
     "DANGER_CARD": {
       "WITH_DESCRIPTION": "With Description",
       "DISABLED": "Disabled"

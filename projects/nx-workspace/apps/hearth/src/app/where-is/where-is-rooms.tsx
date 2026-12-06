@@ -8,11 +8,11 @@ import {
   useEffect,
   useState,
 } from 'react';
-import { X } from 'lucide-react';
 import {
   Badge,
   Button,
   Dialog,
+  DialogActions,
   DialogContent,
   DialogTitle,
   Input,
@@ -384,15 +384,13 @@ const RoomForm = ({
           {error}
         </Text>
       )}
-      <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={onCancel} disabled={saving}>
-          <X size={14} />
-          {LABEL.CANCEL}
-        </Button>
-        <Button onClick={submit} disabled={saving || !name.trim()}>
-          {formType === FORM_TYPE.UPDATE ? LABEL.SAVE : LABEL.ADD}
-        </Button>
-      </div>
+      <DialogActions
+        onCancel={() => onCancel?.()}
+        submitLabel={formType === FORM_TYPE.UPDATE ? LABEL.SAVE : LABEL.ADD}
+        onSubmit={submit}
+        submitting={saving}
+        submitDisabled={!name.trim()}
+      />
     </div>
   );
 };

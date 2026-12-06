@@ -27,6 +27,7 @@ Shared React component library.
 | Danger Card | [View](https://components.vigilant-broccoli.app/danger-card) |
 | Delete Item Confirmation Dialog | [View](https://components.vigilant-broccoli.app/delete-item-confirmation-dialog) |
 | Dialog | [View](https://components.vigilant-broccoli.app/dialog) |
+| Dialog Actions | [View](https://components.vigilant-broccoli.app/dialog-actions) |
 | Download Button | [View](https://components.vigilant-broccoli.app/download-button) |
 | Dropdown Menu | [View](https://components.vigilant-broccoli.app/dropdown-menu) |
 | Ellipsis CTA | [View](https://components.vigilant-broccoli.app/ellipsis-cta) |
