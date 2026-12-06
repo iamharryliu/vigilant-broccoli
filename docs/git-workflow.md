@@ -33,7 +33,7 @@ A local `commit-msg` hook (pre-commit's `commitlint`, installed by `pre-commit i
 Sessions attached to one checkout share `HEAD`, the index and stash. Ownership, worktree, stash and staged-peer-work rules are in [root context](../CONTEXT.md#git); additionally:
 
 - A subagent list does not enumerate independent sessions; an empty `ListAgents` result never proves exclusive use and is at most a best-effort hint. Create the worktree without holding for peer acknowledgement.
-- In an exclusively owned checkout, commit by pathspec and never stash; `git commit -m "<message>" -- <your paths>` commits the named working-tree files and leaves other index entries alone.
+- Even in an exclusively owned checkout, commit by pathspec and never stash; the root pathspec form commits the named working-tree files and leaves other index entries alone.
 - Syncing in place requires a clean, exclusive checkout and does not authorize committing pending work to clean it.
 - Restore the original branch only if your workflow switched it in an exclusive checkout; never switch a peer's branch during cleanup.
 
@@ -47,7 +47,7 @@ A new worktree has no `node_modules` and none of the gitignored generated files,
 - After every `git commit`, check `git log -1` and `git status` before pushing or opening a PR. A failed hook leaves the changes staged with no commit, and piping hook output through `tail` hides that.
 - Fetch and compare with `origin/main` immediately before pushing; slow hooks let main move, and a PR opened first needs an extra merge commit.
 
-If a step here keeps failing for a reason not listed, fix or document it here and tell the user; if the fix is out of scope for the PR, offer a TODO row instead of working around it silently.
+Fix or document here a step that keeps failing for an unlisted reason, per the [root tooling-friction rule](../CONTEXT.md#git).
 
 ## Staying Current With `main`
 
