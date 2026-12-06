@@ -64,12 +64,12 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The quick links include Google Takeout after Google Drive. ([#1856](https://github.com/iamharryliu/vigilant-broccoli/pull/1856))
 - The GitHub organization page's repository, member and team searches have an × that clears them. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
-- The Language Learning page is removed (use Language in mobile-manager-next), and the sidebar has a Notepad link. (PR: pending)
+- The Language Learning page is removed (use Language in mobile-manager-next), and the sidebar has a Notepad link. ([#1885](https://github.com/iamharryliu/vigilant-broccoli/pull/1885))
 
 ### mobile-manager-next
 
 - The `/apps` search and the language picker have an × that clears them. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
-- The Language Settings tab has a Clear all card that empties the seen words, and `/apps` shows five apps per row on narrow screens. (PR: pending)
+- The Language Settings tab has a Clear all card that empties the seen words, and `/apps` shows five apps per row on narrow screens. ([#1885](https://github.com/iamharryliu/vigilant-broccoli/pull/1885))
 - The right sidebar has a Search row with a `/` hint that opens the quick-links search. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
 
 ### office-presence-service
