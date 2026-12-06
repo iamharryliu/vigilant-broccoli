@@ -108,6 +108,10 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   jellyfin:docker:up          Start the Jellyfin stack
   jellyfin:docker:down        Stop the Jellyfin stack
   jellyfin:docker:restart     Restart the Jellyfin stack
+  jellyfin:local:up           Start the laptop Jellyfin container (http://localhost:8096)
+  jellyfin:local:down         Stop and remove the laptop Jellyfin container
+  jellyfin:local:logs         Follow the laptop Jellyfin logs
+  jellyfin:local:open         Open the laptop Jellyfin web UI
 
 🚚 LOG SHIPPER (fly -> loki)
   logs:shipper:deploy         Create/update the vb-log-shipper fly app (secrets from Vault)

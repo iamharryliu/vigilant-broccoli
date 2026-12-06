@@ -15,6 +15,7 @@ Docker Compose, provisioned with Ansible from
 - [From scratch](#from-scratch)
 - [First-boot Jellyfin setup](#first-boot-jellyfin-setup)
 - [Operations](#operations)
+- [Local laptop instance](#local-laptop-instance)
 - [Replacing the Pi with the same media drive](#replacing-the-pi-with-the-same-media-drive)
 - [Backups and monitoring](#backups-and-monitoring)
 
@@ -343,6 +344,24 @@ The image tag in `docker-compose.yml` is pinned and bumped deliberately
 (Renovate raises the PR); unattended upgrades cover Debian security updates
 only and deliberately exclude the Docker and Tailscale repos, so the container
 runtime never changes under a running library at 04:00.
+
+## Local laptop instance
+
+[infrastructure/jellyfin-local/](../../infrastructure/jellyfin-local/) runs the
+same pinned image on the laptop for trying a library before it reaches the Pi:
+`pnpm jellyfin:local:up`, then complete the wizard at <http://localhost:8096>
+and add `/media/movies` as a Movies library. Defaults mount
+`~/resilio-sync/backup-media/movies` read-only and keep state in
+`~/jellyfin/`; override with `JELLYFIN_LOCAL_MEDIA_DIR`,
+`JELLYFIN_LOCAL_CONFIG_DIR` and `JELLYFIN_LOCAL_CACHE_DIR`.
+
+- Docker Desktop has no host networking, so DLNA and auto-discovery do not
+  work; phones on the same Wi-Fi add `http://<laptop-ip>:8096` by hand.
+- New files appear only after a library scan; real-time monitoring is
+  unreliable on macOS bind mounts.
+- An existing container named `jellyfin-local` from a plain `docker run`
+  blocks `up`; remove it with `docker rm -f jellyfin-local` (state survives in
+  `~/jellyfin/`).
 
 ## Replacing the Pi with the same media drive
 
