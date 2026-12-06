@@ -49,6 +49,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
+- The demo no longer shows "This page couldn't load" after leaving the Kitchen Planner: its stand-in realtime connection now handles the whiteboard's disconnect, presence and session calls. (PR: pending)
 - Only app administrators see ways to add a home: the home picker's Add new home row is hidden for everyone else, and Home Settings tells people with no home to ask an administrator or use an invite link instead of showing the create form. ([#1899](https://github.com/iamharryliu/vigilant-broccoli/pull/1899))
 - Hearth has an app administrator role: people listed in a new `app_admins` table get an Administration page at `/admin` (also a sidebar row for them) with Homes and Users tabs, everyone else is redirected home, and only app admins can create homes. Invite emails link to the site the inviter used, and Remove user and Update Member dialogs have a close ×. ([#1898](https://github.com/iamharryliu/vigilant-broccoli/pull/1898))
 - The Data tab in Home Settings shows Export Data and Import Data as action cards that open dialogs, the Storage Area, Edit task and Add to Grocery List dialogs, like the task edit dialog in `react-lib-tasks`, end with the shared right-aligned Cancel (with an × icon) and submit buttons, and the Assign dialog titles itself "Assign" with the task text clamped below it instead of in the title. ([#1884](https://github.com/iamharryliu/vigilant-broccoli/pull/1884))
