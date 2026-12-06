@@ -4,6 +4,8 @@ import {
   getBearerToken,
 } from '../../../../../libs/supabase-server';
 import { HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
+import { LIST_ITEMS_TABLE } from '../../../../lib/checklist-route';
+import { TASK_LIST } from '../../../../lib/task-lists';
 
 export const runtime = 'nodejs';
 
@@ -50,14 +52,16 @@ export async function GET(request: NextRequest) {
     { data: whiteboard },
   ] = await Promise.all([
     supabase
-      .from('grocery_items')
+      .from(LIST_ITEMS_TABLE)
       .select('*')
       .eq('home_id', homeId)
+      .eq('list', TASK_LIST.GROCERY)
       .order('position', { ascending: true }),
     supabase
-      .from('kitchen_chore_items')
+      .from(LIST_ITEMS_TABLE)
       .select('*')
       .eq('home_id', homeId)
+      .eq('list', TASK_LIST.KITCHEN_TASKS)
       .order('position', { ascending: true }),
     supabase
       .from('whiteboards')

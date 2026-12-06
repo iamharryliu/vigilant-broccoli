@@ -20,6 +20,8 @@ export interface GraphProject {
   name: string;
   type: ProjectType;
   tags: string[];
+  // Nx project root, relative to the Nx workspace.
+  root: string;
 }
 
 // `lib` edges come from Nx; `embeds` (iframes) and `calls` (HTTP API) come
@@ -71,6 +73,11 @@ export const TYPE_FILTER_GROUP: Record<TypeFilter, ProjectType | null> = {
 
 const SCOPE_PREFIX = /^@[^/]+\//;
 export const toShortName = (name: string) => name.replace(SCOPE_PREFIX, '');
+
+// Nx roots are relative to the workspace; README paths and GitHub URLs are
+// relative to the repository root.
+const NX_WORKSPACE_PATH = 'projects/nx-workspace';
+export const toRepoPath = (root: string) => `${NX_WORKSPACE_PATH}/${root}`;
 
 interface GraphPalette {
   app: string;

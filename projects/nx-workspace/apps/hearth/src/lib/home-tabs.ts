@@ -2,15 +2,9 @@ export const HOME_TAB_PARAM = 'tab';
 
 export const WHITEBOARD_TAB = 'whiteboard';
 export const TASKS_TAB = 'tasks';
-export const LISTS_TAB = 'lists';
 export const CALENDAR_TAB = 'calendar';
 
 // The first tab is the default. Desktop keeps the whiteboard beside the tabs;
 // mobile folds it in as a tab so the page fits one column.
-export const DESKTOP_HOME_TABS = [TASKS_TAB, LISTS_TAB, CALENDAR_TAB];
-export const MOBILE_HOME_TABS = [
-  TASKS_TAB,
-  WHITEBOARD_TAB,
-  LISTS_TAB,
-  CALENDAR_TAB,
-];
+export const DESKTOP_HOME_TABS = [TASKS_TAB, CALENDAR_TAB];
+export const MOBILE_HOME_TABS = [TASKS_TAB, WHITEBOARD_TAB, CALENDAR_TAB];

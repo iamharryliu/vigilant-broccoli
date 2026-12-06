@@ -1,8 +1,9 @@
 import { createChecklistHandlers } from '../../../lib/checklist-route';
+import { TASK_LIST } from '../../../lib/task-lists';
 
 export const runtime = 'nodejs';
 
-const handlers = createChecklistHandlers('grocery_items');
+const handlers = createChecklistHandlers(TASK_LIST.GROCERY);
 
 export const GET = handlers.GET;
 export const POST = handlers.POST;

@@ -222,7 +222,7 @@
   },
   "NAV": {
     "HOME": "Home",
-    "WHERE_IS": "Where Is",
+    "WHERE_IS": "Storage Manager",
     "KITCHEN_PLANNER": "Kitchen Planner",
     "ACTIVITY_PLANNER": "Activity Planner",
     "FIND_MEMBERS": "Find Members",
@@ -262,7 +262,11 @@
       "TITLE": "Export Data",
       "SELECT_ALL": "Select All",
       "EXPORT": "Export",
-      "IMPORT": "Import"
+      "IMPORT": "Import",
+      "EXPORT_DESCRIPTION": "Download the selected parts of this home as JSON files.",
+      "IMPORT_TITLE": "Import Data",
+      "IMPORT_DESCRIPTION": "Load a JSON file exported from another home into the selected parts.",
+      "CHOOSE_FILE": "Choose file"
     },
     "FORM": {
       "NAME": "Name",
@@ -293,16 +297,16 @@
     "CALENDAR": "Calendar",
     "PLANNER": "Planner",
     "RECIPES": "Recipes",
-    "LISTS": "Lists",
+    "HOME_TASKS": "Home Tasks",
     "GROCERY_LIST": "Grocery List",
-    "KITCHEN_CHORES": "Kitchen Chores",
+    "KITCHEN_CHORES": "Kitchen Tasks",
     "IN_SEASON": "In Season",
     "PROJECTS": "Projects",
     "ASSISTANT": "Assistant",
     "ACTIVITIES": "Activities",
     "EVENTS": "Events",
-    "STORAGE_AREAS": "Storage Areas",
-    "ROOMS": "Rooms",
+    "STORAGE_AREAS": "Storage Units",
+    "ROOMS": "Storage Areas",
     "LEISURE": "Leisure",
     "MEALS": "Meals",
     "RESOURCES": "Resources",
@@ -326,9 +330,6 @@
     "DELETE": "Delete",
     "EDIT": "Edit",
     "SAVE": "Save"
-  },
-  "CHECKLIST": {
-    "LOADING": "Loading items"
   },
   "KITCHEN_CHORES": {
     "ADD_PLACEHOLDER": "Add a chore",
@@ -356,17 +357,17 @@
     }
   },
   "WHERE_IS": {
-    "EMPTY": "No storage areas yet.",
-    "CREATE": "Area",
+    "EMPTY": "No storage units yet.",
+    "CREATE": "Unit",
     "VIEW_DETAILS": "View details",
     "SHARE": "Share",
-    "PRINT_ALL": "Print all storage areas",
+    "PRINT": "Print",
     "PRINT_ALL_TITLE": "Print QR labels",
-    "PRINT_ALL_DESCRIPTION": "Prints every storage area's QR code and name in rows, with dashed lines to cut along.",
+    "PRINT_ALL_DESCRIPTION": "Prints every storage unit's QR code and name in rows, with dashed lines to cut along.",
     "SEARCH_PLACEHOLDER": "Search items (e.g. scissors, batteries)...",
-    "FORM_CREATE_TITLE": "Add Storage Area",
+    "FORM_CREATE_TITLE": "Add Storage Unit",
     "FORM_CREATE_DESCRIPTION": "Add details manually, or upload photos and analyze them to suggest tags.",
-    "FORM_UPDATE_TITLE": "Update Storage Area"
+    "FORM_UPDATE_TITLE": "Update Storage Unit"
   },
   "RECEIPTS": {
     "TAB_RECEIPTS": "Receipts ({count})",
@@ -408,10 +409,10 @@
     "DELETE_TASK_TITLE": "Delete recurring task",
     "DELETE_TASK_DESCRIPTION": "Delete \"{title}\"? It stops repeating; completed history is kept.",
     "ASSIGN": "Assign",
-    "ASSIGN_TITLE": "Assign {title}",
     "UNASSIGNED": "Unassigned",
     "LOADING": "Loading tasks",
     "COMPLETED_ARIA": "Tasks completed",
+    "RECURRING_PROGRESS": "{done}/{total} recurring",
     "ADD_PLACEHOLDER": "Add a task",
     "MANAGE_ARIA": "Manage recurring tasks",
     "NO_DUE_TODAY": "No tasks due today"

@@ -10,6 +10,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   npm:packages                Open npm packages page
   cheatsheet                  Browse, filter and run these commands
   cheatsheet:tmux-nvim        Print the tmux/nvim keybinding cheatsheet
+  serve:demo <project>        Serve an app's demo mode from its .env.demo (bundled sample data, no Vault), the same flags its deploy:demo uses
   worktree:prep               Install dependencies and build generated files in a fresh git worktree
   cheatsheet:aliases          Print the shell alias cheatsheet
   dockerhub:descriptions      Push every Docker Hub repo's description and overview from the project-overview image registry (Vault DOCKERHUB_TOKEN)
@@ -107,6 +108,10 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   jellyfin:docker:up          Start the Jellyfin stack
   jellyfin:docker:down        Stop the Jellyfin stack
   jellyfin:docker:restart     Restart the Jellyfin stack
+  jellyfin:local:up           Start the laptop Jellyfin container (http://localhost:8096)
+  jellyfin:local:down         Stop and remove the laptop Jellyfin container
+  jellyfin:local:logs         Follow the laptop Jellyfin logs
+  jellyfin:local:open         Open the laptop Jellyfin web UI
 
 🚚 LOG SHIPPER (fly -> loki)
   logs:shipper:deploy         Create/update the vb-log-shipper fly app (secrets from Vault)
@@ -258,5 +263,6 @@ Local agent commands (Codex `$name`, Claude `/name`):
 
 - `serve-local [PR_NUMBER] [--port N]` — Check out the PR (or keep the current branch) in the main checkout, free the port (default 3000) and serve its app.
 - `edit-file <path> <edits>` — Edit a .docx while previewing it as a LibreOffice PDF in macOS Preview.
+- `suggest-context` — Mine this session and prompt history for repeated instructions and suggest where to add them as context; suggestions only.
 - `local-session-status` — One read-only snapshot of known dispatches.
 - `local-session-retry-publish [session]` — After a reported token refresh, notify the single known publishing-blocked idle agent or an explicitly selected session. See [usage and limitations](../setup/dotfiles/agent-skills/local-session-retry-publish/SKILL.md).

@@ -77,6 +77,7 @@ jobs:
           AGENT_CONTEXT_CHANGED=$(echo "$CHANGED_FILES" | grep -cE "^(CONTEXT\.md|TODO\.md|docs/|setup/dotfiles/agent-skills/)|/CONTEXT\.md$" || true)
           NOTES_CHANGED=$(echo "$CHANGED_FILES" | grep -c "^notes/" || true)
           GRIND_75_CHANGED=$(echo "$CHANGED_FILES" | grep -c "^projects/grind-75/" || true)
+          RESUME_CHANGED=$(echo "$CHANGED_FILES" | grep -c "^notes/personal/career/resume\.json$" || true)
 
           if [[ "$WORKFLOW_CHANGED" -gt 0 ]]; then
             PROJECTS_JSON=$(pnpm exec nx show projects --withTarget=deploy:preview --json)
@@ -90,6 +91,9 @@ jobs:
             fi
             if [[ "$GRIND_75_CHANGED" -gt 0 ]]; then
               PROJECTS_JSON=$(echo "$PROJECTS_JSON" | jq -c '. + ["grind-75-react"]')
+            fi
+            if [[ "$RESUME_CHANGED" -gt 0 ]]; then
+              PROJECTS_JSON=$(echo "$PROJECTS_JSON" | jq -c '. + ["personal-website-react"]')
             fi
           fi
 

@@ -74,7 +74,7 @@ const DEV_SANDBOX_LINK: NavLink = {
 
 export const NAV_LINKS: NavLink[] = [
   { label: 'Home', href: ROUTES.HOME, icon: Home },
-  { label: 'Where Is', href: ROUTES.WHERE_IS, icon: PackageSearch },
+  { label: 'Storage Manager', href: ROUTES.WHERE_IS, icon: PackageSearch },
   {
     label: 'Kitchen Planner',
     href: ROUTES.KITCHEN_PLANNER,

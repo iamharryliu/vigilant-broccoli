@@ -141,6 +141,7 @@ const main = async () => {
         name,
         type: node.type === NX_LIB_TYPE ? PROJECT_TYPE.LIB : PROJECT_TYPE.APP,
         tags: [...(node.data.tags ?? [])].sort(),
+        root: node.data.root,
       };
     });
 

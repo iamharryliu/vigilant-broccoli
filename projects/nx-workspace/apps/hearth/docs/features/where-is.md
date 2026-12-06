@@ -1,6 +1,8 @@
-# Where Is
+# Storage Manager
 
-Household storage inventory — record storage areas by hand or from photos, AI suggests item tags, search by item.
+Shown in the UI as "Storage Manager" (route, tables and files keep the `where-is` name). Household storage inventory — record storage units by hand or from photos, AI suggests item tags, search by item.
+
+The UI's names differ from the code's: a **storage unit** is an item (`where_is_items`, the `item` in routes and types) and a **storage area** is a room (`where_is_rooms`, `room`/`roomId` in routes, types and the `TABS.ROOMS` i18n key). The sections below use the UI names except where they quote identifiers.
 
 ## Stack
 
@@ -11,7 +13,7 @@ Household storage inventory — record storage areas by hand or from photos, AI 
 ## Data Model
 
 - `where_is_rooms` — `id`, `user_id`, `home_id`, `name` (unique per home, case-insensitive)
-- `where_is_items` — `id`, `user_id`, `home_id`, `room_id` (nullable; `on delete set null`, so deleting a room leaves its storage areas unassigned), `title`, `description`, `tags[]`
+- `where_is_items` — `id`, `user_id`, `home_id`, `room_id` (nullable; `on delete set null`, so deleting a storage area leaves its storage units unassigned), `title`, `description`, `tags[]`
 - `where_is_images` — `id`, `item_id`, `r2_key`, `thumbnail_r2_key` (nullable; null for photos saved before thumbnails), `mime_type`, `sort_order`
 
 ## Features
@@ -21,25 +23,25 @@ Household storage inventory — record storage areas by hand or from photos, AI 
 - Only a title is required; photos are optional, up to 10 per item (max 10MB each, max 50MB total)
 - Create: Submit and Suggest tags are separate form actions; the header X closes the dialog without saving
 - Update: the header X, Escape and overlay clicks save pending edits first through the dialog's close guard, with no Done button
-- Rooms group storage areas: the page's Rooms tab (beside Storage Areas) is a `CRUDItemList` with a name search in place of its title: a small outlined `+ Room` button sits right of the search and the row menu renames (dialog) or deletes it (delete confirms that its storage areas become unassigned); no nesting, photos or ordering
-- One Storage Areas list holds every item, each with its room in a badge beside the title; the search box (in place of the list title, with a small outlined `+ Area` button to its right) also matches room names, so there is no separate room filter
-- The form's Room select offers No room, each room and "+ Add new room…", which swaps it for an inline name input that creates the room immediately and selects it (a name matching an existing room, case-insensitively, selects that room instead); the detail view (mobile page and desktop panel) shows the room
-- While an update form is open its row stays in the filtered list, so a room change does not unmount the dialog; it drops out once the form closes
-- Update autosaves with no Save button: title and description after an 800ms pause, room, tags and photo changes immediately; saves are serialized, photo controls lock while one runs, a pending edit is flushed when the dialog closes, closing waits for the save and the dialog stays open if it fails, and leaving the page with unsaved changes prompts the browser's warning
+- Storage areas group storage units: the page's Storage Areas tab (beside Storage Units) is a `CRUDItemList` with a name search in place of its title: a small outlined `+ Area` button sits right of the search and the row menu renames (dialog) or deletes it (delete confirms that its storage units become unassigned); no nesting, photos or ordering
+- One Storage Units list holds every storage unit, each with its storage area in a badge beside the title; the search box (in place of the list title, with a small outlined `+ Unit` button to its right) also matches storage area names, so there is no separate storage area filter
+- The form's Storage area select offers No storage area, each storage area and "+ Add new storage area…", which swaps it for an inline name input that creates the storage area immediately and selects it (a name matching an existing storage area, case-insensitively, selects that one instead); the detail view (mobile page and desktop panel) shows the storage area
+- While an update form is open its row stays in the filtered list, so a storage area change does not unmount the dialog; it drops out once the form closes
+- Update autosaves with no Save button: title and description after an 800ms pause, storage area, tags and photo changes immediately; saves are serialized, photo controls lock while one runs, a pending edit is flushed when the dialog closes, closing waits for the save and the dialog stays open if it fails, and leaving the page with unsaved changes prompts the browser's warning
 - Update photos reorder by drag and drop (mouse, long-press on touch, keyboard); the order persists to `where_is_images.sort_order`
-- Sidebar search finds storage areas (opens the detail), rooms (opens the Rooms tab) and the page's tabs, including Settings; `?tab=` selects a tab over the remembered one and is dropped on the next manual tab change
-- Share is an ellipsis option on each storage area row and in the detail view's menu (which replaced the separate QR button). It opens one dialog (no tabs): the QR code card (`WhereIsLabel`, drawn in the browser with `qrcode`, so it appears with no request) whose save image, copy image, copy link, share (only where `navigator.share` exists) and print icons are each explained in a list under the code; printing shows a dashed-outline label (QR code with the storage area name under it, same 42mm code and type as one cell of Print all) without the dialog heading or explanations
+- Sidebar search finds storage units (opens the detail), storage areas (opens the Storage Areas tab) and the page's tabs, including Settings; `?tab=` selects a tab over the remembered one and is dropped on the next manual tab change
+- Share is an ellipsis option on each storage unit row and in the detail view's menu (which replaced the separate QR button). It opens one dialog (no tabs): the QR code card (`WhereIsLabel`, drawn in the browser with `qrcode`, so it appears with no request) whose save image, copy image, copy link, share (only where `navigator.share` exists) and print icons are each explained in a list under the code; printing shows a dashed-outline label (QR code with the storage unit name under it, same 42mm code and type as one cell of Print all) without the dialog heading or explanations
 - Removing a photo asks for confirmation first
 - Image processing — resize to 1920px max, convert to JPEG, strip EXIF
 - Each saved photo also gets a 256px list thumbnail (media-service `/api/where-is/thumbnail`, stored at `<key>.thumb.jpg`), on save and on import; generating it is best effort and never fails the save or import
 - The list shows one photo per item: the first photo's thumbnail, or the full image when it has none. While the list loads, placeholder rows show
 - Image links are presigned in one batch per request (`POST /api/storage/download-urls` on vb-express, which bucket-service signs locally): the list signs only each item's cover, and `?id=` signs the item's full-size photos too. An edit opened from the list fetches its item once for those full-size links
 - AI suggests tags from images on demand via a Suggest tags badge at the end of the tag list (create analyzes the new photos, update re-analyzes stored plus new ones); suggestions not already on the item appear as a checklist with Select all / Clear all, and only confirmed tags are added; it never touches the user-entered description
-- Fuzzy search across title, description, tags and room name
+- Fuzzy search across title, description, tags and storage area name
 - Tags display alphabetically and animate when added or removed in the form
 - Delete removes DB rows + R2 objects, thumbnails included
-- Export all items to JSON (includes base64 images, the home's room names and each item's room)
-- Import from export JSON into any home; rooms match the target home's by name case-insensitively, missing ones are created, and exports from before rooms import unassigned
+- Export all storage units to JSON (includes base64 images, the home's storage area names and each unit's storage area)
+- Import from export JSON into any home; storage areas match the target home's by name case-insensitively, missing ones are created, and exports from before storage areas existed import unassigned
 
 ## Save Path Timeouts and Errors
 
@@ -67,12 +69,12 @@ Household storage inventory — record storage areas by hand or from photos, AI 
 - `DELETE /api/where-is` — delete item + R2 images
 - `POST /api/where-is/analyze` — AI tag suggestions from images
 - `POST /api/where-is/reanalyze` — AI tag suggestions from an item's stored images plus any newly added ones
-- `GET /api/where-is/rooms?homeId=` — list a home's rooms by name
-- `POST /api/where-is/rooms` — create a room (`name`, `homeId`, `userId`); a duplicate name returns 409
-- `PATCH /api/where-is/rooms` — rename a room (`id`, `name`); a duplicate name returns 409
-- `DELETE /api/where-is/rooms` — delete a room (`id`); its items become unassigned
-- `GET /api/where-is/export?homeId=` — export rooms, items + images as JSON (base64-embedded)
-- `POST /api/where-is/import` — import rooms, items + images from export JSON, creating a list thumbnail per image
+- `GET /api/where-is/rooms?homeId=` — list a home's storage areas by name
+- `POST /api/where-is/rooms` — create a storage area (`name`, `homeId`, `userId`); a duplicate name returns 409
+- `PATCH /api/where-is/rooms` — rename a storage area (`id`, `name`); a duplicate name returns 409
+- `DELETE /api/where-is/rooms` — delete a storage area (`id`); its storage units become unassigned
+- `GET /api/where-is/export?homeId=` — export storage areas, storage units + images as JSON (base64-embedded)
+- `POST /api/where-is/import` — import storage areas, storage units + images from export JSON, creating a list thumbnail per image
 
 ## Env Vars
 

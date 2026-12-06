@@ -13,6 +13,7 @@ import { HTTP_METHOD } from '@vigilant-broccoli/common-js';
 import { AudioButton } from '@vigilant-broccoli/react-lib-media';
 import {
   badgeVariants,
+  DangerCard,
   DeleteItemConfirmationDialog,
   SegmentedControl,
   Select,
@@ -52,6 +53,7 @@ const EXCLUDE_LIMIT = 300;
 const SEEN_LABEL = 'Seen words';
 const CLEAR_ALL_LABEL = 'Clear all';
 const CLEAR_CONFIRM = 'Clear all seen words? They can come up again.';
+const CLEAR_DESCRIPTION = 'Removes every word from the Seen list.';
 const ANTONYM_LABEL = 'Opposite';
 const COPY_LABEL = 'Copy';
 const COPIED_LABEL = 'Copied';
@@ -537,6 +539,13 @@ export const LanguageLearningView = () => {
               label: `${option.toFixed(2)}x`,
             }))}
             onChange={next => updateSpeed(Number(next))}
+          />
+          <DangerCard
+            title={CLEAR_ALL_LABEL}
+            description={CLEAR_DESCRIPTION}
+            actionLabel={CLEAR_ALL_LABEL}
+            actionDisabled={seen.length === 0}
+            onAction={() => setIsClearing(true)}
           />
         </section>
       )}

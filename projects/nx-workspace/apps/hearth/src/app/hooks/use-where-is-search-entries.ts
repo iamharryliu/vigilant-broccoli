@@ -18,7 +18,7 @@ export type WhereIsSearchEntry = {
 
 /**
  * One search entry per storage area and room of the selected home. Refetched
- * when the home changes and when entering or leaving Where Is, where the data
+ * when the home changes and when entering or leaving Storage Manager, where the data
  * is edited.
  */
 export const useWhereIsSearchEntries = (): WhereIsSearchEntry[] => {

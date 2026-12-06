@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import {
-  Button,
   Checkbox,
   FULL_SCREEN_ON_MOBILE_DIALOG_CLASS,
   Text,
   Dialog,
+  DialogActions,
   DialogContent,
   DialogTitle,
   cn,
@@ -151,17 +151,13 @@ export function AddToGroceryDialog({ recipe, onClose, onAdded }: Props) {
           </div>
         )}
 
-        <div className="mt-4 flex justify-end gap-2">
-          <Button variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button
-            onClick={handleSubmit}
-            disabled={addCount === 0 || saving || extracting}
-          >
-            {saving ? 'Adding…' : `Add ${addCount} to Grocery List`}
-          </Button>
-        </div>
+        <DialogActions
+          className="mt-4"
+          onCancel={onClose}
+          submitLabel={saving ? 'Adding…' : `Add ${addCount} to Grocery List`}
+          onSubmit={handleSubmit}
+          submitDisabled={addCount === 0 || saving || extracting}
+        />
       </DialogContent>
     </Dialog>
   );

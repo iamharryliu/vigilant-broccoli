@@ -6,6 +6,7 @@ export * from './Badge';
 export * from './AvatarPrimitive';
 export * from './AvatarUploadHandler';
 export * from './Dialog';
+export * from './DialogActions';
 export * from './ImageCropDialog';
 export * from './Input';
 export * from './Textarea';

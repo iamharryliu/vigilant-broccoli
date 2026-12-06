@@ -163,12 +163,6 @@ const AddonInput = React.forwardRef<HTMLInputElement, AddonInputProps>(
 );
 AddonInput.displayName = 'AddonInput';
 
-export const ClearableInput = React.forwardRef<
-  HTMLInputElement,
-  Omit<AddonInputProps, 'onClear' | 'clearIconSize'> & { onClear: () => void }
->((props, ref) => <AddonInput ref={ref} {...props} />);
-ClearableInput.displayName = 'ClearableInput';
-
 // The shared search field: a leading search icon, plus a clear button when
 // `onClear` is given. Compact by default for toolbars; pass
 // `inputSize={SEARCH_INPUT_SIZE.DEFAULT}` for a full-height field.

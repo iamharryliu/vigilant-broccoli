@@ -6,16 +6,18 @@ import {
   Calendar,
   Hammer,
   Leaf,
+  ListTodo,
   LucideIcon,
   MessageCircle,
   PenLine,
-  ShoppingCart,
 } from 'lucide-react';
 import { cn, Tabs, TabsContent } from '@vigilant-broccoli/react-lib';
 import { MobileTab, MobileTabList } from '../components/MobileTabList';
 import { InSeasonCard } from '../components/InSeasonCard';
 import { KitchenNotes } from '../kitchen-notes/KitchenNotes';
-import { KitchenListsCard } from './KitchenListsCard';
+import { KitchenListSelector, KitchenListsCard } from './KitchenListsCard';
+import { GROCERY_STORAGE_KEY_PREFIX } from '../grocery/grocery-sections.consts';
+import { useGrocerySortMode } from '../grocery/use-grocery-sort-mode';
 import { FoodChat } from './FoodChat';
 import { KitchenEventCalendar } from './KitchenEventCalendar';
 import { KitchenProjectsList } from '../kitchen-projects/KitchenProjectsList';
@@ -25,9 +27,9 @@ import {
   MOBILE_CALENDAR_TAB,
   GROCERY_LIST,
   MOBILE_IN_SEASON_TAB,
-  KITCHEN_LISTS,
+  TASK_LISTS,
   MOBILE_KITCHEN_PLANNER_TABS,
-  MOBILE_LISTS_TAB,
+  MOBILE_TASKS_TAB,
   MOBILE_PROJECTS_TAB,
   MOBILE_WHITEBOARD_TAB,
 } from '../../lib/kitchen-planner-tabs';
@@ -37,7 +39,7 @@ import {
 } from '../../lib/page-layout';
 
 const TAB_ICONS: Record<string, LucideIcon> = {
-  [MOBILE_LISTS_TAB]: ShoppingCart,
+  [MOBILE_TASKS_TAB]: ListTodo,
   [MOBILE_IN_SEASON_TAB]: Leaf,
   [MOBILE_WHITEBOARD_TAB]: PenLine,
   [MOBILE_PROJECTS_TAB]: Hammer,
@@ -53,11 +55,14 @@ const TABS = MOBILE_KITCHEN_PLANNER_TABS;
 const CONTENT_CLASS = 'mt-3 min-h-0 flex-1 flex-col data-[state=active]:flex';
 const TAB_STORAGE_KEY = 'kitchen-planner:mobile-active-tab';
 const LIST_STORAGE_KEY = 'kitchen-planner:mobile-active-list';
-const LISTS = KITCHEN_LISTS;
+const LISTS = TASK_LISTS;
 
 export function KitchenPlannerMobileView() {
-  const [activeTab, setActiveTab] = useState(MOBILE_LISTS_TAB);
+  const [activeTab, setActiveTab] = useState(MOBILE_TASKS_TAB);
   const [activeList, setActiveList] = useState(GROCERY_LIST);
+  const [sortMode, setSortMode] = useGrocerySortMode(
+    GROCERY_STORAGE_KEY_PREFIX,
+  );
   const [calendarRefresh, setCalendarRefresh] = useState(0);
   const bumpCalendar = () => setCalendarRefresh(n => n + 1);
 
@@ -68,9 +73,9 @@ export function KitchenPlannerMobileView() {
   // A `?tab=` link (sidebar search) wins over the remembered tab, including
   // when the search navigates while this page is already mounted.
   useEffect(() => {
-    // Search links the Lists tab as one of its lists.
+    // Search links the Tasks tab as one of its lists.
     if (tabParam && LISTS.includes(tabParam)) {
-      setActiveTab(MOBILE_LISTS_TAB);
+      setActiveTab(MOBILE_TASKS_TAB);
       setActiveList(tabParam);
       return;
     }
@@ -102,6 +107,14 @@ export function KitchenPlannerMobileView() {
     if (tabParam) router.replace(pathname);
   };
 
+  const listsState = {
+    lists: LISTS,
+    activeList,
+    selectList: (id: string) => handleListChange({ id }),
+    sortMode,
+    setSortMode,
+  };
+
   return (
     <div className={cn('mx-auto w-full max-w-2xl', PAGE_PADDING_CLASS)}>
       <Tabs
@@ -109,13 +122,22 @@ export function KitchenPlannerMobileView() {
         onValueChange={handleTabChange}
         className={cn('flex min-h-0 flex-col', PAGE_BODY_HEIGHT_CLASS)}
       >
-        <MobileTabList tabs={TAB_TRIGGERS} />
+        <MobileTabList
+          tabs={TAB_TRIGGERS}
+          trailing={
+            activeTab === MOBILE_TASKS_TAB && (
+              <KitchenListSelector
+                state={listsState}
+                className="w-40 shrink-0"
+              />
+            )
+          }
+        />
 
-        <TabsContent value={MOBILE_LISTS_TAB} className={CONTENT_CLASS}>
+        <TabsContent value={MOBILE_TASKS_TAB} className={CONTENT_CLASS}>
           <KitchenListsCard
-            lists={LISTS}
-            activeList={activeList}
-            onListChange={id => handleListChange({ id })}
+            hideSelector
+            state={listsState}
             onCalendarEventAdded={bumpCalendar}
             fill
           />

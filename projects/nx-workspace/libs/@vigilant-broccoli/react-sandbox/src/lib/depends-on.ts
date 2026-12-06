@@ -79,7 +79,6 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
     { name: 'AlertDialog', entryId: 'alert-dialog' },
     { name: 'Button', entryId: 'buttons' },
   ],
-  'clearable-input': [{ name: 'Input', entryId: 'input' }],
   'cooking-conversions': [
     { name: 'Input', entryId: 'input' },
     { name: 'Text', entryId: 'typography' },
@@ -114,6 +113,11 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
   'delete-item-confirmation-dialog': [
     { name: 'AlertDialog', entryId: 'alert-dialog' },
     { name: 'Button', entryId: 'buttons' },
+  ],
+  'dialog-actions': [
+    { name: 'Button', entryId: 'buttons' },
+    { name: 'Dialog', entryId: 'dialog' },
+    { name: 'Input', entryId: 'input' },
   ],
   'docs-explorer': [
     { name: 'Card', entryId: 'card' },
@@ -202,8 +206,8 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
     { name: 'StackLayout', entryId: 'image-gallery' },
   ],
   'image-crop-dialog': [
-    { name: 'Button', entryId: 'buttons' },
     { name: 'Dialog', entryId: 'dialog' },
+    { name: 'DialogActions', entryId: 'dialog-actions' },
     { name: 'Input', entryId: 'input' },
   ],
   'markdown-viewer': [

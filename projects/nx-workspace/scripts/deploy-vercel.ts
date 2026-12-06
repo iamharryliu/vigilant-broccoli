@@ -273,6 +273,22 @@ function parseEnvKeys(filePath: string): EnvKey[] {
   });
 }
 
+// Empty values are guards for local serving (see .env.demo), not Vercel variables.
+function readDemoEnv(projectPath: string): Record<string, string> {
+  const filePath = resolve(`${projectPath}/.env.demo`);
+  return Object.fromEntries(
+    readFileSync(filePath, 'utf-8')
+      .split('\n')
+      .map(line => line.trim())
+      .filter(line => line && !line.startsWith('#'))
+      .map(line => {
+        const separator = line.indexOf('=');
+        return [line.slice(0, separator), line.slice(separator + 1)];
+      })
+      .filter(([, value]) => value),
+  );
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const projectName = args[0];
@@ -335,22 +351,28 @@ async function main() {
 
   const projectConfigs: Record<string, ProjectConfig> = {
     hearth: {
-      hardcodedSecrets: {
-        ...SUPABASE_PUBLIC_SECRETS,
-        NEXT_PUBLIC_APP_URL:
-          environment === STAGING
-            ? 'https://staging-hearth.harryliu.dev'
-            : `https://${environment}-hearth.vercel.app/`,
-        VB_EXPRESS_URL: `https://${environment}-vb-express.fly.dev`,
-        MEDIA_SERVICE_URL: `https://${environment}-media-service.fly.dev`,
-      },
-      envExamplePath: 'apps/hearth/.env.local.example',
+      hardcodedSecrets:
+        environment === DEMO
+          ? readDemoEnv('apps/hearth')
+          : {
+              ...SUPABASE_PUBLIC_SECRETS,
+              NEXT_PUBLIC_APP_URL:
+                environment === STAGING
+                  ? 'https://staging-hearth.harryliu.dev'
+                  : `https://${environment}-hearth.vercel.app/`,
+              VB_EXPRESS_URL: `https://${environment}-vb-express.fly.dev`,
+              MEDIA_SERVICE_URL: `https://${environment}-media-service.fly.dev`,
+            },
+      // The demo swaps Supabase and every backend for bundled data, so it
+      // needs nothing from Vault.
+      envExamplePath:
+        environment === DEMO ? undefined : 'apps/hearth/.env.local.example',
       settings: NX_VERCEL_SETTINGS('hearth', 'dist/apps/hearth/.next'),
     },
     'employee-handler-ui': {
       hardcodedSecrets: {
         ...RUNTIME_SUPABASE_SECRETS,
-        ...(environment === DEMO && { DEMO_MODE: 'true' }),
+        ...(environment === DEMO && readDemoEnv('apps/ui/employee-handler-ui')),
       },
       envExamplePath: 'apps/ui/employee-handler-ui/.env.example',
       settings: NX_VERCEL_SETTINGS(
@@ -359,7 +381,7 @@ async function main() {
       ),
     },
     'job-hunt-next': {
-      hardcodedSecrets: { NEXT_PUBLIC_JOB_HUNT_DEMO: 'true' },
+      hardcodedSecrets: readDemoEnv('apps/ui/job-hunt-next'),
       settings: {
         ...NX_VERCEL_SETTINGS(
           'job-hunt-next',

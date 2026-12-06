@@ -112,7 +112,13 @@ export const TASKS_API = {
   RECURRING_IMPORT: '/api/tasks/recurring/import',
   COMPLETIONS: '/api/tasks/completions',
   ONE_OFF: '/api/tasks/one-off',
+  KITCHEN_TASKS: '/api/kitchen-tasks',
+  GROCERY: '/api/grocery',
 };
+
+/** `list` scopes the recurring tasks and completions of one task list. */
+export const withList = (url: string, homeId: number | string, list: string) =>
+  `${url}?homeId=${homeId}&list=${list}`;
 
 // Tasks lived in localStorage before they moved to Supabase; the keys are
 // removed once so stale copies do not linger in the browser.
