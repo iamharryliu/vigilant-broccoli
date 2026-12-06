@@ -15,7 +15,7 @@ import { openApp } from '../utils/open-app';
 const LIST =
   'flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto pb-[env(safe-area-inset-bottom)]';
 const GRID =
-  'grid grid-cols-4 content-start gap-x-3 gap-y-6 sm:grid-cols-6 md:grid-cols-8';
+  'grid grid-cols-5 content-start gap-x-3 gap-y-6 sm:grid-cols-6 md:grid-cols-8';
 const HEADING =
   'mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400';
 

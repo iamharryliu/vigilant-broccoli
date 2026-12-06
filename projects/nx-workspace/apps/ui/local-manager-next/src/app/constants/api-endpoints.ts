@@ -36,12 +36,6 @@ export const API_ENDPOINTS = {
 
   FILE_CONVERT: '/api/file-convert',
 
-  LANGUAGE_LEARNING_WORDS: '/api/language-learning/words',
-  LANGUAGE_LEARNING_HISTORY: '/api/language-learning/history',
-  LANGUAGE_LEARNING_MASTERED: '/api/language-learning/mastered',
-  LANGUAGE_LEARNING_DEFINE: '/api/language-learning/define',
-  LANGUAGE_LEARNING_RESET: '/api/language-learning/reset',
-
   TODO: '/api/todo',
   TODO_SOLVE: '/api/todo/solve',
   TODO_REMOVE: '/api/todo/remove',
