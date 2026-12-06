@@ -262,7 +262,11 @@
       "TITLE": "Export Data",
       "SELECT_ALL": "Select All",
       "EXPORT": "Export",
-      "IMPORT": "Import"
+      "IMPORT": "Import",
+      "EXPORT_DESCRIPTION": "Download the selected parts of this home as JSON files.",
+      "IMPORT_TITLE": "Import Data",
+      "IMPORT_DESCRIPTION": "Load a JSON file exported from another home into the selected parts.",
+      "CHOOSE_FILE": "Choose file"
     },
     "FORM": {
       "NAME": "Name",
@@ -405,7 +409,6 @@
     "DELETE_TASK_TITLE": "Delete recurring task",
     "DELETE_TASK_DESCRIPTION": "Delete \"{title}\"? It stops repeating; completed history is kept.",
     "ASSIGN": "Assign",
-    "ASSIGN_TITLE": "Assign {title}",
     "UNASSIGNED": "Unassigned",
     "LOADING": "Loading tasks",
     "COMPLETED_ARIA": "Tasks completed",

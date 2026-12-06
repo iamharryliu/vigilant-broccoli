@@ -262,7 +262,11 @@
       "TITLE": "Exportera data",
       "SELECT_ALL": "Markera alla",
       "EXPORT": "Exportera",
-      "IMPORT": "Importera"
+      "IMPORT": "Importera",
+      "EXPORT_DESCRIPTION": "Ladda ner de valda delarna av hemmet som JSON-filer.",
+      "IMPORT_TITLE": "Importera data",
+      "IMPORT_DESCRIPTION": "Läs in en JSON-fil som exporterats från ett annat hem i de valda delarna.",
+      "CHOOSE_FILE": "Välj fil"
     },
     "FORM": {
       "NAME": "Namn",
@@ -405,7 +409,6 @@
     "DELETE_TASK_TITLE": "Ta bort återkommande uppgift",
     "DELETE_TASK_DESCRIPTION": "Ta bort \"{title}\"? Den slutar upprepas; slutförd historik behålls.",
     "ASSIGN": "Tilldela",
-    "ASSIGN_TITLE": "Tilldela {title}",
     "UNASSIGNED": "Ej tilldelad",
     "LOADING": "Laddar uppgifter",
     "COMPLETED_ARIA": "Uppgifter slutförda",

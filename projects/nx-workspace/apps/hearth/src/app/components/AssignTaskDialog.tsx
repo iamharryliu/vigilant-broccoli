@@ -70,9 +70,19 @@ export function AssignTaskDialog({
         fullScreenOnMobile
         className="block max-h-[calc(100dvh-2rem)] max-w-sm overflow-y-auto"
       >
-        <DialogTitle className="mb-3 truncate text-xl font-bold">
-          {t('TASKS.ASSIGN_TITLE', { title: taskTitle ?? '' })}
+        <DialogTitle className="text-xl font-bold">
+          {t('TASKS.ASSIGN')}
         </DialogTitle>
+        {/* The task text can be long, so it sits below the title, clamped. */}
+        <Text
+          size="2"
+          color="gray"
+          as="p"
+          title={taskTitle ?? undefined}
+          className="mb-3 mt-1 line-clamp-2 break-words"
+        >
+          {taskTitle}
+        </Text>
         <div className="flex flex-col gap-1">
           {renderOption(
             null,

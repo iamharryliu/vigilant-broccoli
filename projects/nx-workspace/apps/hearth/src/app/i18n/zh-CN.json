@@ -262,7 +262,11 @@
       "TITLE": "导出数据",
       "SELECT_ALL": "全选",
       "EXPORT": "导出",
-      "IMPORT": "导入"
+      "IMPORT": "导入",
+      "EXPORT_DESCRIPTION": "将此家庭所选部分下载为 JSON 文件。",
+      "IMPORT_TITLE": "导入数据",
+      "IMPORT_DESCRIPTION": "将从其他家庭导出的 JSON 文件载入所选部分。",
+      "CHOOSE_FILE": "选择文件"
     },
     "FORM": {
       "NAME": "名称",
@@ -405,7 +409,6 @@
     "DELETE_TASK_TITLE": "删除重复任务",
     "DELETE_TASK_DESCRIPTION": "删除“{title}”？它将不再重复,已完成的记录会保留。",
     "ASSIGN": "分配",
-    "ASSIGN_TITLE": "分配 {title}",
     "UNASSIGNED": "未分配",
     "LOADING": "正在加载任务",
     "COMPLETED_ARIA": "任务已完成",

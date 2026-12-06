@@ -12,6 +12,7 @@ import {
   Badge,
   Button,
   Dialog,
+  DialogActions,
   DialogContent,
   DialogTitle,
   Input,
@@ -342,6 +343,7 @@ const RoomForm = ({
   formType,
   initialFormValues,
   submitHandler,
+  onCancel,
 }: CRUDFormProps<WhereIsRoom>) => {
   const [name, setName] = useState(initialFormValues.name);
   const [saving, setSaving] = useState(false);
@@ -382,9 +384,13 @@ const RoomForm = ({
           {error}
         </Text>
       )}
-      <Button onClick={submit} disabled={saving || !name.trim()}>
-        {formType === FORM_TYPE.UPDATE ? LABEL.SAVE : LABEL.ADD}
-      </Button>
+      <DialogActions
+        onCancel={() => onCancel?.()}
+        submitLabel={formType === FORM_TYPE.UPDATE ? LABEL.SAVE : LABEL.ADD}
+        onSubmit={submit}
+        submitting={saving}
+        submitDisabled={!name.trim()}
+      />
     </div>
   );
 };
