@@ -49,7 +49,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
-- Hearth has an app administrator role: people listed in a new `app_admins` table get an Administration page at `/admin` (also a sidebar row for them) with Homes and Users tabs, everyone else is redirected home, and only app admins can create homes. Invite emails link to the site the inviter used, and Remove user and Update Member dialogs have a close ×. (PR: pending)
+- Hearth has an app administrator role: people listed in a new `app_admins` table get an Administration page at `/admin` (also a sidebar row for them) with Homes and Users tabs, everyone else is redirected home, and only app admins can create homes. Invite emails link to the site the inviter used, and Remove user and Update Member dialogs have a close ×. ([#1898](https://github.com/iamharryliu/vigilant-broccoli/pull/1898))
 - The Data tab in Home Settings shows Export Data and Import Data as action cards that open dialogs, the Storage Area, Edit task and Add to Grocery List dialogs, like the task edit dialog in `react-lib-tasks`, end with the shared right-aligned Cancel (with an × icon) and submit buttons, and the Assign dialog titles itself "Assign" with the task text clamped below it instead of in the title. ([#1884](https://github.com/iamharryliu/vigilant-broccoli/pull/1884))
 - The Grocery List and Home Tasks now share one task list design, so the Grocery List can have recurring items, assignees and Manage tasks like Home Tasks; Kitchen Tasks is merged into Home Tasks and its list selector option is gone. All of them are stored in one `home_list_items` table, with the old tables kept until a later cleanup. ([#1881](https://github.com/iamharryliu/vigilant-broccoli/pull/1881))
 - Kitchen Tasks is its own list again beside Home Tasks and the Grocery List, on the same `home_list_items` table with a `kitchen-tasks` value in its `list` column, and the mobile top bar shows the current page's icon beside the menu button. ([#1883](https://github.com/iamharryliu/vigilant-broccoli/pull/1883))
@@ -95,7 +95,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib
 
-- Delete confirmation dialogs show their Cancel and confirm buttons inline at the bottom right with a close × in the top-right corner, and the underline `Tabs` variant lays icons out beside their labels. (PR: pending)
+- Delete confirmation dialogs show their Cancel and confirm buttons inline at the bottom right with a close × in the top-right corner, and the underline `Tabs` variant lays icons out beside their labels. ([#1898](https://github.com/iamharryliu/vigilant-broccoli/pull/1898))
 - `ActionCard` takes a `tone` (`neutral` or `danger`) and `DangerCard` is now an `ActionCard` in the danger tone; `ClearableInput` is removed, since `SearchInput` covers inputs with a clear button; new `DialogActions` is the standard form-dialog footer (Cancel with an × icon and the submit button, right-aligned), used by `ImageCropDialog`. ([#1884](https://github.com/iamharryliu/vigilant-broccoli/pull/1884))
 - New `SearchTrigger` field that opens a search dialog, `BroccoliIcon`, and a `SegmentedControl` `expandSelectedLabel` option that keeps only the selected option's label visible on phones. ([#1847](https://github.com/iamharryliu/vigilant-broccoli/pull/1847))
 - New `BackToTopButton`, and `SearchDialog` results can carry a `type` badge and use a `tokens` match mode that matches each word in any order. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
@@ -109,7 +109,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib-crud-list
 
-- `deleteConfirmation` takes a `label` that renames the Delete menu entry and its confirm button. (PR: pending)
+- `deleteConfirmation` takes a `label` that renames the Delete menu entry and its confirm button. ([#1898](https://github.com/iamharryliu/vigilant-broccoli/pull/1898))
 - The `search` field shows a search icon beside its ×. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - `CRUDItemList` can draw an outline around each row (`outlined`) and style its create button (`createButtonVariant`, `createButtonSize`, `createButtonClassName`), and `CRUDItemFormDialog` takes `triggerVariant`, `triggerSize` and `triggerClassName`. ([#1863](https://github.com/iamharryliu/vigilant-broccoli/pull/1863))
 
