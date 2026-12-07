@@ -216,6 +216,7 @@ export const EntryDirectory = ({
   storageKey,
   onEntryOpen,
   autoFocusSearch = false,
+  emptyState,
 }: {
   groups: EntryDirectoryGroup[];
   searchPlaceholder?: string;
@@ -224,6 +225,8 @@ export const EntryDirectory = ({
   storageKey?: string;
   onEntryOpen?: () => void;
   autoFocusSearch?: boolean;
+  /** Replaces "No entries found." when `groups` holds no entries at all; a search with no matches keeps the default message. */
+  emptyState?: ReactNode;
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [view, setView] = useState<EntryDirectoryView>(defaultView);
@@ -396,9 +399,13 @@ export const EntryDirectory = ({
       </div>
 
       {entries.length === 0 ? (
-        <Text size="2" color="gray">
-          {EMPTY_MESSAGE}
-        </Text>
+        emptyState && !groups.some(group => group.entries.length) ? (
+          emptyState
+        ) : (
+          <Text size="2" color="gray">
+            {EMPTY_MESSAGE}
+          </Text>
+        )
       ) : (
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
           <div

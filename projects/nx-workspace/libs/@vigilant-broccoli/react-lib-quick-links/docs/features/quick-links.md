@@ -10,6 +10,7 @@ Searchable, grouped link launcher. `QuickLinksDialog` wraps `QuickLinksPanel` in
 - Shell links (Mac app, VS Code, file system) call `onShellExecute`; embed links call `onEmbedOpen` when `canEmbed` allows; everything else opens in a new window. `onLinkOpen` runs after any open.
 - Defaults to the `grouped` view and persists the choice under `quick-links-view`. `QUICK_LINKS_VIEW` lists the views for `defaultView`.
 - Shell links show the external-link icon in `rows`.
+- `emptyState` renders under the search and view controls when `links` is empty, so the panel keeps its layout; it is passed to `EntryDirectory`.
 
 ## QuickLinksDialog
 
