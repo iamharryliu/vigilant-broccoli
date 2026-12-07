@@ -71,7 +71,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### job-hunt-next
 
-- `/` redirects to the Workflow page and Applications moves to `/applications`. The Workflow page now shows the application and interview process diagram with a stage table linking each stage to its Job Hunt page, and Settings shows theme and language as cards. The capture banners also say how many postings a scan stored for the first time and how many of them fit the current filters. (PR: pending)
+- `/` redirects to the Workflow page and Applications moves to `/applications`. The Workflow page now shows the application and interview process diagram with a stage table linking each stage to its Job Hunt page, and Settings shows theme and language as cards. The capture banners also say how many postings a scan stored for the first time and how many of them fit the current filters. ([#1904](https://github.com/iamharryliu/vigilant-broccoli/pull/1904))
 
 ### local-manager-next
 
@@ -107,7 +107,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib
 
-- `ActionCard`'s main action is optional, so a card can hold only `extraActions`, such as a setting's control. (PR: pending)
+- `ActionCard`'s main action is optional, so a card can hold only `extraActions`, such as a setting's control. ([#1904](https://github.com/iamharryliu/vigilant-broccoli/pull/1904))
 - `ActionCard` takes `content`, `contentOpen` and `contentId` to expand content beneath its heading row, and `SyncedTextEditor` shows skeleton lines instead of its placeholder while loading. ([#1903](https://github.com/iamharryliu/vigilant-broccoli/pull/1903))
 - `Select` takes an `icon` shown left of its value and `SortSelect` an `iconLabel` that swaps the "Sort:" text for a sort icon, `CardContainer` takes `plainOnMobile` to drop its border and padding below `md`, and `ActionCard` takes `extraActions` and `actionProps` for a second button and disclosure attributes. ([#1902](https://github.com/iamharryliu/vigilant-broccoli/pull/1902))
 - Delete confirmation dialogs show their Cancel and confirm buttons inline at the bottom right with a close × in the top-right corner, and the underline `Tabs` variant lays icons out beside their labels. ([#1898](https://github.com/iamharryliu/vigilant-broccoli/pull/1898))
