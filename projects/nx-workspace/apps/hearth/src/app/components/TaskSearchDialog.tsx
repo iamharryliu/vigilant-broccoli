@@ -7,7 +7,7 @@ import { useHome } from '../providers/home-provider';
 import { useTranslation } from '../i18n';
 import { TAB_LABEL_KEYS } from '../i18n/tab-labels';
 import { TaskListKey } from '../../lib/task-lists';
-import { LIST_CONFIG, TASKS_API, withList } from './tasks.utils';
+import { RecurringTask, TASKS_API, isOpenTask, withList } from './tasks.utils';
 
 /** A task row, or a whole list when `taskId` is absent. */
 export type TaskSearchItem = SearchDialogItem & {
@@ -22,9 +22,9 @@ type Props = {
   onSelect: (item: TaskSearchItem) => void;
 };
 
-// Pending items only: recurring tasks that are not archived and one-off items
-// that are not completed. Fetched on every open so results reflect edits made
-// since the last search.
+// Pending items only: tasks that are not archived, minus single-occurrence ones
+// already completed. Fetched on every open so results reflect edits made since
+// the last search.
 export function TaskSearchDialog({
   open,
   onOpenChange,
@@ -48,31 +48,23 @@ export function TaskSearchDialog({
       };
       const perList = await Promise.all(
         lists.map(async (list): Promise<TaskSearchItem[]> => {
-          const [recurring, oneOff] = await Promise.all([
+          const [tasks, completions] = await Promise.all([
             fetchJson(withList(TASKS_API.RECURRING, homeId, list)),
-            fetchJson(`${LIST_CONFIG[list].oneOffEndpoint}?homeId=${homeId}`),
+            fetchJson(withList(TASKS_API.COMPLETIONS, homeId, list)),
           ]);
+          const completedTaskIds = new Set(
+            completions.map(({ taskId }) => taskId),
+          );
           const description = t(TAB_LABEL_KEYS[list]);
-          return [
-            ...recurring
-              .filter(({ archivedAt }) => !archivedAt)
-              .map(({ id, title }) => ({
-                id: `${list}:${id}`,
-                title,
-                description,
-                list,
-                taskId: id,
-              })),
-            ...oneOff
-              .filter(({ completed }) => !completed)
-              .map(({ id, name }) => ({
-                id: `${list}:${id}`,
-                title: name,
-                description,
-                list,
-                taskId: id,
-              })),
-          ];
+          return tasks
+            .filter((task: RecurringTask) => isOpenTask(task, completedTaskIds))
+            .map(({ id, title }: RecurringTask) => ({
+              id: `${list}:${id}`,
+              title,
+              description,
+              list,
+              taskId: id,
+            }));
         }),
       );
       if (!cancelled) setTaskItems(perList.flat());

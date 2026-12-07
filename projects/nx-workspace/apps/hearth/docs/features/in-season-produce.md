@@ -20,7 +20,7 @@ The `InSeasonCard` lists the fruits and vegetables in season as buttons (react-l
 
 ## Grocery list
 
-- Each button adds the item to the selected home's grocery list through `/api/grocery` (the `grocery` list of `home_list_items` the grocery page uses). Nothing new is stored. On the kitchen planner the card's `onGroceryAdded` callback refreshes the grocery list after a successful add.
+- Each button adds the item to the selected home's grocery list as a one-off task of the `grocery` list through `POST /api/tasks/recurring` (`toOneOffTaskBody`); what is already on the list comes from that list's open tasks. Nothing new is stored. On the kitchen planner the card's `onGroceryAdded` callback refreshes the grocery list after a successful add.
 - Names already on the uncompleted list (case-insensitive) render as a solid (default-variant) button with a check, disabled so they cannot be added twice. The badge state change is the add feedback; a failed add reverts it.
 
 ## Season status

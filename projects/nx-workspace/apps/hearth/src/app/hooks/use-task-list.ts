@@ -6,15 +6,10 @@ import { arrayMove } from '@dnd-kit/sortable';
 import { useRefetchOnFocus } from '@vigilant-broccoli/react-lib';
 import { CheckListItem } from '@vigilant-broccoli/react-lib-checklist';
 import { HTTP_METHOD } from '@vigilant-broccoli/common-js';
-import {
-  ALL_DAYS,
-  toDateKey,
-} from '@vigilant-broccoli/react-lib-tasks/recurrence';
 import { useAuth } from '../providers/auth-provider';
 import { useHome } from '../providers/home-provider';
 import { useAuthHeader, useJsonAuthHeaders } from './use-auth-headers';
 import { assertOk, usePendingWrites } from './use-pending-writes';
-import { ChecklistItem } from '../../lib/types';
 import { toYmd } from '../../lib/date-utils';
 import { TaskListKey } from '../../lib/task-lists';
 import { TaskDraft } from '../components/EditTaskDialog';
@@ -28,13 +23,14 @@ import {
 } from '../grocery/grocery-sections';
 import {
   LEGACY_TASK_STORAGE_KEYS,
-  LIST_CONFIG,
   RecurringTask,
   TASKS_API,
   TaskAssignee,
   TaskCompletion,
   formatInstanceDate,
   getPendingOccurrenceDate,
+  isOneOffTask,
+  toOneOffTaskBody,
   withList,
 } from '../components/tasks.utils';
 
@@ -77,9 +73,10 @@ type Options = {
 };
 
 /**
- * The data and writes of one task list: its recurring tasks, completions and
- * one-off items, mixed into the checklist rows with optimistic updates. The
- * component keeps only dialog and input state.
+ * The data and writes of one task list: its tasks and their completions as
+ * checklist rows, with optimistic updates. A one-off item is a task with a
+ * single occurrence (`isOneOffTask`). The component keeps only dialog and
+ * input state.
  */
 export const useTaskList = ({
   list,
@@ -87,7 +84,6 @@ export const useTaskList = ({
   refreshSignal,
   paused = false,
 }: Options) => {
-  const { oneOffEndpoint } = LIST_CONFIG[list];
   const isGrouped = sectionSortMode === GROCERY_SORT_MODE.STORE_SECTION;
   const session = useAuth();
   const { selectedHomeId: homeId } = useHome();
@@ -98,7 +94,6 @@ export const useTaskList = ({
   const [tasks, setTasks] = useState<RecurringTask[]>([]);
   // Removed tasks are kept only to title their completed history.
   const [archivedTasks, setArchivedTasks] = useState<RecurringTask[]>([]);
-  const [oneOffTasks, setOneOffTasks] = useState<ChecklistItem[]>([]);
   const [completions, setCompletions] = useState<TaskCompletion[]>([]);
   const [loading, setLoading] = useState(true);
   const [members, setMembers] = useState<TaskAssignee[]>([]);
@@ -119,10 +114,9 @@ export const useTaskList = ({
   const fetchTasks = useCallback(async () => {
     if (!homeId || !token) return;
     const headers = await authHeader();
-    const [recurring, oneOff, completions, homeMembers] = await Promise.all(
+    const [recurring, completions, homeMembers] = await Promise.all(
       [
         withList(TASKS_API.RECURRING, homeId, list),
-        `${oneOffEndpoint}?homeId=${homeId}`,
         withList(TASKS_API.COMPLETIONS, homeId, list),
         `/api/homes/${homeId}/members`,
       ].map(async url => (await fetch(url, { headers })).json()),
@@ -130,10 +124,9 @@ export const useTaskList = ({
     const [active, archived] = splitArchived(recurring);
     setTasks(active);
     setArchivedTasks(archived);
-    setOneOffTasks(Array.isArray(oneOff) ? oneOff : []);
     setCompletions(Array.isArray(completions) ? completions : []);
     setMembers(toAssignees(homeMembers));
-  }, [homeId, token, authHeader, list, oneOffEndpoint]);
+  }, [homeId, token, authHeader, list]);
 
   useRefetchOnFocus(fetchTasks, {
     busy: pendingIds.size > 0 || paused,
@@ -148,7 +141,6 @@ export const useTaskList = ({
       loadedFetch.current = fetchTasks;
       setTasks([]);
       setArchivedTasks([]);
-      setOneOffTasks([]);
       setCompletions([]);
       setMembers([]);
       setLoading(true);
@@ -163,19 +155,28 @@ export const useTaskList = ({
       body: JSON.stringify(body),
     });
 
-  const isOneOff = (id: string) => oneOffTasks.some(task => task.id === id);
   const isTask = (id: string) => tasks.some(task => task.id === id);
+
+  // Whether a row, pending (the task id) or completed (the completion id),
+  // belongs to a one-off item.
+  const isOneOff = (id: string) => {
+    const taskId = completions.find(entry => entry.id === id)?.taskId ?? id;
+    const task = [...tasks, ...archivedTasks].find(
+      ({ id: candidate }) => candidate === taskId,
+    );
+    return !!task && isOneOffTask(task);
+  };
 
   const today = new Date();
   const todayYmd = toYmd(today);
 
-  // Each recurring task has at most one pending instance (keyed by task id) and
-  // one completed instance per completion (keyed by completion id).
+  // Each task has at most one pending instance (keyed by task id) and one
+  // completed instance per completion (keyed by completion id).
   const pendingItems = tasks.flatMap(task => {
     const occurrenceDate = getPendingOccurrenceDate(task, completions, today);
     if (!occurrenceDate) return [];
     const missed =
-      occurrenceDate === todayYmd
+      occurrenceDate === todayYmd || isOneOffTask(task)
         ? ''
         : ` (missed ${formatInstanceDate(occurrenceDate)})`;
     return [{ id: task.id, title: `${task.title}${missed}`, checked: false }];
@@ -186,20 +187,13 @@ export const useTaskList = ({
     );
     return task ? [{ id, title: task.title, checked: true, completedAt }] : [];
   });
-  const baseItems: CheckListItem[] = [
-    ...pendingItems,
-    ...completedItems,
-    ...oneOffTasks.map(task => ({
-      id: task.id,
-      title: task.name,
-      checked: task.completed,
-      completedAt: task.completedAt,
-    })),
-  ].map(item => ({
-    ...item,
-    transitionFromId: transitionFrom[item.id],
-    isRemoving: pendingIds.has(item.id),
-  }));
+  const baseItems: CheckListItem[] = [...pendingItems, ...completedItems].map(
+    item => ({
+      ...item,
+      transitionFromId: transitionFrom[item.id],
+      isRemoving: pendingIds.has(item.id),
+    }),
+  );
   // Array.sort is stable, so items keep their saved order inside a section;
   // completed rows are sorted by the list itself.
   const items = isGrouped
@@ -211,12 +205,12 @@ export const useTaskList = ({
       )
     : baseItems;
 
-  // Progress counts only today's recurring instances: one-off tasks and
+  // Progress counts only today's recurring instances: one-off items and
   // instances completed on an earlier day stay listed but are left out.
   const progressItems = items.filter(item => {
+    if (isOneOff(item.id)) return false;
     const completion = completions.find(({ id }) => id === item.id);
-    if (completion) return completion.date === todayYmd;
-    return !isOneOff(item.id);
+    return completion ? completion.date === todayYmd : true;
   });
   const completedCount = progressItems.filter(item => item.checked).length;
   const progress = {
@@ -226,11 +220,6 @@ export const useTaskList = ({
       ? (completedCount / progressItems.length) * 100
       : 0,
   };
-
-  const updateOneOff = (id: string, changes: Partial<ChecklistItem>) =>
-    setOneOffTasks(prev =>
-      prev.map(task => (task.id === id ? { ...task, ...changes } : task)),
-    );
 
   const importTasks = async (imported: unknown) => {
     if (!homeId) return;
@@ -248,35 +237,13 @@ export const useTaskList = ({
 
   const addOneOff = async (name: string) => {
     if (!homeId) return;
-    const res = await send(oneOffEndpoint, HTTP_METHOD.POST, {
-      name,
-      homeId,
-    });
-    const created = await res.json();
-    if (created?.id) setOneOffTasks(prev => [created, ...prev]);
-  };
-
-  const toggleOneOff = (task: ChecklistItem) => {
-    const completed = !task.completed;
-    updateOneOff(task.id, {
-      completed,
-      completedAt: completed ? new Date().toISOString() : null,
-    });
-    write(
-      task.id,
-      async () =>
-        assertOk(
-          await send(oneOffEndpoint, HTTP_METHOD.PATCH, {
-            id: task.id,
-            completed,
-          }),
-        ),
-      () =>
-        updateOneOff(task.id, {
-          completed: task.completed,
-          completedAt: task.completedAt,
-        }),
+    const res = await send(
+      TASKS_API.RECURRING,
+      HTTP_METHOD.POST,
+      toOneOffTaskBody(homeId, list, name),
     );
+    const created: RecurringTask = await res.json();
+    if (created?.id) setTasks(prev => [created, ...prev]);
   };
 
   const setTaskAssignee = (taskId: string, assignedUserId: string | null) =>
@@ -356,49 +323,30 @@ export const useTaskList = ({
 
   const toggle = (item: CheckListItem) => {
     if (isPending(item.id)) return;
-    const oneOff = oneOffTasks.find(task => task.id === item.id);
-    if (oneOff) {
-      toggleOneOff(oneOff);
-      return;
-    }
     const completion = completions.find(({ id }) => id === item.id);
     if (completion) reopenInstance(completion);
     else completeInstance(item.id);
   };
 
-  const deleteOneOff = (id: string) => {
-    setOneOffTasks(prev => prev.filter(task => task.id !== id));
-    send(oneOffEndpoint, HTTP_METHOD.DELETE, { id });
+  // Renames a pending one-off item in place.
+  const renameOneOff = (id: string, title: string) => {
+    const task = tasks.find(candidate => candidate.id === id);
+    if (task) saveTask({ ...task, title });
   };
 
-  const renameOneOff = (id: string, name: string) => {
-    updateOneOff(id, { name });
-    send(oneOffEndpoint, HTTP_METHOD.PATCH, { id, name });
-  };
-
-  // The list mixes both kinds, so a drop only reorders when both rows belong
-  // to the same one; the moved index is taken from the full array so recurring
-  // tasks without a pending instance keep their place. Completed instances
-  // match neither kind.
+  // A drop only reorders pending rows; the moved index is taken from the full
+  // array so tasks without a pending instance keep their place. Completed
+  // instances are not tasks and stay put.
   const reorder = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) return;
-    const move = <T extends { id: string }>(list: T[]) =>
-      arrayMove(
-        list,
-        list.findIndex(task => task.id === active.id),
-        list.findIndex(task => task.id === over.id),
-      );
-    if (isOneOff(String(active.id)) && isOneOff(String(over.id))) {
-      const next = move(oneOffTasks);
-      setOneOffTasks(next);
-      send(oneOffEndpoint, HTTP_METHOD.PATCH, { order: toPositions(next) });
-    } else if (isTask(String(active.id)) && isTask(String(over.id))) {
-      const next = move(tasks);
-      setTasks(next);
-      send(TASKS_API.RECURRING, HTTP_METHOD.PATCH, {
-        order: toPositions(next),
-      });
-    }
+    if (!isTask(String(active.id)) || !isTask(String(over.id))) return;
+    const next = arrayMove(
+      tasks,
+      tasks.findIndex(task => task.id === active.id),
+      tasks.findIndex(task => task.id === over.id),
+    );
+    setTasks(next);
+    send(TASKS_API.RECURRING, HTTP_METHOD.PATCH, { order: toPositions(next) });
   };
 
   const saveTask = async ({
@@ -452,13 +400,6 @@ export const useTaskList = ({
     if (created?.id) setTasks(prev => [created, ...prev]);
   };
 
-  // A one-off item edited through the schedule dialog becomes a recurring task
-  // (a single occurrence for "Does not repeat") and the item is removed.
-  const convertOneOff = async (oneOffId: string, draft: TaskDraft) => {
-    await saveTask({ ...draft, id: null });
-    deleteOneOff(oneOffId);
-  };
-
   const deleteTask = (id: string) => {
     const removed = tasks.find(task => task.id === id);
     setTasks(prev => prev.filter(task => task.id !== id));
@@ -470,20 +411,30 @@ export const useTaskList = ({
     send(TASKS_API.RECURRING, HTTP_METHOD.DELETE, { id });
   };
 
+  // A pending one-off item is archived like any task; a completed one is
+  // removed for good, with its task, since it has no occurrence left to keep.
+  const deleteOneOff = (id: string) => {
+    const completion = completions.find(entry => entry.id === id);
+    if (!completion) {
+      deleteTask(id);
+      return;
+    }
+    setCompletions(prev => prev.filter(entry => entry.id !== id));
+    setTasks(prev => prev.filter(task => task.id !== completion.taskId));
+    setArchivedTasks(prev =>
+      prev.filter(task => task.id !== completion.taskId),
+    );
+    send(TASKS_API.COMPLETIONS, HTTP_METHOD.DELETE, { id });
+  };
+
   // A completed instance carries its own assignee; a pending one uses its task.
   const getAssignedUserId = (id: string) =>
     (
       completions.find(entry => entry.id === id) ??
-      oneOffTasks.find(task => task.id === id) ??
       tasks.find(task => task.id === id)
     )?.assignedUserId ?? null;
 
   const assign = (id: string, assignedUserId: string | null) => {
-    if (isOneOff(id)) {
-      updateOneOff(id, { assignedUserId });
-      send(oneOffEndpoint, HTTP_METHOD.PATCH, { id, assignedUserId });
-      return;
-    }
     if (completions.some(entry => entry.id === id)) {
       setCompletions(prev =>
         prev.map(entry =>
@@ -497,20 +448,9 @@ export const useTaskList = ({
     send(TASKS_API.RECURRING, HTTP_METHOD.PATCH, { id, assignedUserId });
   };
 
-  // A recurring instance, pending or completed, edits its task; a one-off item
-  // starts as a single occurrence today, which saving turns into a recurring
-  // task. Archived tasks are no longer editable.
+  // An instance, pending or completed, edits its task. Archived tasks are no
+  // longer editable.
   const getEditDraft = (item: CheckListItem): TaskDraft | null => {
-    if (isOneOff(item.id)) {
-      return {
-        id: item.id,
-        title: oneOffTasks.find(({ id }) => id === item.id)?.name ?? item.title,
-        days: ALL_DAYS,
-        monthlyNth: null,
-        monthlyDates: null,
-        onceDate: toDateKey(new Date()),
-      };
-    }
     const taskId =
       completions.find(({ id }) => id === item.id)?.taskId ?? item.id;
     return tasks.find(({ id }) => id === taskId) ?? null;
@@ -532,7 +472,6 @@ export const useTaskList = ({
     deleteOneOff,
     reorder,
     saveTask,
-    convertOneOff,
     deleteTask,
     importTasks,
     assign,

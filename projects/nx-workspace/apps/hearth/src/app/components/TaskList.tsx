@@ -105,7 +105,6 @@ export function TaskList({
     deleteOneOff,
     reorder,
     saveTask,
-    convertOneOff,
     deleteTask,
     importTasks,
     assign,
@@ -135,7 +134,7 @@ export function TaskList({
   };
 
   const handleStartEdit = (item: CheckListItem) => {
-    // Recurring tasks are renamed in the manager dialog.
+    // Recurring tasks are renamed in the manager or Edit dialog.
     if (!isOneOff(item.id)) return;
     setEditingId(item.id);
     setEditingTitle(item.title);
@@ -193,10 +192,11 @@ export function TaskList({
 
   // The checklist's built-in Delete confirms with a generic dialog, so a
   // recurring task, whose deletion ends every future occurrence, gets its own
-  // action with a specific confirmation. Completed instances can't be deleted.
+  // action with a specific confirmation. Completed instances can't be deleted,
+  // and one-off items use the built-in Delete.
   const deleteTaskAction = (item: CheckListItem) => {
     const task = tasks.find(({ id }) => id === item.id);
-    return task
+    return task && !isOneOff(item.id)
       ? [
           {
             label: t('COMMON.DELETE'),
@@ -207,11 +207,6 @@ export function TaskList({
         ]
       : [];
   };
-
-  // A completed one-off item can't be edited: saving converts it into a new
-  // pending task, which would silently reopen it.
-  const canEditItem = (item: CheckListItem) =>
-    !(isOneOff(item.id) && item.checked);
 
   const itemActions = (item: CheckListItem) => [
     {
@@ -228,15 +223,11 @@ export function TaskList({
           },
         ]
       : []),
-    ...(canEditItem(item)
-      ? [
-          {
-            label: t('COMMON.EDIT'),
-            icon: <Pencil size={14} />,
-            onSelect: () => handleEditItem(item),
-          },
-        ]
-      : []),
+    {
+      label: t('COMMON.EDIT'),
+      icon: <Pencil size={14} />,
+      onSelect: () => handleEditItem(item),
+    },
     ...deleteTaskAction(item),
   ];
 
@@ -336,8 +327,7 @@ export function TaskList({
           setTaskDraft(prev => (prev ? update(prev) : prev))
         }
         onSave={task => {
-          if (task.id && isOneOff(task.id)) convertOneOff(task.id, task);
-          else saveTask(task);
+          saveTask(task);
           setTaskDraft(null);
         }}
         onClose={() => setTaskDraft(null)}

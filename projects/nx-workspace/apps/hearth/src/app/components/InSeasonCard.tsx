@@ -13,7 +13,14 @@ import { useTranslation } from '../i18n';
 import { useAuth } from '../providers/auth-provider';
 import { useHome } from '../providers/home-provider';
 import { useAuthHeader, useJsonAuthHeaders } from '../hooks/use-auth-headers';
-import { ChecklistItem } from '../../lib/types';
+import { TASK_LIST } from '../../lib/task-lists';
+import {
+  RecurringTask,
+  TASKS_API,
+  isOpenTask,
+  toOneOffTaskBody,
+  withList,
+} from './tasks.utils';
 import {
   detectHemisphere,
   getInSeasonItems,
@@ -25,8 +32,6 @@ import {
   SEASONAL_PRODUCE,
   shiftMonth,
 } from '../../lib/in-season';
-
-const GROCERY_ENDPOINT = '/api/grocery';
 
 const MONTH_STEP = { PREVIOUS: -1, NEXT: 1 } as const;
 
@@ -58,15 +63,23 @@ export function InSeasonCard({ onGroceryAdded, plainOnMobile }: Props) {
 
   const fetchGroceryNames = useCallback(async () => {
     if (!homeId || !token) return;
-    const res = await fetch(`${GROCERY_ENDPOINT}?homeId=${homeId}`, {
-      headers: await authHeader(),
-    });
-    const data = await res.json();
+    const headers = await authHeader();
+    const [tasks, completions] = await Promise.all(
+      [TASKS_API.RECURRING, TASKS_API.COMPLETIONS].map(async url => {
+        const data = await (
+          await fetch(withList(url, homeId, TASK_LIST.GROCERY), { headers })
+        ).json();
+        return Array.isArray(data) ? data : [];
+      }),
+    );
+    const completedTaskIds = new Set<string>(
+      completions.map(({ taskId }) => taskId),
+    );
     setGroceryNames(
       new Set(
-        (Array.isArray(data) ? (data as ChecklistItem[]) : [])
-          .filter(item => !item.completed)
-          .map(item => item.name.toLowerCase()),
+        (tasks as RecurringTask[])
+          .filter(task => isOpenTask(task, completedTaskIds))
+          .map(({ title }) => title.toLowerCase()),
       ),
     );
   }, [homeId, token, authHeader]);
@@ -87,10 +100,10 @@ export function InSeasonCard({ onGroceryAdded, plainOnMobile }: Props) {
   const addToGrocery = async (name: string) => {
     if (!homeId || onList(name)) return;
     setGroceryNames(prev => new Set(prev).add(name.toLowerCase()));
-    const res = await fetch(GROCERY_ENDPOINT, {
+    const res = await fetch(TASKS_API.RECURRING, {
       method: 'POST',
       headers: await jsonHeaders(),
-      body: JSON.stringify({ name, homeId }),
+      body: JSON.stringify(toOneOffTaskBody(homeId, TASK_LIST.GROCERY, name)),
     });
     const created = await res.json();
     if (!created?.id) {
