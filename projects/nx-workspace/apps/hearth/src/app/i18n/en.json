@@ -292,7 +292,7 @@
     "INVITED_BY": "Invited by {email}",
     "UNKNOWN_INVITER": "unknown",
     "ACCEPT": "Accept",
-    "ADD_HOME": "+ Add new home",
+    "ADD_HOME": "Add new home",
     "ACCOUNT": "Account",
     "SIGN_OUT": "Sign out"
   },

@@ -7,7 +7,6 @@ import {
   Button,
   Calendar,
   DatePicker,
-  cn,
   Select,
   ToggleChipGroup,
 } from '@vigilant-broccoli/react-lib';
@@ -287,6 +286,19 @@ export function TaskScheduleFields({ schedule, onChange }: Props) {
           'aria-controls': previewId,
         }}
         onAction={() => setIsPreviewOpen(open => !open)}
+        contentId={previewId}
+        contentOpen={isPreviewOpen}
+        content={
+          <div className="flex justify-center">
+            <Calendar
+              month={month}
+              onMonthChange={setMonth}
+              isHighlighted={date =>
+                !isSelectionEmpty && occursOn(schedule, date)
+              }
+            />
+          </div>
+        }
         extraActions={
           hasUserChoices && (
             <Button
@@ -314,27 +326,6 @@ export function TaskScheduleFields({ schedule, onChange }: Props) {
           )
         }
       />
-      {/* A 0fr to 1fr grid row animates the height of content whose size is unknown. */}
-      <div
-        id={previewId}
-        inert={!isPreviewOpen}
-        className={cn(
-          'grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none',
-          isPreviewOpen
-            ? 'grid-rows-[1fr] opacity-100'
-            : 'grid-rows-[0fr] opacity-0',
-        )}
-      >
-        <div className="flex min-h-0 justify-center overflow-hidden">
-          <Calendar
-            month={month}
-            onMonthChange={setMonth}
-            isHighlighted={date =>
-              !isSelectionEmpty && occursOn(schedule, date)
-            }
-          />
-        </div>
-      </div>
     </>
   );
 }

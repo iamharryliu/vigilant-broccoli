@@ -292,7 +292,7 @@
     "INVITED_BY": "Inbjuden av {email}",
     "UNKNOWN_INVITER": "okänd",
     "ACCEPT": "Acceptera",
-    "ADD_HOME": "+ Lägg till nytt hem",
+    "ADD_HOME": "Lägg till nytt hem",
     "ACCOUNT": "Konto",
     "SIGN_OUT": "Logga ut"
   },

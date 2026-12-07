@@ -218,7 +218,8 @@
     },
     "ACTION_CARD": {
       "WITH_DESCRIPTION": "With Description",
-      "DISABLED": "Disabled"
+      "DISABLED": "Disabled",
+      "WITH_CONTENT": "With Expandable Content"
     },
     "DIALOG_ACTIONS": {
       "INLINE": "Cancel and submit",

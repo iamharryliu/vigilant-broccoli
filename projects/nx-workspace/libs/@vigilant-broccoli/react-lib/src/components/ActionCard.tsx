@@ -39,6 +39,12 @@ export interface ActionCardProps {
   /** `danger` is for destructive actions; the action should open a confirmation. */
   tone?: ActionCardTone;
   className?: string;
+  /** Rendered below the heading row, e.g. a calendar the action previews. */
+  content?: ReactNode;
+  /** Expands and collapses `content` with an animation; omitted keeps it visible. */
+  contentOpen?: boolean;
+  /** Id on the content region, for the action's `aria-controls`. */
+  contentId?: string;
   // Rendered inside the card, e.g. the confirmation dialog the action opens.
   children?: ReactNode;
 }
@@ -55,37 +61,59 @@ export const ActionCard = ({
   extraActions,
   tone = ACTION_CARD_TONE.NEUTRAL,
   className,
+  content,
+  contentOpen = true,
+  contentId,
   children,
 }: ActionCardProps) => (
   <div
     className={cn(
-      'flex items-center justify-between gap-4 rounded-lg border px-4 py-3',
+      'rounded-lg border px-4 py-3',
       TONE_STYLES[tone].card,
       className,
     )}
   >
-    <div className="min-w-0">
-      <Text size="2" weight="medium" as="p">
-        {title}
-      </Text>
-      {description && (
-        <Text size="1" color="gray">
-          {description}
+    <div className="flex items-center justify-between gap-4">
+      <div className="min-w-0">
+        <Text size="2" weight="medium" as="p">
+          {title}
         </Text>
-      )}
+        {description && (
+          <Text size="1" color="gray">
+            {description}
+          </Text>
+        )}
+      </div>
+      <div className="flex shrink-0 gap-2">
+        {extraActions}
+        <Button
+          variant={TONE_STYLES[tone].button}
+          disabled={actionDisabled}
+          onClick={onAction}
+          {...actionProps}
+        >
+          {actionIcon}
+          {actionLabel}
+        </Button>
+      </div>
     </div>
-    <div className="flex shrink-0 gap-2">
-      {extraActions}
-      <Button
-        variant={TONE_STYLES[tone].button}
-        disabled={actionDisabled}
-        onClick={onAction}
-        {...actionProps}
+    {content && (
+      // A 0fr to 1fr grid row animates the height of content whose size is unknown.
+      <div
+        id={contentId}
+        inert={!contentOpen}
+        className={cn(
+          'grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none',
+          contentOpen
+            ? 'grid-rows-[1fr] opacity-100'
+            : 'grid-rows-[0fr] opacity-0',
+        )}
       >
-        {actionIcon}
-        {actionLabel}
-      </Button>
-    </div>
+        <div className="min-h-0 overflow-hidden">
+          <div className="pt-3">{content}</div>
+        </div>
+      </div>
+    )}
     {children}
   </div>
 );
