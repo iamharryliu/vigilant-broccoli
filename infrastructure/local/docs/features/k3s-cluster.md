@@ -33,7 +33,7 @@ The local platform (HTTPS proxy, Grafana, Loki, Prometheus, log collection, Head
 | `k3s/manifests/charts/loki.yaml` | Single-binary Loki on the filesystem, 30-day retention |
 | `k3s/manifests/charts/prometheus.yaml` | Single Prometheus server plus kube-state-metrics, 15-day retention |
 | `k3s/manifests/charts/traefik-config.yaml` | Override for k3s's bundled Traefik: ExternalName Services, JSON access logs and latency buckets |
-| `k3s/manifests/coredns-custom.yaml` | CoreDNS `.server` block that pins `host.k3d.internal`, so a Docker restart that drops k3d's entry no longer 502s the host services |
+| `k3s/manifests/coredns-custom.yaml` | CoreDNS `.server` block that pins `host.k3d.internal`, so the host services keep resolving after a Docker restart drops k3d's entry |
 | `k3s/manifests/platform/argocd.yaml` | ExternalName Service and Ingress for `argocd.vigilant-broccoli.internal` |
 | `k3s/manifests/platform/dashboards/` | Grafana dashboards as JSON, loaded through a `grafana_dashboard`-labelled ConfigMap |
 | `k3s/manifests/platform/host-services.yaml` | ExternalName Services for `local-manager-next` (1337) and Immich (2283) on the Mac |
