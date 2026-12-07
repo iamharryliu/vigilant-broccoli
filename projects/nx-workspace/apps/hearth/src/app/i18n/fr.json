@@ -130,7 +130,11 @@
         }
       }
     },
-    "LIST_LABEL": "Liste"
+    "LIST_LABEL": "Liste",
+    "SEARCH_TASKS": "Rechercher des tâches",
+    "SEARCH_TASKS_DESCRIPTION": "Recherchez des tâches dans les tâches de la maison, les tâches de cuisine et la liste de courses, ou accédez à une liste",
+    "SEARCH_TASKS_PLACEHOLDER": "Rechercher des tâches et des listes...",
+    "SEARCH_TASKS_EMPTY": "Aucune tâche ni liste correspondante"
   },
   "ACTIVITY_PLANNER": {
     "COLUMNS": {
@@ -319,6 +323,7 @@
   },
   "GROCERY": {
     "SORT": {
+      "LABEL": "Trier",
       "DEFAULT": "Par défaut",
       "STORE_SECTION": "Rayon du magasin"
     },

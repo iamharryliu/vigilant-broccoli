@@ -129,3 +129,39 @@ export const PATCH = async (req: NextRequest) => {
 
   return Response.json(toCompletion(data));
 };
+
+// Deleting a completed single-occurrence task removes the task with its
+// completion; otherwise it removes only the completion, which is history of a
+// task that is archived or keeps recurring.
+export const DELETE = async (req: NextRequest) => {
+  const { id } = await req.json();
+  if (!id) return badRequest('id is required');
+
+  const supabase = getSupabase(req);
+  const { data: completion, error: completionError } = await supabase
+    .from(RECURRING_TASK_COMPLETIONS_TABLE)
+    .select('task_id')
+    .eq('id', id)
+    .single();
+  if (completionError) return serverError(completionError.message);
+
+  const { data: task, error: taskError } = await supabase
+    .from(RECURRING_TASKS_TABLE)
+    .select('once_date')
+    .eq('id', completion.task_id)
+    .single();
+  if (taskError) return serverError(taskError.message);
+
+  const { error } = task.once_date
+    ? await supabase
+        .from(RECURRING_TASKS_TABLE)
+        .delete()
+        .eq('id', completion.task_id)
+    : await supabase
+        .from(RECURRING_TASK_COMPLETIONS_TABLE)
+        .delete()
+        .eq('id', id);
+  if (error) return serverError(error.message);
+
+  return Response.json({ success: true });
+};

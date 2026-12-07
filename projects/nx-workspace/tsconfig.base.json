@@ -97,6 +97,9 @@
       "@vigilant-broccoli/react-lib-tasks/recurrence": [
         "./libs/@vigilant-broccoli/react-lib-tasks/src/lib/recurrence.ts"
       ],
+      "@vigilant-broccoli/react-lib-tasks/task-search": [
+        "./libs/@vigilant-broccoli/react-lib-tasks/src/lib/task-search.tsx"
+      ],
       "@vigilant-broccoli/react-lib-tasks/task-schedule-fields": [
         "./libs/@vigilant-broccoli/react-lib-tasks/src/lib/TaskScheduleFields.tsx"
       ],

@@ -31,7 +31,6 @@ import {
   PenLine,
 } from 'lucide-react';
 import {
-  KitchenListSelector,
   KitchenListsCard,
   useKitchenLists,
 } from './kitchen-planner/KitchenListsCard';
@@ -203,28 +202,19 @@ function HomeDashboard({ isMobile }: { isMobile: boolean }) {
           }}
           className={cn('flex min-h-0 flex-col', PAGE_BODY_HEIGHT_CLASS)}
         >
-          <div className="flex items-center gap-2">
-            <IconTabList
-              wrapperClassName="w-auto flex-1"
-              tabs={tabs.map(tab => ({
-                value: tab,
-                Icon: TAB_ICONS[tab],
-                label: t(TAB_LABEL_KEYS[tab]),
-              }))}
-            />
-            {activeTab === TASKS_TAB && (
-              <KitchenListSelector
-                state={kitchenLists}
-                className="w-56 shrink-0"
-              />
-            )}
-          </div>
+          <IconTabList
+            tabs={tabs.map(tab => ({
+              value: tab,
+              Icon: TAB_ICONS[tab],
+              label: t(TAB_LABEL_KEYS[tab]),
+            }))}
+          />
 
           <TabsContent
             value={TASKS_TAB}
             className="mt-3 min-h-0 flex-1 flex-col data-[state=active]:flex"
           >
-            <KitchenListsCard state={kitchenLists} hideSelector fill />
+            <KitchenListsCard state={kitchenLists} fill />
           </TabsContent>
 
           {isMobile && (

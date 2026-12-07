@@ -4,10 +4,12 @@ import { useEffect, useState } from 'react';
 import {
   ListTodo,
   LucideIcon,
+  Search,
   ShoppingCart,
   UtensilsCrossed,
 } from 'lucide-react';
 import {
+  Button,
   CardContainer,
   Select,
   SortSelect,
@@ -22,7 +24,9 @@ import {
 } from '../grocery/grocery-sections.consts';
 import { useGrocerySortMode } from '../grocery/use-grocery-sort-mode';
 import { TaskList } from '../components/TaskList';
-import { TASK_LIST } from '../../lib/task-lists';
+import { TaskSearchDialog } from '../components/TaskSearchDialog';
+import { focusTaskRow } from '@vigilant-broccoli/react-lib-tasks/task-search';
+import { TASK_LIST, isTaskList } from '../../lib/task-lists';
 import {
   GROCERY_LIST,
   HOME_TASKS_LIST,
@@ -119,36 +123,59 @@ export function KitchenListSelector({
 
 type Props = {
   state: KitchenListsState;
-  /** The selector lives elsewhere, e.g. beside the tabs. */
-  hideSelector?: boolean;
   refreshSignal?: number;
   onCalendarEventAdded?: () => void;
   fill?: boolean;
 };
 
-/** One card showing the selected list, with its own selector unless hidden. */
+/** One card showing the selected list, with the selector above its progress bar. */
 export function KitchenListsCard({
   state,
-  hideSelector,
   refreshSignal,
   onCalendarEventAdded,
   fill,
 }: Props) {
   const { t } = useTranslation();
-  const { activeList, sortMode, setSortMode } = state;
+  const { activeList, sortMode, setSortMode, selectList } = state;
+  const [searchOpen, setSearchOpen] = useState(false);
   const sortLabels = {
     [GROCERY_SORT_MODE.DEFAULT]: t('GROCERY.SORT.DEFAULT'),
     [GROCERY_SORT_MODE.STORE_SECTION]: t('GROCERY.SORT.STORE_SECTION'),
   };
 
+  const header = (
+    <div className="flex items-center gap-2">
+      <KitchenListSelector state={state} className="min-w-0 flex-1" />
+      {activeList === GROCERY_LIST && (
+        <SortSelect
+          value={sortMode}
+          onValueChange={setSortMode}
+          options={GROCERY_SORT_MODE_OPTIONS}
+          labels={sortLabels}
+          label={t('GROCERY.SORT.LABEL')}
+          iconLabel
+        />
+      )}
+      <Button
+        variant="ghost"
+        size="icon"
+        className="shrink-0"
+        aria-label={t('KITCHEN_PLANNER.SEARCH_TASKS')}
+        onClick={() => setSearchOpen(true)}
+      >
+        <Search size={16} />
+      </Button>
+    </div>
+  );
+
   return (
-    <CardContainer fill={fill}>
-      {!hideSelector && <KitchenListSelector state={state} />}
+    <CardContainer fill={fill} plainOnMobile>
       {activeList === HOME_TASKS_LIST && (
         <TaskList
           list={TASK_LIST.HOME_TASKS}
           refreshSignal={refreshSignal}
           onCalendarEventAdded={onCalendarEventAdded}
+          headerPrefix={header}
         />
       )}
       {activeList === KITCHEN_TASKS_LIST && (
@@ -156,26 +183,27 @@ export function KitchenListsCard({
           list={TASK_LIST.KITCHEN_TASKS}
           refreshSignal={refreshSignal}
           onCalendarEventAdded={onCalendarEventAdded}
+          headerPrefix={header}
         />
       )}
       {activeList === GROCERY_LIST && (
-        <>
-          <div className="flex justify-end">
-            <SortSelect
-              value={sortMode}
-              onValueChange={setSortMode}
-              options={GROCERY_SORT_MODE_OPTIONS}
-              labels={sortLabels}
-            />
-          </div>
-          <TaskList
-            list={TASK_LIST.GROCERY}
-            sectionSortMode={sortMode}
-            refreshSignal={refreshSignal}
-            onCalendarEventAdded={onCalendarEventAdded}
-          />
-        </>
+        <TaskList
+          list={TASK_LIST.GROCERY}
+          sectionSortMode={sortMode}
+          refreshSignal={refreshSignal}
+          onCalendarEventAdded={onCalendarEventAdded}
+          headerPrefix={header}
+        />
       )}
+      <TaskSearchDialog
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
+        lists={state.lists.filter(isTaskList)}
+        onSelect={({ list, taskId }) => {
+          selectList(list);
+          if (taskId) focusTaskRow(taskId);
+        }}
+      />
     </CardContainer>
   );
 }

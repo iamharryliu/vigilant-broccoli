@@ -1,4 +1,4 @@
-// Values of the `list` column on `home_list_items` and `home_recurring_tasks`.
+// Values of the `list` column on `home_recurring_tasks`.
 export const TASK_LIST = {
   HOME_TASKS: 'home-tasks',
   KITCHEN_TASKS: 'kitchen-tasks',
