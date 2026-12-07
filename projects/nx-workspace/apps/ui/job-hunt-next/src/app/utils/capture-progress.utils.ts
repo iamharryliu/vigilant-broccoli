@@ -17,6 +17,17 @@ let staleTimer: ReturnType<typeof setTimeout> | undefined;
 // against opened cards after the scan ends.
 let finished: JobPostingsBookmarkletProgress | null = null;
 
+// Urls the current or last scan stored for the first time; the page counts how
+// many of them fit its filters.
+let newUrls = new Set<string>();
+
+export const getNewPostingUrls = () => newUrls;
+
+export const recordNewPostings = (urls: string[]) => {
+  newUrls = new Set([...newUrls, ...urls]);
+  window.dispatchEvent(new Event(CAPTURE_PROGRESS_EVENT));
+};
+
 export const getCaptureProgress = () => current;
 
 export const getFinishedCapture = () => finished;
@@ -30,6 +41,7 @@ export const setCaptureProgress = (
   progress: JobPostingsBookmarkletProgress,
 ) => {
   clearTimeout(staleTimer);
+  if (!current) newUrls = new Set();
   const isDone = progress.state === JOB_POSTINGS_PROGRESS_STATE.DONE;
   current = isDone ? null : progress;
   finished = isDone ? progress : null;

@@ -138,10 +138,16 @@ export const saveSavedPostings = (
     `INSERT INTO ${SAVED_POSTINGS_TABLE} (url, title, text, posted, easy_apply, captured_at) VALUES (?, ?, ?, ?, ?, ?)
      ON CONFLICT(url) DO UPDATE SET title = excluded.title, text = excluded.text, posted = excluded.posted, easy_apply = excluded.easy_apply, captured_at = excluded.captured_at, deleted_at = NULL`,
   );
+  const exists = db.prepare(
+    `SELECT 1 FROM ${SAVED_POSTINGS_TABLE} WHERE url = ?`,
+  );
   const capturedAt = new Date().toISOString();
+  // Urls never stored before, deleted ones included, so a refresh is not new.
+  const added: string[] = [];
   db.exec('BEGIN');
   try {
-    postings.forEach(({ url, title, text, posted, easyApply }) =>
+    postings.forEach(({ url, title, text, posted, easyApply }) => {
+      if (!exists.get(url) && !added.includes(url)) added.push(url);
       upsert.run(
         url,
         title,
@@ -149,13 +155,14 @@ export const saveSavedPostings = (
         posted ?? '',
         easyApply === undefined ? null : Number(easyApply),
         capturedAt,
-      ),
-    );
+      );
+    });
     db.exec('COMMIT');
   } catch (error) {
     db.exec('ROLLBACK');
     throw error;
   }
+  return added;
 };
 
 // Cards a scan opened but could not turn into a posting, newest last; only

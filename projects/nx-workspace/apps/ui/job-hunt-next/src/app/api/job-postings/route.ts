@@ -94,9 +94,10 @@ export async function POST(req: NextRequest) {
   skips.forEach(({ title, reason, detail }) =>
     console.warn(`${LOG_PREFIX} skipped (${reason}): ${title} | ${detail}`),
   );
+  let added: string[];
   try {
     saveCaptureSkips(skips);
-    saveSavedPostings(
+    added = saveSavedPostings(
       postings.map(
         (posting: {
           url: string;
@@ -133,7 +134,7 @@ export async function POST(req: NextRequest) {
       console.error(`${LOG_PREFIX} failed to start briefs`, error),
     );
   }
-  return NextResponse.json({ postings: listPostingsWithBriefs() });
+  return NextResponse.json({ postings: listPostingsWithBriefs(), added });
 }
 
 // Archives or restores the posting named by `url`; `applied` records that it
