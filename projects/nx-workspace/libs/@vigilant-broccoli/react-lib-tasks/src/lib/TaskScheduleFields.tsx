@@ -3,6 +3,7 @@
 import { CalendarDays, RotateCcw } from 'lucide-react';
 import { useId, useState } from 'react';
 import {
+  ActionCard,
   Button,
   Calendar,
   DatePicker,
@@ -261,36 +262,34 @@ export function TaskScheduleFields({ schedule, onChange }: Props) {
           }
         />
       )}
-      <div className="flex items-start justify-between gap-2">
-        <div className="text-xs text-muted-foreground">
-          {nextOccurrence ? (
-            <>
-              <p className="font-medium">
-                {mode === SCHEDULE_MODE.ONCE || mode === SCHEDULE_MODE.ANNUAL
-                  ? describeDays(schedule)
-                  : `Repeats ${describeDays(schedule)}`}
-              </p>
-              <p>
-                Next: {formatOccurrenceDate(nextOccurrence)} ·{' '}
-                {getRelativeDayLabel(nextOccurrence, today)}
-              </p>
-            </>
-          ) : (
-            <p>
-              {mode === SCHEDULE_MODE.ONCE
-                ? 'Pick today or a later date to preview.'
-                : mode === SCHEDULE_MODE.DATE
-                  ? 'Select at least one date to preview.'
-                  : mode === SCHEDULE_MODE.NTH_WEEKDAY
-                    ? 'Select at least one week and weekday to preview.'
-                    : 'Select at least one weekday to preview.'}
-            </p>
-          )}
-        </div>
-        <div className="ml-auto flex shrink-0 gap-2">
-          {hasUserChoices && (
+      <ActionCard
+        title={
+          nextOccurrence
+            ? mode === SCHEDULE_MODE.ONCE || mode === SCHEDULE_MODE.ANNUAL
+              ? describeDays(schedule)
+              : `Repeats ${describeDays(schedule)}`
+            : mode === SCHEDULE_MODE.ONCE
+              ? 'Pick today or a later date to preview.'
+              : mode === SCHEDULE_MODE.DATE
+                ? 'Select at least one date to preview.'
+                : mode === SCHEDULE_MODE.NTH_WEEKDAY
+                  ? 'Select at least one week and weekday to preview.'
+                  : 'Select at least one weekday to preview.'
+        }
+        description={
+          nextOccurrence &&
+          `Next: ${formatOccurrenceDate(nextOccurrence)} · ${getRelativeDayLabel(nextOccurrence, today)}`
+        }
+        actionLabel="Preview"
+        actionIcon={<CalendarDays size={14} />}
+        actionProps={{
+          'aria-expanded': isPreviewOpen,
+          'aria-controls': previewId,
+        }}
+        onAction={() => setIsPreviewOpen(open => !open)}
+        extraActions={
+          hasUserChoices && (
             <Button
-              size="sm"
               variant="outline"
               disabled={
                 mode === SCHEDULE_MODE.DATE
@@ -312,19 +311,9 @@ export function TaskScheduleFields({ schedule, onChange }: Props) {
               <RotateCcw size={14} />
               Reset
             </Button>
-          )}
-          <Button
-            size="sm"
-            variant="outline"
-            aria-expanded={isPreviewOpen}
-            aria-controls={previewId}
-            onClick={() => setIsPreviewOpen(open => !open)}
-          >
-            <CalendarDays size={14} />
-            Preview
-          </Button>
-        </div>
-      </div>
+          )
+        }
+      />
       {/* A 0fr to 1fr grid row animates the height of content whose size is unknown. */}
       <div
         id={previewId}
@@ -336,14 +325,13 @@ export function TaskScheduleFields({ schedule, onChange }: Props) {
             : 'grid-rows-[0fr] opacity-0',
         )}
       >
-        <div className="min-h-0 overflow-hidden">
+        <div className="flex min-h-0 justify-center overflow-hidden">
           <Calendar
             month={month}
             onMonthChange={setMonth}
             isHighlighted={date =>
               !isSelectionEmpty && occursOn(schedule, date)
             }
-            className="self-center"
           />
         </div>
       </div>

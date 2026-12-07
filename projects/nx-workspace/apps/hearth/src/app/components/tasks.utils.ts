@@ -4,6 +4,7 @@ import {
   occursOn,
 } from '@vigilant-broccoli/react-lib-tasks/recurrence';
 import { toYmd } from '../../lib/date-utils';
+import { TASK_LIST } from '../../lib/task-lists';
 
 export type RecurringTask = TaskSchedule & {
   id: string;
@@ -115,6 +116,29 @@ export const TASKS_API = {
   KITCHEN_TASKS: '/api/kitchen-tasks',
   GROCERY: '/api/grocery',
 };
+
+// What differs between the lists: where their one-off items live and the
+// copy around them. Recurring tasks and completions take a `list` parameter.
+export const LIST_CONFIG = {
+  [TASK_LIST.HOME_TASKS]: {
+    oneOffEndpoint: TASKS_API.ONE_OFF,
+    addPlaceholder: 'TASKS.ADD_PLACEHOLDER',
+    emptyLabel: 'TASKS.NO_DUE_TODAY',
+    listId: 'recurring-tasks',
+  },
+  [TASK_LIST.KITCHEN_TASKS]: {
+    oneOffEndpoint: TASKS_API.KITCHEN_TASKS,
+    addPlaceholder: 'KITCHEN_CHORES.ADD_PLACEHOLDER',
+    emptyLabel: 'KITCHEN_CHORES.EMPTY',
+    listId: 'kitchen-tasks',
+  },
+  [TASK_LIST.GROCERY]: {
+    oneOffEndpoint: TASKS_API.GROCERY,
+    addPlaceholder: 'GROCERY.ADD_PLACEHOLDER',
+    emptyLabel: 'GROCERY.EMPTY',
+    listId: 'grocery',
+  },
+} as const;
 
 /** `list` scopes the recurring tasks and completions of one task list. */
 export const withList = (url: string, homeId: number | string, list: string) =>

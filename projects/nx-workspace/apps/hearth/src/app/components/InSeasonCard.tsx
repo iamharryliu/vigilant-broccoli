@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   ButtonList,
+  Card,
   CardContainer,
   Text,
   useGeolocation,
@@ -163,7 +164,7 @@ export function InSeasonCard({ onGroceryAdded, plainOnMobile }: Props) {
         </button>
       </div>
       {groups.map(({ label, items }) => (
-        <div key={label} className="space-y-2">
+        <Card key={label} className="space-y-2 p-3">
           <Text size="2" weight="bold">
             {label}
           </Text>
@@ -207,12 +208,14 @@ export function InSeasonCard({ onGroceryAdded, plainOnMobile }: Props) {
               {t('IN_SEASON.NONE')}
             </Text>
           )}
-        </div>
+        </Card>
       ))}
-      <Text size="1" color="gray">
-        {SEASON_STATUS_EMOJI[SEASON_STATUS.LAST_CHANCE]}{' '}
-        {t(SEASON_STATUS_LABEL_KEY[SEASON_STATUS.LAST_CHANCE])}
-      </Text>
+      <Card className="p-3">
+        <Text size="1" color="gray">
+          {SEASON_STATUS_EMOJI[SEASON_STATUS.LAST_CHANCE]}{' '}
+          {t(SEASON_STATUS_LABEL_KEY[SEASON_STATUS.LAST_CHANCE])}
+        </Text>
+      </Card>
     </>
   );
 

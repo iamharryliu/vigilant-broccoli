@@ -130,7 +130,11 @@
         }
       }
     },
-    "LIST_LABEL": "List"
+    "LIST_LABEL": "List",
+    "SEARCH_TASKS": "Search tasks",
+    "SEARCH_TASKS_DESCRIPTION": "Search tasks across your home tasks, kitchen tasks and grocery list, or jump to a list",
+    "SEARCH_TASKS_PLACEHOLDER": "Search tasks and lists...",
+    "SEARCH_TASKS_EMPTY": "No matching tasks or lists"
   },
   "ACTIVITY_PLANNER": {
     "COLUMNS": {
@@ -175,7 +179,7 @@
     "LAST_CHANCE": "Last chance, season ends this month",
     "PREVIOUS_MONTH": "Show previous month",
     "NEXT_MONTH": "Show next month",
-    "CURRENT_MONTH": "Back to this month"
+    "CURRENT_MONTH": "Return to current month"
   },
   "INVITE_LINKS": {
     "TITLE": "Invite links",
@@ -319,6 +323,7 @@
   },
   "GROCERY": {
     "SORT": {
+      "LABEL": "Sort",
       "DEFAULT": "Default",
       "STORE_SECTION": "Store section"
     },

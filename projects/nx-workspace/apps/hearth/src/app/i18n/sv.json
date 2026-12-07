@@ -130,7 +130,11 @@
         }
       }
     },
-    "LIST_LABEL": "Lista"
+    "LIST_LABEL": "Lista",
+    "SEARCH_TASKS": "Sök uppgifter",
+    "SEARCH_TASKS_DESCRIPTION": "Sök uppgifter bland hemuppgifter, köksuppgifter och inköpslistan, eller hoppa till en lista",
+    "SEARCH_TASKS_PLACEHOLDER": "Sök uppgifter och listor...",
+    "SEARCH_TASKS_EMPTY": "Inga matchande uppgifter eller listor"
   },
   "ACTIVITY_PLANNER": {
     "COLUMNS": {
@@ -175,7 +179,7 @@
     "LAST_CHANCE": "Sista chansen, säsongen slutar den här månaden",
     "PREVIOUS_MONTH": "Visa föregående månad",
     "NEXT_MONTH": "Visa nästa månad",
-    "CURRENT_MONTH": "Tillbaka till den här månaden"
+    "CURRENT_MONTH": "Återgå till aktuell månad"
   },
   "INVITE_LINKS": {
     "TITLE": "Inbjudningslänkar",
@@ -319,6 +323,7 @@
   },
   "GROCERY": {
     "SORT": {
+      "LABEL": "Sortera",
       "DEFAULT": "Standard",
       "STORE_SECTION": "Butiksavdelning"
     },

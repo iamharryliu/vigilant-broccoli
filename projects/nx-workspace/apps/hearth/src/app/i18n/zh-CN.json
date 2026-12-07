@@ -130,7 +130,11 @@
         }
       }
     },
-    "LIST_LABEL": "清单"
+    "LIST_LABEL": "清单",
+    "SEARCH_TASKS": "搜索任务",
+    "SEARCH_TASKS_DESCRIPTION": "在家务任务、厨房任务和购物清单中搜索任务，或跳转到某个清单",
+    "SEARCH_TASKS_PLACEHOLDER": "搜索任务和清单...",
+    "SEARCH_TASKS_EMPTY": "没有匹配的任务或清单"
   },
   "ACTIVITY_PLANNER": {
     "COLUMNS": {
@@ -175,7 +179,7 @@
     "LAST_CHANCE": "最后机会，本月季节结束",
     "PREVIOUS_MONTH": "显示上个月",
     "NEXT_MONTH": "显示下个月",
-    "CURRENT_MONTH": "返回本月"
+    "CURRENT_MONTH": "返回当前月份"
   },
   "INVITE_LINKS": {
     "TITLE": "邀请链接",
@@ -319,6 +323,7 @@
   },
   "GROCERY": {
     "SORT": {
+      "LABEL": "排序",
       "DEFAULT": "默认",
       "STORE_SECTION": "商店分区"
     },

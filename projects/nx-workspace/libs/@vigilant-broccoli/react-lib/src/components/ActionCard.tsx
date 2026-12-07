@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Button } from './Button';
 import { Text } from './Text';
 import { cn } from '../utils/cn';
@@ -29,6 +29,13 @@ export interface ActionCardProps {
   actionIcon?: ReactNode;
   onAction: () => void;
   actionDisabled?: boolean;
+  /** Disclosure semantics when the action expands content, e.g. a preview. */
+  actionProps?: Pick<
+    ButtonHTMLAttributes<HTMLButtonElement>,
+    'aria-expanded' | 'aria-controls'
+  >;
+  /** Further buttons rendered before the main action. */
+  extraActions?: ReactNode;
   /** `danger` is for destructive actions; the action should open a confirmation. */
   tone?: ActionCardTone;
   className?: string;
@@ -44,6 +51,8 @@ export const ActionCard = ({
   actionIcon,
   onAction,
   actionDisabled,
+  actionProps,
+  extraActions,
   tone = ACTION_CARD_TONE.NEUTRAL,
   className,
   children,
@@ -65,15 +74,18 @@ export const ActionCard = ({
         </Text>
       )}
     </div>
-    <Button
-      variant={TONE_STYLES[tone].button}
-      className="shrink-0"
-      disabled={actionDisabled}
-      onClick={onAction}
-    >
-      {actionIcon}
-      {actionLabel}
-    </Button>
+    <div className="flex shrink-0 gap-2">
+      {extraActions}
+      <Button
+        variant={TONE_STYLES[tone].button}
+        disabled={actionDisabled}
+        onClick={onAction}
+        {...actionProps}
+      >
+        {actionIcon}
+        {actionLabel}
+      </Button>
+    </div>
     {children}
   </div>
 );
