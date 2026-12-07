@@ -713,6 +713,7 @@ const TaskHeader = memo(
     onSortChange,
     onSearch,
     titleProps,
+    leadingHeaderActions,
     headerActions,
     showSelector,
     taskListsLoading,
@@ -724,6 +725,7 @@ const TaskHeader = memo(
     onSortChange: (value: SortMode) => void;
     onSearch?: () => void;
     titleProps?: HTMLAttributes<HTMLDivElement>;
+    leadingHeaderActions?: ReactNode;
     headerActions?: ReactNode;
     showSelector: boolean;
     taskListsLoading: boolean;
@@ -747,6 +749,7 @@ const TaskHeader = memo(
         dragHandleProps={titleProps}
         actions={
           <>
+            {leadingHeaderActions}
             {onSearch && (
               <IconButton
                 variant="outline"
@@ -1084,6 +1087,7 @@ export const GoogleTasksComponent = ({
   enableSearch = true,
   enableRecurrence = false,
   titleProps,
+  leadingHeaderActions,
   headerActions,
   onUseLocally,
 }: {
@@ -1109,8 +1113,10 @@ export const GoogleTasksComponent = ({
   // `recurrence`; Google Tasks' API has none, so leave it off there.
   enableRecurrence?: boolean;
   // Header slots: `titleProps` makes the title region a drag handle (grip plus
-  // listeners), `headerActions` follows the search icon.
+  // listeners), `leadingHeaderActions` precedes the search icon and `headerActions`
+  // follows it.
   titleProps?: HTMLAttributes<HTMLDivElement>;
+  leadingHeaderActions?: ReactNode;
   headerActions?: ReactNode;
   // Shows a signed-out option to switch the app to a local adapter, e.g. one
   // from createLocalTasksAdapter.
@@ -1467,6 +1473,7 @@ export const GoogleTasksComponent = ({
             onSortChange={handleSortChange}
             onSearch={enableSearch ? () => setSearchOpen(true) : undefined}
             titleProps={titleProps}
+            leadingHeaderActions={leadingHeaderActions}
             headerActions={headerActions}
             showSelector={showSelector && !propTaskListId}
             taskListsLoading={taskListsLoading}

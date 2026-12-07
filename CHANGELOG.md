@@ -156,6 +156,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib-tasks
 
+- `GoogleTasksComponent` takes `leadingHeaderActions`, rendered left of the search icon in the list header. (PR: pending)
 - The recurring-schedule picker's preview calendar now opens inside its action card, and the Tasks search button has an outline. ([#1903](https://github.com/iamharryliu/vigilant-broccoli/pull/1903))
 - The recurring-schedule picker's preview summary is an action card with Reset and Preview buttons, and its preview calendar is centered; `task-search`'s `focusTaskRow` is importable from `@vigilant-broccoli/react-lib-tasks/task-search`. ([#1902](https://github.com/iamharryliu/vigilant-broccoli/pull/1902))
 - New shared `TaskListsManager` (search, sort, a dashed Create New Task List button, rename, set default, delete, and an optional per-board checkbox) used by both the board's Board Task Lists dialog and Tasks' header dialog; it replaces the board's Add Lane dialog. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
@@ -176,7 +177,8 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### tasks-next
 
-- Task lists are managed from a header dialog next to the storage select; Settings has Account, Export and Import tabs with icons, and Account holds a Data section whose Delete all data (after typing the storage name) removes that storage's lists, tasks and boards, then a Session section with Sign out. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
+- Task lists are managed from a header dialog next to the storage select. Settings is one page of action cards instead of tabs: Export (opens a list picker dialog) and Import, then a Delete all data danger card (after typing the storage name) that removes that storage's lists, tasks and boards, then a Session section with Sign out. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
+- The embedded task list can show a Google, Database or Local storage select left of its search icon (`?storageSelect=1`, or `?storage=local` for the frame's own browser storage), and switching storage opens that store's own list. The task lists and settings buttons in the header are outlined. (PR: pending)
 - The embedded task list keeps its sort order on the server, so it survives an iframe's cleared storage. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
 - A task's due date shows on the day it is set instead of the day before in timezones west of UTC, in the list and on the Kanban board. ([#1855](https://github.com/iamharryliu/vigilant-broccoli/pull/1855))
 - Checking a repeating task twice quickly logs one completed entry instead of two. ([#1855](https://github.com/iamharryliu/vigilant-broccoli/pull/1855))

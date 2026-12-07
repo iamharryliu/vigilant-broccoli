@@ -381,7 +381,7 @@ export const HomeView = () => {
       forceMount: true,
       content: (
         <div className={SCROLL_PANEL}>
-          <GoogleTasksView storage={EMBED_STORAGE.DATABASE} />
+          <GoogleTasksView storage={EMBED_STORAGE.DATABASE} storageSelect />
         </div>
       ),
     },

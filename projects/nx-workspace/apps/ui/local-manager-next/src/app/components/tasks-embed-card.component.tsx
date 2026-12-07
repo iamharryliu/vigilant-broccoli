@@ -25,10 +25,16 @@ const TASKS_FRAME_TITLE = 'Tasks';
 const TASKS_FRAME_SANDBOX =
   'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox';
 
-const getEmbedUrl = (storage: EmbedStorage) => {
+const getEmbedUrl = (storage: EmbedStorage, storageSelect: boolean) => {
   const url = new URL(TASKS_EMBED_PATH, TASKS_URL);
   url.searchParams.set(EMBED_SESSION.PARAM, EMBED_SESSION.PARENT);
   url.searchParams.set(EMBED_STORAGE.PARAM, storage);
+  if (storageSelect) {
+    url.searchParams.set(
+      EMBED_STORAGE.SELECT_PARAM,
+      EMBED_STORAGE.SELECT_ENABLED,
+    );
+  }
   return url;
 };
 
@@ -37,10 +43,13 @@ const getEmbedUrl = (storage: EmbedStorage) => {
 // the frame borrows this app's session, so no second sign-in.
 export const TasksCard = ({
   storage = EMBED_STORAGE.GOOGLE,
+  storageSelect = false,
 }: {
   storage?: EmbedStorage;
+  // Shows a storage select in the frame's header; `storage` is its initial value.
+  storageSelect?: boolean;
 }) => {
-  const embedUrl = getEmbedUrl(storage);
+  const embedUrl = getEmbedUrl(storage, storageSelect);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const session = useAuth();
 
