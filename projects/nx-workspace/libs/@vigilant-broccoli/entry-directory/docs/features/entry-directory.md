@@ -4,6 +4,7 @@
 
 ## Behaviour
 
+- `emptyState` replaces "No entries found." only when `groups` holds no entries at all; the search and view controls stay, and a search with no matches keeps the default message.
 - Groups of `{ name, entries }`; an entry is `{ label, value, onOpen?, isExternal? }` and an empty group `name` renders no heading.
 - Entries may include `isFavorite` and `onFavoriteToggle` to render an accessible favorite control in rows and a star-prefixed label in badge views. The Favorites group stays first after search filtering. Badges show hover and focus as an inset ring (`ButtonList`) rather than a scale, so they are never clipped at the scroll area's left and right edges.
 - Views: `rows` (copy/open rows) and `grouped` (buttons under headings; there is no flat headerless view, and a saved `list` choice falls back to the default view), switched by icon-only tabs (`Tabs`, the same style as `TabbedView`). `storageKey` persists the choice in localStorage. When storage is unavailable, the default view and in-memory view switching remain usable.

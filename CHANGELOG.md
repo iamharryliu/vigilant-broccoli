@@ -24,6 +24,12 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The weekly Neon restore check restores into Postgres 18 with a v18 `psql`, matching the server the dump comes from. ([#1853](https://github.com/iamharryliu/vigilant-broccoli/pull/1853))
 
+### bookmarks-react
+
+- Bookmarks, Manage Bookmarks and Settings share a page header, and below tablet width the title sits in the top bar. Add bookmark moves from Manage to the right of the Bookmarks title (outline button with a bookmark-plus icon), and an empty list keeps the search and view controls above an icon, the message and an Add bookmark button. (PR: pending)
+- Manage has a Bookmarklet card with a draggable "Add to Bookmarks" link: clicking it on any page opens the app with that page's URL and title ready to add. Export, Import JSON and Clear all bookmarks are now cards, the last in the danger tone. (PR: pending)
+- Settings shows the theme as a card, as in Job Hunt. (PR: pending)
+
 ### chatbot
 
 - The chat history search has an × that clears it. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
@@ -47,6 +53,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### entry-directory
 
+- The directory takes an `emptyState` shown, under the search and view controls, when it has no entries; `QuickLinksPanel` passes it through. (PR: pending)
 - The directory search shows a search icon beside its ×. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 
 ### file-explorer
@@ -117,6 +124,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib
 
+- New `ThemeSettingCard` is the settings row for the System, Light and Dark theme choice, with icon-only options on mobile; Job Hunt and Bookmarks use it. (PR: pending)
 - `ActionCard`'s main action is optional, so a card can hold only `extraActions`, such as a setting's control. ([#1904](https://github.com/iamharryliu/vigilant-broccoli/pull/1904))
 - `ActionCard` takes `content`, `contentOpen` and `contentId` to expand content beneath its heading row, and `SyncedTextEditor` shows skeleton lines instead of its placeholder while loading. ([#1903](https://github.com/iamharryliu/vigilant-broccoli/pull/1903))
 - `Select` takes an `icon` shown left of its value and `SortSelect` an `iconLabel` that swaps the "Sort:" text for a sort icon, `CardContainer` takes `plainOnMobile` to drop its border and padding below `md`, and `ActionCard` takes `extraActions` and `actionProps` for a second button and disclosure attributes. ([#1902](https://github.com/iamharryliu/vigilant-broccoli/pull/1902))

@@ -3,7 +3,7 @@
 import {
   ActionCard,
   Select,
-  ThemePreferenceControl,
+  ThemeSettingCard,
 } from '@vigilant-broccoli/react-lib';
 import { LOCALES, useI18n, useTranslation } from '../i18n';
 
@@ -15,18 +15,13 @@ export const SettingsPage = () => {
 
   return (
     <div className="flex max-w-xl flex-col gap-4">
-      <ActionCard
+      <ThemeSettingCard
         title={t('SETTINGS.THEME')}
-        extraActions={
-          <ThemePreferenceControl
-            label={t('SETTINGS.THEME')}
-            labels={{
-              system: t('SETTINGS.SYSTEM'),
-              light: t('SETTINGS.LIGHT'),
-              dark: t('SETTINGS.DARK'),
-            }}
-          />
-        }
+        labels={{
+          system: t('SETTINGS.SYSTEM'),
+          light: t('SETTINGS.LIGHT'),
+          dark: t('SETTINGS.DARK'),
+        }}
       />
       <ActionCard
         title={t('SETTINGS.LANGUAGE')}

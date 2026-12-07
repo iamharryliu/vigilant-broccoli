@@ -63,6 +63,7 @@ export * from './ChatSendButton';
 export * from './DocumentAssistantDialog';
 export * from './ThemeProvider';
 export * from './ThemePreferenceControl';
+export * from './ThemeSettingCard';
 export * from './DarkModeIconButton';
 export * from './SignOutButton';
 export * from './HoneypotField';
