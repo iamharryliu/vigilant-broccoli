@@ -49,6 +49,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
+- The Kitchen Planner's task search button has an outline and matches the list select's height, the top bar's "Add new home" option no longer repeats its plus sign beside the plus icon, and the whiteboard shows loading lines instead of "Shared family notes..." while it loads. (PR: pending)
 - The Home Tasks, Kitchen Tasks and Grocery List now share a header with the list select, the sort select (an icon with the current mode) and a search button above the progress bar, which only appears once a list has recurring items; the search finds lists and pending tasks across all three and jumps to them, the tasks card drops its border on phones, every list's Edit opens the schedule dialog where a one-off item can be made recurring, and In Season shows Fruits, Vegetables and the Last chance legend as their own cards. One-off items are now recurring tasks with a single occurrence: a migration copies every existing item (with its assignee and completed state) into the task tables and drops `home_list_items`, so Edit works the same on every row, and a completed item can be deleted from the list. ([#1902](https://github.com/iamharryliu/vigilant-broccoli/pull/1902))
 - The demo no longer shows "This page couldn't load" after leaving the Kitchen Planner: its stand-in realtime connection now handles the whiteboard's disconnect, presence and session calls. ([#1901](https://github.com/iamharryliu/vigilant-broccoli/pull/1901))
 - Only app administrators see ways to add a home: the home picker's Add new home row is hidden for everyone else, and Home Settings tells people with no home to ask an administrator or use an invite link instead of showing the create form. ([#1899](https://github.com/iamharryliu/vigilant-broccoli/pull/1899))
@@ -102,6 +103,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib
 
+- `ActionCard` takes `content`, `contentOpen` and `contentId` to expand content beneath its heading row, and `SyncedTextEditor` shows skeleton lines instead of its placeholder while loading. (PR: pending)
 - `Select` takes an `icon` shown left of its value and `SortSelect` an `iconLabel` that swaps the "Sort:" text for a sort icon, `CardContainer` takes `plainOnMobile` to drop its border and padding below `md`, and `ActionCard` takes `extraActions` and `actionProps` for a second button and disclosure attributes. ([#1902](https://github.com/iamharryliu/vigilant-broccoli/pull/1902))
 - Delete confirmation dialogs show their Cancel and confirm buttons inline at the bottom right with a close × in the top-right corner, and the underline `Tabs` variant lays icons out beside their labels. ([#1898](https://github.com/iamharryliu/vigilant-broccoli/pull/1898))
 - `ActionCard` takes a `tone` (`neutral` or `danger`) and `DangerCard` is now an `ActionCard` in the danger tone; `ClearableInput` is removed, since `SearchInput` covers inputs with a clear button; new `DialogActions` is the standard form-dialog footer (Cancel with an × icon and the submit button, right-aligned), used by `ImageCropDialog`. ([#1884](https://github.com/iamharryliu/vigilant-broccoli/pull/1884))
@@ -127,6 +129,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib-tasks
 
+- The recurring-schedule picker's preview calendar now opens inside its action card, and the Tasks search button has an outline. (PR: pending)
 - The recurring-schedule picker's preview summary is an action card with Reset and Preview buttons, and its preview calendar is centered; `task-search`'s `focusTaskRow` is importable from `@vigilant-broccoli/react-lib-tasks/task-search`. ([#1902](https://github.com/iamharryliu/vigilant-broccoli/pull/1902))
 - New shared `TaskListsManager` (search, sort, a dashed Create New Task List button, rename, set default, delete, and an optional per-board checkbox) used by both the board's Board Task Lists dialog and Tasks' header dialog; it replaces the board's Add Lane dialog. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
 - `KanbanBoards` moves rename, delete and the task lists dialog into each board's sidebar menu, closes its sidebar with a hide icon like the docs explorer, uses a `SearchTrigger` that `/` opens, and `GoogleTasksComponent` can save its sort order remotely through `sortModeStore`. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))

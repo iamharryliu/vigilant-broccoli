@@ -749,7 +749,7 @@ const TaskHeader = memo(
           <>
             {onSearch && (
               <IconButton
-                variant="ghost"
+                variant="outline"
                 icon="search"
                 aria-label={TASK_SEARCH_LABEL}
                 onClick={onSearch}

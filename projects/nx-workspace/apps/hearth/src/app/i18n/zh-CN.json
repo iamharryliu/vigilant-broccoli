@@ -292,7 +292,7 @@
     "INVITED_BY": "由 {email} 邀请",
     "UNKNOWN_INVITER": "未知",
     "ACCEPT": "接受",
-    "ADD_HOME": "+ 添加新家庭",
+    "ADD_HOME": "添加新家庭",
     "ACCOUNT": "账户",
     "SIGN_OUT": "退出登录"
   },
