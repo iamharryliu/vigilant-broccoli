@@ -261,7 +261,8 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
 
 Local agent commands (Codex `$name`, Claude `/name`):
 
-- `serve-local [PR_NUMBER] [--port N]` — Check out the PR (or keep the current branch) in the main checkout, free the port (default 3000) and serve its app.
+- `serve-local [PR_NUMBER] [--port N]` — Check out the PR (or keep the current branch) in the main checkout, free the port (default 3000) and serve its app against staging (Vault secrets; runs the app's migrations).
+- `serve-local-mock [PR_NUMBER] [--port N]` — Same, but serve the app's `serve:demo` target with in-memory fakes: no secrets, migrations or shared services.
 - `edit-file <path> <edits>` — Edit a .docx while previewing it as a LibreOffice PDF in macOS Preview.
 - `suggest-context` — Mine this session and prompt history for repeated instructions and suggest where to add them as context; suggestions only.
 - `local-session-status` — One read-only snapshot of known dispatches.
