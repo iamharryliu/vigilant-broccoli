@@ -25,9 +25,10 @@ const TONE_STYLES = {
 export interface ActionCardProps {
   title: ReactNode;
   description?: ReactNode;
-  actionLabel: ReactNode;
+  /** Omit with `onAction` for a card whose only control is `extraActions`, e.g. a setting. */
+  actionLabel?: ReactNode;
   actionIcon?: ReactNode;
-  onAction: () => void;
+  onAction?: () => void;
   actionDisabled?: boolean;
   /** Disclosure semantics when the action expands content, e.g. a preview. */
   actionProps?: Pick<
@@ -86,15 +87,17 @@ export const ActionCard = ({
       </div>
       <div className="flex shrink-0 gap-2">
         {extraActions}
-        <Button
-          variant={TONE_STYLES[tone].button}
-          disabled={actionDisabled}
-          onClick={onAction}
-          {...actionProps}
-        >
-          {actionIcon}
-          {actionLabel}
-        </Button>
+        {actionLabel && (
+          <Button
+            variant={TONE_STYLES[tone].button}
+            disabled={actionDisabled}
+            onClick={onAction}
+            {...actionProps}
+          >
+            {actionIcon}
+            {actionLabel}
+          </Button>
+        )}
       </div>
     </div>
     {content && (
