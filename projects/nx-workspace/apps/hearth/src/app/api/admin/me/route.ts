@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
-import { isAppAdmin } from '../../../../../libs/app-admin';
+import { hasHomeCreationInvite, isAppAdmin } from '../../../../../libs/app-admin';
 import {
   createServerClient,
   getBearerToken,
@@ -18,5 +18,9 @@ export async function GET(request: NextRequest) {
       { status: HTTP_STATUS_CODES.UNAUTHORIZED },
     );
   }
-  return Response.json({ isAdmin: await isAppAdmin(user.id) });
+  const isAdmin = await isAppAdmin(user.id);
+  return Response.json({
+    isAdmin,
+    canCreateHome: isAdmin || (await hasHomeCreationInvite(user.email)),
+  });
 }

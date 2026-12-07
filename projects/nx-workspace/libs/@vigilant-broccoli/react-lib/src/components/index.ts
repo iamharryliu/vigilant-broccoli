@@ -69,6 +69,7 @@ export * from './SignOutButton';
 export * from './HoneypotField';
 export * from './VisuallyHidden';
 export * from './Skeleton';
+export * from './Spinner';
 export * from './SpeechToTextToggleButton';
 export * from './EmbedDialog';
 export * from './Table';
