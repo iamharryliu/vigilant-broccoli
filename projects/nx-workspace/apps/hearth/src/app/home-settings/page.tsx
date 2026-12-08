@@ -115,12 +115,17 @@ function HomeSettings() {
               homeId={String(selectedHome.id)}
               section={HOME_SECTION.GENERAL}
             />
-            <SettingsGroup>
-              <DataTransferRows homeId={selectedHome.id} />
-              {selectedHome.isOwner && (
-                <DeleteHomeRow homeId={selectedHome.id} />
-              )}
-            </SettingsGroup>
+            <section className="space-y-3">
+              <Text size="3" weight="medium">
+                {t('HOME_SETTINGS.DATA')}
+              </Text>
+              <SettingsGroup>
+                <DataTransferRows homeId={selectedHome.id} />
+                {selectedHome.isOwner && (
+                  <DeleteHomeRow homeId={selectedHome.id} />
+                )}
+              </SettingsGroup>
+            </section>
           </TabsContent>
 
           <TabsContent value={TAB.MEMBERS} className="mt-3">
