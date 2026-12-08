@@ -28,5 +28,4 @@ export const TAB_LABEL_KEYS: Record<string, Parameters<Translate>[0]> = {
   export: 'TABS.EXPORT',
   general: 'HOME_SETTINGS.TABS.GENERAL',
   members: 'HOME_SETTINGS.TABS.MEMBERS',
-  data: 'HOME_SETTINGS.TABS.DATA',
 };

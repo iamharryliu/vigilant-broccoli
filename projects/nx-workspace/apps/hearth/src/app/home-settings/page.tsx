@@ -42,7 +42,6 @@ type Translate = ReturnType<typeof useTranslation>['t'];
 const TAB_LABEL_KEYS: Record<string, Parameters<Translate>[0]> = {
   [HOME_SETTINGS_TAB.GENERAL]: 'HOME_SETTINGS.TABS.GENERAL',
   [HOME_SETTINGS_TAB.MEMBERS]: 'HOME_SETTINGS.TABS.MEMBERS',
-  [HOME_SETTINGS_TAB.DATA]: 'HOME_SETTINGS.TABS.DATA',
 };
 
 export default function HomeSettingsPage() {
@@ -115,6 +114,7 @@ function HomeSettings() {
               homeId={String(selectedHome.id)}
               section={HOME_SECTION.GENERAL}
             />
+            <DataTransferCards homeId={selectedHome.id} />
             {selectedHome.isOwner && (
               <DeleteHomeCard homeId={selectedHome.id} />
             )}
@@ -125,10 +125,6 @@ function HomeSettings() {
               homeId={String(selectedHome.id)}
               section={HOME_SECTION.MEMBERS}
             />
-          </TabsContent>
-
-          <TabsContent value={TAB.DATA} className="mt-3">
-            <DataTransferCards homeId={selectedHome.id} />
           </TabsContent>
         </Tabs>
       )}

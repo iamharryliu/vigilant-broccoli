@@ -234,6 +234,7 @@
   },
   "SETTINGS": {
     "PAGE_TITLE": "Kontoinställningar",
+    "APP_SETTINGS": "Appinställningar",
     "LANGUAGE": {
       "TITLE": "Språk",
       "LABEL": "Välj språk"
@@ -260,8 +261,7 @@
     "NO_HOME_NON_ADMIN": "Inget hem ännu. Be en appadministratör lägga till ett, eller gå med i ett via en inbjudningslänk.",
     "TABS": {
       "GENERAL": "Allmänt",
-      "MEMBERS": "Medlemmar",
-      "DATA": "Data"
+      "MEMBERS": "Medlemmar"
     },
     "EXPORT": {
       "TITLE": "Exportera data",
