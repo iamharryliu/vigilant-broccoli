@@ -4,7 +4,6 @@ export * from './hooks/useDocumentThemeClass';
 export * from './hooks/useFocusSearchShortcut';
 export * from './hooks/useActiveIndicator';
 export * from './hooks/useAnimatedNumber';
-export * from './hooks/useGeolocation';
 export * from './hooks/useMediaQuery';
 export * from './hooks/useRefetchOnFocus';
 export * from './hooks/useThemeKeybind';

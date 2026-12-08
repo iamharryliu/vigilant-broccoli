@@ -139,8 +139,7 @@ Personal monorepo, supporting **33 applications**, **7 API services**, **15 Dock
 | [@harry/private](./projects/nx-workspace/libs/@harry/private) | Local paths, private calendar ids and base calendar config. | `type:util`, `visibility:private` |
 | [@vigilant-broccoli/audio](./projects/nx-workspace/libs/@vigilant-broccoli/audio) | Isomorphic ElevenLabs voice options and text-to-speech provider consts. | `type:util` |
 | [@vigilant-broccoli/chatbot](./projects/nx-workspace/libs/@vigilant-broccoli/chatbot) | Chatbot message list, input, history sidebar, settings and streaming hooks. | `type:domain` |
-| [@vigilant-broccoli/common-browser](./projects/nx-workspace/libs/@vigilant-broccoli/common-browser) | Browser locale, location, Google Calendar and Tailwind helpers. | `type:util` |
-| [@vigilant-broccoli/common-js](./projects/nx-workspace/libs/@vigilant-broccoli/common-js) | Isomorphic HTTP, honeypot and quick-link consts, types and utilities. | `type:util` |
+| [@vigilant-broccoli/common-js](./projects/nx-workspace/libs/@vigilant-broccoli/common-js) | Isomorphic HTTP, honeypot, quick-link, Google Calendar, locale and user-agent consts, types and utilities. | `type:util` |
 | [@vigilant-broccoli/common-node](./projects/nx-workspace/libs/@vigilant-broccoli/common-node) | Node environment variable, HTTP, date and encryption utilities. | `type:util` |
 | [@vigilant-broccoli/deployment](./projects/nx-workspace/libs/@vigilant-broccoli/deployment) | Deploy notification constants for local-manager-next. | `type:util` |
 | [@vigilant-broccoli/devops-cli](./projects/nx-workspace/libs/@vigilant-broccoli/devops-cli) | Typed wrappers for the aws, gcloud, docker, pm2, flyctl, vercel, wrangler and tailscale CLIs. | `type:util` |
@@ -171,7 +170,7 @@ Personal monorepo, supporting **33 applications**, **7 API services**, **15 Dock
 | [@vigilant-broccoli/react-lib-media](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-media) | Audio, image and GitHub Actions badge display components. | `type:domain` |
 | [@vigilant-broccoli/react-music-lib](./projects/nx-workspace/libs/@vigilant-broccoli/react-music-lib) | Metronome component. | `type:higher-level` |
 | [@vigilant-broccoli/react-sandbox](./projects/nx-workspace/libs/@vigilant-broccoli/react-sandbox) | Component sandbox and demos for the component library. | `type:higher-level` |
-| [@vigilant-broccoli/react-utility](./projects/nx-workspace/libs/@vigilant-broccoli/react-utility) | QR code, audio, clock and weather display utilities for React. | `type:higher-level` |
+| [@vigilant-broccoli/react-utility](./projects/nx-workspace/libs/@vigilant-broccoli/react-utility) | QR code, audio, clock, geolocation and weather display utilities for React. | `type:higher-level` |
 | [@vigilant-broccoli/realtime](./projects/nx-workspace/libs/@vigilant-broccoli/realtime) | Supabase Realtime hooks for the collaborative whiteboard and live location sharing. | `type:domain` |
 | [@vigilant-broccoli/security-news](./projects/nx-workspace/libs/@vigilant-broccoli/security-news) | Filters vulnerability and incident feeds to exploitable issues affecting stack products. | `type:util` |
 | [@vigilant-broccoli/resume](./projects/nx-workspace/libs/@vigilant-broccoli/resume) | Resume schema, experience data and PDF generation. | `type:util` |

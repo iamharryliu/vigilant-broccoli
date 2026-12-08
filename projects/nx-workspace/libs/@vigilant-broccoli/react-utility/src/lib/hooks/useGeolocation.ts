@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LocationService } from '@vigilant-broccoli/common-browser';
+import { LocationService } from '../location/location.service';
 
 const GEO_NOT_SUPPORTED = 'Geolocation not supported';
 const locationService = new LocationService();
