@@ -5,4 +5,4 @@
 - `SettingsRow` props: `id` (anchor target), `label`, `hint` (small text beside the label, e.g. a saving status), `children` (the right-hand value or control) and `className`.
 - Rows are a fixed `h-14`, so a text value and a row holding a small input line up.
 - Use `ActionCard` instead for a row that is a setting with its own title and description (theme, language).
-- Consumers: Hearth's `/user-settings` Account and App Settings (language and theme rows, anchored by `id`).
+- Consumers: Hearth's `/user-settings` Account and App Settings (language and theme rows, anchored by `id`) and Home Settings' General tab (Export, Import and Delete Home rows). The component library has a demo.

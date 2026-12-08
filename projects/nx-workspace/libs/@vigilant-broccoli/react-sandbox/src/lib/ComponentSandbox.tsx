@@ -138,6 +138,8 @@ import { CheckListDemo } from './demos/CheckListDemo';
 import { KanbanBoardDemo } from './demos/KanbanBoardDemo';
 import { CollapsibleCardDemo } from './demos/CollapsibleCardDemo';
 import { ActionCardDemo } from './demos/ActionCardDemo';
+import { SettingsGroupDemo } from './demos/SettingsGroupDemo';
+import { SpinnerDemo } from './demos/SpinnerDemo';
 import { DialogActionsDemo } from './demos/DialogActionsDemo';
 import { DangerCardDemo } from './demos/DangerCardDemo';
 import { CollapsibleListItemDemo } from './demos/CollapsibleListItemDemo';
@@ -1183,6 +1185,23 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description: 'Scroll container with a styled scrollbar.',
     lib: LIB.REACT_LIB,
     content: <ScrollAreaDemo />,
+  },
+  {
+    id: 'settings-group',
+    label: 'Settings Group',
+    description:
+      'A bordered list of label and value or control rows for account and app settings.',
+    lib: LIB.REACT_LIB,
+    content: <SettingsGroupDemo />,
+  },
+  {
+    id: 'spinner',
+    label: 'Spinner',
+    description:
+      'Rotating loading icon with a screen-reader label; centered fills a panel for a first load.',
+    lib: LIB.REACT_LIB,
+    group: GROUP.LOADING,
+    content: <SpinnerDemo />,
   },
   {
     id: 'skeleton',
