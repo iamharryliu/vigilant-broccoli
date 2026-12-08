@@ -62,7 +62,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
-- Home Settings no longer has a Data tab: Export Data and Import Data sit on the General tab above Delete Home. Account Settings groups Language and Theme under App Settings, lists Display Name first as a smaller input, and `/admin` shows a spinner while it loads. (PR: pending)
+- Home Settings no longer has a Data tab: Export Data and Import Data sit on the General tab above Delete Home. Account Settings groups Language and Theme under App Settings, lists Display Name first as a smaller input, and `/admin` shows a spinner while it loads. ([#1910](https://github.com/iamharryliu/vigilant-broccoli/pull/1910))
 - The Kitchen Planner's task search button has an outline and matches the list select's height, the top bar's "Add new home" option no longer repeats its plus sign beside the plus icon, and the whiteboard shows loading lines instead of "Shared family notes..." while it loads. ([#1903](https://github.com/iamharryliu/vigilant-broccoli/pull/1903))
 - The Home Tasks, Kitchen Tasks and Grocery List now share a header with the list select, the sort select (an icon with the current mode) and a search button above the progress bar, which only appears once a list has recurring items; the search finds lists and pending tasks across all three and jumps to them, the tasks card drops its border on phones, every list's Edit opens the schedule dialog where a one-off item can be made recurring, and In Season shows Fruits, Vegetables and the Last chance legend as their own cards. One-off items are now recurring tasks with a single occurrence: a migration copies every existing item (with its assignee and completed state) into the task tables and drops `home_list_items`, so Edit works the same on every row, and a completed item can be deleted from the list. ([#1902](https://github.com/iamharryliu/vigilant-broccoli/pull/1902))
 - The demo no longer shows "This page couldn't load" after leaving the Kitchen Planner: its stand-in realtime connection now handles the whiteboard's disconnect, presence and session calls. ([#1901](https://github.com/iamharryliu/vigilant-broccoli/pull/1901))
@@ -125,7 +125,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib
 
-- New `Spinner` is a rotating loading icon with a screen-reader label, sizes and a `centered` option, and `SettingsGroup` with `SettingsRow` is a bordered list of label and control rows for account and app settings. (PR: pending)
+- New `Spinner` is a rotating loading icon with a screen-reader label, sizes and a `centered` option, and `SettingsGroup` with `SettingsRow` is a bordered list of label and control rows for account and app settings. ([#1910](https://github.com/iamharryliu/vigilant-broccoli/pull/1910))
 - New `ThemeSettingCard` is the settings row for the System, Light and Dark theme choice, with icon-only options on mobile; Job Hunt and Bookmarks use it. ([#1905](https://github.com/iamharryliu/vigilant-broccoli/pull/1905))
 - `ActionCard`'s main action is optional, so a card can hold only `extraActions`, such as a setting's control. ([#1904](https://github.com/iamharryliu/vigilant-broccoli/pull/1904))
 - `ActionCard` takes `content`, `contentOpen` and `contentId` to expand content beneath its heading row, and `SyncedTextEditor` shows skeleton lines instead of its placeholder while loading. ([#1903](https://github.com/iamharryliu/vigilant-broccoli/pull/1903))
