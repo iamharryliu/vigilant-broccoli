@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarConfig } from '@vigilant-broccoli/common-browser';
+import { CalendarConfig } from '@vigilant-broccoli/common-js';
 import { buildEventCalendarEmbedUrl } from '@harry/personal';
 import { BASE_CALENDAR_CONFIG } from '@harry/private';
 import { authFetch } from '../../../libs/auth';

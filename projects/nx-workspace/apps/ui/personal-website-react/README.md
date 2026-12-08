@@ -15,7 +15,6 @@
   - React Router
   - Tailwind CSS
 - Internal libs
-  - `common-browser`
   - `common-js`
   - `@harry/personal`
   - `react-lib`

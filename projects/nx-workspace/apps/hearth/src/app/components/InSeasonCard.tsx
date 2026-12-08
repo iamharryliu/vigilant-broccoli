@@ -7,8 +7,8 @@ import {
   Card,
   CardContainer,
   Text,
-  useGeolocation,
 } from '@vigilant-broccoli/react-lib';
+import { useGeolocation } from '@vigilant-broccoli/react-utility';
 import { useTranslation } from '../i18n';
 import { useAuth } from '../providers/auth-provider';
 import { useHome } from '../providers/home-provider';

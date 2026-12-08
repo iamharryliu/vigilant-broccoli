@@ -26,10 +26,6 @@ module.exports = {
       __dirname,
       '../../../libs/@vigilant-broccoli/common-js/src/**/!(*.stories|*.spec).{tsx,ts,jsx,js,html}',
     ),
-    join(
-      __dirname,
-      '../../../libs/@vigilant-broccoli/common-browser/src/**/!(*.stories|*.spec).{tsx,ts,jsx,js,html}',
-    ),
   ],
   theme: {
     extend: {
