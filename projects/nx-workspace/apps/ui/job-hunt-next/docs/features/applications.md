@@ -2,7 +2,7 @@
 
 ## Overview
 
-- A left sidebar switches `/` between the Applications, Career experience, Resume, Runs and Settings sections, kept in the `tab` query param. Applications lists the folders in the Job Applications folder as expandable cards, newest date first and, within a date, most recently created first.
+- `/` redirects to the Workflow page. A left sidebar switches `/applications` between the Applications, Career experience, Resume, Runs and Settings sections, kept in the `tab` query param. Applications lists the folders in the Job Applications folder as expandable cards, newest date first and, within a date, most recently created first.
 - Open posting is a button in the expanded card's Posting tab (hidden in demo mode). It opens the original page from the `Posting URL:` line the run saves, in a new tab with no opener; a posting saved without a URL has no button
 - The sidebar's Search... row, or `/` outside a text field, opens a dialog that fuzzy-searches the pages (Job postings, Applications, Runs, Career experience, Resume, Tasks, Notes, Settings); picking one navigates there. See the sidebar lib's [Search](../../../../../libs/@vigilant-broccoli/sidebar/docs/features/sidebar.md#search)
 - The expanded card has no action sidebar; its tabs are Posting, Brief, Resume and Cover letter. The card's ellipsis menu has Mark as applied and Delete, which asks for confirmation and then moves the application folder to `.trash-<epoch ms>-<folder>` (hidden from the list), with an Undo toast in the bottom-left; status changes get one too. Switching tabs eases the card to the new height
@@ -10,7 +10,7 @@
 - Clear all, on the Settings tab (hidden in demo mode), asks for confirmation and then soft-deletes every application folder in one request (`DELETE /api/job-applications?all=true`, which returns the trashed names); an Undo toast restores them, statuses stay until the purge, and loose files in the Job Applications folder stay
 - The ellipsis menu sets a status (Applied, Interviewing, Offer, Rejected) or clears it, and the card shows it as a badge. Statuses live in the `job_applications` table of the SQLite file in `STATE_DIR` (shared with run history), keyed by folder name; a folder with no row has no status. Statuses are not in the application folder, so moving or renaming a folder outside the app drops its status. Demo mode shows two cards with a status and hides the menu
 - There is no Open in Finder action: the server may run in a container with no access to the user's desktop
-- `/?expand=latest` expands the newest card; the finished-run toast links to it. The list reads the param only on mount; when a run finishes it re-fetches without changing which cards are expanded
+- `/applications?expand=latest` expands the newest card; the finished-run toast links to it. The list reads the param only on mount; when a run finishes it re-fetches without changing which cards are expanded
 - A missing Job Applications folder lists as empty; the first run creates it
 
 ## Application brief

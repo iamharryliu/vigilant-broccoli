@@ -356,10 +356,6 @@ async function main() {
           ? readDemoEnv('apps/hearth')
           : {
               ...SUPABASE_PUBLIC_SECRETS,
-              NEXT_PUBLIC_APP_URL:
-                environment === STAGING
-                  ? 'https://staging-hearth.harryliu.dev'
-                  : `https://${environment}-hearth.vercel.app/`,
               VB_EXPRESS_URL: `https://${environment}-vb-express.fly.dev`,
               MEDIA_SERVICE_URL: `https://${environment}-media-service.fly.dev`,
             },

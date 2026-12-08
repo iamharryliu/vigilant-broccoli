@@ -1,7 +1,10 @@
 'use client';
 
-import { HTTP_HEADERS, HTTP_METHOD } from '@vigilant-broccoli/common-js';
-import { getLocalTimeZone } from '@vigilant-broccoli/common-browser';
+import {
+  getLocalTimeZone,
+  HTTP_HEADERS,
+  HTTP_METHOD,
+} from '@vigilant-broccoli/common-js';
 import { authFetch } from '../../../libs/auth';
 import {
   CALENDAR_EVENTS_API_PATH,

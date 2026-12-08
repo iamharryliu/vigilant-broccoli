@@ -50,7 +50,6 @@ const EMBEDS: Record<string, Record<string, Embed>> = {
 
 const INSERT_DEFAULTS: Record<string, Row> = {
   home_members: { status: 'pending', role: 'HOME_MEMBER' },
-  home_list_items: { completed: false, position: 0 },
   home_recurring_tasks: { list: 'home-tasks' },
   kitchen_project_items: { kind: 'COMPONENT', location: 'FRIDGE' },
   home_projects: { status: 'Todo' },
@@ -308,8 +307,15 @@ const demoDisabled = async () => ({
 });
 
 const channel = () => {
-  const handle: Record<string, unknown> = {};
-  for (const method of ['on', 'subscribe', 'send', 'track', 'unsubscribe'])
+  const handle: Record<string, unknown> = { presenceState: () => ({}) };
+  for (const method of [
+    'on',
+    'subscribe',
+    'send',
+    'track',
+    'untrack',
+    'unsubscribe',
+  ])
     handle[method] = () => handle;
   return handle;
 };
@@ -357,10 +363,18 @@ export const createFakeSupabase = ({
         queueMicrotask(() => callback('INITIAL_SESSION', session));
         return { data: { subscription: { unsubscribe: () => undefined } } };
       },
+      setSession: async () => ({
+        data: { session, user: DEMO_USER },
+        error: null,
+      }),
       signOut: async () => ({ error: null }),
       signInWithOAuth: demoDisabled,
       signUp: demoDisabled,
       admin: {
+        listUsers: async () => ({
+          data: { users: DEMO_USERS },
+          error: null,
+        }),
         getUserById: async (userId: string) => ({
           data: { user: findUser(userId) },
           error: null,

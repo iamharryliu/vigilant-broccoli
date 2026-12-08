@@ -5,22 +5,25 @@ import { useRouter, useSearchParams } from 'next/navigation';
 
 import {
   IconTabList,
+  SettingsGroup,
   Tabs,
   TabsContent,
+  Text,
   cn,
 } from '@vigilant-broccoli/react-lib';
 import { PAGE_PADDING_CLASS } from '../../lib/page-layout';
-import { DataTransferCards } from './DataTransferCards';
+import { DataTransferRows } from './DataTransferRows';
 import { useAuth } from '../providers/auth-provider';
 import { useHome } from '../providers/home-provider';
 import {
   HOME_SECTION,
   HomeDetailView,
 } from '../homes/components/HomeDetailView';
-import { DeleteHomeCard } from '../homes/components/DeleteHomeCard';
+import { DeleteHomeRow } from '../homes/components/DeleteHomeCard';
 import { HomeCreateForm } from '../homes/components/HomeCreateForm';
 import { HomeDetailSkeleton } from '../homes/components/HomeDetailSkeleton';
 import { supabase } from '../../../libs/supabase';
+import { useIsAppAdmin } from '../hooks/use-is-app-admin';
 import { useRememberedTab } from '../hooks/use-remembered-tab';
 import { PAGE_TITLES, usePageTitle } from '../../lib/page-title';
 import { useTranslation } from '../i18n';
@@ -40,7 +43,6 @@ type Translate = ReturnType<typeof useTranslation>['t'];
 const TAB_LABEL_KEYS: Record<string, Parameters<Translate>[0]> = {
   [HOME_SETTINGS_TAB.GENERAL]: 'HOME_SETTINGS.TABS.GENERAL',
   [HOME_SETTINGS_TAB.MEMBERS]: 'HOME_SETTINGS.TABS.MEMBERS',
-  [HOME_SETTINGS_TAB.DATA]: 'HOME_SETTINGS.TABS.DATA',
 };
 
 export default function HomeSettingsPage() {
@@ -56,6 +58,7 @@ function HomeSettings() {
   const router = useRouter();
   const tabParam = useSearchParams().get(HOME_SETTINGS_TAB_PARAM);
   const session = useAuth();
+  const isAppAdmin = useIsAppAdmin();
   const { t } = useTranslation();
   const { homes, homesLoaded, selectedHomeId, refreshHomes } = useHome();
   const selectedHome = homes.find(h => h.id === selectedHomeId);
@@ -90,7 +93,13 @@ function HomeSettings() {
       {!homesLoaded ? (
         <HomeDetailSkeleton section={HOME_SECTION.GENERAL} showTabs />
       ) : !selectedHome ? (
-        <HomeCreateForm onSubmit={handleCreateHome} />
+        isAppAdmin ? (
+          <HomeCreateForm onSubmit={handleCreateHome} />
+        ) : (
+          <Text size="2" color="gray">
+            {t('HOME_SETTINGS.NO_HOME_NON_ADMIN')}
+          </Text>
+        )
       ) : (
         <Tabs value={tab} onValueChange={handleTabChange}>
           <IconTabList
@@ -106,9 +115,17 @@ function HomeSettings() {
               homeId={String(selectedHome.id)}
               section={HOME_SECTION.GENERAL}
             />
-            {selectedHome.isOwner && (
-              <DeleteHomeCard homeId={selectedHome.id} />
-            )}
+            <section className="space-y-3">
+              <Text size="3" weight="medium">
+                {t('HOME_SETTINGS.DATA')}
+              </Text>
+              <SettingsGroup>
+                <DataTransferRows homeId={selectedHome.id} />
+                {selectedHome.isOwner && (
+                  <DeleteHomeRow homeId={selectedHome.id} />
+                )}
+              </SettingsGroup>
+            </section>
           </TabsContent>
 
           <TabsContent value={TAB.MEMBERS} className="mt-3">
@@ -116,10 +133,6 @@ function HomeSettings() {
               homeId={String(selectedHome.id)}
               section={HOME_SECTION.MEMBERS}
             />
-          </TabsContent>
-
-          <TabsContent value={TAB.DATA} className="mt-3">
-            <DataTransferCards homeId={selectedHome.id} />
           </TabsContent>
         </Tabs>
       )}

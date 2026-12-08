@@ -10,4 +10,4 @@ Contact details, socials, contact-form contract and public calendar sources.
 
 - Language - TypeScript
 - Internal libs
-  - `common-browser`
+  - `common-js`

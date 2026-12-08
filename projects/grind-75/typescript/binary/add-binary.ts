@@ -12,7 +12,6 @@ export default function addBinary(a: string, b: string): string {
     carry = Math.floor(total / 2);
     res = (total % 2) + res;
 
-    // Move to the next digits
     i--;
     j--;
   }

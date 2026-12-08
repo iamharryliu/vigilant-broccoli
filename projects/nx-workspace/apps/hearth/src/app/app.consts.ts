@@ -10,6 +10,7 @@ import {
   FlaskConical,
   Home,
   PartyPopper,
+  ShieldCheck,
 } from 'lucide-react';
 import { ROUTES } from '../lib/routes';
 
@@ -74,13 +75,20 @@ const DEV_SANDBOX_LINK: NavLink = {
 
 export const NAV_LINKS: NavLink[] = [
   { label: 'Home', href: ROUTES.HOME, icon: Home },
-  { label: 'Storage Manager', href: ROUTES.WHERE_IS, icon: PackageSearch },
   {
     label: 'Kitchen Planner',
     href: ROUTES.KITCHEN_PLANNER,
     icon: UtensilsCrossed,
   },
+  { label: 'Storage Manager', href: ROUTES.WHERE_IS, icon: PackageSearch },
   { label: 'Find Members', href: ROUTES.LOCATOR, icon: MapPin },
   ...(IS_DEV ? [DEV_SANDBOX_LINK] : []),
   { label: 'Home Settings', href: ROUTES.HOME_SETTINGS, icon: Settings },
 ];
+
+// Appended to the sidebar only for app admins; see useIsAppAdmin.
+export const ADMIN_LINK: NavLink = {
+  label: 'Administration',
+  href: ROUTES.ADMIN,
+  icon: ShieldCheck,
+};

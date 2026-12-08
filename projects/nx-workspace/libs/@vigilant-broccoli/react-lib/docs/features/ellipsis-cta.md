@@ -10,6 +10,6 @@ Row-level ellipsis menu in `libs/@vigilant-broccoli/react-lib`, shared by `react
 
 ## Behavior
 
-- An action with `confirm` opens `DeleteItemConfirmationDialog`, which awaits `onSelect` before closing.
+- An action with `confirm` opens `DeleteItemConfirmationDialog`, which awaits `onSelect` before closing. Its footer is inline and right-aligned, with an X close button in the top-right corner.
 - The menu is non-modal: a modal menu handing off to a dialog leaves `pointer-events: none` on `<body>` after the dialog closes.
 - The wrapper stops click propagation so row click handlers do not fire.

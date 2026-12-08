@@ -10,6 +10,7 @@ export const WHERE_IS_ROOMS_ENDPOINT = '/api/where-is/rooms';
 
 export const ROUTES = {
   HOME: '/',
+  ADMIN: '/admin',
   HOME_TAB: (tab: string) => `/?${HOME_TAB_PARAM}=${tab}`,
   LOGIN: '/login',
   SIGNUP: '/signup',

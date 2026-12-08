@@ -130,7 +130,11 @@
         }
       }
     },
-    "LIST_LABEL": "清单"
+    "LIST_LABEL": "清单",
+    "SEARCH_TASKS": "搜索任务",
+    "SEARCH_TASKS_DESCRIPTION": "在家务任务、厨房任务和购物清单中搜索任务，或跳转到某个清单",
+    "SEARCH_TASKS_PLACEHOLDER": "搜索任务和清单...",
+    "SEARCH_TASKS_EMPTY": "没有匹配的任务或清单"
   },
   "ACTIVITY_PLANNER": {
     "COLUMNS": {
@@ -175,7 +179,7 @@
     "LAST_CHANCE": "最后机会，本月季节结束",
     "PREVIOUS_MONTH": "显示上个月",
     "NEXT_MONTH": "显示下个月",
-    "CURRENT_MONTH": "返回本月"
+    "CURRENT_MONTH": "返回当前月份"
   },
   "INVITE_LINKS": {
     "TITLE": "邀请链接",
@@ -230,6 +234,7 @@
   },
   "SETTINGS": {
     "PAGE_TITLE": "账户设置",
+    "APP_SETTINGS": "应用设置",
     "LANGUAGE": {
       "TITLE": "语言",
       "LABEL": "选择语言"
@@ -253,10 +258,11 @@
     }
   },
   "HOME_SETTINGS": {
+    "NO_HOME_NON_ADMIN": "还没有家庭。请联系应用管理员添加,或通过邀请链接加入。",
+    "DATA": "数据",
     "TABS": {
       "GENERAL": "常规",
-      "MEMBERS": "成员",
-      "DATA": "数据"
+      "MEMBERS": "成员"
     },
     "EXPORT": {
       "TITLE": "导出数据",
@@ -287,7 +293,7 @@
     "INVITED_BY": "由 {email} 邀请",
     "UNKNOWN_INVITER": "未知",
     "ACCEPT": "接受",
-    "ADD_HOME": "+ 添加新家庭",
+    "ADD_HOME": "添加新家庭",
     "ACCOUNT": "账户",
     "SIGN_OUT": "退出登录"
   },
@@ -318,6 +324,7 @@
   },
   "GROCERY": {
     "SORT": {
+      "LABEL": "排序",
       "DEFAULT": "默认",
       "STORE_SECTION": "商店分区"
     },

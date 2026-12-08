@@ -20,3 +20,4 @@
 - [Tofu Recipes](./tofu-recipes/tofu-recipes.md)
 - [Tomato Recipes](./tomato-recipes/tomato-recipes.md)
 - [Vegetable Recipes](./vegetable-recipes/vegetable-recipes.md)
+- [Wrap Recipes](./wrap-recipes/wrap-recipes.md)

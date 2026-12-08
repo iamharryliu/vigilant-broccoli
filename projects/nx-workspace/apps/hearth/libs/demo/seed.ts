@@ -52,25 +52,75 @@ const rowTimestamps = {
 };
 const inHome = { home_id: DEMO_HOME_ID };
 
-const checklist = (
+const ALL_WEEK = [0, 1, 2, 3, 4, 5, 6];
+
+// One-off items are single-occurrence tasks; the first of each list is done,
+// so it is an archived task with one completion.
+const oneOffItems = (
   list: string,
   base: number,
-  names: string[],
+  titles: string[],
   assigned: (string | null)[] = [],
 ) =>
-  names.map((name, index) => ({
-    id: id(base + index),
-    list,
-    name,
-    completed: index === 0,
-    completed_at: index === 0 ? daysFromNow(-1).toISOString() : null,
-    position: index,
-    assigned_user_id: assigned[index] ?? null,
-    ...inHome,
-    ...rowTimestamps,
-  }));
+  titles.map((title, index) => {
+    const completedAt = index === 0 ? daysFromNow(-1).toISOString() : null;
+    return {
+      task: {
+        id: id(base + index),
+        list,
+        title,
+        days: ALL_WEEK,
+        once_date: dateKey(-4),
+        position: 10 + index,
+        assigned_user_id: completedAt ? null : (assigned[index] ?? null),
+        archived_at: completedAt,
+        ...inHome,
+        ...rowTimestamps,
+        created_at: daysFromNow(-3).toISOString(),
+      },
+      completion: completedAt
+        ? {
+            id: id(200 + base + index),
+            task_id: id(base + index),
+            date: dateKey(-1),
+            assigned_user_id: assigned[index] ?? null,
+            created_at: completedAt,
+            ...inHome,
+          }
+        : null,
+    };
+  });
+
+const ONE_OFF_ITEMS = [
+  ...oneOffItems(
+    'home-tasks',
+    30,
+    [
+      'Book the landlord walkthrough',
+      'Fix the squeaky pantry door',
+      'Order a second dish rack',
+      'Recycle the moving boxes',
+    ],
+    [null, SAM.id, null, PRIYA.id],
+  ),
+  ...oneOffItems('kitchen-tasks', 50, [
+    'Empty the dishwasher',
+    'Descale the kettle',
+    'Wipe the counters',
+    'Rotate the pantry',
+  ]),
+  ...oneOffItems('grocery', 40, [
+    'Oat milk',
+    'Sourdough flour',
+    'Cherry tomatoes',
+    'Basil',
+    'Free-range eggs',
+    'Lemons',
+  ]),
+];
 
 export const createSeed = (): Store => ({
+  app_admins: [{ user_id: DEMO_USER.id, ...timestamps }],
   homes: [
     {
       id: DEMO_HOME_ID,
@@ -115,24 +165,27 @@ export const createSeed = (): Store => ({
     },
   ],
   home_recurring_tasks: [
-    ['Take out the compost', [1, 4], PRIYA.id],
-    ['Water the herbs', [0, 2, 5], null],
-    ['Wipe down the stove', [3], SAM.id],
-    ['Vacuum the living room', [6], DEMO_USER.id],
-    ['Clean the fridge shelves', [0], null],
-  ].map(([title, days, assigned], index) => ({
-    id: id(10 + index),
-    list: 'home-tasks',
-    title,
-    days,
-    position: index,
-    assigned_user_id: assigned,
-    archived_at: null,
-    ...inHome,
-    ...rowTimestamps,
-    // Recent enough that the list shows no long "missed" backlog.
-    created_at: daysFromNow(-3).toISOString(),
-  })),
+    ...ONE_OFF_ITEMS.map(({ task }) => task),
+    ...[
+      ['Take out the compost', [1, 4], PRIYA.id],
+      ['Water the herbs', [0, 2, 5], null],
+      ['Wipe down the stove', [3], SAM.id],
+      ['Vacuum the living room', [6], DEMO_USER.id],
+      ['Clean the fridge shelves', [0], null],
+    ].map(([title, days, assigned], index) => ({
+      id: id(10 + index),
+      list: 'home-tasks',
+      title,
+      days,
+      position: index,
+      assigned_user_id: assigned,
+      archived_at: null,
+      ...inHome,
+      ...rowTimestamps,
+      // Recent enough that the list shows no long "missed" backlog.
+      created_at: daysFromNow(-3).toISOString(),
+    })),
+  ],
   home_recurring_task_completions: [
     {
       id: id(20),
@@ -141,34 +194,13 @@ export const createSeed = (): Store => ({
       assigned_user_id: PRIYA.id,
     },
     { id: id(21), task_id: id(11), date: dateKey(-2), assigned_user_id: null },
-  ].map(row => ({ ...row, ...inHome, ...timestamps })),
-  home_list_items: [
-    ...checklist(
-      'home-tasks',
-      30,
-      [
-        'Book the landlord walkthrough',
-        'Fix the squeaky pantry door',
-        'Order a second dish rack',
-        'Recycle the moving boxes',
-      ],
-      [null, SAM.id, null, PRIYA.id],
+  ]
+    .map(row => ({ ...row, ...inHome, ...timestamps }))
+    .concat(
+      ONE_OFF_ITEMS.flatMap(({ completion }) =>
+        completion ? [completion] : [],
+      ),
     ),
-    ...checklist('kitchen-tasks', 50, [
-      'Empty the dishwasher',
-      'Descale the kettle',
-      'Wipe the counters',
-      'Rotate the pantry',
-    ]),
-    ...checklist('grocery', 40, [
-      'Oat milk',
-      'Sourdough flour',
-      'Cherry tomatoes',
-      'Basil',
-      'Free-range eggs',
-      'Lemons',
-    ]),
-  ],
   kitchen_project_items: [
     {
       id: id(60),

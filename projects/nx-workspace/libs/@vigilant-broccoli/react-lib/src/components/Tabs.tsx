@@ -29,7 +29,7 @@ const TabsVariantContext = createContext<TabsVariant>(TABS_VARIANT.TOGGLE);
 
 const UNDERLINE_LIST_CLASS = 'flex gap-2 border-b border-border';
 const UNDERLINE_TRIGGER_CLASS =
-  'cursor-pointer border-0 border-b-2 border-solid border-b-transparent bg-transparent px-3 py-2 text-sm text-muted-foreground data-[state=active]:border-b-blue-500 data-[state=active]:font-medium data-[state=active]:text-blue-600';
+  'inline-flex cursor-pointer items-center border-0 border-b-2 border-solid border-b-transparent bg-transparent px-3 py-2 text-sm text-muted-foreground data-[state=active]:border-b-blue-500 data-[state=active]:font-medium data-[state=active]:text-blue-600';
 
 type TabsProps = ComponentPropsWithoutRef<typeof TabsPrimitive.Root> & {
   variant?: TabsVariant;

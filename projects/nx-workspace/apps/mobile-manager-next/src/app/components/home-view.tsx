@@ -14,8 +14,11 @@ import {
   Rows3,
   StickyNote,
 } from 'lucide-react';
-import { isMobileUserAgent } from '@vigilant-broccoli/common-browser';
-import { EMBED_STORAGE, toEmbedRoute } from '@vigilant-broccoli/common-js';
+import {
+  EMBED_STORAGE,
+  isMobileUserAgent,
+  toEmbedRoute,
+} from '@vigilant-broccoli/common-js';
 import {
   buildEventCalendarEmbedUrl,
   getEventCalendarColor,
@@ -381,7 +384,7 @@ export const HomeView = () => {
       forceMount: true,
       content: (
         <div className={SCROLL_PANEL}>
-          <GoogleTasksView storage={EMBED_STORAGE.DATABASE} />
+          <GoogleTasksView storage={EMBED_STORAGE.DATABASE} storageSelect />
         </div>
       ),
     },

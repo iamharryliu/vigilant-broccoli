@@ -130,7 +130,11 @@
         }
       }
     },
-    "LIST_LABEL": "List"
+    "LIST_LABEL": "List",
+    "SEARCH_TASKS": "Search tasks",
+    "SEARCH_TASKS_DESCRIPTION": "Search tasks across your home tasks, kitchen tasks and grocery list, or jump to a list",
+    "SEARCH_TASKS_PLACEHOLDER": "Search tasks and lists...",
+    "SEARCH_TASKS_EMPTY": "No matching tasks or lists"
   },
   "ACTIVITY_PLANNER": {
     "COLUMNS": {
@@ -175,7 +179,7 @@
     "LAST_CHANCE": "Last chance, season ends this month",
     "PREVIOUS_MONTH": "Show previous month",
     "NEXT_MONTH": "Show next month",
-    "CURRENT_MONTH": "Back to this month"
+    "CURRENT_MONTH": "Return to current month"
   },
   "INVITE_LINKS": {
     "TITLE": "Invite links",
@@ -230,6 +234,7 @@
   },
   "SETTINGS": {
     "PAGE_TITLE": "Account Settings",
+    "APP_SETTINGS": "App Settings",
     "LANGUAGE": {
       "TITLE": "Language",
       "LABEL": "Select language"
@@ -253,10 +258,11 @@
     }
   },
   "HOME_SETTINGS": {
+    "NO_HOME_NON_ADMIN": "No home yet. Ask an app administrator to add one, or join one with an invite link.",
+    "DATA": "Data",
     "TABS": {
       "GENERAL": "General",
-      "MEMBERS": "Members",
-      "DATA": "Data"
+      "MEMBERS": "Members"
     },
     "EXPORT": {
       "TITLE": "Export Data",
@@ -287,7 +293,7 @@
     "INVITED_BY": "Invited by {email}",
     "UNKNOWN_INVITER": "unknown",
     "ACCEPT": "Accept",
-    "ADD_HOME": "+ Add new home",
+    "ADD_HOME": "Add new home",
     "ACCOUNT": "Account",
     "SIGN_OUT": "Sign out"
   },
@@ -318,6 +324,7 @@
   },
   "GROCERY": {
     "SORT": {
+      "LABEL": "Sort",
       "DEFAULT": "Default",
       "STORE_SECTION": "Store section"
     },

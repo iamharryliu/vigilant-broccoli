@@ -130,7 +130,11 @@
         }
       }
     },
-    "LIST_LABEL": "Liste"
+    "LIST_LABEL": "Liste",
+    "SEARCH_TASKS": "Rechercher des tâches",
+    "SEARCH_TASKS_DESCRIPTION": "Recherchez des tâches dans les tâches de la maison, les tâches de cuisine et la liste de courses, ou accédez à une liste",
+    "SEARCH_TASKS_PLACEHOLDER": "Rechercher des tâches et des listes...",
+    "SEARCH_TASKS_EMPTY": "Aucune tâche ni liste correspondante"
   },
   "ACTIVITY_PLANNER": {
     "COLUMNS": {
@@ -230,6 +234,7 @@
   },
   "SETTINGS": {
     "PAGE_TITLE": "Paramètres du compte",
+    "APP_SETTINGS": "Paramètres de l'application",
     "LANGUAGE": {
       "TITLE": "Langue",
       "LABEL": "Choisir la langue"
@@ -253,10 +258,11 @@
     }
   },
   "HOME_SETTINGS": {
+    "NO_HOME_NON_ADMIN": "Aucun foyer pour l'instant. Demandez à un administrateur de l'application d'en ajouter un, ou rejoignez-en un avec un lien d'invitation.",
+    "DATA": "Données",
     "TABS": {
       "GENERAL": "Général",
-      "MEMBERS": "Membres",
-      "DATA": "Données"
+      "MEMBERS": "Membres"
     },
     "EXPORT": {
       "TITLE": "Exporter les données",
@@ -287,7 +293,7 @@
     "INVITED_BY": "Invité par {email}",
     "UNKNOWN_INVITER": "inconnu",
     "ACCEPT": "Accepter",
-    "ADD_HOME": "+ Ajouter un foyer",
+    "ADD_HOME": "Ajouter un foyer",
     "ACCOUNT": "Compte",
     "SIGN_OUT": "Se déconnecter"
   },
@@ -318,6 +324,7 @@
   },
   "GROCERY": {
     "SORT": {
+      "LABEL": "Trier",
       "DEFAULT": "Par défaut",
       "STORE_SECTION": "Rayon du magasin"
     },

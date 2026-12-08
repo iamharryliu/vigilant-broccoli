@@ -16,7 +16,6 @@ Real-time location sharing for friends and family.
   - Leaflet / react-leaflet
   - OpenStreetMap Overpass API
 - Internal libs
-  - `common-browser`
   - `common-js`
   - `react-lib`
   - `realtime`

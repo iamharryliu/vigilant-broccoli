@@ -13,7 +13,6 @@ Collaborative drawing and brainstorming canvas.
 - Framework - Next.js
 - Build Tool - Next.js
 - Internal libs
-  - `common-browser`
   - `react-lib`
   - `react-lib-higher-level`
   - `realtime`

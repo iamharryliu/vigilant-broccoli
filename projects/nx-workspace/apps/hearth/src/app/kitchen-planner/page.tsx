@@ -13,11 +13,7 @@ import { useTranslation } from '../i18n';
 import { TAB_LABEL_KEYS } from '../i18n/tab-labels';
 import { InSeasonCard } from '../components/InSeasonCard';
 import { KitchenNotes } from '../kitchen-notes/KitchenNotes';
-import {
-  KitchenListSelector,
-  KitchenListsCard,
-  useKitchenLists,
-} from './KitchenListsCard';
+import { KitchenListsCard, useKitchenLists } from './KitchenListsCard';
 import { useMobileReady } from '../../lib/use-mobile-view';
 import { KitchenPlannerMobileView } from './KitchenPlannerMobileView';
 import { PAGE_TITLES, usePageTitle } from '../../lib/page-title';
@@ -85,25 +81,16 @@ function KitchenPlannerContent() {
             onValueChange={handleTabChange}
             className="flex min-h-0 flex-col"
           >
-            <div className="flex items-center gap-2">
-              <IconTabList
-                wrapperClassName="w-auto flex-1"
-                tabs={TABS.map(tab => ({
-                  value: tab,
-                  Icon: TAB_ICONS[tab],
-                  label: t(TAB_LABEL_KEYS[tab]),
-                }))}
-              />
-              {activeTab === MOBILE_TASKS_TAB && (
-                <KitchenListSelector
-                  state={kitchenLists}
-                  className="w-56 shrink-0"
-                />
-              )}
-            </div>
+            <IconTabList
+              tabs={TABS.map(tab => ({
+                value: tab,
+                Icon: TAB_ICONS[tab],
+                label: t(TAB_LABEL_KEYS[tab]),
+              }))}
+            />
 
             <TabsContent value={MOBILE_TASKS_TAB} className={CONTENT_CLASS}>
-              <KitchenListsCard state={kitchenLists} hideSelector fill />
+              <KitchenListsCard state={kitchenLists} fill />
             </TabsContent>
 
             <TabsContent

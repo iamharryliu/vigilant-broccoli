@@ -130,7 +130,11 @@
         }
       }
     },
-    "LIST_LABEL": "Lista"
+    "LIST_LABEL": "Lista",
+    "SEARCH_TASKS": "Buscar tareas",
+    "SEARCH_TASKS_DESCRIPTION": "Busca tareas en las tareas del hogar, las tareas de cocina y la lista de la compra, o ve a una lista",
+    "SEARCH_TASKS_PLACEHOLDER": "Buscar tareas y listas...",
+    "SEARCH_TASKS_EMPTY": "No hay tareas ni listas que coincidan"
   },
   "ACTIVITY_PLANNER": {
     "COLUMNS": {
@@ -175,7 +179,7 @@
     "LAST_CHANCE": "Última oportunidad, la temporada termina este mes",
     "PREVIOUS_MONTH": "Mostrar mes anterior",
     "NEXT_MONTH": "Mostrar mes siguiente",
-    "CURRENT_MONTH": "Volver a este mes"
+    "CURRENT_MONTH": "Volver al mes actual"
   },
   "INVITE_LINKS": {
     "TITLE": "Enlaces de invitación",
@@ -230,6 +234,7 @@
   },
   "SETTINGS": {
     "PAGE_TITLE": "Ajustes de la cuenta",
+    "APP_SETTINGS": "Ajustes de la aplicación",
     "LANGUAGE": {
       "TITLE": "Idioma",
       "LABEL": "Seleccionar idioma"
@@ -253,10 +258,11 @@
     }
   },
   "HOME_SETTINGS": {
+    "NO_HOME_NON_ADMIN": "Aún no hay ningún hogar. Pide a un administrador de la aplicación que añada uno, o únete a uno con un enlace de invitación.",
+    "DATA": "Datos",
     "TABS": {
       "GENERAL": "General",
-      "MEMBERS": "Miembros",
-      "DATA": "Datos"
+      "MEMBERS": "Miembros"
     },
     "EXPORT": {
       "TITLE": "Exportar datos",
@@ -287,7 +293,7 @@
     "INVITED_BY": "Invitado por {email}",
     "UNKNOWN_INVITER": "desconocido",
     "ACCEPT": "Aceptar",
-    "ADD_HOME": "+ Añadir hogar nuevo",
+    "ADD_HOME": "Añadir hogar nuevo",
     "ACCOUNT": "Cuenta",
     "SIGN_OUT": "Cerrar sesión"
   },
@@ -318,6 +324,7 @@
   },
   "GROCERY": {
     "SORT": {
+      "LABEL": "Ordenar",
       "DEFAULT": "Predeterminado",
       "STORE_SECTION": "Sección de la tienda"
     },

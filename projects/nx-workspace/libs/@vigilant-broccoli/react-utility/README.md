@@ -1,6 +1,6 @@
 # React Utility
 
-Everyday utility components for React apps: timers, converters and a weather clock.
+Everyday utility components for React apps: timers, converters, a weather clock and a geolocation hook.
 
 ## Table of Contents
 
@@ -29,6 +29,5 @@ Everyday utility components for React apps: timers, converters and a weather clo
   - `jsqr`
   - `lucide-react`
 - Internal libs
-  - `common-browser`
   - `common-js`
   - `react-lib`

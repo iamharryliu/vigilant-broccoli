@@ -7,6 +7,7 @@ import {
   JSON_CONTENT_TYPE,
 } from '@vigilant-broccoli/common-js';
 import { API_ENDPOINTS } from '../constants/api-endpoints';
+import { recordNewPostings } from './capture-progress.utils';
 import {
   SAVED_POSTINGS_CHANGED_EVENT,
   type PostingBriefState,
@@ -34,11 +35,17 @@ export const addSavedPostings = async (
   postings: JobPostingsBookmarkletPosting[],
   skipped: JobPostingsBookmarkletSkip[] = [],
 ) => {
-  const stored = await fetch(API_ENDPOINTS.JOB_POSTINGS, {
+  const response = await fetch(API_ENDPOINTS.JOB_POSTINGS, {
     method: HTTP_METHOD.POST,
     headers: { [CONTENT_TYPE_HEADER]: JSON_CONTENT_TYPE },
     body: JSON.stringify({ postings, skipped }),
-  }).then(readPostings);
+  });
+  if (!response.ok) throw new Error(`Job postings request failed`);
+  const { postings: stored, added } =
+    (await response.json()) as PostingsResponse & {
+      added: string[];
+    };
+  recordNewPostings(added);
   window.dispatchEvent(new Event(SAVED_POSTINGS_CHANGED_EVENT));
   return stored;
 };

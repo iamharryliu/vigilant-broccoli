@@ -15,7 +15,7 @@ import { cn, Tabs, TabsContent } from '@vigilant-broccoli/react-lib';
 import { MobileTab, MobileTabList } from '../components/MobileTabList';
 import { InSeasonCard } from '../components/InSeasonCard';
 import { KitchenNotes } from '../kitchen-notes/KitchenNotes';
-import { KitchenListSelector, KitchenListsCard } from './KitchenListsCard';
+import { KitchenListsCard } from './KitchenListsCard';
 import { GROCERY_STORAGE_KEY_PREFIX } from '../grocery/grocery-sections.consts';
 import { useGrocerySortMode } from '../grocery/use-grocery-sort-mode';
 import { FoodChat } from './FoodChat';
@@ -122,21 +122,10 @@ export function KitchenPlannerMobileView() {
         onValueChange={handleTabChange}
         className={cn('flex min-h-0 flex-col', PAGE_BODY_HEIGHT_CLASS)}
       >
-        <MobileTabList
-          tabs={TAB_TRIGGERS}
-          trailing={
-            activeTab === MOBILE_TASKS_TAB && (
-              <KitchenListSelector
-                state={listsState}
-                className="w-40 shrink-0"
-              />
-            )
-          }
-        />
+        <MobileTabList tabs={TAB_TRIGGERS} />
 
         <TabsContent value={MOBILE_TASKS_TAB} className={CONTENT_CLASS}>
           <KitchenListsCard
-            hideSelector
             state={listsState}
             onCalendarEventAdded={bumpCalendar}
             fill

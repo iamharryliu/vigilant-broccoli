@@ -20,8 +20,6 @@ type Props = {
   onDraftChange: (update: (prev: TaskDraft) => TaskDraft) => void;
   onSave: (task: TaskDraft) => void;
   onClose: () => void;
-  /** One-off tasks have a name but no schedule. */
-  titleOnly?: boolean;
 };
 
 export function EditTaskDialog({
@@ -29,13 +27,10 @@ export function EditTaskDialog({
   onDraftChange,
   onSave,
   onClose,
-  titleOnly = false,
 }: Props) {
   const { t } = useTranslation();
   const canSave =
-    !!draft &&
-    draft.title.trim() !== '' &&
-    (titleOnly || isValidSchedule(draft));
+    !!draft && draft.title.trim() !== '' && isValidSchedule(draft);
 
   return (
     <Dialog open={!!draft} onOpenChange={open => !open && onClose()}>
@@ -58,14 +53,12 @@ export function EditTaskDialog({
                 }
                 autoFocus
               />
-              {!titleOnly && (
-                <TaskScheduleFields
-                  schedule={draft}
-                  onChange={update =>
-                    onDraftChange(prev => ({ ...prev, ...update(prev) }))
-                  }
-                />
-              )}
+              <TaskScheduleFields
+                schedule={draft}
+                onChange={update =>
+                  onDraftChange(prev => ({ ...prev, ...update(prev) }))
+                }
+              />
               <DialogActions
                 onCancel={onClose}
                 cancelLabel={t('COMMON.CANCEL')}

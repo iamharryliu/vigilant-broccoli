@@ -27,7 +27,6 @@
     - [Adverbs](./language-spread/language-spread-adverbs.md)
     - [Numbers](./language-spread/language-spread-numbers.md)
   - [Nouns](./language-spread/language-spread-nouns.md)
-    - [People](./language-spread/language-spread-people.md)
     - [Food](./language-spread/language-spread-food.md)
     - [Pronouns](./language-spread/language-spread-pronouns.md)
   - [Vocabulary](./language-spread/language-spread-vocabulary.md)
@@ -40,3 +39,4 @@
   - [Placement](./language-spread/language-spread-placement.md)
   - [Time](./language-spread/language-spread-time.md)
   - [Social](./language-spread/language-spread-social.md)
+  - [Common Phrases](./language-spread/language-spread-common-phrases.md)

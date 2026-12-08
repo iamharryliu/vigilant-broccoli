@@ -49,10 +49,10 @@ Every dispatcher (`gh-`, `local-docker-`, `remote-` and the tmux `local-` create
 6. **Model:** a model the user names (`--model <model>` or in words) is passed through verbatim. Otherwise pick by task complexity and state the choice with a one-line reason in the report:
 
    | Tier | Claude | Codex reasoning effort | Task shape |
-   | --- | --- | --- | --- |
-   | Mechanical | `haiku` | `low` | Typo, copy or link fix, TODO row removal, one-file config or version bump with no design choice. |
-   | Standard | `sonnet` | `medium` | A feature, fix or doc change within one app or lib that follows an existing pattern. |
-   | Complex | `opus` | `high` | Spans several apps or libs, changes shared libs, infrastructure, auth, CI or migrations, needs a new pattern, or a bug whose cause is unknown. |
+| --- | --- | --- | --- |
+| Mechanical | `haiku` | `low` | Typo, copy or link fix, TODO row removal, one-file config or version bump with no design choice. |
+| Standard | `sonnet` | `medium` | A feature, fix or doc change within one app or lib that follows an existing pattern. |
+| Complex | `opus` | `high` | Spans several apps or libs, changes shared libs, infrastructure, auth, CI or migrations, needs a new pattern, or a bug whose cause is unknown. |
 
    Codex keeps its CLI default model unless the user names one; effort applies only where the dispatcher can set it. Agent flags (e.g. `agent=codex`) are added only when the user asks.
 
@@ -142,7 +142,7 @@ Both platform installers use `bash setup/common/agent-skills.sh` from the repo r
 
 Personal Codex settings stay in the untracked `~/.codex/config.toml`. Setup never symlinks it; it only prepends `check_for_update_on_startup = false` when that key is missing (creating the file if needed) and leaves everything else untouched.
 
-`bash setup/common/agent-skills-smoketest.sh` checks fresh/repeated installs, legacy caches, conflicts and command compatibility. Installed commands route through committed adapters. Restart the agent session if newly installed skills are not visible; setup does not manage credentials, plugins or personal settings. `edit-file`, `ship-pr` and `serve-local` require explicit invocation and disable Codex implicit invocation in their metadata.
+`bash setup/common/agent-skills-smoketest.sh` checks fresh/repeated installs, legacy caches, conflicts and command compatibility. Installed commands route through committed adapters. Restart the agent session if newly installed skills are not visible; setup does not manage credentials, plugins or personal settings. `edit-file`, `ship-pr`, `serve-local` and `serve-local-mock` require explicit invocation and disable Codex implicit invocation in their metadata.
 
 ## Context discovery
 

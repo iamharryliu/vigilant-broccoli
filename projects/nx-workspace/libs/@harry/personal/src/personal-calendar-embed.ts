@@ -3,7 +3,7 @@ import {
   CalendarConfig,
   getLocalTimeZone,
   GOOGLE_CALENDAR,
-} from '@vigilant-broccoli/common-browser';
+} from '@vigilant-broccoli/common-js';
 import {
   PersonalCalendarSource,
   PUBLIC_CALENDAR_SOURCES,
