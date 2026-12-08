@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { Home, Users } from 'lucide-react';
 import {
   Badge,
+  SPINNER_SIZE,
+  Spinner,
   TABS_VARIANT,
   Tabs,
   TabsContent,
@@ -19,7 +21,6 @@ import { useAuthHeader } from '../hooks/use-auth-headers';
 import { useRememberedTab } from '../hooks/use-remembered-tab';
 import { ROUTES } from '../../lib/routes';
 import { PAGE_TITLES, usePageTitle } from '../../lib/page-title';
-import { SimpleListSkeleton } from '../components/SimpleListSkeleton';
 
 const ADMIN_ME_ENDPOINT = '/api/admin/me';
 const ADMIN_OVERVIEW_ENDPOINT = '/api/admin/overview';
@@ -101,7 +102,8 @@ export default function AdminPage() {
     if (status === STATUS.DENIED) router.replace(ROUTES.HOME);
   }, [status, router]);
 
-  if (status !== STATUS.ADMIN || !overview) return <SimpleListSkeleton />;
+  if (status !== STATUS.ADMIN || !overview)
+    return <Spinner centered size={SPINNER_SIZE.LG} />;
 
   return (
     <div className="flex flex-col gap-6 p-6">

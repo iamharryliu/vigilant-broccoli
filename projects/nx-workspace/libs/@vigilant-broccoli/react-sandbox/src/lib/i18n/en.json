@@ -221,6 +221,14 @@
       "DISABLED": "Disabled",
       "WITH_CONTENT": "With Expandable Content"
     },
+    "SETTINGS_GROUP": {
+      "VALUES": "Read-only values",
+      "CONTROLS": "Controls"
+    },
+    "SPINNER": {
+      "SIZES": "Sizes",
+      "CENTERED": "Centered in a panel"
+    },
     "DIALOG_ACTIONS": {
       "INLINE": "Cancel and submit",
       "DISABLED": "Submit disabled",

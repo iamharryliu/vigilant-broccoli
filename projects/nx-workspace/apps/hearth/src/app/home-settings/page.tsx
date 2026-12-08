@@ -5,20 +5,21 @@ import { useRouter, useSearchParams } from 'next/navigation';
 
 import {
   IconTabList,
+  SettingsGroup,
   Tabs,
   TabsContent,
   Text,
   cn,
 } from '@vigilant-broccoli/react-lib';
 import { PAGE_PADDING_CLASS } from '../../lib/page-layout';
-import { DataTransferCards } from './DataTransferCards';
+import { DataTransferRows } from './DataTransferRows';
 import { useAuth } from '../providers/auth-provider';
 import { useHome } from '../providers/home-provider';
 import {
   HOME_SECTION,
   HomeDetailView,
 } from '../homes/components/HomeDetailView';
-import { DeleteHomeCard } from '../homes/components/DeleteHomeCard';
+import { DeleteHomeRow } from '../homes/components/DeleteHomeCard';
 import { HomeCreateForm } from '../homes/components/HomeCreateForm';
 import { HomeDetailSkeleton } from '../homes/components/HomeDetailSkeleton';
 import { supabase } from '../../../libs/supabase';
@@ -42,7 +43,6 @@ type Translate = ReturnType<typeof useTranslation>['t'];
 const TAB_LABEL_KEYS: Record<string, Parameters<Translate>[0]> = {
   [HOME_SETTINGS_TAB.GENERAL]: 'HOME_SETTINGS.TABS.GENERAL',
   [HOME_SETTINGS_TAB.MEMBERS]: 'HOME_SETTINGS.TABS.MEMBERS',
-  [HOME_SETTINGS_TAB.DATA]: 'HOME_SETTINGS.TABS.DATA',
 };
 
 export default function HomeSettingsPage() {
@@ -115,9 +115,12 @@ function HomeSettings() {
               homeId={String(selectedHome.id)}
               section={HOME_SECTION.GENERAL}
             />
-            {selectedHome.isOwner && (
-              <DeleteHomeCard homeId={selectedHome.id} />
-            )}
+            <SettingsGroup>
+              <DataTransferRows homeId={selectedHome.id} />
+              {selectedHome.isOwner && (
+                <DeleteHomeRow homeId={selectedHome.id} />
+              )}
+            </SettingsGroup>
           </TabsContent>
 
           <TabsContent value={TAB.MEMBERS} className="mt-3">
@@ -125,10 +128,6 @@ function HomeSettings() {
               homeId={String(selectedHome.id)}
               section={HOME_SECTION.MEMBERS}
             />
-          </TabsContent>
-
-          <TabsContent value={TAB.DATA} className="mt-3">
-            <DataTransferCards homeId={selectedHome.id} />
           </TabsContent>
         </Tabs>
       )}
