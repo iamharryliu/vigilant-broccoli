@@ -1,4 +1,5 @@
 {
+  "plugins": ["../../scripts/node/prettier-compact-tables.mjs"],
   "printWidth": 80,
   "tabWidth": 2,
   "singleQuote": true,
