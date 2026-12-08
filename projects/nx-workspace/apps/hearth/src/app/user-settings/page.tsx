@@ -5,6 +5,9 @@ import { Check, Copy } from 'lucide-react';
 
 import {
   Input,
+  Select,
+  SettingsGroup,
+  SettingsRow,
   Text,
   ThemePreferenceControl,
 } from '@vigilant-broccoli/react-lib';
@@ -16,16 +19,17 @@ import {
 import { useAuth } from '../providers/auth-provider';
 import { supabase } from '../../../libs/supabase';
 import { PAGE_TITLES, usePageTitle } from '../../lib/page-title';
+import { USER_SETTINGS_SECTION } from '../../lib/user-settings-sections';
+import { LANGUAGE_OPTIONS, useI18n } from '../i18n';
 
 const USER_API = '/api/user';
 const FEEDBACK_RESET_MS = 1500;
 const DISPLAY_NAME_DEBOUNCE_MS = 800;
-// Fixed height keeps text rows the same as the row holding the taller input.
-const ACCOUNT_ROW_CLASS = 'flex items-center justify-between gap-4 px-4 h-14';
 
 export default function UserPage() {
   usePageTitle(PAGE_TITLES.USER);
   const session = useAuth();
+  const { t, locale, setLocale } = useI18n();
   const initialDisplayName =
     (session?.user.user_metadata?.display_name as string) ?? '';
   const [displayName, setDisplayName] = useState(initialDisplayName);
@@ -69,20 +73,34 @@ export default function UserPage() {
 
   return (
     <div className="max-w-2xl mx-auto p-6 space-y-8">
-      <section className="space-y-3">
+      <section id={USER_SETTINGS_SECTION.ACCOUNT} className="space-y-3">
         <Text size="3" weight="medium">
-          Account
+          {t('SETTINGS.ACCOUNT.TITLE')}
         </Text>
-        <div className="border border-border rounded-lg divide-y divide-border">
-          <div className={ACCOUNT_ROW_CLASS}>
-            <Text size="2" color="gray">
-              User ID
-            </Text>
+        <SettingsGroup>
+          <SettingsRow
+            label={t('SETTINGS.ACCOUNT.DISPLAY_NAME')}
+            hint={
+              saving
+                ? t('SETTINGS.ACCOUNT.SAVING')
+                : saved
+                  ? t('SETTINGS.ACCOUNT.SAVED')
+                  : ''
+            }
+          >
+            <Input
+              value={displayName}
+              onChange={e => setDisplayName(e.target.value)}
+              placeholder={t('SETTINGS.ACCOUNT.DISPLAY_NAME_PLACEHOLDER')}
+              className="h-8 w-44 min-w-0 px-2 sm:w-56"
+            />
+          </SettingsRow>
+          <SettingsRow label={t('SETTINGS.ACCOUNT.USER_ID')}>
             {session?.user.id ? (
               <button
                 onClick={handleCopyUserId}
                 className="flex items-center gap-2 bg-transparent border-none cursor-pointer text-inherit p-0"
-                aria-label="Copy user ID"
+                aria-label={t('SETTINGS.ACCOUNT.COPY_USER_ID')}
               >
                 <Text size="2" className="font-mono text-xs">
                   {session.user.id}
@@ -92,37 +110,45 @@ export default function UserPage() {
             ) : (
               <Text size="2">—</Text>
             )}
-          </div>
-          <div className={ACCOUNT_ROW_CLASS}>
-            <Text size="2" color="gray">
-              Email
-            </Text>
+          </SettingsRow>
+          <SettingsRow label={t('SETTINGS.ACCOUNT.EMAIL')}>
             <Text size="2">{session?.user.email ?? '—'}</Text>
-          </div>
-          <div className={ACCOUNT_ROW_CLASS}>
-            <div className="flex items-center gap-2 shrink-0">
-              <Text size="2" color="gray">
-                Display Name
-              </Text>
-              <Text size="1" color="gray">
-                {saving ? 'Saving…' : saved ? 'Saved' : ''}
-              </Text>
-            </div>
-            <Input
-              value={displayName}
-              onChange={e => setDisplayName(e.target.value)}
-              placeholder="Enter display name"
-              className="min-w-0"
-            />
-          </div>
-        </div>
+          </SettingsRow>
+        </SettingsGroup>
       </section>
 
-      <section className="space-y-3">
+      <section id={USER_SETTINGS_SECTION.APP_SETTINGS} className="space-y-3">
         <Text size="3" weight="medium">
-          Appearance
+          {t('SETTINGS.APP_SETTINGS')}
         </Text>
-        <ThemePreferenceControl fullWidth />
+        <SettingsGroup>
+          <SettingsRow
+            id={USER_SETTINGS_SECTION.LANGUAGE}
+            label={t('SETTINGS.LANGUAGE.TITLE')}
+          >
+            <Select
+              value={LANGUAGE_OPTIONS.find(({ id }) => id === locale)}
+              onValueChange={({ id }) => setLocale(id)}
+              options={LANGUAGE_OPTIONS}
+              optionIdentifier="id"
+              optionDisplayKey="label"
+              aria-label={t('SETTINGS.LANGUAGE.LABEL')}
+            />
+          </SettingsRow>
+          <SettingsRow
+            id={USER_SETTINGS_SECTION.APPEARANCE}
+            label={t('SETTINGS.APPEARANCE.THEME')}
+          >
+            <ThemePreferenceControl
+              label={t('SETTINGS.APPEARANCE.THEME')}
+              labels={{
+                system: t('SETTINGS.APPEARANCE.SYSTEM'),
+                light: t('SETTINGS.APPEARANCE.LIGHT'),
+                dark: t('SETTINGS.APPEARANCE.DARK'),
+              }}
+            />
+          </SettingsRow>
+        </SettingsGroup>
       </section>
     </div>
   );

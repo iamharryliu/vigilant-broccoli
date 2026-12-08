@@ -138,7 +138,7 @@ export function HomePage() {
         </div>
         <ScrollButton sectionId={SECTION_ID.HERO} />
       </section>
-      <div className="lg:w-1/2 mx-auto pt-8 pb-8">
+      <div className="w-full max-w-[800px] mx-auto pt-8 pb-8">
         <section
           className="flex h-dvh relative pl-2 pr-2"
           id={SECTION_ID.ABOUT}

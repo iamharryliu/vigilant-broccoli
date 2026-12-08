@@ -12,11 +12,6 @@ type ExtendedNavRoute = {
   children?: NextNavRoute[];
 };
 
-export const NOTEPAD_ROUTE: ExtendedNavRoute = {
-  title: 'Notepad',
-  path: '/notepad',
-};
-
 export const SIDEBAR_ROUTE = {
   INDEX: {
     title: 'Home',
@@ -38,10 +33,6 @@ export const SIDEBAR_ROUTE = {
     title: 'Chatbot',
     path: '/chatbot',
   },
-  LANGUAGE_LEARNING: {
-    title: 'Language Learning',
-    path: '/language-learning',
-  },
   CMS: {
     title: 'CMS',
     path: '/cms',
@@ -53,6 +44,10 @@ export const SIDEBAR_ROUTE = {
   MUSIC: {
     title: 'Music',
     path: '/music',
+  },
+  DOCS: {
+    title: 'Docs',
+    path: '/docs',
   },
   JOB_HUNT: {
     title: 'Job Hunt',
@@ -70,6 +65,10 @@ export const SIDEBAR_ROUTE = {
     title: 'Background Tasks',
     path: '/background-tasks',
   },
+  NOTEPAD: {
+    title: 'Notepad',
+    path: '/notepad',
+  },
 } satisfies Record<string, ExtendedNavRoute>;
 
 export const APP_NAME = 'Local Manager Next';
@@ -85,7 +84,7 @@ const APP_ROUTE_SUBGROUP = 'local-manager-next';
 export const VIGILANT_BROCCOLI_ROOT_PATH = '~/vigilant-broccoli';
 
 export const APP_ROUTE_QUICK_LINKS = (
-  [...Object.values(SIDEBAR_ROUTE), NOTEPAD_ROUTE] as ExtendedNavRoute[]
+  Object.values(SIDEBAR_ROUTE) as ExtendedNavRoute[]
 ).flatMap(route => {
   if (route.children) {
     return route.children.map(child => ({

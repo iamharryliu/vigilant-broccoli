@@ -10,6 +10,8 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   npm:packages                Open npm packages page
   cheatsheet                  Browse, filter and run these commands
   cheatsheet:tmux-nvim        Print the tmux/nvim keybinding cheatsheet
+  serve:demo <project>        Serve an app's demo mode from its .env.demo (bundled sample data, no Vault), the same flags its deploy:demo uses
+  worktree:prep               Install dependencies and build generated files in a fresh git worktree
   cheatsheet:aliases          Print the shell alias cheatsheet
   dockerhub:descriptions      Push every Docker Hub repo's description and overview from the project-overview image registry (Vault DOCKERHUB_TOKEN)
   repo-stats                  Regenerate the managed repo-stats line in README.md and about.md
@@ -38,6 +40,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   oracle:config               Edit OCI config
 
 🏗️  TERRAFORM
+  tf:init                     Run terraform init in infrastructure/terraform
   tf:plan                     Load vault env and run terraform plan
   tf:import                   Load vault env and run terraform import <address> <id>
   tf:apply                    Load vault env, apply terraform, run post-apply, then tf:vault:apply
@@ -105,6 +108,10 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   jellyfin:docker:up          Start the Jellyfin stack
   jellyfin:docker:down        Stop the Jellyfin stack
   jellyfin:docker:restart     Restart the Jellyfin stack
+  jellyfin:local:up           Start the laptop Jellyfin container (http://localhost:8096)
+  jellyfin:local:down         Stop and remove the laptop Jellyfin container
+  jellyfin:local:logs         Follow the laptop Jellyfin logs
+  jellyfin:local:open         Open the laptop Jellyfin web UI
 
 🚚 LOG SHIPPER (fly -> loki)
   logs:shipper:deploy         Create/update the vb-log-shipper fly app (secrets from Vault)
@@ -169,6 +176,10 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   job-hunt:docker:up  Build job-hunt-next and start its container with the Claude token from Vault and this repo's resume and career notes mounted
   job-hunt:docker:down  Stop the job-hunt-next container
   job-hunt:docker:logs  Tail the job-hunt-next container logs
+  docs-md:docker:up  Build the editable Docs MD and start its container on 127.0.0.1:4400 (docs.vigilant-broccoli.internal, embedded by local-manager-next) with notes/ mounted read-write and the gateway key from Vault
+  docs-md:docker:down  Stop the editable Docs MD container
+  docs-md:docker:logs  Tail the editable Docs MD container logs
+  docs-md:serve-editable  Build and serve Docs MD at localhost:3000 with create, edit, delete and AI edit writing straight to notes/, the gateway key coming from Vault
   local-manager-next:start       Start local-manager-next via PM2 and save the process list
   event-calendars:sync        Sync every event calendar with sources from Facebook to Google Calendar (exits non-zero on failure, 3 when Facebook login is required; logs to ~/.vb-manager/event-calendars-sync.log)
   deploy:local                Pull latest (ff-only), install nx-workspace deps, then reload cloud-services-next, local-services-next, music-next and local-manager-next via PM2 and save the process list, then rebuild the job-hunt-next container (starting Docker first if needed)
@@ -209,6 +220,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   agentic-pr-create-todo <desc>  Headlessly refine <desc> into a repo-informed task prompt and add a TODO.md entry in an ephemeral sandbox container, then open a PR (sonnet; --model <m> to override)
   agentic-pr-create-todo-audit  Headlessly re-verify TODO.md rows against the codebase in an ephemeral sandbox container — deletes resolved rows, corrects drifted paths/quoted snippets/counts — then open a PR; opens none if every row still holds (sonnet; --model <m> to override)
   agentic-pr-create-audit  Headlessly audit docs/, every CONTEXT.md and README.md for passages about legacy implementations that no longer apply (removed apps/scripts/workflows/env vars, "previously/migrated from/no longer" backstory) and for current claims the tree contradicts (commands, script names, env vars, file paths, Swagger specs vs routes), plus misplaced leaf consumer details per docs/agent-support.md documentation placement, in an ephemeral sandbox container, remove or rewrite to the current state only what grep verification supports, then open one PR of at most 15 files listing each removal and the skipped candidates for a re-run; opens none if nothing qualifies (opus; --model <m> to override)
+  agentic-pr-create-changelog  Headlessly write the CHANGELOG.md entry for merged pull requests in an ephemeral sandbox container, then open a PR (--model <m> to override)
   agentic-pr-create-comment-audit  Headlessly sweep the repo for redundant comments and generator scaffolding in an ephemeral sandbox container, remove them with comment-only edits (keeping reasons, constraints, traps, TODO/FIXME, lint directives and sole-body comments), then open one capped PR listing skipped candidates; opens none if every comment is justified (sonnet; --model <m> to override)
   agentic-pr-create-context-audit  Headlessly slim every CONTEXT.md, shared skill body, Doc Map and required-reading doc by replacing restated rules with links to their owner compressing incident narratives and repairing leaf documentation ownership within the existing scope, never losing rules, workarounds, recovery steps or exact error strings, in an ephemeral sandbox container, then open one PR of at most 15 files citing where each removed fact is retained; opens none if nothing can be slimmed safely (opus; --model <m> to override)
   agentic-pr-create-free-tier-audit  Headlessly verify every cloud service in use has a ## Free Tier section and a free-tier-infrastructure.md row in an ephemeral sandbox container, adding or correcting entries only from verifiable sources, then open one capped PR listing evidence and skipped candidates; opens none if everything is current (sonnet; --model <m> to override)
@@ -249,6 +261,9 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
 
 Local agent commands (Codex `$name`, Claude `/name`):
 
-- `serve-local [PR_NUMBER] [--port N]` — Check out the PR (or keep the current branch) in the main checkout, free the port (default 3000) and serve its app.
+- `serve-local [PR_NUMBER] [--port N]` — Check out the PR (or keep the current branch) in the main checkout, free the port (default 3000) and serve its app against staging (Vault secrets; runs the app's migrations).
+- `serve-local-mock [PR_NUMBER] [--port N]` — Same, but serve the app's `serve:demo` target with in-memory fakes: no secrets, migrations or shared services.
+- `edit-file <path> <edits>` — Edit a .docx while previewing it as a LibreOffice PDF in macOS Preview.
+- `suggest-context` — Mine this session and prompt history for repeated instructions and suggest where to add them as context; suggestions only.
 - `local-session-status` — One read-only snapshot of known dispatches.
 - `local-session-retry-publish [session]` — After a reported token refresh, notify the single known publishing-blocked idle agent or an explicitly selected session. See [usage and limitations](../setup/dotfiles/agent-skills/local-session-retry-publish/SKILL.md).

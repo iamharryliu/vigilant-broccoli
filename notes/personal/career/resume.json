@@ -19,30 +19,30 @@
       }
     ]
   },
-  "summary": "Software developer with over 7 years of experience building end-to-end web applications for enterprise organizations and startups. Expertise in AI-driven development, Node, TypeScript, cloud infrastructure, and CI/CD pipelines. Team player who encourages a collaborative environment with a strong focus on delivering quality products.",
+  "summary": "Software engineer with over 7 years of experience building end-to-end web applications for enterprise organizations and startups. Expertise in AI-driven development, Node, TypeScript, cloud infrastructure, and CI/CD pipelines. Team player who encourages a collaborative environment with a strong focus on delivering quality products.",
   "workExperience": [
     {
       "company": "ELVA11",
-      "role": "Infrastructure Engineer",
+      "role": "Full-Stack Platform Engineer",
       "startDate": "March 2025",
       "endDate": "August 2026",
       "bullets": [
-        "Built and managed **AWS** infrastructure for internal projects, implementing resource provisioning, networking, observability, secret management and secure sign-in for short-lived CLI credentials.",
-        "Developed internal AI tools and products integrating **LLMs**, **RAG** and automated workflows, including data ingestion pipelines, document summarization and AI content generation."
+        "Managed and provisioned **AWS** and **GCP** infrastructure with **Terraform** for client and internal projects across local development, staging and production environments, implementing **IAM**, **VPC**, observability, secret management and **SSO** access for developers.",
+        "Developed client and internal AI tools and products integrating **LLMs**, **RAG** and automated data ingestion pipelines and workflows, using aggregated and **LLM**-analyzed data to produce AI-generated content."
       ]
     },
     {
       "company": "Tillmobil",
-      "role": "Fullstack Developer",
+      "role": "Full-Stack Platform Engineer",
       "startDate": "March 2025",
       "endDate": "March 2026",
       "bullets": [
-        "Built AI call analysis tools that turn call center recordings into structured data, i.e. call summaries, identified call events and calls tagged against defined **LLM** tagging criteria, using **RabbitMQ** and asynchronous workers for event-driven processing.",
-        "Designed **agentic development** patterns with **Claude Code**, including context management.",
+        "Built AI call analysis tools that turn call center recordings into structured data (summaries, call events, **LLM**-tagged criteria), using **RabbitMQ** and asynchronous workers for event-driven processing at a scale of hundreds of calls per minute.",
+        "Designed an **agentic team workflow** with **Claude Code**, including context management, harness and **guardrails** and reusable **skills**, increasing the team's agentic output.",
         "Migrated manual **GCP** infrastructure management to **infrastructure as code** with **Terraform**, covering compute, storage and messaging, and implemented **automated deployment and test pipelines** across local development, staging and production environments with per-environment secrets.",
-        "Wrote end-to-end tests to prevent UI regressions; monitored production with health checks and Slack alerts.",
-        "Implemented performance optimizations, reducing dashboard load times from **2s+ to ~200 ms** via cached pre-computed tables, query fixes and indexes.",
-        "Built REST APIs and robust automated ingestion of third-party pricing data."
+        "Cut dashboard load times from **2s+ to ~200 ms** via cached pre-computed tables, query fixes and indexes.",
+        "Built REST APIs and robust automated ingestion of third-party pricing data.",
+        "Wrote various tests such as end-to-end and integration tests to prevent regressions, and implemented observability tools such as health checks and alerts for environments and CI."
       ]
     },
     {
@@ -51,7 +51,8 @@
       "startDate": "June 2024",
       "endDate": "March 2025",
       "bullets": [
-        "Developed internal management and admin solutions, working with leadership to automate the HR system and reduce manual reporting work.",
+        "Developed internal management and admin tools with leadership, automating the HR system and manual reporting.",
+        "Built an employee handler automating onboarding and offboarding, plus system integrations syncing data between systems.",
         "Built reusable internal tools and libraries with standardized interfaces, and managed GitLab repositories and **CI/CD pipelines** for employee services, streamlining development and reducing boilerplate."
       ]
     },
@@ -61,7 +62,7 @@
       "startDate": "September 2019",
       "endDate": "July 2024",
       "bullets": [
-        "Modernized legacy banking web and mobile apps with **Angular** and **Express**; rebuilt **REST API** services spanning 200+ endpoints, reworking backend endpoints with **Java** and **Spring Boot** and building **Python** microservices with **Flask** and microfrontends.",
+        "Modernized legacy banking web and mobile apps with **Angular** and **Express**; rebuilt **REST API** services, reworking backend endpoints with **Java** and **Spring Boot** and building **Python** microservices with **Flask** and microfrontends.",
         "Built secure login for a cross-platform mobile banking app—challenge authentication, OTP login, and **session management**.",
         "Built a reusable component library with UI designers for consistency across client applications.",
         "Established test environments and wrote extensive unit tests to meet the banking client's **90% test coverage** requirement.",
@@ -86,7 +87,6 @@
   ],
   "skills": {
     "technical": [
-      "AI-Driven Development",
       "Node",
       "TypeScript",
       "React",
@@ -94,10 +94,11 @@
       "Express",
       "Java",
       "Cloud Infrastructure",
+      "Terraform",
+      "CI/CD",
       "AWS",
       "GCP",
-      "Terraform",
-      "CI/CD"
+      "AI-Driven Development"
     ]
   }
 }

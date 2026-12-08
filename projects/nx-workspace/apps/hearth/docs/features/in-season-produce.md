@@ -1,6 +1,6 @@
 # In Season Produce
 
-The `InSeasonCard` lists the fruits and vegetables in season as badges, on the kitchen planner (under the grocery list in the Grocery tab) and on its own `/in-season` page, linked as "In Season" under Kitchen Planner after Grocery List.
+The `InSeasonCard` lists the fruits and vegetables in season as buttons (react-lib `ButtonList`), on the kitchen planner (its In Season tab on desktop and mobile).
 
 ## Data source
 
@@ -20,18 +20,18 @@ The `InSeasonCard` lists the fruits and vegetables in season as badges, on the k
 
 ## Grocery list
 
-- Each badge is a button that adds the item to the selected home's grocery list through `/api/grocery` (the `grocery_items` table the grocery page uses). Nothing new is stored. On the kitchen planner the card's `onGroceryAdded` callback refreshes the grocery list after a successful add.
-- Names already on the uncompleted list (case-insensitive) render as a solid badge with a check, disabled so they cannot be added twice. The badge state change is the add feedback; a failed add reverts it.
+- Each button adds the item to the selected home's grocery list as a one-off task of the `grocery` list through `POST /api/tasks/recurring` (`toOneOffTaskBody`); what is already on the list comes from that list's open tasks. Nothing new is stored. On the kitchen planner the card's `onGroceryAdded` callback refreshes the grocery list after a successful add.
+- Names already on the uncompleted list (case-insensitive) render as a solid (default-variant) button with a check, disabled so they cannot be added twice. The badge state change is the add feedback; a failed add reverts it.
 
 ## Season status
 
 - `getSeasonStatus` in `src/lib/in-season.ts` uses the same hemisphere month shift as `getInSeason`. A month is "last chance" when the next month is not in the item's months, wrapping across December (Nov-Feb works). All-year items and earlier months of a run are regular, with no marker; a one-month run counts as last chance.
-- A last-chance badge ends with ⏳ after the produce emoji and name; the aria-label and title append the status text. There is no marker for the first month of a season.
-- A help icon opens a legend dialog explaining the hourglass: beside the card title, or beside the month name on mobile.
+- A last-chance button ends with ⏳ after the produce emoji and name; the aria-label and title append the status text. There is no marker for the first month of a season.
+- A footnote at the bottom of the card (and the mobile tab) explains the hourglass.
 
 ## Mobile
 
-On the `/in-season` page, `InSeasonCard` gets `plainOnMobile`: below `md` the page header, card border, background and title are dropped so only the month navigation and badge groups show. `md` and up, and the kitchen planner, keep the card.
+In the mobile kitchen planner's In Season tab, `InSeasonCard` gets `plainOnMobile`: below `md` the page header, card border, background and title are dropped so only the month navigation and button groups show. `md` and up, and the desktop kitchen planner, keep the card.
 
 ## Month browsing
 

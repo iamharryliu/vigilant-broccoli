@@ -1,5 +1,6 @@
 import { HTTP_METHOD, HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
 import type { GoogleTasksAuthAdapter } from './GoogleTasks';
+import type { TaskSchedule } from './recurrence';
 
 type TaskStatus = 'needsAction' | 'completed';
 
@@ -11,6 +12,16 @@ type LocalTask = {
   updated: string;
   completed?: string;
   status: TaskStatus;
+  recurrence?: TaskSchedule | null;
+  recurrenceFrom?: string | null;
+};
+
+type NewTaskFields = {
+  notes?: string;
+  due?: string;
+  recurrence?: TaskSchedule | null;
+  recurrenceFrom?: string | null;
+  status?: TaskStatus;
 };
 
 type LocalTaskList = { id: string; title: string };
@@ -30,6 +41,7 @@ const ENDPOINT = {
   TASK_LISTS: '/api/tasks/lists',
   MOVE: '/api/tasks/move',
   CREATE_MANY: '/api/tasks/create',
+  IMPORT: '/api/tasks/import',
 } as const;
 
 const json = (body: unknown, status: number = HTTP_STATUS_CODES.OK) =>
@@ -69,13 +81,29 @@ export const createLocalTasksAdapter = ({
       ? (taskListId as string)
       : store.taskLists[0].id;
 
-  const addTask = (store: LocalTasksStore, listId: string, title: string) => {
-    const task: LocalTask = {
+  const buildTask = (title: string, fields: NewTaskFields = {}): LocalTask => {
+    const now = new Date().toISOString();
+    const status = fields.status ?? 'needsAction';
+    return {
       id: crypto.randomUUID(),
       title,
-      updated: new Date().toISOString(),
-      status: 'needsAction',
+      notes: fields.notes,
+      due: fields.due,
+      recurrence: fields.recurrence,
+      recurrenceFrom: fields.recurrenceFrom,
+      updated: now,
+      completed: status === 'completed' ? now : undefined,
+      status,
     };
+  };
+
+  const addTask = (
+    store: LocalTasksStore,
+    listId: string,
+    title: string,
+    fields?: NewTaskFields,
+  ) => {
+    const task = buildTask(title, fields);
     store.tasks[listId] = [task, ...(store.tasks[listId] ?? [])];
     return task;
   };
@@ -110,7 +138,14 @@ export const createLocalTasksAdapter = ({
     }
 
     if (method === HTTP_METHOD.POST) {
-      const task = addTask(store, listId, body.title ?? '');
+      const task = addTask(store, listId, body.title ?? '', {
+        notes: body.notes,
+        due: body.due,
+        status: body.status as TaskStatus | undefined,
+        recurrenceFrom: body.recurrenceFrom,
+        recurrence: body.recurrence as unknown as
+          TaskSchedule | null | undefined,
+      });
       write(store);
       return json({ task });
     }
@@ -132,6 +167,12 @@ export const createLocalTasksAdapter = ({
       ...(body.title !== undefined && { title: body.title }),
       ...(body.notes !== undefined && { notes: body.notes }),
       ...(body.due !== undefined && { due: body.due }),
+      ...(body.recurrence !== undefined && {
+        recurrence: body.recurrence as unknown as TaskSchedule | null,
+      }),
+      ...(body.recurrenceFrom !== undefined && {
+        recurrenceFrom: body.recurrenceFrom,
+      }),
       ...(status && {
         status,
         completed: status === 'completed' ? now : undefined,
@@ -199,6 +240,22 @@ export const createLocalTasksAdapter = ({
     return json({ success: true });
   };
 
+  // Writes the store once for the whole batch, and keeps the batch's order at
+  // the top of the list, unlike repeated POSTs which each land in front.
+  const importMany = (body: {
+    taskListId?: string;
+    tasks?: (NewTaskFields & { title: string })[];
+  }) => {
+    const store = read();
+    const listId = resolveListId(store, body.taskListId);
+    const added = (body.tasks ?? []).map(({ title, ...fields }) =>
+      buildTask(title, fields),
+    );
+    store.tasks[listId] = [...added, ...(store.tasks[listId] ?? [])];
+    write(store);
+    return json({ count: added.length });
+  };
+
   const createMany = (body: { items?: string[]; taskListId?: string }) => {
     const store = read();
     const listId = resolveListId(store, body.taskListId);
@@ -230,6 +287,8 @@ export const createLocalTasksAdapter = ({
         return moveTask(body);
       case ENDPOINT.CREATE_MANY:
         return createMany(body);
+      case ENDPOINT.IMPORT:
+        return importMany(body);
       default:
         return notFound(`${url.pathname} is unavailable without signing in`);
     }

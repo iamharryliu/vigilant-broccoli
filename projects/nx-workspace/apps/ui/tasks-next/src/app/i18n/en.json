@@ -10,8 +10,20 @@
     "REDIRECTING": "Redirecting to Google...",
     "HANDOFF_FAILED": "Sign-in couldn't return to the page. Close this window and try again."
   },
+  "MODE": {
+    "LOCAL": "Local",
+    "GOOGLE": "Google",
+    "DATABASE": "Database"
+  },
+  "PREVIEW": {
+    "NOTICE": "Preview: your tasks are saved only in this browser. Nothing is sent to a server."
+  },
+  "VIEW": {
+    "LABEL": "View",
+    "LIST": "Single list",
+    "BOARD": "Kanban board"
+  },
   "LOCAL_MODE": {
-    "ENTER": "Switch to local mode",
     "LEAVE": "Leave local mode"
   },
   "SETTINGS": {
@@ -19,7 +31,7 @@
     "SIGNED_OUT": "Sign in to manage your settings.",
     "EXPORT": {
       "TITLE": "Export task lists",
-      "DESCRIPTION": "Download the selected lists, including completed tasks, as JSON.",
+      "DESCRIPTION": "Download the selected lists, including completed tasks and their kanban boards, as JSON.",
       "SELECT_ALL": "Select all",
       "CLEAR_ALL": "Clear all",
       "SUBMIT": "Export",
@@ -29,10 +41,35 @@
       "LOAD_FAILED": "Couldn't load your task lists.",
       "FAILED": "Export failed. Try again."
     },
+    "IMPORT": {
+      "TITLE": "Import task lists",
+      "DESCRIPTION": "Add the tasks and kanban boards from an exported JSON file. Lists are matched by title and created when missing.",
+      "SUBMIT": "Choose file",
+      "IMPORTING": "Importing...",
+      "PROGRESS": "Imported {count} of {total} tasks...",
+      "DONE": "Imported {count} tasks.",
+      "BOARDS_DONE": "Imported {count} kanban boards.",
+      "NO_BOARDS": "This file has no kanban boards. Export again from the store that has them.",
+      "FAILED": "Import failed. Check the file and try again."
+    },
     "TASK_LISTS": {
+      "DEFAULT_BADGE": "Default",
+      "SORT_BY": "Sort by",
+      "SEARCH_PLACEHOLDER": "Search task lists...",
+      "NO_MATCHES": "No task lists match your search",
+      "SORT_DEFAULT": "Default order",
+      "SORT_NAME_ASCENDING": "Name (A–Z)",
+      "SORT_NAME_DESCENDING": "Name (Z–A)",
+      "SORT_COUNT_DESCENDING": "Most active tasks",
+      "SORT_COUNT_ASCENDING": "Fewest active tasks",
+      "ON_BOARD": "On this board",
+      "COUNT_TITLE": "Active tasks",
+      "SET_DEFAULT": "Set as default list",
       "TITLE": "Task lists",
       "NEW_PLACEHOLDER": "New list name",
       "CREATE": "Add list",
+      "CREATE_CTA": "Create New Task List",
+      "CREATE_TITLE": "Create task list",
       "RENAME": "Rename list",
       "DELETE": "Delete list",
       "DEFAULT_UNDELETABLE": "The default list can't be deleted",
@@ -40,8 +77,29 @@
       "DELETE_DESCRIPTION": "Delete \"{title}\" and all of its tasks? This can't be undone.",
       "FAILED": "Couldn't update your task lists. Try again."
     },
+    "SECTIONS": {
+      "DATA": "Data",
+      "DANGER": "Danger zone",
+      "ACCOUNT": "Session"
+    },
+    "DANGER": {
+      "TITLE": "Delete all data",
+      "DESCRIPTION": "Permanently deletes every task list and task in {storage} storage, along with all of its kanban boards. An empty default list is recreated.",
+      "DESCRIPTION_KEEPS_DEFAULT": "Permanently deletes every task list and task in {storage} storage, along with all of its kanban boards. Google keeps its default list, which is emptied.",
+      "SUBMIT": "Delete all data",
+      "CONFIRM_TITLE": "Delete all {storage} data",
+      "TYPE_TO_CONFIRM": "Type {storage} to confirm.",
+      "CANCEL": "Cancel",
+      "CONFIRM_DESCRIPTION": "Delete all task lists, tasks and kanban boards in {storage} storage? This can't be undone.",
+      "FAILED": "Couldn't delete all data. Some of it may already be gone; try again."
+    },
+    "STORAGE": {
+      "TITLE": "Storage"
+    },
     "ACCOUNT": {
-      "TITLE": "Account",
+      "SIGN_OUT_TITLE": "Sign out",
+      "SIGN_OUT_DESCRIPTION": "Ends your Google session on this device.",
+      "LOCAL_MODE_TITLE": "Local mode",
       "LOCAL_MODE": "You're using Tasks without signing in, so your tasks are saved only in this browser. Signing in switches to your Google Tasks; local tasks stay here.",
       "LOCAL_MODE_SIGNED_IN": "You're in local mode, so tasks are saved only in this browser. You're still signed in to Google; leaving local mode returns to your Google Tasks."
     }

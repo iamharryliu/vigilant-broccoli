@@ -1,7 +1,11 @@
 'use client';
 
 import { useRef } from 'react';
-import { EMBED_SESSION } from '@vigilant-broccoli/common-js';
+import {
+  EMBED_SESSION,
+  EMBED_STORAGE,
+  EmbedStorage,
+} from '@vigilant-broccoli/common-js';
 import { VB_APP_URL } from '@vigilant-broccoli/infrastructure';
 import { useEmbedSessionProvider } from '@vigilant-broccoli/react-lib-auth';
 import {
@@ -21,16 +25,34 @@ const TASKS_FRAME_TITLE = 'Tasks';
 const TASKS_FRAME_SANDBOX =
   'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox';
 
-const tasksEmbedUrl = new URL(TASKS_EMBED_PATH, TASKS_URL);
-tasksEmbedUrl.searchParams.set(EMBED_SESSION.PARAM, EMBED_SESSION.PARENT);
-const TASKS_ORIGIN = tasksEmbedUrl.origin;
+const getTasksEmbedUrl = (storage: EmbedStorage, storageSelect: boolean) => {
+  const url = new URL(TASKS_EMBED_PATH, TASKS_URL);
+  url.searchParams.set(EMBED_SESSION.PARAM, EMBED_SESSION.PARENT);
+  url.searchParams.set(EMBED_STORAGE.PARAM, storage);
+  if (storageSelect) {
+    url.searchParams.set(
+      EMBED_STORAGE.SELECT_PARAM,
+      EMBED_STORAGE.SELECT_ENABLED,
+    );
+  }
+  return url;
+};
+const TASKS_ORIGIN = new URL(TASKS_URL).origin;
 
 // The frame borrows this app's session (`?session=parent`), so signing in here
 // signs the Tasks tab in too; its sign-in and Reconnect Google buttons run
 // this app's Google sign-in, which already requests the Tasks scope. The embed
 // is chrome-less, so the border lives here to match the calendar frame in
 // home-view.tsx.
-export const GoogleTasksView = () => {
+export const GoogleTasksView = ({
+  storage = EMBED_STORAGE.GOOGLE,
+  storageSelect = false,
+}: {
+  storage?: EmbedStorage;
+  // Shows a storage select in the frame's header; `storage` is its initial value.
+  storageSelect?: boolean;
+}) => {
+  const tasksEmbedUrl = getTasksEmbedUrl(storage, storageSelect);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const session = useAuth();
 

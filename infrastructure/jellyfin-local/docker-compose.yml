@@ -1,0 +1,30 @@
+name: jellyfin-local
+
+# Laptop-side Jellyfin for trying a library before it reaches the Pi; run it
+# with `pnpm jellyfin:local:up`. Defaults match the Pi's image pin.
+services:
+  jellyfin:
+    container_name: jellyfin-local
+    image: jellyfin/jellyfin:12.1.20260915-010956
+    # Docker Desktop on macOS cannot do host networking, so publish the port;
+    # DLNA and auto-discovery do not work here, clients add the server by URL.
+    ports:
+      - '8096:8096'
+    volumes:
+      - type: bind
+        source: ${JELLYFIN_LOCAL_CONFIG_DIR:-${HOME}/jellyfin/config}
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: ${JELLYFIN_LOCAL_CACHE_DIR:-${HOME}/jellyfin/cache}
+        target: /cache
+        bind:
+          create_host_path: true
+      - type: bind
+        source: ${JELLYFIN_LOCAL_MEDIA_DIR:-${HOME}/resilio-sync/backup-media/movies}
+        target: /media/movies
+        read_only: true
+        bind:
+          create_host_path: false
+    restart: unless-stopped

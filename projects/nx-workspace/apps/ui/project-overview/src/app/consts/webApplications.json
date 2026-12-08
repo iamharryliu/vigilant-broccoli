@@ -105,11 +105,19 @@
     },
     {
       "id": "tasks",
-      "href": "https://tasks.harryliu.dev/",
+      "href": "https://tasks.vigilant-broccoli.app/",
       "titleKey": "WEB_APPLICATIONS_PAGE.TASKS.TITLE",
       "descriptionKey": "WEB_APPLICATIONS_PAGE.TASKS.DESCRIPTION",
       "readmePath": "projects/nx-workspace/apps/ui/tasks-next/README.md",
-      "stagingHref": "https://staging-tasks.harryliu.dev/"
+      "stagingHref": "https://staging-tasks.vigilant-broccoli.app/"
+    },
+    {
+      "id": "notepad",
+      "href": "https://notepad.vigilant-broccoli.app/",
+      "titleKey": "WEB_APPLICATIONS_PAGE.NOTEPAD.TITLE",
+      "descriptionKey": "WEB_APPLICATIONS_PAGE.NOTEPAD.DESCRIPTION",
+      "readmePath": "projects/nx-workspace/apps/ui/notepad-react/README.md",
+      "stagingHref": "https://staging-notepad.vigilant-broccoli.app/"
     },
     {
       "id": "text-tools",
@@ -191,6 +199,13 @@
       "titleKey": "WEB_APPLICATIONS_PAGE.EMPLOYEE_HANDLER.TITLE",
       "descriptionKey": "WEB_APPLICATIONS_PAGE.EMPLOYEE_HANDLER.DESCRIPTION",
       "readmePath": "projects/nx-workspace/apps/ui/employee-handler-ui/README.md"
+    },
+    {
+      "id": "hearth-demo",
+      "href": "https://demo-hearth.vercel.app/",
+      "titleKey": "WEB_APPLICATIONS_PAGE.HEARTH_DEMO.TITLE",
+      "descriptionKey": "WEB_APPLICATIONS_PAGE.HEARTH_DEMO.DESCRIPTION",
+      "readmePath": "projects/nx-workspace/apps/hearth/README.md"
     },
     {
       "id": "job-hunt",

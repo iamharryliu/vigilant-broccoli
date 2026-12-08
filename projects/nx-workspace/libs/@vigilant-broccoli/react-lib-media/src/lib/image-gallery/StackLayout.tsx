@@ -1,23 +1,35 @@
 import {
   type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+  type PointerEvent,
   useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
 } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { shouldIgnoreShortcutKeystroke } from '@vigilant-broccoli/react-lib';
+import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
+import {
+  cn,
+  shouldIgnoreShortcutKeystroke,
+} from '@vigilant-broccoli/react-lib';
 import { type ImageGalleryItem, pickById } from './image-gallery.consts';
 import { ImageGalleryImage, ImageGalleryTile } from './ImageGalleryTile';
 
-export type StackLayoutLabels = { previous: string; next: string };
+export type StackLayoutLabels = {
+  previous: string;
+  next: string;
+  open: string;
+};
 
 export const DEFAULT_STACK_LABELS: StackLayoutLabels = {
   previous: 'Previous image',
   next: 'Next image',
+  open: 'Open image',
 };
 
+const SWIPE_THRESHOLD_PX = 30;
 const KEY_PREVIOUS = 'ArrowLeft';
 const KEY_NEXT = 'ArrowRight';
 const EVENT_KEYDOWN = 'keydown';
@@ -81,11 +93,54 @@ const moveKeyframes = ({ id, delta, toDepth }: Move): Keyframe[] => {
 };
 
 const STEP_BUTTON_CLASS =
-  'rounded-full border border-border bg-card p-2 text-muted-foreground shadow-sm transition hover:text-foreground disabled:opacity-40';
+  'border border-border bg-card p-2 text-muted-foreground shadow-sm transition hover:text-foreground disabled:opacity-40';
+const SQUARE_CLASS = 'rounded-md';
+
+const STEP_DIRECTION = { PREVIOUS: 'previous', NEXT: 'next' } as const;
+// A rounded square whose right edge comes to a soft point; the previous
+// button mirrors it so its point faces left.
+const ARROW_SHAPE_PATH =
+  'M9 1H31.5C33.2 1 34.7 1.9 35.6 3.3L42.2 15.2C43.2 17 43.2 19 42.2 20.8L35.6 32.7C34.7 34.1 33.2 35 31.5 35H9C4.6 35 1 31.4 1 27V9C1 4.6 4.6 1 9 1Z';
+
+const StepButton = ({
+  direction,
+  label,
+  disabled,
+  onClick,
+  children,
+}: {
+  direction: (typeof STEP_DIRECTION)[keyof typeof STEP_DIRECTION];
+  label: string;
+  disabled: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    disabled={disabled}
+    aria-label={label}
+    className="relative flex h-9 w-11 items-center justify-center text-muted-foreground transition hover:text-foreground disabled:opacity-40"
+  >
+    <svg
+      viewBox="0 0 44 36"
+      aria-hidden
+      className={cn(
+        'absolute inset-0 h-full w-full fill-background stroke-border drop-shadow-sm',
+        direction === STEP_DIRECTION.PREVIOUS && '-scale-x-100',
+      )}
+    >
+      <path d={ARROW_SHAPE_PATH} />
+    </svg>
+    <span className="relative">{children}</span>
+  </button>
+);
 
 // A shuffled pile: the current image sits straight on top and the rest fan
-// out beneath it. ← / → (ignored while typing or with a dialog open) or the
-// buttons cycle; clicking the top image runs its call to action.
+// out beneath it. ← / → (ignored while typing or with a dialog open), the
+// buttons, a click on the left or right half and a horizontal swipe cycle.
+// The top image's call to action runs from the open button, or from the
+// keyboard when the card has focus; a lone image keeps click-to-open.
 export const StackLayout = ({
   items,
   labels = DEFAULT_STACK_LABELS,
@@ -97,6 +152,8 @@ export const StackLayout = ({
   const count = items.length;
   const cardRefs = useRef(new Map<string, HTMLLIElement>());
   const pendingMove = useRef<Move | null>(null);
+  const swipeStartX = useRef<number | null>(null);
+  const swiped = useRef(false);
 
   const step = useCallback(
     (delta: number) => {
@@ -140,9 +197,56 @@ export const StackLayout = ({
 
   if (count === 0) return null;
 
+  const steppable = count > 1;
+  const topItem = items[current];
+
+  const handlePointerDown = (event: PointerEvent<HTMLUListElement>) => {
+    swipeStartX.current = event.clientX;
+    swiped.current = false;
+  };
+
+  const handlePointerUp = (event: PointerEvent<HTMLUListElement>) => {
+    const startX = swipeStartX.current;
+    swipeStartX.current = null;
+    if (startX === null) return;
+    const deltaX = event.clientX - startX;
+    if (Math.abs(deltaX) < SWIPE_THRESHOLD_PX) return;
+    swiped.current = true;
+    // Swiping left reveals the next image, like turning a page.
+    step(deltaX < 0 ? 1 : -1);
+  };
+
+  // Runs before the tile's own click so a half-click steps instead of opening.
+  // A click with no pointer (Enter or Space on the focused card) passes through.
+  const handleClickCapture = (event: MouseEvent<HTMLUListElement>) => {
+    if (event.detail === 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (swiped.current) {
+      swiped.current = false;
+      return;
+    }
+    const { left, width } = event.currentTarget.getBoundingClientRect();
+    step(event.clientX - left < width / 2 ? -1 : 1);
+  };
+
   return (
     <div className="flex flex-col items-center gap-4">
-      <ul className="relative h-[26rem] w-full sm:h-[32rem]">
+      <ul
+        className={cn(
+          'relative h-[26rem] w-full sm:h-[32rem]',
+          steppable && 'cursor-pointer select-none',
+        )}
+        style={steppable ? { touchAction: 'pan-y' } : undefined}
+        {...(steppable && {
+          onPointerDown: handlePointerDown,
+          onPointerUp: handlePointerUp,
+          onPointerCancel: () => {
+            swipeStartX.current = null;
+          },
+          onClickCapture: handleClickCapture,
+        })}
+      >
         {items.map((item, index) => {
           const depth = (index - current + count) % count;
           return (
@@ -173,24 +277,32 @@ export const StackLayout = ({
         })}
       </ul>
       <div className="flex items-center gap-4">
-        <button
-          type="button"
-          onClick={() => step(-1)}
+        <StepButton
+          direction={STEP_DIRECTION.PREVIOUS}
+          label={labels.previous}
           disabled={count < 2}
-          aria-label={labels.previous}
-          className={STEP_BUTTON_CLASS}
+          onClick={() => step(-1)}
         >
           <ChevronLeft size={ICON_SIZE} />
-        </button>
-        <button
-          type="button"
-          onClick={() => step(1)}
+        </StepButton>
+        {topItem.onSelect && (
+          <button
+            type="button"
+            onClick={topItem.onSelect}
+            aria-label={labels.open}
+            className={cn(STEP_BUTTON_CLASS, SQUARE_CLASS, 'h-9 w-9')}
+          >
+            <Maximize2 size={ICON_SIZE} />
+          </button>
+        )}
+        <StepButton
+          direction={STEP_DIRECTION.NEXT}
+          label={labels.next}
           disabled={count < 2}
-          aria-label={labels.next}
-          className={STEP_BUTTON_CLASS}
+          onClick={() => step(1)}
         >
           <ChevronRight size={ICON_SIZE} />
-        </button>
+        </StepButton>
       </div>
     </div>
   );

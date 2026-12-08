@@ -1,4 +1,4 @@
-import { GOOGLE_CALENDAR } from '@vigilant-broccoli/common-browser';
+import { GOOGLE_CALENDAR } from '@vigilant-broccoli/common-js';
 import { EMAIL_ADDRESS } from './email-address.const';
 
 export const PERSONAL_GOOGLE_CALENDAR = {

@@ -1,10 +1,4 @@
-import {
-  copyToClipboard,
-  probeCli,
-  runCli,
-  toLines,
-  tryRunCli,
-} from '../cli/cli.utils';
+import { probeCli, runCli, toLines, tryRunCli } from '../cli/cli.utils';
 import {
   GCLOUD_ACCOUNT_STATUS,
   GCLOUD_ACTIVE_STATUS_MARKER,
@@ -122,12 +116,12 @@ const setProject = async (projectId: string): Promise<void> => {
   await runCli(GCLOUD_CLI, GcloudCommand.setProject(projectId));
 };
 
-const copyVaultTokenToClipboard = async (): Promise<void> => {
+const readVaultToken = async (): Promise<string> => {
   const { stdout } = await runCli(
     GCLOUD_CLI,
     GcloudCommand.accessSecret(VAULT_TOKEN_SECRET, VAULT_TOKEN_GCP_PROJECT),
   );
-  await copyToClipboard(stdout);
+  return stdout.trim();
 };
 
 export const GcloudService = {
@@ -136,5 +130,5 @@ export const GcloudService = {
   getReauthStatus,
   setAccount,
   setProject,
-  copyVaultTokenToClipboard,
+  readVaultToken,
 };

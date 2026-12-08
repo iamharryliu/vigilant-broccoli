@@ -1,12 +1,17 @@
 'use client';
 
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
+import { FileDown } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import {
+  ActionCard,
   Button,
-  CardContainer,
   Checkbox,
-  GoogleSigninButton,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
   IconButton,
   downloadJson,
 } from '@vigilant-broccoli/react-lib';
@@ -15,8 +20,15 @@ import {
   localTasksAuth,
   setLocalMode,
   signInFromLocalMode,
-  useLocalMode,
 } from '../../../libs/local-mode';
+import {
+  STORAGE_MODE,
+  type StorageMode,
+  useStorageMode,
+} from '../../../libs/storage-mode';
+import { dbTasksAuth } from '../../../libs/db-tasks-auth';
+import { KANBAN_STORE_BY_MODE } from '../../../libs/kanban-store';
+import type { KanbanStore } from '@vigilant-broccoli/react-lib-tasks';
 import { API_ENDPOINT, ROUTE } from '../app.const';
 import {
   type AuthFetch,
@@ -25,7 +37,11 @@ import {
   useTaskLists,
 } from '../hooks/use-task-lists';
 import { useTranslation } from '../i18n';
-import { TaskListsManager } from './TaskListsManager';
+import { toTransferredKanban, type TransferredKanban } from './kanban-transfer';
+import { StorageModeSelect } from './StorageModeSelect';
+import { DeleteAllData } from './DeleteAllData';
+import { ImportTaskLists } from './ImportTaskLists';
+import { SignOutCard } from './SignOutCard';
 
 const EXPORT_FILENAME_PREFIX = 'tasks-export';
 
@@ -38,7 +54,11 @@ const fetchTasks = async (authFetch: AuthFetch, taskListId: string) =>
     )
   ).tasks;
 
-const exportTaskLists = async (authFetch: AuthFetch, taskLists: TaskList[]) => {
+const exportTaskLists = async (
+  authFetch: AuthFetch,
+  taskLists: TaskList[],
+  kanban: TransferredKanban | null,
+) => {
   const exportedAt = new Date().toISOString();
   const lists = await Promise.all(
     taskLists.map(async list => ({
@@ -47,17 +67,19 @@ const exportTaskLists = async (authFetch: AuthFetch, taskLists: TaskList[]) => {
     })),
   );
   downloadJson(
-    { exportedAt, taskLists: lists },
+    { exportedAt, taskLists: lists, ...(kanban && { kanban }) },
     `${EXPORT_FILENAME_PREFIX}-${exportedAt.slice(0, 10)}`,
   );
 };
 
 function ExportTaskLists({
   authFetch,
+  kanbanStore,
   taskLists,
   loadFailed,
 }: {
   authFetch: AuthFetch;
+  kanbanStore: KanbanStore;
   taskLists: TaskList[] | null;
   loadFailed: boolean;
 }) {
@@ -65,6 +87,7 @@ function ExportTaskLists({
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [isExporting, setIsExporting] = useState(false);
   const [exportFailed, setExportFailed] = useState(false);
+  const [open, setOpen] = useState(false);
   // Derived from the current lists so a deleted list drops out of the export.
   const selectedLists = (taskLists ?? []).filter(list =>
     selectedIds.has(list.id),
@@ -82,7 +105,13 @@ function ExportTaskLists({
     setIsExporting(true);
     setExportFailed(false);
     try {
-      await exportTaskLists(authFetch, selectedLists);
+      // A failed load must not export as "no boards", so it fails the export.
+      const loaded = await kanbanStore.load();
+      if (!loaded.ok) throw new Error('Boards unavailable');
+      const kanban = loaded.state
+        ? toTransferredKanban(loaded.state, selectedLists)
+        : null;
+      await exportTaskLists(authFetch, selectedLists, kanban);
     } catch {
       setExportFailed(true);
     } finally {
@@ -147,28 +176,87 @@ function ExportTaskLists({
   };
 
   return (
-    <CardContainer title={t('SETTINGS.EXPORT.TITLE')}>
-      <div className="flex flex-col gap-3">
-        <p className="text-sm text-muted-foreground">
-          {t('SETTINGS.EXPORT.DESCRIPTION')}
-        </p>
-        {renderBody()}
-      </div>
-    </CardContainer>
+    <ActionCard
+      title={t('SETTINGS.EXPORT.TITLE')}
+      description={t('SETTINGS.EXPORT.DESCRIPTION')}
+      actionLabel={t('SETTINGS.EXPORT.SUBMIT')}
+      actionIcon={<FileDown size={16} />}
+      onAction={() => setOpen(true)}
+    >
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>{t('SETTINGS.EXPORT.TITLE')}</DialogTitle>
+            <DialogDescription>
+              {t('SETTINGS.EXPORT.DESCRIPTION')}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-3">{renderBody()}</div>
+        </DialogContent>
+      </Dialog>
+    </ActionCard>
   );
 }
 
-function TaskListSettings({ authFetch }: { authFetch: AuthFetch }) {
+function SettingsSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-lg font-semibold">{title}</h2>
+      <hr className="border-border" />
+      {children}
+    </section>
+  );
+}
+
+function SettingsSections({
+  authFetch,
+  mode,
+  account,
+}: {
+  authFetch: AuthFetch;
+  mode: StorageMode;
+  account: ReactNode;
+}) {
+  const { t } = useTranslation();
   const taskListsState = useTaskLists(authFetch);
   return (
-    <>
-      <TaskListsManager {...taskListsState} />
-      <ExportTaskLists
-        authFetch={authFetch}
-        taskLists={taskListsState.taskLists}
-        loadFailed={taskListsState.loadFailed}
-      />
-    </>
+    <div className="flex flex-col gap-6">
+      <SettingsSection title={t('SETTINGS.SECTIONS.DATA')}>
+        <ExportTaskLists
+          authFetch={authFetch}
+          kanbanStore={KANBAN_STORE_BY_MODE[mode]}
+          taskLists={taskListsState.taskLists}
+          loadFailed={taskListsState.loadFailed}
+        />
+        <ImportTaskLists
+          authFetch={authFetch}
+          kanbanStore={KANBAN_STORE_BY_MODE[mode]}
+          taskLists={taskListsState.taskLists}
+          loadFailed={taskListsState.loadFailed}
+          createTaskList={taskListsState.createTaskList}
+          refreshTaskLists={taskListsState.refreshTaskLists}
+          supportsBulkImport={mode !== STORAGE_MODE.GOOGLE}
+        />
+      </SettingsSection>
+      <SettingsSection title={t('SETTINGS.SECTIONS.DANGER')}>
+        <DeleteAllData
+          authFetch={authFetch}
+          kanbanStore={KANBAN_STORE_BY_MODE[mode]}
+          mode={mode}
+          taskLists={taskListsState.taskLists}
+          deleteTaskLists={taskListsState.deleteTaskLists}
+        />
+      </SettingsSection>
+      <SettingsSection title={t('SETTINGS.SECTIONS.ACCOUNT')}>
+        {account}
+      </SettingsSection>
+    </div>
   );
 }
 
@@ -176,7 +264,7 @@ export function SettingsView() {
   const { t } = useTranslation();
   const router = useRouter();
   const authStatus = useAuthStatus();
-  const isLocalMode = useLocalMode();
+  const mode = useStorageMode();
   const isSignedIn = authStatus === 'authenticated';
 
   const handleSignOut = async () => {
@@ -185,44 +273,46 @@ export function SettingsView() {
   };
 
   const renderContent = () => {
-    if (isLocalMode) {
+    if (mode === STORAGE_MODE.LOCAL) {
       return (
-        <>
-          {/* Keyed by mode so each adapter loads its own lists. */}
-          <TaskListSettings key="local" authFetch={localTasksAuth.authFetch} />
-          <CardContainer title={t('SETTINGS.ACCOUNT.TITLE')}>
-            <div className="flex flex-col items-start gap-3">
-              <p className="text-sm text-muted-foreground">
-                {isSignedIn
+        <SettingsSections
+          // Keyed by mode so each adapter loads its own lists.
+          key="local"
+          authFetch={localTasksAuth.authFetch}
+          mode={mode}
+          account={
+            <ActionCard
+              title={t('SETTINGS.ACCOUNT.LOCAL_MODE_TITLE')}
+              description={
+                isSignedIn
                   ? t('SETTINGS.ACCOUNT.LOCAL_MODE_SIGNED_IN')
-                  : t('SETTINGS.ACCOUNT.LOCAL_MODE')}
-              </p>
-              {/* The Google session survives local mode, so a signed-in user
-                  switches straight back instead of signing in again. */}
-              {isSignedIn ? (
-                <Button variant="outline" onClick={() => setLocalMode(false)}>
-                  {t('LOCAL_MODE.LEAVE')}
-                </Button>
-              ) : (
-                <GoogleSigninButton
-                  onClick={() => void signInFromLocalMode()}
-                />
-              )}
-            </div>
-          </CardContainer>
-        </>
+                  : t('SETTINGS.ACCOUNT.LOCAL_MODE')
+              }
+              // The Google session survives local mode, so a signed-in user
+              // switches straight back instead of signing in again.
+              actionLabel={
+                isSignedIn ? t('LOCAL_MODE.LEAVE') : t('AUTH.SIGN_IN')
+              }
+              onAction={() =>
+                isSignedIn ? setLocalMode(false) : void signInFromLocalMode()
+              }
+            />
+          }
+        />
       );
     }
     if (isSignedIn) {
       return (
-        <>
-          <TaskListSettings key="google" authFetch={tasksAuth.authFetch} />
-          <CardContainer title={t('SETTINGS.ACCOUNT.TITLE')}>
-            <Button variant="outline" onClick={() => void handleSignOut()}>
-              {t('AUTH.SIGN_OUT')}
-            </Button>
-          </CardContainer>
-        </>
+        <SettingsSections
+          key={mode}
+          authFetch={
+            mode === STORAGE_MODE.DATABASE
+              ? dbTasksAuth.authFetch
+              : tasksAuth.authFetch
+          }
+          mode={mode}
+          account={<SignOutCard onSignOut={() => void handleSignOut()} />}
+        />
       );
     }
     if (authStatus === 'unauthenticated') {
@@ -247,6 +337,11 @@ export function SettingsView() {
           onClick={() => router.push(ROUTE.HOME)}
         />
         <h1 className="text-xl font-semibold">{t('SETTINGS.TITLE')}</h1>
+        {(isSignedIn || mode === STORAGE_MODE.LOCAL) && (
+          <div className="ml-auto">
+            <StorageModeSelect />
+          </div>
+        )}
       </header>
       {renderContent()}
     </main>

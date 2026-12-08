@@ -1,13 +1,15 @@
 # Project Graph
 
-`/project-graph` — `ProjectGraphPage.tsx`, filtering and palette in `consts/projectGraph.ts`. The canvas is docs-explorer's shared `GraphView` (see its [note-graph.md](../../../../../libs/@vigilant-broccoli/docs-explorer/docs/features/note-graph.md)).
+`/project-graph` — `ProjectGraphPage.tsx` loads the data, keeps state in the query string and supplies colors and copy; palette in `consts/projectGraph.ts`. Everything below that — search, the Apps/Libs filter, edge-kind toggles, legend, canvas and detail panel — is docs-explorer's shared `DependencyGraph` (`dependency-graph.tsx`), which the component library's Component Graph entry also renders, so a change to the layout or behavior reaches both. The canvas is its shared `GraphView` (see [note-graph.md](../../../../../libs/@vigilant-broccoli/docs-explorer/docs/features/note-graph.md)).
+
+The host passes `nodes`, `edges`, `groups` (id, label, color), `edgeKinds` (label, line style), `detailSections`, an optional `detailLink(id)` (label, href, `onNavigate`), a controlled `state` with `onStateChange`, and a settings storage prefix. A single group or edge kind hides its filter or toggles, and a chosen color scheme assigns its colors to groups by position.
 
 ## Data
 
-- `public/project-graph.json` is written by the non-cached `generate-project-graph` target (`scripts/generate-project-graph.ts`) through Nx's `createProjectGraphAsync`; `build` and `serve` depend on it and `deploy-github-pages` copies it into `_site`
+- `public/project-graph.json` is written by the non-cached `generate-project-graph` target (`scripts/generate-project-graph.ts`) through Nx's `createProjectGraphAsync`; `build` and `serve` depend on it and `deploy-github-pages` copies it into `_site`. The Libs pages and lib search entries read the same file
 - Included: every `visibility:public` project plus the internal projects they depend on transitively, since those already ship in public bundles; npm/external nodes are dropped
 - Any `visibility:private` project and its edges are excluded even if something depends on it; most libs carry no visibility tag, so filtering by the public tag alone would hide shared libs such as `react-lib`
-- Each project has `name`, `type` (`app`/`lib`; Nx `e2e` counts as `app`) and `tags`; edges are `source` depends on `target` with a `kind`
+- Each project has `name`, `type` (`app`/`lib`; Nx `e2e` counts as `app`), `tags` and `root` (the Nx root, relative to `projects/nx-workspace`); edges are `source` depends on `target` with a `kind`
 - `lib` edges come from Nx. `embeds` and `calls` edges come from each app README's `## App Dependencies` bullets ([app-readme-pattern.md](../../../../../../../docs/app-readme-pattern.md#apps-and-publishable-libs)): each link is resolved against Nx project roots, and the generator exits non-zero on a malformed bullet, an unknown kind or a link that resolves to no project
 - Apps reached only through runtime edges (both managers, the API services) join without their own libs, since those libs ship in no public bundle; lib edges are emitted only between projects already in the graph
 
@@ -19,8 +21,10 @@
 - Hover dims all but a node and its neighbors; the selected project is highlighted and opens the detail panel
 - Lib edges are solid in the default link color; embeds (dashed teal) and calls (dotted orange) pass through `GraphView`'s `linkStyles`, keeping their color while a node is focused. Lib is deliberately left out of `linkStyles` so it keeps the default focus highlight
 - The Lib/Embeds/Calls toggles double as the edge legend and filter the canvas edges and search neighbors; the last enabled kind cannot be turned off
-- Search keeps matching projects plus their direct neighbors over the enabled edge kinds; the Apps/Libs filter applies first
+- Search fuzzy-matches (`fuzzyMatch`) project names and keeps matches plus their direct neighbors over the enabled edge kinds; the Apps/Libs filter (icon per option, label only on the selected option below `sm`) applies first. There is no visible-count line
+- Below `md` the detail panel opens in a dialog instead of beside the canvas, with the group badge beside the title
 - The detail panel lists Depends on and Depended on by (lib edges) and, for apps, Runtime dependencies and Runtime dependents with each edge's kind, all from the full data regardless of the toggles; picking a project hidden by the filters clears them so it appears on the canvas
+- The panel's Open README.md button comes from `DependencyGraph`'s optional `detailLink`, resolved by `toProjectRoute` (`consts/projectLinks.ts`) and kept on this site. Libs open `/npm/<slug>` when in `NPM_PACKAGE_SLUGS`, else `/libs/<short name>`, so every lib has one. Apps open `/web-applications/<id>` when their root holds a `webApplications.json` card's `readmePath` (with several cards on one README, only the card whose id is the short project name counts), else `/api-services/<slug>` when named after an `API_SERVICES` slug; project-overview itself opens the home page, and apps with neither (the zone and local-only apps) show no link. Links navigate through the router; the href carries the basename so a modified click opens a new tab
 - `project`, `type`, `q` and `edges` (comma-separated kinds) live in the query string (`/project-graph?project=hearth&edges=embeds,calls`); defaults are omitted from the URL
 
 ## Interaction

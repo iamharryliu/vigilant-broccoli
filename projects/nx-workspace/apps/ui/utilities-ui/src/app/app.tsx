@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { CollapsibleList, ThemeProvider } from '@vigilant-broccoli/react-lib';
+import {
+  CollapsibleList,
+  SEARCH_INPUT_SIZE,
+  SearchInput,
+  ThemeProvider,
+} from '@vigilant-broccoli/react-lib';
 import { UTILITY_ITEMS } from './utilities.const';
 
 const THEME_STORAGE_KEY = 'utilities-ui-theme';
@@ -18,14 +23,16 @@ export const App = () => {
     <ThemeProvider storageKey={THEME_STORAGE_KEY}>
       <main className="mx-auto w-full max-w-xl px-4 py-6">
         <h1 className="mb-4 text-2xl font-bold">Utilities</h1>
-        <input
+        <SearchInput
+          inputSize={SEARCH_INPUT_SIZE.DEFAULT}
           type="search"
           value={query}
           onChange={event => setQuery(event.target.value)}
+          onClear={() => setQuery('')}
           placeholder={SEARCH_PLACEHOLDER}
           aria-label={SEARCH_PLACEHOLDER}
           autoFocus
-          className="mb-4 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none"
+          containerClassName="mb-4"
         />
         {filteredItems.length ? (
           <CollapsibleList

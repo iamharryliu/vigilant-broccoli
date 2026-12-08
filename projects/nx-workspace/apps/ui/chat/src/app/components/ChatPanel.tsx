@@ -4,9 +4,15 @@ import {
   modelSupportsImageInput,
   type LLMModel,
 } from '@vigilant-broccoli/common-js';
-import { HTTP_HEADERS, HTTP_METHOD } from '@vigilant-broccoli/common-js';
-import { getLocalTimeZone } from '@vigilant-broccoli/common-browser';
-import { useSpeechToText, useTextToSpeech } from '@vigilant-broccoli/react-lib';
+import {
+  getLocalTimeZone,
+  HTTP_HEADERS,
+  HTTP_METHOD,
+} from '@vigilant-broccoli/common-js';
+import {
+  useSpeechToText,
+  useTextToSpeech,
+} from '@vigilant-broccoli/react-lib-speech';
 import {
   ChatInputArea,
   ChatMessagesArea,

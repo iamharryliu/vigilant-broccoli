@@ -1,14 +1,19 @@
 'use client';
 
 import { ChangeEvent, useRef, useState } from 'react';
-import { Download, Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import { Download, Pencil, Plus, Repeat, Trash2, Upload } from 'lucide-react';
 import {
+  ActionCard,
   Badge,
   Button,
   Dialog,
   DialogContent,
   DialogTitle,
-  Input,
+  EllipsisCTA,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   Text,
   Textarea,
 } from '@vigilant-broccoli/react-lib';
@@ -19,12 +24,17 @@ import {
   isDaily,
   toDateKey,
 } from '@vigilant-broccoli/react-lib-tasks/recurrence';
-import { TaskScheduleFields } from '@vigilant-broccoli/react-lib-tasks/task-schedule-fields';
 import { RecurringTask, toDefaultTask } from './tasks.utils';
+import { EditTaskDialog, TaskDraft } from './EditTaskDialog';
+import { useTranslation } from '../i18n';
 
 const RECURRING_TASKS_FILENAME = 'recurring-tasks.json';
 
-export type TaskDraft = Omit<RecurringTask, 'id'> & { id: string | null };
+const TAB = {
+  RECURRING: 'recurring',
+  IMPORT: 'import',
+  EXPORT: 'export',
+} as const;
 
 const createEmptyDraft = (): TaskDraft => ({
   id: null,
@@ -34,19 +44,6 @@ const createEmptyDraft = (): TaskDraft => ({
   monthlyDates: null,
   onceDate: toDateKey(new Date()),
 });
-
-const isValidSchedule = ({
-  days,
-  monthlyNth,
-  monthlyDates,
-  onceDate,
-  annualDate,
-}: TaskDraft) =>
-  !!onceDate ||
-  !!annualDate ||
-  (monthlyDates
-    ? monthlyDates.length > 0
-    : days.length > 0 && (!monthlyNth || monthlyNth.length > 0));
 
 type Props = {
   open: boolean;
@@ -65,17 +62,15 @@ export function TaskManagerDialog({
   onDelete,
   onImport,
 }: Props) {
+  const { t } = useTranslation();
   const [draft, setDraft] = useState<TaskDraft | null>(null);
-  const [importOpen, setImportOpen] = useState(false);
+  const [tab, setTab] = useState<string>(TAB.RECURRING);
   const [importText, setImportText] = useState('');
   const [importError, setImportError] = useState<string | null>(null);
   const importFileRef = useRef<HTMLInputElement>(null);
 
   const updateDraft = (update: (prev: TaskDraft) => TaskDraft) =>
     setDraft(prev => (prev ? update(prev) : prev));
-
-  const canSave =
-    !!draft && draft.title.trim() !== '' && isValidSchedule(draft);
 
   const handleExport = () => {
     const url = URL.createObjectURL(
@@ -90,18 +85,22 @@ export function TaskManagerDialog({
     URL.revokeObjectURL(url);
   };
 
-  const closeImport = () => {
-    setImportOpen(false);
-    setImportText('');
-    setImportError(null);
+  const handleOpenChange = (next: boolean) => {
+    if (!next) {
+      setTab(TAB.RECURRING);
+      setImportText('');
+      setImportError(null);
+    }
+    onOpenChange(next);
   };
 
   const importJson = (json: string) => {
     try {
       onImport(JSON.parse(json));
-      closeImport();
+      setImportText('');
+      setImportError(null);
     } catch {
-      setImportError('Not valid JSON.');
+      setImportError(t('TASKS.NOT_VALID_JSON'));
     }
   };
 
@@ -111,174 +110,157 @@ export function TaskManagerDialog({
     if (file) importJson(await file.text());
   };
 
-  const handleSave = () => {
-    if (!draft) return;
-    onSave({ ...draft, title: draft.title.trim() });
+  const handleSave = (task: TaskDraft) => {
+    onSave(task);
     setDraft(null);
   };
 
   return (
     <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
+      <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent
           aria-describedby={undefined}
           fullScreenOnMobile
           className="block max-h-[calc(100dvh-2rem)] max-w-lg overflow-y-auto"
         >
           <DialogTitle className="mb-3 text-xl font-bold">
-            Manage tasks
+            {t('TASKS.MANAGE_TITLE')}
           </DialogTitle>
 
-          <Button
-            variant="outline"
-            className="mb-3 w-full"
-            onClick={() => setDraft(createEmptyDraft())}
-          >
-            <Plus size={14} />
-            Add task
-          </Button>
+          <Tabs value={tab} onValueChange={setTab}>
+            <TabsList>
+              <TabsTrigger value={TAB.RECURRING} className="gap-2">
+                <Repeat size={16} />
+                {t('TABS.RECURRING_TASKS')}
+              </TabsTrigger>
+              <TabsTrigger value={TAB.IMPORT} className="gap-2">
+                <Upload size={16} />
+                {t('TABS.IMPORT')}
+              </TabsTrigger>
+              <TabsTrigger value={TAB.EXPORT} className="gap-2">
+                <Download size={16} />
+                {t('TABS.EXPORT')}
+              </TabsTrigger>
+            </TabsList>
+            <div>
+              <TabsContent value={TAB.RECURRING}>
+                <Button
+                  variant="outline"
+                  className="mb-3 w-full"
+                  onClick={() => setDraft(createEmptyDraft())}
+                >
+                  <Plus size={14} />
+                  {t('TASKS.ADD_TASK')}
+                </Button>
 
-          <div className="mb-3 flex gap-2">
-            <Button variant="outline" className="flex-1" onClick={handleExport}>
-              <Download size={14} />
-              Export
-            </Button>
-            <Button
-              variant="outline"
-              className="flex-1"
-              onClick={() => setImportOpen(true)}
-            >
-              <Upload size={14} />
-              Import
-            </Button>
-          </div>
+                <div className="flex flex-col gap-1">
+                  {tasks.map(task => (
+                    <div
+                      key={task.id}
+                      className="flex items-center gap-2 rounded px-2 py-1.5 hover:bg-muted"
+                    >
+                      <div className="flex min-w-0 flex-1 items-center gap-2">
+                        <Text size="2" className="max-w-full truncate">
+                          {task.title}
+                        </Text>
+                        <Badge
+                          size="1"
+                          color={isDaily(task) ? 'blue' : 'purple'}
+                        >
+                          {describeDays(task)}
+                        </Badge>
+                      </div>
+                      <EllipsisCTA
+                        actions={[
+                          {
+                            label: t('COMMON.EDIT'),
+                            icon: <Pencil size={14} />,
+                            onSelect: () => setDraft(task),
+                          },
+                          {
+                            label: t('COMMON.DELETE'),
+                            icon: <Trash2 size={14} />,
+                            color: 'red',
+                            onSelect: () => onDelete(task.id),
+                            confirm: {
+                              title: t('TASKS.DELETE_TASK_TITLE'),
+                              description: t('TASKS.DELETE_TASK_DESCRIPTION', {
+                                title: task.title,
+                              }),
+                              confirmLabel: t('COMMON.DELETE'),
+                            },
+                          },
+                        ]}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </TabsContent>
 
-          <div className="flex flex-col gap-1">
-            {tasks.map(task => (
-              <div
-                key={task.id}
-                className="flex items-center gap-2 rounded px-2 py-1.5 hover:bg-muted"
-              >
-                <div className="flex min-w-0 flex-1 items-center gap-2">
-                  <Text size="2" className="max-w-full truncate">
-                    {task.title}
+              <TabsContent value={TAB.EXPORT}>
+                <ActionCard
+                  title={t('TASKS.EXPORT_TITLE')}
+                  description={t('TASKS.EXPORT_DESCRIPTION')}
+                  actionLabel={t('TASKS.EXPORT')}
+                  actionIcon={<Download size={14} />}
+                  onAction={handleExport}
+                />
+              </TabsContent>
+
+              <TabsContent value={TAB.IMPORT}>
+                <div className="flex flex-col gap-3">
+                  <Text size="1" color="gray">
+                    {t('TASKS.OR_PASTE')}
                   </Text>
-                  <Badge size="1" color={isDaily(task) ? 'blue' : 'purple'}>
-                    {describeDays(task)}
-                  </Badge>
+                  <Textarea
+                    rows={8}
+                    value={importText}
+                    placeholder='[{ "title": "Morning dog walk", "days": [0, 1, 2, 3, 4, 5, 6] }]'
+                    onChange={e => {
+                      setImportText(e.target.value);
+                      setImportError(null);
+                    }}
+                  />
+                  {importError && (
+                    <Text size="1" color="red">
+                      {importError}
+                    </Text>
+                  )}
+                  <input
+                    ref={importFileRef}
+                    type="file"
+                    accept=".json"
+                    onChange={handleImportFile}
+                    className="hidden"
+                  />
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => importFileRef.current?.click()}
+                    >
+                      <Upload size={14} />
+                      {t('TASKS.UPLOAD_FILE')}
+                    </Button>
+                    <Button
+                      disabled={!importText.trim()}
+                      onClick={() => importJson(importText)}
+                    >
+                      {t('TASKS.IMPORT_TEXT')}
+                    </Button>
+                  </div>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Edit ${task.title}`}
-                  onClick={() => setDraft(task)}
-                >
-                  <Pencil size={14} />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Delete ${task.title}`}
-                  onClick={() => onDelete(task.id)}
-                >
-                  <Trash2 size={14} />
-                </Button>
-              </div>
-            ))}
-          </div>
+              </TabsContent>
+            </div>
+          </Tabs>
         </DialogContent>
       </Dialog>
 
-      <Dialog open={importOpen} onOpenChange={open => !open && closeImport()}>
-        <DialogContent
-          aria-describedby={undefined}
-          fullScreenOnMobile
-          className="block max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto"
-        >
-          <DialogTitle className="mb-3 text-xl font-bold">
-            Import tasks
-          </DialogTitle>
-          <div className="flex flex-col gap-3">
-            <Button
-              variant="outline"
-              onClick={() => importFileRef.current?.click()}
-            >
-              <Upload size={14} />
-              Upload file
-            </Button>
-            <input
-              ref={importFileRef}
-              type="file"
-              accept=".json"
-              onChange={handleImportFile}
-              className="hidden"
-            />
-            <Text size="1" color="gray">
-              Or paste JSON
-            </Text>
-            <Textarea
-              rows={8}
-              value={importText}
-              placeholder='[{ "title": "Morning dog walk", "days": [0, 1, 2, 3, 4, 5, 6] }]'
-              onChange={e => {
-                setImportText(e.target.value);
-                setImportError(null);
-              }}
-            />
-            {importError && (
-              <Text size="1" color="red">
-                {importError}
-              </Text>
-            )}
-            <Button
-              disabled={!importText.trim()}
-              onClick={() => importJson(importText)}
-            >
-              Import text
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={!!draft} onOpenChange={open => !open && setDraft(null)}>
-        <DialogContent
-          aria-describedby={undefined}
-          fullScreenOnMobile
-          className="block max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto"
-        >
-          {draft && (
-            <>
-              <DialogTitle className="mb-3 text-xl font-bold">
-                {draft.id ? 'Edit task' : 'New task'}
-              </DialogTitle>
-              <div className="flex flex-col gap-3">
-                <Input
-                  placeholder="Task name"
-                  value={draft.title}
-                  onChange={e =>
-                    updateDraft(prev => ({ ...prev, title: e.target.value }))
-                  }
-                  autoFocus
-                />
-                <TaskScheduleFields
-                  schedule={draft}
-                  onChange={update =>
-                    updateDraft(prev => ({ ...prev, ...update(prev) }))
-                  }
-                />
-                <div className="flex justify-end gap-2">
-                  <Button variant="outline" onClick={() => setDraft(null)}>
-                    Cancel
-                  </Button>
-                  <Button disabled={!canSave} onClick={handleSave}>
-                    {draft.id ? 'Save' : 'Add task'}
-                  </Button>
-                </div>
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+      <EditTaskDialog
+        draft={draft}
+        onDraftChange={updateDraft}
+        onSave={handleSave}
+        onClose={() => setDraft(null)}
+      />
     </>
   );
 }

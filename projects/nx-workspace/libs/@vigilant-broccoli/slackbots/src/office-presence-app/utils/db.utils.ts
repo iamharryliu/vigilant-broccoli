@@ -10,7 +10,8 @@ import {
 import Database from 'better-sqlite3';
 import { Language } from '../consts/app-copy.const';
 
-// The local mock points this at ':memory:' so it never touches the real state.
+// Opened at import time, so OFFICE_PRESENCE_DB must be set before the lib loads; the local demo
+// (`.env.demo`) uses ':memory:' so it never touches the real state.
 const db = new Database(process.env.OFFICE_PRESENCE_DB ?? 'state.db');
 
 db.prepare(

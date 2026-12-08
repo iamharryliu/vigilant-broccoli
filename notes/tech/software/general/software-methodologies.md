@@ -9,7 +9,7 @@
 
 ## Overview
 
-Methodologies arrange the stages of the [software lifecycle](./software-lifecycle.md) differently. They fall into three families: plan-driven (waterfall, V-Model), iterative and risk-driven (spiral, incremental, prototyping, RAD) and agile (Scrum, Kanban, XP, Lean). [DevOps](../software-lingo.md#sdlc-models) is a delivery culture layered on top of any of them. One-line definitions live in [Software Lingo](../software-lingo.md#sdlc-models).
+Methodologies arrange the stages of the [software lifecycle](./software-lifecycle.md) differently. They fall into three families: plan-driven (waterfall, V-Model), iterative and risk-driven (spiral, incremental, prototyping, RAD) and agile (Scrum, Kanban, XP, Lean). [DevOps](../software-lingo.md#methodologies) is a delivery culture layered on top of any of them. One-line definitions live in [Software Lingo](../software-lingo.md#methodologies).
 
 ## Comparison
 

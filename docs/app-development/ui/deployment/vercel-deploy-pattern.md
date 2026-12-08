@@ -1,6 +1,6 @@
 # Vercel deploy pattern (Next.js apps)
 
-Deploys for `hearth`, `weather-next`, `balloono`, `gravity-guy`, `mobile-manager-next`, `chat`. `employee-handler-ui` has no staging or production Vercel project (its `deploy` and `deploy:production` still push the Docker image) — it deploys to Vercel only through its `deploy:demo` target (project `demo-employee-handler-ui`), run by the `deploy-demo-apps` workflow on each successful staging `deploy-fanout` or by hand via `manual-deploy-app` with environment `demo`. `job-hunt-next` also has a public `deploy:demo` target (`demo-job-hunt-next`), serving bundled fictional data with `NEXT_PUBLIC_JOB_HUNT_DEMO=true`; its other deploy targets still publish the self-hostable Docker image. Everything runs through `scripts/deploy-vercel.ts`.
+Deploys for `hearth`, `weather-next`, `balloono`, `gravity-guy`, `mobile-manager-next`, `chat`. `employee-handler-ui` has no staging or production Vercel project (its `deploy` and `deploy:production` still push the Docker image) — it deploys to Vercel only through its `deploy:demo` target (project `demo-employee-handler-ui`), run by the `deploy-demo-apps` workflow on each successful staging `deploy-fanout` or by hand via `manual-deploy-app` with environment `demo`. `hearth` also has a public `deploy:demo` target (`demo-hearth`) serving bundled in-memory sample data from its `.env.demo`, with no Vault secrets. `job-hunt-next` also has a public `deploy:demo` target (`demo-job-hunt-next`), serving bundled fictional data with `NEXT_PUBLIC_JOB_HUNT_DEMO=true`; its other deploy targets still publish the self-hostable Docker image. Everything runs through `scripts/deploy-vercel.ts`.
 
 ## Table of Contents
 
@@ -21,7 +21,7 @@ Each app defines a `deploy` (staging) / `deploy:production` pair that sets `VERC
 ## What the script does
 
 1. Looks the app up in its `projectConfigs` map — **a new app must be added there** (`hardcodedSecrets`, optional `envExamplePath`, `settings`).
-2. Syncs env vars via `vercel env rm` + `add`: `hardcodedSecrets` (the Supabase public pair for all apps; `hearth` also derives `NEXT_PUBLIC_APP_URL` / `VB_EXPRESS_URL` / `EMAIL_SERVICE_URL` from the environment so each env talks only to same-env fly siblings) plus the remaining keys of the app's `.env*.example` pulled from Vault. Vars always go into the Vercel `production` environment — the staging/production split lives in the project name, not Vercel's env tiers.
+2. Syncs env vars via `vercel env rm` + `add`: `hardcodedSecrets` (the Supabase public pair for all apps; `hearth` also derives `VB_EXPRESS_URL` / `EMAIL_SERVICE_URL` from the environment so each env talks only to same-env fly siblings) plus the remaining keys of the app's `.env*.example` pulled from Vault. Vars always go into the Vercel `production` environment — the staging/production split lives in the project name, not Vercel's env tiers.
 3. Ensures + patches project settings on every deploy: `framework: nextjs`, `rootDirectory: projects/nx-workspace`, `buildCommand: nx build <app>` (plus `--skip-nx-cache` for standalone-output apps), `installCommand: pnpm install --frozen-lockfile`, `outputDirectory: dist/.../.next`.
 4. Runs `npx vercel build --prod --cwd <repo root> --output <out>` to build and package on the runner, then `npx vercel deploy --prebuilt --prod --cwd <out cwd>` to upload it.
 
@@ -45,7 +45,7 @@ Renaming a project does **not** move its `<name>.vercel.app` domain, and `vercel
 
 A custom `harryliu.dev` subdomain for one of these apps is attached automatically: declare it in `infrastructure/terraform/cloudflare-vercel-apps.tf`'s `vercel_app_subdomains` map (which also creates the Cloudflare CNAME), and `pnpm tf:apply`'s `post-apply.sh` step reads that map back via `terraform output -json vercel_app_subdomains` and calls `scripts/vercel-domains.ts add production-<key> <domain>` for each entry. It also reads `staging_vercel_app_subdomains` and attaches each domain to `staging-<key>` after enforcing Vercel Authentication for all deployments. No dashboard attachment is needed. The target projects (`production-<key>` and `staging-<key>`) must already exist (`ensureProjectExists` above creates it on first deploy).
 
-Staging domains use `staging-<production-label>.harryliu.dev`; the derived staging map adds DNS without changing production resource addresses or legacy Manager project keys. Follow [activation and verification](../../../infrastructure/network-management.md#staging-ui-custom-domains). Hearth staging builds use the custom hostname for `NEXT_PUBLIC_APP_URL`, retaining the staging VB Express backend.
+Staging domains use `staging-<production-label>.harryliu.dev`; the derived staging map adds DNS without changing production resource addresses or legacy Manager project keys. Follow [activation and verification](../../../infrastructure/network-management.md#staging-ui-custom-domains). Hearth staging builds retain the staging VB Express backend.
 
 ## Staging Access
 

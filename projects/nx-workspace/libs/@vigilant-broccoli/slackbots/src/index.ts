@@ -4,7 +4,6 @@ export * from './lib/utils/utils';
 
 export { runOfficePresenceApp } from './office-presence-app/office-presence-app';
 export type { OfficePresenceAppRunConfig } from './office-presence-app/office-presence-app';
-export { runOfficePresenceMock } from './office-presence-app/mock/mock-server';
 export { createOfficePresenceHttpRuntime } from './office-presence-app/http/http-runtime';
 export {
   DEFAULT_SLACK_MODE,

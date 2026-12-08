@@ -8,15 +8,9 @@ import {
   UtensilsCrossed,
   PackageSearch,
   FlaskConical,
-  ShoppingCart,
-  Sparkles,
-  Leaf,
-  StickyNote,
-  MessageCircle,
   Home,
-  Receipt,
-  Timer,
   PartyPopper,
+  ShieldCheck,
 } from 'lucide-react';
 import { ROUTES } from '../lib/routes';
 
@@ -25,15 +19,19 @@ export type NavLink = {
   href?: string;
   icon?: ComponentType<{ size?: number | string }>;
   children?: NavLink[];
-  mobileOnlyChildren?: boolean;
 };
 
 export const IS_DEV = process.env.NODE_ENV !== 'production';
 
-const DEV_FEATURES_LINK: NavLink = {
-  label: 'Dev Features',
+const DEV_SANDBOX_LINK: NavLink = {
+  label: 'Dev Sandbox',
   icon: FlaskConical,
   children: [
+    {
+      label: 'Activity Planner',
+      href: ROUTES.ACTIVITY_PLANNER,
+      icon: PartyPopper,
+    },
     {
       label: 'Lists',
       href: ROUTES.MASTER_LIST,
@@ -50,6 +48,17 @@ const DEV_FEATURES_LINK: NavLink = {
       children: [
         { label: 'Docs', href: ROUTES.DOCS },
         { label: 'Price Tracker', href: ROUTES.PRICE_TRACKER },
+        { label: 'Receipt Tracker', href: ROUTES.RECEIPTS },
+      ],
+    },
+    {
+      label: 'Kitchen',
+      href: ROUTES.RECIPES,
+      icon: UtensilsCrossed,
+      children: [
+        { label: 'Recipes', href: ROUTES.RECIPES },
+        { label: 'Kitchen Events', href: ROUTES.KITCHEN_EVENTS },
+        { label: 'Kitchen Projects', href: ROUTES.KITCHEN_PROJECTS },
       ],
     },
     {
@@ -66,33 +75,20 @@ const DEV_FEATURES_LINK: NavLink = {
 
 export const NAV_LINKS: NavLink[] = [
   { label: 'Home', href: ROUTES.HOME, icon: Home },
-  { label: 'Where Is', href: ROUTES.WHERE_IS, icon: PackageSearch },
-  { label: 'Receipt Tracker', href: ROUTES.RECEIPTS, icon: Receipt },
   {
     label: 'Kitchen Planner',
     href: ROUTES.KITCHEN_PLANNER,
     icon: UtensilsCrossed,
-    mobileOnlyChildren: true,
-    children: [
-      { label: 'Grocery List', href: ROUTES.GROCERY, icon: ShoppingCart },
-      { label: 'In Season', href: ROUTES.IN_SEASON, icon: Leaf },
-      { label: 'Kitchen Chores', href: ROUTES.KITCHEN_CHORES, icon: Sparkles },
-      { label: 'Kitchen Notes', href: ROUTES.KITCHEN_NOTES, icon: StickyNote },
-      {
-        label: 'Kitchen Projects',
-        href: ROUTES.KITCHEN_PROJECTS,
-        icon: Timer,
-      },
-      { label: 'Kitchen Events', href: ROUTES.FOOD_CALENDAR, icon: Calendar },
-      { label: 'Food Assistant', href: ROUTES.FOOD_CHAT, icon: MessageCircle },
-    ],
   },
-  {
-    label: 'Activity Planner',
-    href: ROUTES.ACTIVITY_PLANNER,
-    icon: PartyPopper,
-  },
+  { label: 'Storage Manager', href: ROUTES.WHERE_IS, icon: PackageSearch },
   { label: 'Find Members', href: ROUTES.LOCATOR, icon: MapPin },
-  ...(IS_DEV ? [DEV_FEATURES_LINK] : []),
-  { label: 'Settings', href: ROUTES.SETTINGS, icon: Settings },
+  ...(IS_DEV ? [DEV_SANDBOX_LINK] : []),
+  { label: 'Home Settings', href: ROUTES.HOME_SETTINGS, icon: Settings },
 ];
+
+// Appended to the sidebar only for app admins; see useIsAppAdmin.
+export const ADMIN_LINK: NavLink = {
+  label: 'Administration',
+  href: ROUTES.ADMIN,
+  icon: ShieldCheck,
+};

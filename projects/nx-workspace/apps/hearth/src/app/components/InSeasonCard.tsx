@@ -1,23 +1,26 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, CircleHelp } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
-  Badge,
+  ButtonList,
+  Card,
   CardContainer,
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  cn,
   Text,
-  useGeolocation,
 } from '@vigilant-broccoli/react-lib';
+import { useGeolocation } from '@vigilant-broccoli/react-utility';
 import { useTranslation } from '../i18n';
 import { useAuth } from '../providers/auth-provider';
 import { useHome } from '../providers/home-provider';
 import { useAuthHeader, useJsonAuthHeaders } from '../hooks/use-auth-headers';
-import { ChecklistItem } from '../../lib/types';
+import { TASK_LIST } from '../../lib/task-lists';
+import {
+  RecurringTask,
+  TASKS_API,
+  isOpenTask,
+  toOneOffTaskBody,
+  withList,
+} from './tasks.utils';
 import {
   detectHemisphere,
   getInSeasonItems,
@@ -29,8 +32,6 @@ import {
   SEASONAL_PRODUCE,
   shiftMonth,
 } from '../../lib/in-season';
-
-const GROCERY_ENDPOINT = '/api/grocery';
 
 const MONTH_STEP = { PREVIOUS: -1, NEXT: 1 } as const;
 
@@ -57,21 +58,28 @@ export function InSeasonCard({ onGroceryAdded, plainOnMobile }: Props) {
   const authHeader = useAuthHeader();
   const jsonHeaders = useJsonAuthHeaders();
   const [groceryNames, setGroceryNames] = useState<Set<string>>(new Set());
-  const [legendOpen, setLegendOpen] = useState(false);
   const [browsedMonth, setBrowsedMonth] = useState<number | null>(null);
   const [now, setNow] = useState<Now | null>(null);
 
   const fetchGroceryNames = useCallback(async () => {
     if (!homeId || !token) return;
-    const res = await fetch(`${GROCERY_ENDPOINT}?homeId=${homeId}`, {
-      headers: await authHeader(),
-    });
-    const data = await res.json();
+    const headers = await authHeader();
+    const [tasks, completions] = await Promise.all(
+      [TASKS_API.RECURRING, TASKS_API.COMPLETIONS].map(async url => {
+        const data = await (
+          await fetch(withList(url, homeId, TASK_LIST.GROCERY), { headers })
+        ).json();
+        return Array.isArray(data) ? data : [];
+      }),
+    );
+    const completedTaskIds = new Set<string>(
+      completions.map(({ taskId }) => taskId),
+    );
     setGroceryNames(
       new Set(
-        (Array.isArray(data) ? (data as ChecklistItem[]) : [])
-          .filter(item => !item.completed)
-          .map(item => item.name.toLowerCase()),
+        (tasks as RecurringTask[])
+          .filter(task => isOpenTask(task, completedTaskIds))
+          .map(({ title }) => title.toLowerCase()),
       ),
     );
   }, [homeId, token, authHeader]);
@@ -92,10 +100,10 @@ export function InSeasonCard({ onGroceryAdded, plainOnMobile }: Props) {
   const addToGrocery = async (name: string) => {
     if (!homeId || onList(name)) return;
     setGroceryNames(prev => new Set(prev).add(name.toLowerCase()));
-    const res = await fetch(GROCERY_ENDPOINT, {
+    const res = await fetch(TASKS_API.RECURRING, {
       method: 'POST',
       headers: await jsonHeaders(),
-      body: JSON.stringify({ name, homeId }),
+      body: JSON.stringify(toOneOffTaskBody(homeId, TASK_LIST.GROCERY, name)),
     });
     const created = await res.json();
     if (!created?.id) {
@@ -130,39 +138,6 @@ export function InSeasonCard({ onGroceryAdded, plainOnMobile }: Props) {
     },
   ];
 
-  const legendButton = (className?: string) => (
-    <button
-      type="button"
-      onClick={() => setLegendOpen(true)}
-      aria-label={t('IN_SEASON.LEGEND_LABEL')}
-      title={t('IN_SEASON.LEGEND_LABEL')}
-      className={cn(
-        'shrink-0 text-muted-foreground hover:text-foreground',
-        className,
-      )}
-    >
-      <CircleHelp className="h-4 w-4" />
-    </button>
-  );
-
-  const legendDialog = (
-    <Dialog open={legendOpen} onOpenChange={setLegendOpen}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t('IN_SEASON.LEGEND_TITLE')}</DialogTitle>
-        </DialogHeader>
-        <ul className="space-y-3 text-sm">
-          <li className="flex items-center gap-3">
-            <span aria-hidden>
-              {SEASON_STATUS_EMOJI[SEASON_STATUS.LAST_CHANCE]}
-            </span>
-            <span>{t(SEASON_STATUS_LABEL_KEY[SEASON_STATUS.LAST_CHANCE])}</span>
-          </li>
-        </ul>
-      </DialogContent>
-    </Dialog>
-  );
-
   const body = (
     <>
       <div className="flex items-center justify-between gap-2">
@@ -181,7 +156,6 @@ export function InSeasonCard({ onGroceryAdded, plainOnMobile }: Props) {
               {formatMonthName(month)}
             </Text>
           </span>
-          {plainOnMobile && legendButton('md:hidden')}
           {isBrowsing && (
             <button
               type="button"
@@ -203,13 +177,13 @@ export function InSeasonCard({ onGroceryAdded, plainOnMobile }: Props) {
         </button>
       </div>
       {groups.map(({ label, items }) => (
-        <div key={label} className="space-y-2">
+        <Card key={label} className="space-y-2 p-3">
           <Text size="2" weight="bold">
             {label}
           </Text>
-          <div className="flex flex-wrap gap-1.5">
-            {items.length ? (
-              items.map(item => {
+          {items.length ? (
+            <ButtonList
+              buttons={items.map(item => {
                 const { name } = item;
                 const status = getSeasonStatus(item, hemisphere, month);
                 const produceEmoji = getProduceEmoji(name);
@@ -227,56 +201,47 @@ export function InSeasonCard({ onGroceryAdded, plainOnMobile }: Props) {
                   status === SEASON_STATUS.REGULAR
                     ? actionLabel
                     : `${actionLabel} (${t(SEASON_STATUS_LABEL_KEY[status])})`;
-                return (
-                  <button
-                    key={name}
-                    type="button"
-                    disabled={!homeId || onList(name)}
-                    onClick={() => addToGrocery(name)}
-                    aria-label={fullLabel}
-                    title={fullLabel}
-                    className="rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 enabled:cursor-pointer"
-                  >
-                    <Badge
-                      color="green"
-                      variant={onList(name) ? 'solid' : 'soft'}
-                    >
-                      {onList(name) ? '✓ ' : ''}
-                      {produceEmoji ? `${produceEmoji} ${name}` : name}
-                      {statusEmoji ? ` ${statusEmoji}` : ''}
-                    </Badge>
-                  </button>
-                );
-              })
-            ) : (
-              <Text size="1" color="gray">
-                {t('IN_SEASON.NONE')}
-              </Text>
-            )}
-          </div>
-        </div>
+                return {
+                  label: `${onList(name) ? '✓ ' : ''}${
+                    produceEmoji ? `${produceEmoji} ${name}` : name
+                  }${statusEmoji ? ` ${statusEmoji}` : ''}`,
+                  variant: onList(name) ? 'default' : 'secondary',
+                  size: 'sm',
+                  disabled: !homeId || onList(name),
+                  // Not the promise: a returned one would show the button's loading spinner.
+                  onClick: () => {
+                    addToGrocery(name);
+                  },
+                  buttonProps: { 'aria-label': fullLabel, title: fullLabel },
+                };
+              })}
+            />
+          ) : (
+            <Text size="1" color="gray">
+              {t('IN_SEASON.NONE')}
+            </Text>
+          )}
+        </Card>
       ))}
+      <Card className="p-3">
+        <Text size="1" color="gray">
+          {SEASON_STATUS_EMOJI[SEASON_STATUS.LAST_CHANCE]}{' '}
+          {t(SEASON_STATUS_LABEL_KEY[SEASON_STATUS.LAST_CHANCE])}
+        </Text>
+      </Card>
     </>
   );
 
   const card = (
-    <CardContainer title={t('IN_SEASON.TITLE')} titleAction={legendButton()}>
-      {body}
-    </CardContainer>
+    <CardContainer title={t('IN_SEASON.TITLE')}>{body}</CardContainer>
   );
 
   if (!plainOnMobile) {
-    return (
-      <>
-        {legendDialog}
-        {card}
-      </>
-    );
+    return card;
   }
 
   return (
     <>
-      {legendDialog}
       <div className="space-y-4 md:hidden">{body}</div>
       <div className="hidden md:block">{card}</div>
     </>

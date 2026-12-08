@@ -2,7 +2,14 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Badge, Button, Input, Text } from '@vigilant-broccoli/react-lib';
+import {
+  Badge,
+  Button,
+  Input,
+  SEARCH_INPUT_SIZE,
+  SearchInput,
+  Text,
+} from '@vigilant-broccoli/react-lib';
 import {
   CRUDFormProps,
   CRUDItemList,
@@ -646,10 +653,12 @@ export default function PriceTrackerPage() {
     <div className="max-w-3xl mx-auto p-2 sm:p-6 space-y-6">
       {loaded && (
         <>
-          <Input
+          <SearchInput
+            inputSize={SEARCH_INPUT_SIZE.DEFAULT}
             placeholder="Search items..."
             value={query}
             onChange={e => setQuery(e.target.value)}
+            onClear={() => setQuery('')}
           />
           <CRUDItemList
             items={formItems as never}

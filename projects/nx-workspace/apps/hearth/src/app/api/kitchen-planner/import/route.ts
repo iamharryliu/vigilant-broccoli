@@ -4,6 +4,12 @@ import {
   getBearerToken,
 } from '../../../../../libs/supabase-server';
 import { HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
+import {
+  RECURRING_TASKS_TABLE,
+  RECURRING_TASK_COMPLETIONS_TABLE,
+} from '../../../../lib/tasks-route';
+import { resolveOnceDate, toOneOffTaskRow } from '../../../../lib/one-off-task';
+import { TASK_LIST, TaskListKey } from '../../../../lib/task-lists';
 
 export const runtime = 'nodejs';
 
@@ -25,24 +31,46 @@ interface KitchenPlannerImport {
   kitchenNotes?: string;
 }
 
+// A completed item becomes an archived task with one completion, so it stays in
+// Completed under its title without a pending occurrence.
 const insertChecklistItems = async (
   supabase: ReturnType<typeof createServerClient>,
-  table: string,
+  list: TaskListKey,
   homeId: number,
   items: ImportChecklistItem[],
+  onceDate: string,
 ) => {
   let imported = 0;
 
   for (const item of items) {
-    const { error } = await supabase.from(table).insert({
-      name: item.name,
-      completed: item.completed ?? false,
-      completed_at: item.completed ? (item.completedAt ?? null) : null,
-      position: item.position ?? 0,
-      home_id: homeId,
-    });
+    const completedAt = item.completed
+      ? (item.completedAt ?? new Date().toISOString())
+      : null;
+    const { data: task, error } = await supabase
+      .from(RECURRING_TASKS_TABLE)
+      .insert({
+        ...toOneOffTaskRow({
+          homeId,
+          list,
+          title: item.name,
+          onceDate,
+          position: item.position ?? 0,
+        }),
+        archived_at: completedAt,
+      })
+      .select('id')
+      .single();
+    if (error) continue;
 
-    if (!error) imported++;
+    if (completedAt) {
+      await supabase.from(RECURRING_TASK_COMPLETIONS_TABLE).insert({
+        task_id: task.id,
+        home_id: homeId,
+        date: completedAt.slice(0, 10),
+        created_at: completedAt,
+      });
+    }
+    imported++;
   }
 
   return imported;
@@ -75,10 +103,13 @@ const validateImport = (
 };
 
 export async function POST(request: NextRequest) {
-  const { importData, homeId } = (await request.json()) as {
+  const { importData, homeId, date } = (await request.json()) as {
     importData: KitchenPlannerImport;
     homeId: number;
+    /** The client's local day, so imported items are pending in its timezone. */
+    date?: string;
   };
+  const onceDate = resolveOnceDate(date);
   const supabase = createServerClient(getBearerToken(request));
 
   const groceryItems = importData?.groceryItems ?? [];
@@ -99,12 +130,19 @@ export async function POST(request: NextRequest) {
   }
 
   const [importedGroceryItems, importedKitchenChoreItems] = await Promise.all([
-    insertChecklistItems(supabase, 'grocery_items', homeId, groceryItems),
     insertChecklistItems(
       supabase,
-      'kitchen_chore_items',
+      TASK_LIST.GROCERY,
+      homeId,
+      groceryItems,
+      onceDate,
+    ),
+    insertChecklistItems(
+      supabase,
+      TASK_LIST.KITCHEN_TASKS,
       homeId,
       kitchenChoreItems,
+      onceDate,
     ),
   ]);
 

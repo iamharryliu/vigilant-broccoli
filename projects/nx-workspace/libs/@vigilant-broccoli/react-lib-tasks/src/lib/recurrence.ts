@@ -180,6 +180,37 @@ export const getNextOccurrences = (
   return found;
 };
 
+/**
+ * Scheduled date (YYYY-MM-DD) of a repeating task's single pending instance
+ * on `today`, or null. `from` is the first day an occurrence can count: the
+ * day the schedule was set, or the day after the latest completion. The
+ * earliest scheduled day in `from`..today is returned, so a missed occurrence
+ * carries over; a one-time date stays pending from its day until completed.
+ */
+export const getPendingOccurrenceDate = (
+  schedule: TaskSchedule,
+  from: string,
+  today: Date,
+): string | null => {
+  const todayKey = toDateKey(today);
+  if (from > todayKey) return null;
+  if (schedule.onceDate) {
+    return schedule.onceDate >= from && schedule.onceDate <= todayKey
+      ? schedule.onceDate
+      : null;
+  }
+  const cursor = fromDateKey(from);
+  const end = fromDateKey(todayKey);
+  for (
+    let i = 0;
+    i < getMaxOccurrenceGapDays(schedule) && cursor <= end;
+    i++, cursor.setDate(cursor.getDate() + 1)
+  ) {
+    if (occursOn(schedule, cursor)) return toDateKey(cursor);
+  }
+  return null;
+};
+
 export const formatOccurrenceDate = (date: Date) =>
   date.toLocaleDateString(undefined, {
     weekday: 'short',
@@ -242,3 +273,17 @@ export const describeDays = ({
   }
   return isEveryDay(days) ? 'Daily' : getWeekdayLabels(days).join(', ');
 };
+
+/** Whether the schedule selects at least one date to occur on. */
+export const isValidSchedule = ({
+  days,
+  monthlyNth,
+  monthlyDates,
+  onceDate,
+  annualDate,
+}: TaskSchedule) =>
+  !!onceDate ||
+  !!annualDate ||
+  (monthlyDates
+    ? monthlyDates.length > 0
+    : days.length > 0 && (!monthlyNth || monthlyNth.length > 0));

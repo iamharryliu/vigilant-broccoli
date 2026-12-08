@@ -1,5 +1,5 @@
 import type { NoteGraph } from '@vigilant-broccoli/docs-explorer';
-import { SKILL_VOCABULARY, type JobMatch } from './job-matches.utils';
+import { SKILL_VOCABULARY, type JobMatch } from './posting-match.utils';
 
 export const GROUP_NODE_PREFIX = 'group:';
 export const SKILL_LINK_KIND = {
@@ -20,13 +20,16 @@ export type SkillGraphOptions = {
 
 // A vocabulary term missing here lands in "Other" rather than vanishing.
 const SKILL_GROUPS: Record<string, string[]> = {
-  AI: ['AI-assisted development'],
+  AI: ['Agentic coding', 'AI-assisted development'],
   'LLM frameworks': [
     'AI Agents',
+    'Claude',
     'LangChain',
     'LangGraph',
     'LLM',
     'Model Context Protocol',
+    'OpenAI',
+    'Prompt engineering',
     'RAG',
   ],
   'Machine learning': [
@@ -56,6 +59,7 @@ const SKILL_GROUPS: Record<string, string[]> = {
   ],
   'Business platforms': [
     'Dynamics 365 & Power Platform',
+    'Headless CMS',
     'Integration platforms',
     'Microsoft 365',
     'NetSuite',
@@ -66,6 +70,7 @@ const SKILL_GROUPS: Record<string, string[]> = {
     'AWS',
     'Azure',
     'Bash',
+    'Cloudflare',
     'Docker',
     'GCP',
     'HashiCorp Vault',
@@ -85,6 +90,7 @@ const SKILL_GROUPS: Record<string, string[]> = {
     'Graph databases',
     'Message queues',
     'MongoDB',
+    'NoSQL',
     'Power BI',
     'Redis',
     'SQL',
@@ -94,6 +100,7 @@ const SKILL_GROUPS: Record<string, string[]> = {
     'CI/CD',
     'DevOps',
     'Observability',
+    'Platform engineering',
     'Site Reliability Engineering',
     'Version control',
   ],
@@ -108,7 +115,7 @@ const SKILL_GROUPS: Record<string, string[]> = {
   ],
   'Game development': ['Unity', 'Unreal Engine'],
   Frontend: ['Angular', 'Figma', 'HTML and CSS', 'React', 'Svelte', 'Vue'],
-  'Industrial and embedded': ['Industrial automation'],
+  Hardware: ['Industrial automation', 'Modbus', 'Profinet', 'RTOS'],
   Mobile: ['Mobile development', 'React Native'],
   Languages: [
     'C',

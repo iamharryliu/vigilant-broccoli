@@ -603,6 +603,9 @@ importers:
       '@supabase/supabase-js':
         specifier: ^2.110.1
         version: 2.110.1
+      '@vigilant-broccoli/audio':
+        specifier: workspace:*
+        version: link:../../../libs/@vigilant-broccoli/audio
       '@vigilant-broccoli/common-js':
         specifier: workspace:*
         version: link:../../../libs/@vigilant-broccoli/common-js
@@ -694,9 +697,6 @@ importers:
       '@supabase/supabase-js':
         specifier: ^2.110.1
         version: 2.110.1
-      '@vigilant-broccoli/common-browser':
-        specifier: workspace:*
-        version: link:../../libs/@vigilant-broccoli/common-browser
       '@vigilant-broccoli/common-js':
         specifier: workspace:*
         version: link:../../libs/@vigilant-broccoli/common-js
@@ -781,6 +781,9 @@ importers:
       next:
         specifier: 16.4.6
         version: 16.4.6(@babel/core@7.29.7)(@playwright/test@1.61.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sass@1.101.0)
+      qrcode:
+        specifier: ^1.5.4
+        version: 1.5.4
       react:
         specifier: 19.2.7
         version: 19.2.7
@@ -805,9 +808,6 @@ importers:
       '@supabase/supabase-js':
         specifier: ^2.110.1
         version: 2.110.1
-      '@vigilant-broccoli/common-browser':
-        specifier: workspace:*
-        version: link:../../libs/@vigilant-broccoli/common-browser
       '@vigilant-broccoli/react-lib':
         specifier: workspace:*
         version: link:../../libs/@vigilant-broccoli/react-lib
@@ -823,9 +823,9 @@ importers:
 
   libs/@harry/personal:
     dependencies:
-      '@vigilant-broccoli/common-browser':
+      '@vigilant-broccoli/common-js':
         specifier: workspace:*
-        version: link:../../@vigilant-broccoli/common-browser
+        version: link:../../@vigilant-broccoli/common-js
       tslib:
         specifier: ^2.8.1
         version: 2.8.1
@@ -835,15 +835,20 @@ importers:
       '@harry/personal':
         specifier: workspace:*
         version: link:../personal
-      '@vigilant-broccoli/common-browser':
+      '@vigilant-broccoli/common-js':
         specifier: workspace:*
-        version: link:../../@vigilant-broccoli/common-browser
+        version: link:../../@vigilant-broccoli/common-js
       tslib:
         specifier: ^2.8.1
         version: 2.8.1
 
+  libs/@vigilant-broccoli/audio: {}
+
   libs/@vigilant-broccoli/chatbot:
     dependencies:
+      '@vigilant-broccoli/audio':
+        specifier: workspace:*
+        version: link:../audio
       '@vigilant-broccoli/common-js':
         specifier: workspace:*
         version: link:../common-js
@@ -865,12 +870,6 @@ importers:
       remark-gfm:
         specifier: ^4.0.1
         version: 4.0.1
-
-  libs/@vigilant-broccoli/common-browser:
-    dependencies:
-      '@vigilant-broccoli/common-js':
-        specifier: workspace:*
-        version: link:../common-js
 
   libs/@vigilant-broccoli/common-js: {}
 
@@ -1209,9 +1208,6 @@ importers:
       '@radix-ui/react-tooltip':
         specifier: ^1.2.16
         version: 1.2.16(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@vigilant-broccoli/common-browser':
-        specifier: workspace:*
-        version: link:../common-browser
       '@vigilant-broccoli/common-js':
         specifier: workspace:*
         version: link:../common-js
@@ -1260,9 +1256,6 @@ importers:
 
   libs/@vigilant-broccoli/react-lib-calendar:
     dependencies:
-      '@vigilant-broccoli/common-browser':
-        specifier: workspace:*
-        version: link:../common-browser
       '@vigilant-broccoli/common-js':
         specifier: workspace:*
         version: link:../common-js
@@ -1305,6 +1298,18 @@ importers:
       lucide-react:
         specifier: ^0.513.0
         version: 0.513.0(react@19.2.7)
+      react:
+        specifier: 19.2.7
+        version: 19.2.7
+
+  libs/@vigilant-broccoli/react-lib-speech:
+    dependencies:
+      '@vigilant-broccoli/audio':
+        specifier: workspace:*
+        version: link:../audio
+      '@vigilant-broccoli/common-js':
+        specifier: workspace:*
+        version: link:../common-js
       react:
         specifier: 19.2.7
         version: 19.2.7

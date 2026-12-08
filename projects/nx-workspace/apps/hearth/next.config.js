@@ -19,6 +19,9 @@ const nextConfig = {
   env: SUPABASE_NEXT_ENV,
   distDir: '../../dist/apps/hearth/.next',
   agentRules: false,
+  redirects: async () => [
+    { source: '/settings', destination: '/home-settings', permanent: true },
+  ],
   transpilePackages: [
     '@fullcalendar/core',
     '@fullcalendar/react',

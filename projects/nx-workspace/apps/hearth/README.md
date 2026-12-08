@@ -49,3 +49,4 @@ Shared life for homes, communes, and communities.
 ## Environment
 
 - [.env.local.example](./.env.local.example)
+- [.env.demo](./.env.demo)

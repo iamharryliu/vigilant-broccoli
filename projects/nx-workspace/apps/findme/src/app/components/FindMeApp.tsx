@@ -2,7 +2,8 @@
 
 import { KeyboardEvent, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { ThemeProvider, useGeolocation } from '@vigilant-broccoli/react-lib';
+import { ThemeProvider } from '@vigilant-broccoli/react-lib';
+import { useGeolocation } from '@vigilant-broccoli/react-utility';
 import {
   CONNECTION_STATUS,
   isSharingUser,

@@ -1,4 +1,4 @@
-import { GOOGLE_CALENDAR } from '@vigilant-broccoli/common-browser';
+import { GOOGLE_CALENDAR } from '@vigilant-broccoli/common-js';
 import {
   buildBaseCalendarConfig,
   PersonalCalendarSource,

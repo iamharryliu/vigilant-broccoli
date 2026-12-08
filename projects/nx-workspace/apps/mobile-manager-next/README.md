@@ -19,7 +19,6 @@ Mobile dashboard with calendar, tasks, notepad, weather, language learning and q
 - Internal libs
   - `@harry/personal`
   - `@harry/private`
-  - `common-browser`
   - `common-js`
   - `common-node`
   - `google-workspace`
@@ -33,6 +32,7 @@ Mobile dashboard with calendar, tasks, notepad, weather, language learning and q
   - `react-lib-higher-level`
   - `react-lib-media`
   - `react-lib-quick-links`
+  - `react-lib-speech`
   - `react-lib-tasks`
   - `realtime`
   - `security-news`

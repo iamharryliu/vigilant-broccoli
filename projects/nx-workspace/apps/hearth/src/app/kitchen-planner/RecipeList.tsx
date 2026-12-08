@@ -7,7 +7,8 @@ import {
   Callout,
   Checkbox,
   FULL_SCREEN_ON_MOBILE_DIALOG_CLASS,
-  Input,
+  SEARCH_INPUT_SIZE,
+  SearchInput,
   Text,
   Dialog,
   DialogContent,
@@ -128,7 +129,7 @@ const RecipeListItem = ({ item }: { item: Recipe }) => (
 );
 
 type Props = {
-  onGroceryAdded: () => void;
+  onGroceryAdded?: () => void;
   onCalendarEventAdded?: () => void;
 };
 
@@ -505,11 +506,13 @@ export function RecipeList({ onGroceryAdded, onCalendarEventAdded }: Props) {
     <>
       <div className="mx-auto max-w-5xl space-y-6 p-2 sm:p-6 md:hidden">
         <div className="flex flex-wrap items-center gap-2">
-          <Input
-            className="grow"
+          <SearchInput
+            inputSize={SEARCH_INPUT_SIZE.DEFAULT}
+            containerClassName="grow"
             placeholder={t('SEARCH_PLACEHOLDER')}
             value={query}
             onChange={e => setQuery(e.target.value)}
+            onClear={() => setQuery('')}
           />
           {importInput}
           {generateOnImportCheckbox}
@@ -632,7 +635,7 @@ export function RecipeList({ onGroceryAdded, onCalendarEventAdded }: Props) {
       <AddToGroceryDialog
         recipe={groceryTarget}
         onClose={() => setGroceryTarget(null)}
-        onAdded={onGroceryAdded}
+        onAdded={() => onGroceryAdded?.()}
       />
 
       <AddToCalendarDialog

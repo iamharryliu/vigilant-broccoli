@@ -10,6 +10,7 @@ import {
   Textarea,
   Text,
 } from '@vigilant-broccoli/react-lib';
+import { useTranslation } from '../../i18n';
 import { DateRangePicker, toMidnight } from './DateRangePicker';
 
 export interface CalendarEventFormData {
@@ -32,15 +33,15 @@ interface Props {
 const NO_COLOR = 'none';
 
 const EVENT_COLORS = [
-  { label: 'Default', value: NO_COLOR },
-  { label: 'Blue', value: '#3b82f6' },
-  { label: 'Green', value: '#22c55e' },
-  { label: 'Red', value: '#ef4444' },
-  { label: 'Orange', value: '#f97316' },
-  { label: 'Purple', value: '#a855f7' },
-  { label: 'Pink', value: '#ec4899' },
-  { label: 'Teal', value: '#14b8a6' },
-];
+  { labelKey: 'CALENDAR_EVENT.COLORS.DEFAULT', value: NO_COLOR },
+  { labelKey: 'CALENDAR_EVENT.COLORS.BLUE', value: '#3b82f6' },
+  { labelKey: 'CALENDAR_EVENT.COLORS.GREEN', value: '#22c55e' },
+  { labelKey: 'CALENDAR_EVENT.COLORS.RED', value: '#ef4444' },
+  { labelKey: 'CALENDAR_EVENT.COLORS.ORANGE', value: '#f97316' },
+  { labelKey: 'CALENDAR_EVENT.COLORS.PURPLE', value: '#a855f7' },
+  { labelKey: 'CALENDAR_EVENT.COLORS.PINK', value: '#ec4899' },
+  { labelKey: 'CALENDAR_EVENT.COLORS.TEAL', value: '#14b8a6' },
+] as const;
 
 export function CalendarEventForm({
   initialData,
@@ -49,6 +50,7 @@ export function CalendarEventForm({
   onCancel,
   isEdit,
 }: Props) {
+  const { t } = useTranslation();
   const [title, setTitle] = useState(initialData?.title ?? '');
   const [description, setDescription] = useState(
     initialData?.description ?? '',
@@ -61,6 +63,10 @@ export function CalendarEventForm({
         }
       : undefined,
   );
+  const colorOptions = EVENT_COLORS.map(c => ({
+    value: c.value,
+    label: t(c.labelKey),
+  }));
   const [color, setColor] = useState(initialData?.color || NO_COLOR);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -81,46 +87,46 @@ export function CalendarEventForm({
       <div className="flex flex-col gap-3 mt-2">
         <div>
           <Text size="1" weight="medium" as="p" mb="1">
-            Title
+            {t('CALENDAR_EVENT.TITLE')}
           </Text>
           <Input
             value={title}
             onChange={e => setTitle(e.target.value)}
-            placeholder="Event title"
+            placeholder={t('CALENDAR_EVENT.TITLE_PLACEHOLDER')}
             required
           />
         </div>
 
         <div>
           <Text size="1" weight="medium" as="p" mb="1">
-            Description
+            {t('CALENDAR_EVENT.DESCRIPTION')}
           </Text>
           <Textarea
             value={description}
             onChange={e => setDescription(e.target.value)}
-            placeholder="Optional description"
+            placeholder={t('CALENDAR_EVENT.DESCRIPTION_PLACEHOLDER')}
             rows={3}
           />
         </div>
 
         <div>
           <Text size="1" weight="medium" as="p" mb="1">
-            Dates
+            {t('CALENDAR_EVENT.DATES')}
           </Text>
           <DateRangePicker value={range} onChange={setRange} />
         </div>
 
         <div>
           <Text size="1" weight="medium" as="p" mb="1">
-            Color
+            {t('CALENDAR_EVENT.COLOR')}
           </Text>
           <Select
-            value={EVENT_COLORS.find(c => c.value === color)}
+            value={colorOptions.find(c => c.value === color)}
             onValueChange={c => setColor(c.value)}
-            options={EVENT_COLORS}
+            options={colorOptions}
             optionIdentifier="value"
             optionDisplayKey="label"
-            placeholder="Default"
+            placeholder={t('CALENDAR_EVENT.COLORS.DEFAULT')}
             renderItem={c => (
               <div className="flex items-center gap-2">
                 {c.value !== NO_COLOR && (
@@ -144,16 +150,16 @@ export function CalendarEventForm({
           <div>
             {isEdit && onDelete && (
               <Button type="button" variant="destructive" onClick={onDelete}>
-                Delete
+                {t('COMMON.DELETE')}
               </Button>
             )}
           </div>
           <div className="flex gap-2">
             <Button type="button" variant="secondary" onClick={onCancel}>
-              Cancel
+              {t('COMMON.CANCEL')}
             </Button>
             <Button type="submit" disabled={!range?.from}>
-              {isEdit ? 'Save' : 'Create'}
+              {isEdit ? t('COMMON.SAVE') : t('CALENDAR_EVENT.CREATE')}
             </Button>
           </div>
         </div>

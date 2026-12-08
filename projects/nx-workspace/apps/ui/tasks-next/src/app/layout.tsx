@@ -7,6 +7,7 @@ import {
   PAGE_TITLE,
   RUNTIME_CONFIG,
 } from './app.const';
+import { IS_PREVIEW } from '../../libs/preview-mode';
 import { RootProviders } from './components/RootProviders';
 
 const DEFAULT_TITLE = `${PAGE_TITLE.HOME} | ${APP_NAME}`;
@@ -41,7 +42,9 @@ export default function RootLayout({
     <html lang="en">
       <body className="antialiased bg-background text-foreground">
         <RootProviders>{children}</RootProviders>
-        <Script src={RUNTIME_CONFIG.PATH} strategy="beforeInteractive" />
+        {!IS_PREVIEW && (
+          <Script src={RUNTIME_CONFIG.PATH} strategy="beforeInteractive" />
+        )}
       </body>
     </html>
   );

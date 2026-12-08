@@ -11,7 +11,7 @@ type ExportGroup = {
 };
 
 // Binary files (receipt images, doc files) stay in R2; only their metadata rows
-// are exported. Where Is and Kitchen Planner have their own exports.
+// are exported. Storage Manager and Kitchen Planner have their own exports.
 export const HOME_DATA_EXPORT_GROUPS: ExportGroup[] = [
   {
     key: 'calendar-events',
@@ -100,7 +100,6 @@ export const HOME_DATA_EXPORT_GROUPS: ExportGroup[] = [
         name: 'recurringTaskCompletions',
         table: 'home_recurring_task_completions',
       },
-      { name: 'oneOffTasks', table: 'home_one_off_tasks' },
     ],
   },
   {

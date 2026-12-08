@@ -1,0 +1,6 @@
+policy:
+  allow_implicit_invocation: false
+interface:
+  display_name: 'Suggest Context'
+  short_description: 'Suggest context additions from repeated prompts and corrections'
+  default_prompt: 'Use $suggest-context to suggest context changes from this session and prompt history.'

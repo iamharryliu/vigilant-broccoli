@@ -7,8 +7,7 @@
   - **Sauces**
     - [Sauce Recipes](./sauce-recipes/sauce-recipes.md)
   - **Stocks**
-    - [Cooking Stock](./stock-recipes/cooking-stock.md)
-    - [Master Stock](./stock-recipes/master-stock.md)
+    - [Stock Recipes](./stock-recipes/stock-recipes.md)
 - **Dairy**
   - [Cheese](./cheese.md)
   - [Milk](./milk.md)
@@ -21,6 +20,7 @@
 - **Seafood**
   - [Caviar](./caviar.md)
 - **Seasonings**
+  - [Cooking Herbs](./spices-and-herbs/cooking-herbs.md)
   - [Italian Seasoning](./spices-and-herbs/italian-seasoning.md)
 - **Substitutes**
   - [Vegetarian Alternatives](./vegetarian-ingredient-alternatives.md)

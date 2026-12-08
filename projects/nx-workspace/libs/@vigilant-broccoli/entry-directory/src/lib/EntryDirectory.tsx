@@ -5,7 +5,6 @@ import { LayoutList, Rows3, Star, type LucideIcon } from 'lucide-react';
 import {
   type ButtonConfig,
   ButtonList,
-  ClearableInput,
   CopyButton,
   type Direction,
   EllipsisCTA,
@@ -14,6 +13,8 @@ import {
   IconButton,
   moveQuickLinkFocusByDirection,
   QUICK_LINK_ITEM_ATTR,
+  SEARCH_INPUT_SIZE,
+  SearchInput,
   Text,
   Tabs,
   TabsList,
@@ -215,6 +216,7 @@ export const EntryDirectory = ({
   storageKey,
   onEntryOpen,
   autoFocusSearch = false,
+  emptyState,
 }: {
   groups: EntryDirectoryGroup[];
   searchPlaceholder?: string;
@@ -223,6 +225,8 @@ export const EntryDirectory = ({
   storageKey?: string;
   onEntryOpen?: () => void;
   autoFocusSearch?: boolean;
+  /** Replaces "No entries found." when `groups` holds no entries at all; a search with no matches keeps the default message. */
+  emptyState?: ReactNode;
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [view, setView] = useState<EntryDirectoryView>(defaultView);
@@ -364,8 +368,9 @@ export const EntryDirectory = ({
     <div className="flex h-full min-h-0 flex-col gap-4">
       <div className="flex items-center gap-2">
         <div className="flex-1">
-          <ClearableInput
+          <SearchInput
             ref={searchInputRef}
+            inputSize={SEARCH_INPUT_SIZE.DEFAULT}
             placeholder={searchPlaceholder}
             value={searchQuery}
             onChange={event => setSearchQuery(event.target.value)}
@@ -394,9 +399,13 @@ export const EntryDirectory = ({
       </div>
 
       {entries.length === 0 ? (
-        <Text size="2" color="gray">
-          {EMPTY_MESSAGE}
-        </Text>
+        emptyState && !groups.some(group => group.entries.length) ? (
+          emptyState
+        ) : (
+          <Text size="2" color="gray">
+            {EMPTY_MESSAGE}
+          </Text>
+        )
       ) : (
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
           <div

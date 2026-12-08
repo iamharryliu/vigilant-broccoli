@@ -59,6 +59,10 @@ sites:
     url: https://staging-components.vigilant-broccoli.app/
     maxRedirects: 0
     expectedStatusCodes: [302]
+  - name: staging-notepad
+    url: https://staging-notepad.vigilant-broccoli.app/
+    maxRedirects: 0
+    expectedStatusCodes: [302]
   - name: staging-text-tools
     url: https://staging-text-tools.vigilant-broccoli.app/
     maxRedirects: 0
@@ -80,7 +84,7 @@ sites:
     maxRedirects: 0
     expectedStatusCodes: [302]
   - name: staging-tasks
-    url: https://staging-tasks.harryliu.dev/
+    url: https://staging-tasks.vigilant-broccoli.app/
     maxRedirects: 0
     expectedStatusCodes: [302]
   - name: staging-balloono
@@ -139,6 +143,8 @@ sites:
     url: https://production-media-service.fly.dev/
   - name: production-component-library
     url: https://components.vigilant-broccoli.app/
+  - name: production-notepad
+    url: https://notepad.vigilant-broccoli.app/
   - name: production-text-tools
     url: https://text-tools.vigilant-broccoli.app/
   - name: production-utilities
@@ -150,7 +156,7 @@ sites:
   - name: production-weather
     url: https://weather.vigilant-broccoli.app/
   - name: production-tasks
-    url: https://tasks.harryliu.dev/
+    url: https://tasks.vigilant-broccoli.app/
   - name: production-balloono
     url: https://balloono.vigilant-broccoli.app/
   - name: production-gravity-guy
@@ -192,6 +198,8 @@ sites:
     url: https://pomodoro.vigilant-broccoli.app/
   - name: demo-employee-handler-ui
     url: https://demo-employee-handler-ui.vercel.app/
+  - name: demo-hearth
+    url: https://demo-hearth.vercel.app/
   - name: demo-job-hunt-next
     url: https://demo-job-hunt-next.vercel.app/
   - name: demo-office-presence-ui

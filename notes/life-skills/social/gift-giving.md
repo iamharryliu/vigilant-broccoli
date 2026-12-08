@@ -24,3 +24,13 @@
 - coasters
 - keychains
 - consumables
+
+## Puzzles
+
+- murdle/murdoku
+
+## Houseware
+
+- bowls
+- mugs
+- Japanese rice washing bowl

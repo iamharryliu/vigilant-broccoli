@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import {
   OPEN_TYPE,
   type OpenType,
@@ -49,6 +50,8 @@ export type QuickLinksPanelProps = {
   enableFavorites?: boolean;
   /** Rows get an ellipsis menu with these actions (e.g. edit, delete) in place of the open button. */
   getMenuActions?: (link: QuickLink) => EllipsisAction[];
+  /** Shown under the search and view controls when `links` is empty. */
+  emptyState?: ReactNode;
 };
 
 const NON_BROWSER_TYPES = [
@@ -86,6 +89,7 @@ export function QuickLinksPanel({
   preserveOrder = false,
   enableFavorites = false,
   getMenuActions,
+  emptyState,
 }: QuickLinksPanelProps) {
   const { favorites, toggleFavorite } = useQuickLinkFavorites(enableFavorites);
   const toEntry = (link: QuickLink): EntryDirectoryItem => {
@@ -150,6 +154,7 @@ export function QuickLinksPanel({
       storageKey={STORAGE_KEY}
       onEntryOpen={onLinkOpen}
       autoFocusSearch={autoFocusSearch}
+      emptyState={emptyState}
     />
   );
 }

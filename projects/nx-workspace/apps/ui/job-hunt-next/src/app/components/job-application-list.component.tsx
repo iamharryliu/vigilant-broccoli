@@ -10,21 +10,21 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { CircleCheck, ExternalLink, Trash2, Undo2 } from 'lucide-react';
+import {
+  CircleCheck,
+  ExternalLink,
+  Sparkles,
+  Trash2,
+  Undo2,
+} from 'lucide-react';
 import {
   FILE_ENTRY_KIND,
   FileEntry,
   HTTP_METHOD,
 } from '@vigilant-broccoli/common-js';
 import {
+  Badge,
   Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Input,
   Tabs,
   TabsContent,
   TabsList,
@@ -32,12 +32,14 @@ import {
   EllipsisAction,
 } from '@vigilant-broccoli/react-lib';
 import { toast } from '@vigilant-broccoli/react-lib/toaster';
+import { undoToast } from '../utils/undo-toast.utils';
 import {
   BriefView,
   SECTION_HEADING_CLASS,
 } from './application-brief.component';
 import { CoverLetterTab } from './cover-letter-tab.component';
 import { applicationResumeSource, ResumeTab } from './resume-tab.component';
+import { TabbedListContainer } from './tabbed-list-container.component';
 import { CRUDItemList } from '@vigilant-broccoli/react-lib-crud-list';
 import { EXPAND_LATEST, EXPAND_PARAM } from '../app.const';
 import {
@@ -51,18 +53,32 @@ import { IS_DEMO } from '../constants/demo';
 import { API_ENDPOINTS } from '../constants/api-endpoints';
 import { useTranslation } from '../i18n';
 import {
+  listApplicationPostingUrls,
+  useStartApplicationRun,
+} from '../hooks/use-start-application-run';
+import {
+  fetchSavedPostings,
+  type SavedPosting,
+} from '../utils/saved-postings-storage.utils';
+import {
   APPLICATION_FILE,
   Brief,
   findApplicationFile,
+  formatSavedPostingTitle,
   parseApplicationFolder,
   parseBrief,
   parseGaps,
   readJobApplicationText,
 } from '../utils/job-application-files.utils';
 import {
+  extractJobPosting,
   JobDescription,
   parseJobDescription,
 } from '../utils/job-posting.utils';
+import {
+  PostingBriefDetails,
+  PostingBriefSummary,
+} from './posting-brief.component';
 
 const POSTING_URL_LINE = /^Posting URL:\s*(\S+)\s*\n?/;
 const HTTP_URL = /^https?:\/\//i;
@@ -72,6 +88,7 @@ const POSTING_TAB = {
   RESUME: 'resume',
   COVER_LETTER: 'cover-letter',
 } as const;
+const LIST_VIEW = 'list';
 const TITLE_SEPARATOR = ' · ';
 const STATUS_LABEL_KEYS = {
   [APPLICATION_STATUS.APPLIED]: 'APPLICATIONS.STATUS_APPLIED',
@@ -98,7 +115,13 @@ type ApplicationItem = {
   date: string;
   created: string;
   status: ApplicationStatus | null;
+  // Set on an applied saved posting that has no application folder yet: it
+  // has a posting and a brief but no resume or cover letter until one is
+  // generated.
+  savedPosting?: SavedPosting;
 };
+
+const SAVED_POSTING_ID_PREFIX = 'saved-posting:';
 
 type ApplicationDetails = {
   hasResumeSource: boolean;
@@ -111,6 +134,8 @@ type ApplicationDetails = {
   // The gaps file older applications have instead of a brief; null when
   // missing too.
   gaps: string[] | null;
+  // The brief of an applied saved posting, which is shaped differently.
+  postingBrief?: SavedPosting['brief'];
 };
 
 type ExpansionContextValue = {
@@ -280,10 +305,16 @@ const ExpandedDetails = ({ item }: { item: ApplicationItem }) => {
                 <TabsTrigger value={POSTING_TAB.BRIEF}>
                   {t('APPLICATIONS.TAB_BRIEF')}
                 </TabsTrigger>
-                <TabsTrigger value={POSTING_TAB.RESUME}>
+                <TabsTrigger
+                  value={POSTING_TAB.RESUME}
+                  disabled={!!item.savedPosting}
+                >
                   {t('APPLICATIONS.TAB_RESUME')}
                 </TabsTrigger>
-                <TabsTrigger value={POSTING_TAB.COVER_LETTER}>
+                <TabsTrigger
+                  value={POSTING_TAB.COVER_LETTER}
+                  disabled={!!item.savedPosting}
+                >
                   {t('APPLICATIONS.TAB_COVER_LETTER')}
                 </TabsTrigger>
               </TabsList>
@@ -297,7 +328,16 @@ const ExpandedDetails = ({ item }: { item: ApplicationItem }) => {
                 />
               </TabsContent>
               <TabsContent value={POSTING_TAB.BRIEF} className="pt-3">
-                {details.brief ? (
+                {details.postingBrief ? (
+                  // The posting brief's blocks bleed 12px past their container.
+                  <div className="flex flex-col gap-2 px-3">
+                    <PostingBriefSummary
+                      brief={details.postingBrief}
+                      generating={false}
+                    />
+                    <PostingBriefDetails brief={details.postingBrief} />
+                  </div>
+                ) : details.brief ? (
                   <BriefView brief={details.brief} />
                 ) : (
                   <GapsList gaps={details.gaps} />
@@ -373,6 +413,11 @@ const ApplicationRow = ({ item }: { item: ApplicationItem }) => {
       <span className="block min-w-0 truncate text-sm font-medium">
         {item.title}
       </span>
+      {item.savedPosting && (
+        <Badge color="amber" variant="soft" size="1" className="shrink-0">
+          {t('APPLICATIONS.NO_DOCUMENTS')}
+        </Badge>
+      )}
       {item.status && (
         <span
           className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE_CLASSES[item.status]}`}
@@ -386,24 +431,44 @@ const ApplicationRow = ({ item }: { item: ApplicationItem }) => {
 
 export const JobApplicationList = () => {
   const { t } = useTranslation();
+  const startApplicationRun = useStartApplicationRun();
   const [items, setItems] = useState<ApplicationItem[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [defaultExpandedIds, setDefaultExpandedIds] = useState<string[]>([]);
   const [search, setSearch] = useState('');
-  const [confirmingClear, setConfirmingClear] = useState(false);
+  const [view, setView] = useState(LIST_VIEW);
 
   const load = useCallback(
     async (expandLatest: boolean) => {
       try {
-        const [entries, statuses] = await Promise.all([
+        const [entries, statuses, postingUrls, postings] = await Promise.all([
           listFolder(''),
           listStatuses(),
+          IS_DEMO ? [] : listApplicationPostingUrls(),
+          IS_DEMO ? [] : fetchSavedPostings().catch(() => []),
         ]);
         const folders = entries.filter(
           entry => entry.kind === FILE_ENTRY_KIND.FOLDER,
         );
-        const sorted = folders
-          .map(folder => ({
+        const generated = new Set(postingUrls);
+        const appliedPostings = postings
+          .filter(posting => posting.applied && !generated.has(posting.url))
+          .map((posting): ApplicationItem => {
+            const { role, company } = parseJobDescription(
+              extractJobPosting(posting.title, posting.text),
+            );
+            return {
+              id: `${SAVED_POSTING_ID_PREFIX}${posting.url}`,
+              created: posting.capturedAt,
+              date: posting.capturedAt.slice(0, 10),
+              status: null,
+              label: [company, role].filter(Boolean).join(' '),
+              title: formatSavedPostingTitle(posting.capturedAt, company, role),
+              savedPosting: posting,
+            };
+          });
+        const sorted = [
+          ...folders.map((folder): ApplicationItem => ({
             id: folder.path,
             created: folder.created,
             status: statuses[folder.path] ?? null,
@@ -412,12 +477,12 @@ export const JobApplicationList = () => {
               folder.modified,
               folder.created,
             ),
-          }))
-          .sort(
-            (a, b) =>
-              b.date.localeCompare(a.date) ||
-              b.created.localeCompare(a.created),
-          );
+          })),
+          ...appliedPostings,
+        ].sort(
+          (a, b) =>
+            b.date.localeCompare(a.date) || b.created.localeCompare(a.created),
+        );
         setItems(sorted);
         const wantsLatest =
           expandLatest &&
@@ -447,7 +512,20 @@ export const JobApplicationList = () => {
   }, [load]);
 
   const loadDetails = useCallback(
-    async (item: ApplicationItem) => {
+    async (item: ApplicationItem): Promise<ApplicationDetails> => {
+      if (item.savedPosting) {
+        return {
+          description: parseJobDescription(
+            extractJobPosting(item.savedPosting.title, item.savedPosting.text),
+          ),
+          postingUrl: item.savedPosting.url,
+          brief: null,
+          gaps: null,
+          postingBrief: item.savedPosting.brief,
+          hasResumeSource: false,
+          hasCoverLetter: false,
+        };
+      }
       const files = await listFiles(item.id);
       const posting = findFileOrThrow(
         files,
@@ -480,7 +558,23 @@ export const JobApplicationList = () => {
     [t],
   );
 
-  const itemActions = (item: ApplicationItem): EllipsisAction[] => [
+  const itemActions = (item: ApplicationItem): EllipsisAction[] => {
+    const { savedPosting } = item;
+    // The same run the Add application dialog starts, fed the stored posting.
+    return savedPosting
+      ? [
+          {
+            label: t('APPLICATIONS.GENERATE_DOCUMENTS'),
+            icon: <Sparkles size={16} />,
+            onSelect: () => {
+              startApplicationRun(savedPosting);
+            },
+          },
+        ]
+      : folderActions(item);
+  };
+
+  const folderActions = (item: ApplicationItem): EllipsisAction[] => [
     ...APPLICATION_STATUSES.filter(status => status !== item.status).map(
       (status): EllipsisAction => ({
         label: t('APPLICATIONS.MARK_STATUS', {
@@ -517,31 +611,64 @@ export const JobApplicationList = () => {
   const visibleItemActions = (item: ApplicationItem) =>
     IS_DEMO ? [] : itemActions(item);
 
+  const writeStatus = async (
+    item: ApplicationItem,
+    status: ApplicationStatus | null,
+  ) => {
+    const response = await fetch(
+      `${API_ENDPOINTS.JOB_APPLICATIONS_STATUS}?path=${encodeURIComponent(item.id)}&status=${status ?? CLEAR_STATUS}`,
+      { method: HTTP_METHOD.PUT },
+    );
+    if (!response.ok) throw new Error((await response.json()).error);
+    setItems(previous =>
+      previous.map(entry =>
+        entry.id === item.id ? { ...entry, status } : entry,
+      ),
+    );
+  };
+
   const setStatus = async (
     item: ApplicationItem,
     status: ApplicationStatus | null,
   ) => {
     try {
-      const response = await fetch(
-        `${API_ENDPOINTS.JOB_APPLICATIONS_STATUS}?path=${encodeURIComponent(item.id)}&status=${status ?? CLEAR_STATUS}`,
-        { method: HTTP_METHOD.PUT },
-      );
-      if (!response.ok) throw new Error((await response.json()).error);
-      setItems(previous =>
-        previous.map(entry =>
-          entry.id === item.id ? { ...entry, status } : entry,
-        ),
-      );
-      toast.success(
+      await writeStatus(item, status);
+      undoToast(
         t(
           status
             ? 'APPLICATIONS.STATUS_UPDATED'
             : 'APPLICATIONS.STATUS_CLEARED',
         ),
+        t('APPLICATIONS.UNDO'),
+        () =>
+          writeStatus(item, item.status).catch(error =>
+            toast.error(errorMessage(error, t('APPLICATIONS.STATUS_FAILED'))),
+          ),
       );
     } catch (error) {
       toast.error(errorMessage(error, t('APPLICATIONS.STATUS_FAILED')));
     }
+  };
+
+  const restoreApplications = async (trashed: string[]) => {
+    const results = await Promise.allSettled(
+      trashed.map(async name => {
+        const response = await fetch(
+          `${API_ENDPOINTS.JOB_APPLICATIONS}?path=${encodeURIComponent(name)}`,
+          { method: HTTP_METHOD.PATCH },
+        );
+        if (!response.ok) throw new Error((await response.json()).error);
+      }),
+    );
+    const failed = results.find(
+      (result): result is PromiseRejectedResult => result.status === 'rejected',
+    );
+    if (failed) {
+      toast.error(
+        errorMessage(failed.reason, t('APPLICATIONS.RESTORE_FAILED')),
+      );
+    }
+    load(false);
   };
 
   const deleteApplication = async (item: ApplicationItem) => {
@@ -550,29 +677,37 @@ export const JobApplicationList = () => {
         `${API_ENDPOINTS.JOB_APPLICATIONS}?path=${encodeURIComponent(item.id)}`,
         { method: HTTP_METHOD.DELETE },
       );
-      if (!response.ok) throw new Error((await response.json()).error);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
       setItems(previous => previous.filter(entry => entry.id !== item.id));
-      toast.success(t('APPLICATIONS.DELETED'));
+      undoToast(t('APPLICATIONS.DELETED'), t('APPLICATIONS.UNDO'), () =>
+        restoreApplications([data.trashed]),
+      );
     } catch (error) {
       toast.error(errorMessage(error, t('APPLICATIONS.DELETE_FAILED')));
     }
   };
 
   const clearApplications = async () => {
-    setConfirmingClear(false);
     try {
       const response = await fetch(
         `${API_ENDPOINTS.JOB_APPLICATIONS}?all=true`,
         { method: HTTP_METHOD.DELETE },
       );
-      if (!response.ok) throw new Error((await response.json()).error);
-      setItems([]);
-      toast.success(t('APPLICATIONS.CLEARED'));
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      // Applied saved postings have no folder, so they stay.
+      setItems(previous => previous.filter(entry => entry.savedPosting));
+      setView(LIST_VIEW);
+      undoToast(t('APPLICATIONS.CLEARED'), t('APPLICATIONS.UNDO'), () =>
+        restoreApplications(data.trashed),
+      );
     } catch (error) {
       toast.error(errorMessage(error, t('APPLICATIONS.CLEAR_FAILED')));
     }
   };
 
+  const folderCount = items.filter(item => !item.savedPosting).length;
   const query = search.trim().toLowerCase();
   const visibleItems = useMemo(
     () =>
@@ -604,62 +739,54 @@ export const JobApplicationList = () => {
   return (
     <>
       <ExpansionContext.Provider value={{ loadDetails }}>
-        {loaded && items.length > 0 && (
-          <div className="mb-2 flex gap-2">
-            <Input
-              type="search"
-              value={search}
-              onChange={event => setSearch(event.target.value)}
-              placeholder={t('APPLICATIONS.SEARCH_PLACEHOLDER')}
+        <TabbedListContainer
+          showTabs={loaded && items.length > 0 && !IS_DEMO}
+          view={view}
+          onViewChange={setView}
+          settingsLabel={t('APPLICATIONS.SECTION_SETTINGS')}
+          tabs={[
+            {
+              value: LIST_VIEW,
+              label: t('APPLICATIONS.SECTION_LIST', {
+                count: String(items.length),
+              }),
+            },
+          ]}
+          clearAll={{
+            title: t('APPLICATIONS.CLEAR'),
+            description: t('APPLICATIONS.CLEAR_DESCRIPTION', {
+              count: String(folderCount),
+            }),
+            disabled: folderCount === 0,
+            actionLabel: t('APPLICATIONS.CLEAR'),
+            confirmTitle: t('APPLICATIONS.CLEAR_TITLE'),
+            cancelLabel: t('APPLICATIONS.CANCEL'),
+            onConfirm: clearApplications,
+          }}
+        >
+          {loaded && (
+            <CRUDItemList
+              items={visibleItems}
+              defaultExpandedIds={defaultExpandedIds}
+              setItems={setItems}
+              ListItemComponent={ApplicationRow}
+              itemActions={visibleItemActions}
+              ExpandedComponent={ExpandedDetails}
+              copy={copy}
+              search={
+                items.length > 0
+                  ? {
+                      value: search,
+                      onChange: setSearch,
+                      placeholder: t('APPLICATIONS.SEARCH_PLACEHOLDER'),
+                    }
+                  : undefined
+              }
+              isCards
+              chevronAfterActions
             />
-            {!IS_DEMO && (
-              <Button
-                variant="outline"
-                className="shrink-0"
-                onClick={() => setConfirmingClear(true)}
-              >
-                <Trash2 />
-                {t('APPLICATIONS.CLEAR')}
-              </Button>
-            )}
-          </div>
-        )}
-        <Dialog open={confirmingClear} onOpenChange={setConfirmingClear}>
-          <DialogContent className="max-w-[480px]">
-            <DialogHeader>
-              <DialogTitle>{t('APPLICATIONS.CLEAR_TITLE')}</DialogTitle>
-              <DialogDescription>
-                {t('APPLICATIONS.CLEAR_DESCRIPTION', {
-                  count: String(items.length),
-                })}
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button
-                variant="outline"
-                onClick={() => setConfirmingClear(false)}
-              >
-                {t('APPLICATIONS.CANCEL')}
-              </Button>
-              <Button variant="destructive" onClick={clearApplications}>
-                <Trash2 />
-                {t('APPLICATIONS.CLEAR')}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-        {loaded && (
-          <CRUDItemList
-            items={visibleItems}
-            defaultExpandedIds={defaultExpandedIds}
-            setItems={setItems}
-            ListItemComponent={ApplicationRow}
-            itemActions={visibleItemActions}
-            ExpandedComponent={ExpandedDetails}
-            copy={copy}
-            isCards
-          />
-        )}
+          )}
+        </TabbedListContainer>
       </ExpansionContext.Provider>
     </>
   );

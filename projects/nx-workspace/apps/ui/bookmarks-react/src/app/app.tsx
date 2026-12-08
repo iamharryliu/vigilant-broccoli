@@ -10,18 +10,21 @@ import {
 } from 'react';
 import {
   Bookmark,
+  BookmarkPlus,
+  BookmarkX,
   CircleHelp,
   Database,
   Download,
   Menu,
-  Plus,
   Settings,
   Trash2,
   Upload,
 } from 'lucide-react';
 import { OPEN_TYPE, type QuickLink } from '@vigilant-broccoli/common-js';
 import {
+  ActionCard,
   Button,
+  DangerCard,
   DeleteItemConfirmationDialog,
   Dialog,
   DialogBody,
@@ -32,11 +35,15 @@ import {
   Input,
   Select,
   Textarea,
-  ThemePreferenceControl,
   ThemeProvider,
+  ThemeSettingCard,
   type EllipsisAction,
 } from '@vigilant-broccoli/react-lib';
-import { Sidebar, type SidebarCTA } from '@vigilant-broccoli/sidebar';
+import {
+  Sidebar,
+  SIDEBAR_TOGGLE_PROPS,
+  type SidebarCTA,
+} from '@vigilant-broccoli/sidebar';
 import { QuickLinksPanel } from '@vigilant-broccoli/react-lib-quick-links';
 import { I18nProvider, useTranslation } from './i18n';
 import { usePageTitle } from './use-page-title';
@@ -47,6 +54,9 @@ import {
 } from './use-bookmarks';
 import { TAB, TAB_PATH, useRouteTab, type Tab } from './use-route-tab';
 import { readDroppedLink } from './dropped-link';
+import { BookmarkletCard } from './bookmarklet-card';
+import { PageContainer } from './page-container';
+import { readBookmarkletLink } from './bookmarklet';
 
 const THEME_STORAGE_KEY = 'bookmarks-react-theme';
 const EMPTY_FORM = { label: '', target: '', subgroup: '' };
@@ -139,6 +149,11 @@ function BookmarksPage() {
   }, [importText]);
   const pendingImport = parsedImport.links;
   usePageTitle(t(TAB_TITLE_KEYS[tab]));
+  const heading = {
+    [TAB.BOOKMARKS]: t('TITLE'),
+    [TAB.MANAGE]: t('MANAGE_HEADING'),
+    [TAB.SETTINGS]: t('SETTINGS'),
+  }[tab];
   const sidebarItems: SidebarCTA[] = [
     {
       label: t('BOOKMARKS'),
@@ -218,6 +233,12 @@ function BookmarksPage() {
   };
   const onDropLink = useRef(openDropped);
   onDropLink.current = openDropped;
+  useEffect(() => {
+    const link = readBookmarkletLink(window.location.search);
+    if (!link) return;
+    window.history.replaceState(null, '', window.location.pathname);
+    onDropLink.current(link);
+  }, []);
   useEffect(() => {
     let depth = 0;
     const isEditable = (target: EventTarget | null) =>
@@ -365,7 +386,6 @@ function BookmarksPage() {
         onMobileClose={() => setIsSidebarOpen(false)}
       />
       <main className="min-h-dvh bg-background px-4 pb-4 pt-2 text-foreground transition-[padding] duration-200 sm:px-8 sm:pb-8 sm:pt-4 md:pl-[5.5rem] md:peer-hover:pl-56">
-        {tab === TAB.BOOKMARKS && <h1 className="sr-only">{t('TITLE')}</h1>}
         {isDragging && (
           <div
             aria-hidden="true"
@@ -381,16 +401,20 @@ function BookmarksPage() {
               size="icon"
               aria-label={t('MENU')}
               onClick={() => setIsSidebarOpen(open => !open)}
+              {...SIDEBAR_TOGGLE_PROPS}
             >
               <Menu size={ICON_SIZE} />
             </Button>
+            <span className="min-w-0 flex-1 truncate text-base font-semibold">
+              {heading}
+            </span>
             <Button
-              variant="ghost"
+              variant="outline"
               size="icon"
               aria-label={t('ADD')}
               onClick={openAdd}
             >
-              <Plus size={ICON_SIZE} />
+              <BookmarkPlus size={ICON_SIZE} />
             </Button>
           </div>
           <Dialog open={isHelpOpen} onOpenChange={setIsHelpOpen}>
@@ -409,62 +433,79 @@ function BookmarksPage() {
           </Dialog>
           {storageError && <p role="status">{t('STORAGE_ERROR')}</p>}
           {tab === TAB.BOOKMARKS ? (
-            bookmarks.length ? (
+            <PageContainer
+              title={heading}
+              action={
+                <Button variant="outline" onClick={openAdd}>
+                  <BookmarkPlus size={ICON_SIZE} />
+                  {t('ADD')}
+                </Button>
+              }
+            >
               <QuickLinksPanel
                 links={bookmarks}
                 autoFocusSearch
                 enableFavorites
                 getMenuActions={getMenuActions}
+                emptyState={
+                  // An empty fragment keeps the default message from flashing while the defaults load.
+                  isLoadingDefaults ? (
+                    <></>
+                  ) : (
+                    <div className="flex flex-col items-center space-y-4 py-4 text-center">
+                      <BookmarkX
+                        size={48}
+                        aria-hidden="true"
+                        className="text-muted-foreground"
+                      />
+                      <p>{t('EMPTY')}</p>
+                      <Button variant="outline" onClick={openAdd}>
+                        <BookmarkPlus size={ICON_SIZE} />
+                        {t('ADD')}
+                      </Button>
+                    </div>
+                  )
+                }
               />
-            ) : (
-              !isLoadingDefaults && <p className="py-8">{t('EMPTY')}</p>
-            )
+            </PageContainer>
           ) : tab === TAB.MANAGE ? (
-            <div className="space-y-3">
-              <h1 className="text-2xl font-semibold">{t('MANAGE_HEADING')}</h1>
-              <div className="flex flex-wrap gap-2">
-                <Button onClick={openAdd}>
-                  <Plus size={ICON_SIZE} />
-                  {t('ADD')}
-                </Button>
-                <Button
-                  variant="destructive"
-                  disabled={!bookmarks.length}
-                  onClick={() => setConfirming(CONFIRM.CLEAR_ALL)}
-                >
-                  <Trash2 size={ICON_SIZE} />
-                  {t('CLEAR_ALL')}
-                </Button>
-              </div>
-              <hr className="border-border" />
-              <h2 className="text-sm font-medium">
-                {t('EXPORT_IMPORT_HEADING')}
-              </h2>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" onClick={exportBookmarks}>
-                  <Download size={ICON_SIZE} />
-                  {t('EXPORT')}
-                </Button>
-                <Button variant="outline" onClick={() => setIsImportOpen(true)}>
-                  <Upload size={ICON_SIZE} />
-                  {t('IMPORT')}
-                </Button>
-              </div>
-            </div>
+            <PageContainer title={t('MANAGE_HEADING')}>
+              <BookmarkletCard />
+              <ActionCard
+                title={t('EXPORT')}
+                description={t('EXPORT_DESCRIPTION')}
+                actionLabel={t('EXPORT')}
+                actionIcon={<Download size={ICON_SIZE} />}
+                onAction={exportBookmarks}
+              />
+              <ActionCard
+                title={t('IMPORT')}
+                description={t('IMPORT_DESCRIPTION')}
+                actionLabel={t('IMPORT')}
+                actionIcon={<Upload size={ICON_SIZE} />}
+                onAction={() => setIsImportOpen(true)}
+              />
+              <DangerCard
+                title={t('CLEAR_ALL')}
+                description={t('CLEAR_ALL_DESCRIPTION')}
+                actionLabel={t('CLEAR_ALL')}
+                actionIcon={<Trash2 size={ICON_SIZE} />}
+                actionDisabled={!bookmarks.length}
+                onAction={() => setConfirming(CONFIRM.CLEAR_ALL)}
+              />
+            </PageContainer>
           ) : (
-            <div className="space-y-3">
-              <h1 className="text-2xl font-semibold">{t('SETTINGS')}</h1>
-              <h2 className="text-sm font-medium">{t('APPEARANCE')}</h2>
-              <ThemePreferenceControl
-                label={t('THEME')}
+            <PageContainer title={t('SETTINGS')}>
+              <ThemeSettingCard
+                title={t('THEME')}
+                description={t('THEME_DESCRIPTION')}
                 labels={{
                   system: t('THEME_SYSTEM'),
                   light: t('THEME_LIGHT'),
                   dark: t('THEME_DARK'),
                 }}
-                fullWidth
               />
-            </div>
+            </PageContainer>
           )}
         </div>
         <DeleteItemConfirmationDialog

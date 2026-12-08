@@ -11,12 +11,13 @@ import {
   createServerClient,
   getBearerToken,
 } from '../../../../../libs/supabase-server';
+import { RECURRING_TASKS_TABLE } from '../../../../lib/tasks-route';
+import { resolveOnceDate, toOneOffTaskRow } from '../../../../lib/one-off-task';
+import { TASK_LIST, TaskListKey } from '../../../../lib/task-lists';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const GROCERY_TABLE = 'grocery_items';
-const KITCHEN_CHORES_TABLE = 'kitchen_chore_items';
 const CALENDAR_EVENTS_TABLE = 'calendar_events';
 
 const SYSTEM_PROMPT =
@@ -74,6 +75,8 @@ const MessageSchema = z.object({
 const RequestSchema = z.object({
   homeId: z.union([z.string(), z.number()]),
   messages: z.array(MessageSchema).min(1),
+  // The client's local day, so added items are pending in its timezone.
+  date: z.string().optional(),
 });
 
 type ChatEvent = {
@@ -162,18 +165,24 @@ const runChatTurn = async (
 
 const insertItems = async (
   supabase: ReturnType<typeof createServerClient>,
-  table: string,
+  list: TaskListKey,
   homeId: string | number,
-  names: string[],
+  titles: string[],
+  onceDate: string,
 ): Promise<string[]> => {
-  if (names.length === 0) return [];
-  const rows = names.map(name => ({ name, position: 0, home_id: homeId }));
-  const { data, error } = await supabase.from(table).insert(rows).select();
+  if (titles.length === 0) return [];
+  const rows = titles.map(title =>
+    toOneOffTaskRow({ homeId, list, title, onceDate }),
+  );
+  const { data, error } = await supabase
+    .from(RECURRING_TASKS_TABLE)
+    .insert(rows)
+    .select();
   if (error) {
-    console.warn(`kitchen-planner chat insert ${table}: ${error.message}`);
+    console.warn(`kitchen-planner chat insert ${list}: ${error.message}`);
     return [];
   }
-  return (data ?? []).map(row => row.name as string);
+  return (data ?? []).map(row => row.title as string);
 };
 
 const insertEvents = async (
@@ -224,12 +233,25 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { homeId, messages } = parsed.data;
+  const { homeId, messages, date } = parsed.data;
+  const onceDate = resolveOnceDate(date);
   const turn = await runChatTurn(messages);
 
   const [groceryItems, kitchenChores, events] = await Promise.all([
-    insertItems(supabase, GROCERY_TABLE, homeId, turn.groceryItems),
-    insertItems(supabase, KITCHEN_CHORES_TABLE, homeId, turn.kitchenChores),
+    insertItems(
+      supabase,
+      TASK_LIST.GROCERY,
+      homeId,
+      turn.groceryItems,
+      onceDate,
+    ),
+    insertItems(
+      supabase,
+      TASK_LIST.KITCHEN_TASKS,
+      homeId,
+      turn.kitchenChores,
+      onceDate,
+    ),
     insertEvents(supabase, homeId, user.id, turn.events),
   ]);
 
