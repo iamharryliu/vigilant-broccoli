@@ -19,6 +19,9 @@ type Props = {
 const CONFIRM_DELETE_HOME =
   'Delete this home? Everything stored under it is removed too.';
 
+const DELETE_HOME_DESCRIPTION =
+  'Permanently removes this home and everything stored under it, including its members. This cannot be undone.';
+
 const useDeleteHome = ({ homeId, onDeleted }: Props) => {
   const { refreshHomes } = useHome();
   const [isConfirming, setIsConfirming] = useState(false);
@@ -48,7 +51,7 @@ export const DeleteHomeCard = (props: Props) => {
   return (
     <DangerCard
       title="Delete this home"
-      description="Permanently removes this home and everything stored under it, including its members. This cannot be undone."
+      description={DELETE_HOME_DESCRIPTION}
       actionLabel="Delete home"
       actionIcon={<Trash2 size={14} />}
       onAction={openConfirmation}
@@ -63,7 +66,7 @@ export const DeleteHomeRow = (props: Props) => {
   const { openConfirmation, dialog } = useDeleteHome(props);
 
   return (
-    <SettingsRow label="Delete this home">
+    <SettingsRow label="Delete this home" description={DELETE_HOME_DESCRIPTION}>
       <Button variant="destructive" onClick={openConfirmation}>
         <Trash2 size={14} />
         Delete home

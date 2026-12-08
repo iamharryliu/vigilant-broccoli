@@ -178,7 +178,10 @@ export function DataTransferRows({ homeId }: Props) {
 
   return (
     <>
-      <SettingsRow label={t('HOME_SETTINGS.EXPORT.TITLE')}>
+      <SettingsRow
+        label={t('HOME_SETTINGS.EXPORT.TITLE')}
+        description={t('HOME_SETTINGS.EXPORT.EXPORT_DESCRIPTION')}
+      >
         <Button variant="outline" onClick={() => setExportOpen(true)}>
           <Download size={14} />
           {t('HOME_SETTINGS.EXPORT.EXPORT')}
@@ -200,7 +203,10 @@ export function DataTransferRows({ homeId }: Props) {
         </DataDialog>
       </SettingsRow>
 
-      <SettingsRow label={t('HOME_SETTINGS.EXPORT.IMPORT_TITLE')}>
+      <SettingsRow
+        label={t('HOME_SETTINGS.EXPORT.IMPORT_TITLE')}
+        description={t('HOME_SETTINGS.EXPORT.IMPORT_DESCRIPTION')}
+      >
         <Button variant="outline" onClick={() => setImportOpen(true)}>
           <Upload size={14} />
           {t('HOME_SETTINGS.EXPORT.IMPORT')}

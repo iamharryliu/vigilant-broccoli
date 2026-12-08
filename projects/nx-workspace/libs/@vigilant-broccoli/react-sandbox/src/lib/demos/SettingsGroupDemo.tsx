@@ -28,7 +28,11 @@ export const SettingsGroupDemo = () => {
       </DemoSection>
       <DemoSection title={t('DEMO_SECTION.SETTINGS_GROUP.CONTROLS')}>
         <SettingsGroup>
-          <SettingsRow label="Display Name" hint={name ? 'Saved' : undefined}>
+          <SettingsRow
+            label="Display Name"
+            hint={name ? 'Saved' : undefined}
+            description="Shown to the other members of your homes."
+          >
             <Input
               value={name}
               onChange={e => setName(e.target.value)}
