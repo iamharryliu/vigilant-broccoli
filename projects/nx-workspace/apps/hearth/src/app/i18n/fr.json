@@ -234,6 +234,7 @@
   },
   "SETTINGS": {
     "PAGE_TITLE": "Paramètres du compte",
+    "APP_SETTINGS": "Paramètres de l'application",
     "LANGUAGE": {
       "TITLE": "Langue",
       "LABEL": "Choisir la langue"
@@ -258,10 +259,10 @@
   },
   "HOME_SETTINGS": {
     "NO_HOME_NON_ADMIN": "Aucun foyer pour l'instant. Demandez à un administrateur de l'application d'en ajouter un, ou rejoignez-en un avec un lien d'invitation.",
+    "DATA": "Données",
     "TABS": {
       "GENERAL": "Général",
-      "MEMBERS": "Membres",
-      "DATA": "Données"
+      "MEMBERS": "Membres"
     },
     "EXPORT": {
       "TITLE": "Exporter les données",

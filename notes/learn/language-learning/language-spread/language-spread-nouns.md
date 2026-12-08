@@ -8,6 +8,8 @@
 - [Housing](#housing)
 - [Financial](#financial)
 - [Work](#work)
+- [Immigration](#immigration)
+- [Government Bodies](#government-bodies)
 
 ## General
 
@@ -106,5 +108,24 @@
 
 | English | Swedish | French | Spanish |
 | :-- | :-- | :-- | :-- |
+| employer | arbetsgivare | employeur | empleador |
 | permanent job | fast anställning | emploi permanent (CDI) | empleo fijo / contrato indefinido |
 | responsibility | ansvar | responsabilité | responsabilidad |
+
+## Immigration
+
+| English | Swedish | French | Spanish |
+| :-- | :-- | :-- | :-- |
+| case (application file) | ärende | dossier | caso / expediente |
+| case officer | handläggare | agent instructeur | tramitador / funcionario encargado |
+| establishment programme | etableringsprogrammet | programme d'établissement | programa de establecimiento |
+| population registration | folkbokföringen | registre de la population | registro de población |
+| residence permit | uppehållstillstånd | titre de séjour | permiso de residencia |
+
+## Government Bodies
+
+| English | Swedish | French | Spanish |
+| :-- | :-- | :-- | :-- |
+| Migration Agency | Migrationsverket | Agence suédoise des migrations | Agencia Sueca de Migración |
+| Social Insurance Agency | Försäkringskassan | Agence suédoise d'assurance sociale | Agencia Sueca de Seguro Social |
+| Tax Agency | Skatteverket | Agence fiscale suédoise | Agencia Tributaria sueca |

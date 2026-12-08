@@ -234,6 +234,7 @@
   },
   "SETTINGS": {
     "PAGE_TITLE": "Ajustes de la cuenta",
+    "APP_SETTINGS": "Ajustes de la aplicación",
     "LANGUAGE": {
       "TITLE": "Idioma",
       "LABEL": "Seleccionar idioma"
@@ -258,10 +259,10 @@
   },
   "HOME_SETTINGS": {
     "NO_HOME_NON_ADMIN": "Aún no hay ningún hogar. Pide a un administrador de la aplicación que añada uno, o únete a uno con un enlace de invitación.",
+    "DATA": "Datos",
     "TABS": {
       "GENERAL": "General",
-      "MEMBERS": "Miembros",
-      "DATA": "Datos"
+      "MEMBERS": "Miembros"
     },
     "EXPORT": {
       "TITLE": "Exportar datos",

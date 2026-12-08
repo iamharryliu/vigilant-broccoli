@@ -26,7 +26,6 @@ Management dashboard with calendar, notepad and quick links home tabs.
   - `@harry/private`
   - `audio`
   - `chatbot`
-  - `common-browser`
   - `common-js`
   - `common-node`
   - `deployment`

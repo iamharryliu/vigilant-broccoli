@@ -13,7 +13,6 @@ module.exports = {
     '../../libs/@vigilant-broccoli/react-lib-quick-links/src/**/*.{tsx,ts,jsx,js,html}',
     '../../libs/@vigilant-broccoli/react-lib/src/**/*.{tsx,ts,jsx,js,html}',
     '../../libs/@vigilant-broccoli/react-lib-auth/src/**/*.{tsx,ts,jsx,js,html}',
-    '../../libs/@vigilant-broccoli/common-browser/src/**/*.{tsx,ts,jsx,js,html}',
   ],
   darkMode: 'class',
   theme: {

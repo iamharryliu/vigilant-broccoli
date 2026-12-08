@@ -234,6 +234,7 @@
   },
   "SETTINGS": {
     "PAGE_TITLE": "账户设置",
+    "APP_SETTINGS": "应用设置",
     "LANGUAGE": {
       "TITLE": "语言",
       "LABEL": "选择语言"
@@ -258,10 +259,10 @@
   },
   "HOME_SETTINGS": {
     "NO_HOME_NON_ADMIN": "还没有家庭。请联系应用管理员添加,或通过邀请链接加入。",
+    "DATA": "数据",
     "TABS": {
       "GENERAL": "常规",
-      "MEMBERS": "成员",
-      "DATA": "数据"
+      "MEMBERS": "成员"
     },
     "EXPORT": {
       "TITLE": "导出数据",

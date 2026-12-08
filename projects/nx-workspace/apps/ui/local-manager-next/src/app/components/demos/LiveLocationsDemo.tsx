@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { Button, useGeolocation } from '@vigilant-broccoli/react-lib';
+import { Button } from '@vigilant-broccoli/react-lib';
+import { useGeolocation } from '@vigilant-broccoli/react-utility';
 import { useLiveLocations } from '../../hooks/useLiveLocations';
 
 const LiveUserMap = dynamic(

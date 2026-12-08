@@ -70,6 +70,7 @@ export * from './HoneypotField';
 export * from './VisuallyHidden';
 export * from './Skeleton';
 export * from './Spinner';
+export * from './SettingsGroup';
 export * from './SpeechToTextToggleButton';
 export * from './EmbedDialog';
 export * from './Table';

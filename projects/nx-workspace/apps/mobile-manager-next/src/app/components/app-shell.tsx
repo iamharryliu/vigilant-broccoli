@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { isPhoneUserAgent } from '@vigilant-broccoli/common-browser';
+import { isPhoneUserAgent } from '@vigilant-broccoli/common-js';
 import { KeyboardAccessoryToolbar } from '@vigilant-broccoli/react-lib';
 import { AppSidebar } from './sidebar';
 import { Topbar } from './topbar';

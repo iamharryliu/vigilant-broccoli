@@ -16,9 +16,6 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@vigilant-broccoli/common-browser": [
-        "./libs/@vigilant-broccoli/common-browser/src/index.ts"
-      ],
       "@vigilant-broccoli/common-js": [
         "./libs/@vigilant-broccoli/common-js/src/index.ts"
       ],

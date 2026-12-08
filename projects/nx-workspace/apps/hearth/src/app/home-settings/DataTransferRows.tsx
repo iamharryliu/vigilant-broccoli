@@ -4,13 +4,13 @@ import { useRef, useState } from 'react';
 import { Download, Upload } from 'lucide-react';
 import { JSON_CONTENT_TYPE } from '@vigilant-broccoli/common-js';
 import {
-  ActionCard,
   Button,
   Checkbox,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
+  SettingsRow,
   Text,
 } from '@vigilant-broccoli/react-lib';
 import { HOME_DATA_EXPORT_GROUPS } from '../../lib/export-groups';
@@ -130,7 +130,7 @@ type Props = {
   homeId: number;
 };
 
-export function DataTransferCards({ homeId }: Props) {
+export function DataTransferRows({ homeId }: Props) {
   const { t } = useTranslation();
   const session = useAuth();
   const [exportOpen, setExportOpen] = useState(false);
@@ -177,14 +177,15 @@ export function DataTransferCards({ homeId }: Props) {
   };
 
   return (
-    <div className="space-y-3">
-      <ActionCard
-        title={t('HOME_SETTINGS.EXPORT.TITLE')}
+    <>
+      <SettingsRow
+        label={t('HOME_SETTINGS.EXPORT.TITLE')}
         description={t('HOME_SETTINGS.EXPORT.EXPORT_DESCRIPTION')}
-        actionLabel={t('HOME_SETTINGS.EXPORT.EXPORT')}
-        actionIcon={<Download size={14} />}
-        onAction={() => setExportOpen(true)}
       >
+        <Button variant="outline" onClick={() => setExportOpen(true)}>
+          <Download size={14} />
+          {t('HOME_SETTINGS.EXPORT.EXPORT')}
+        </Button>
         <DataDialog
           open={exportOpen}
           onOpenChange={setExportOpen}
@@ -200,15 +201,16 @@ export function DataTransferCards({ homeId }: Props) {
             {t('HOME_SETTINGS.EXPORT.EXPORT')}
           </Button>
         </DataDialog>
-      </ActionCard>
+      </SettingsRow>
 
-      <ActionCard
-        title={t('HOME_SETTINGS.EXPORT.IMPORT_TITLE')}
+      <SettingsRow
+        label={t('HOME_SETTINGS.EXPORT.IMPORT_TITLE')}
         description={t('HOME_SETTINGS.EXPORT.IMPORT_DESCRIPTION')}
-        actionLabel={t('HOME_SETTINGS.EXPORT.IMPORT')}
-        actionIcon={<Upload size={14} />}
-        onAction={() => setImportOpen(true)}
       >
+        <Button variant="outline" onClick={() => setImportOpen(true)}>
+          <Upload size={14} />
+          {t('HOME_SETTINGS.EXPORT.IMPORT')}
+        </Button>
         <DataDialog
           open={importOpen}
           onOpenChange={setImportOpen}
@@ -234,7 +236,7 @@ export function DataTransferCards({ homeId }: Props) {
             className="hidden"
           />
         </DataDialog>
-      </ActionCard>
-    </div>
+      </SettingsRow>
+    </>
   );
 }

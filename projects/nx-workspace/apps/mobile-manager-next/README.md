@@ -19,7 +19,6 @@ Mobile dashboard with calendar, tasks, notepad, weather, language learning and q
 - Internal libs
   - `@harry/personal`
   - `@harry/private`
-  - `common-browser`
   - `common-js`
   - `common-node`
   - `google-workspace`
