@@ -51,12 +51,14 @@ import {
   CalculatorUtilityContent,
   CookingConversionsUtilityContent,
   CurrencyConverterUtilityContent,
-  PomodoroEngine,
-  PomodoroUtilityContent,
   QrReaderUtilityContent,
   StopwatchUtilityContent,
   TimerUtilityContent,
 } from '@vigilant-broccoli/react-utility';
+import {
+  PomodoroEngine,
+  PomodoroUtilityContent,
+} from '@vigilant-broccoli/react-pomodoro';
 import { AlertDialogDemo } from './demos/AlertDialogDemo';
 import { AudioButtonDemo } from './demos/AudioButtonDemo';
 import { CalendarListDemo } from './demos/CalendarListDemo';

@@ -170,16 +170,17 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - `KanbanBoards` moves rename, delete and the task lists dialog into each board's sidebar menu, closes its sidebar with a hide icon like the docs explorer, uses a `SearchTrigger` that `/` opens, and `GoogleTasksComponent` can save its sort order remotely through `sortModeStore`. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
 - The `TaskListsManager` search has an × that clears it. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 
+### react-pomodoro
+
+- The Pomodoro timer (`PomodoroEngine`, `PomodoroUtilityContent`) moved out of `react-utility` into its own `@vigilant-broccoli/react-pomodoro` lib, so a Pomodoro change no longer rebuilds and redeploys every `react-utility` consumer. (PR: pending)
+- The Pomodoro timer can play focus music (`PomodoroEngine` takes `musicTracks`), auto-start breaks and/or focus sessions, mute every sound with a speaker button, show the countdown in the browser tab title, and flip the circle between time left and time passed with the full length beneath it; its settings dialog groups Timer and Music options. ([#1913](https://github.com/iamharryliu/vigilant-broccoli/pull/1913))
+
 ### react-sandbox
 
 - The component library has a new Action Card entry, and its overview page groups the `react-lib` components into subsections (Action Card, Alerts, Avatar, Buttons, Dashboard, Data Visualization, Images, Links, Loading, Menu, Search, Text Input, User Selection). ([#1884](https://github.com/iamharryliu/vigilant-broccoli/pull/1884))
 - The component library has new Search Trigger and Broccoli Icon entries, and Segmented Control gains a selected-label-only example. ([#1847](https://github.com/iamharryliu/vigilant-broccoli/pull/1847))
 - The component library has a new Back To Top Button entry. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
 - The Search Input entry shows compact and full-height fields with a clearing ×, and the Highlight Match and Kanban Board searches use it. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
-
-### react-utility
-
-- The Pomodoro timer can play focus music (`PomodoroEngine` takes `musicTracks`), auto-start breaks and/or focus sessions, mute every sound with a speaker button, show the countdown in the browser tab title, and flip the circle between time left and time passed with the full length beneath it; its settings dialog groups Timer and Music options. ([#1913](https://github.com/iamharryliu/vigilant-broccoli/pull/1913))
 
 ### sidebar
 

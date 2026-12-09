@@ -26,7 +26,7 @@ import {
   VolumeOff,
 } from 'lucide-react';
 import { CSSProperties, useEffect, useRef, useState } from 'react';
-import { playBeep } from '../audio';
+import { playBeep } from '@vigilant-broccoli/react-utility';
 import {
   createPomodoroMusic,
   MUSIC_TRACK_ALL,

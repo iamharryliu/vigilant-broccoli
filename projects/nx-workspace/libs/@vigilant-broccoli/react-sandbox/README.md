@@ -33,6 +33,7 @@ Component sandbox and demos for the component library.
   - `react-lib-quick-links`
   - `react-lib-tasks`
   - `react-music-lib`
+  - `react-pomodoro`
   - `react-utility`
   - `security-news`
   - `sidebar`

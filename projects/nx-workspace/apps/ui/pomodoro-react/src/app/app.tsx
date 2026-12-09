@@ -2,7 +2,7 @@ import { ThemeProvider } from '@vigilant-broccoli/react-lib';
 import {
   PomodoroEngine,
   PomodoroUtilityContent,
-} from '@vigilant-broccoli/react-utility';
+} from '@vigilant-broccoli/react-pomodoro';
 
 const THEME_STORAGE_KEY = 'pomodoro-react-theme';
 

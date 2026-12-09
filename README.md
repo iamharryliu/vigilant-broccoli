@@ -169,6 +169,7 @@ Personal monorepo, supporting **33 applications**, **7 API services**, **15 Dock
 | [@vigilant-broccoli/react-lib-tasks](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-tasks) | Google Tasks list, task capture dialog, the shared `/api/tasks` route handlers and the recurring-schedule picker. | `type:domain` |
 | [@vigilant-broccoli/react-lib-media](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-media) | Audio, image and GitHub Actions badge display components. | `type:domain` |
 | [@vigilant-broccoli/react-music-lib](./projects/nx-workspace/libs/@vigilant-broccoli/react-music-lib) | Metronome component. | `type:higher-level` |
+| [@vigilant-broccoli/react-pomodoro](./projects/nx-workspace/libs/@vigilant-broccoli/react-pomodoro) | Pomodoro focus and break timer with alerts, notifications and focus music. | `type:higher-level` |
 | [@vigilant-broccoli/react-sandbox](./projects/nx-workspace/libs/@vigilant-broccoli/react-sandbox) | Component sandbox and demos for the component library. | `type:higher-level` |
 | [@vigilant-broccoli/react-utility](./projects/nx-workspace/libs/@vigilant-broccoli/react-utility) | QR code, audio, clock, geolocation and weather display utilities for React. | `type:higher-level` |
 | [@vigilant-broccoli/realtime](./projects/nx-workspace/libs/@vigilant-broccoli/realtime) | Supabase Realtime hooks for the collaborative whiteboard and live location sharing. | `type:domain` |

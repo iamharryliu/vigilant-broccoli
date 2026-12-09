@@ -159,6 +159,9 @@
       "@vigilant-broccoli/react-sandbox": [
         "./libs/@vigilant-broccoli/react-sandbox/src/index.ts"
       ],
+      "@vigilant-broccoli/react-pomodoro": [
+        "./libs/@vigilant-broccoli/react-pomodoro/src/index.ts"
+      ],
       "@vigilant-broccoli/react-utility": [
         "./libs/@vigilant-broccoli/react-utility/src/index.ts"
       ],
