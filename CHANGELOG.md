@@ -172,7 +172,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-pomodoro
 
-- The Pomodoro timer (`PomodoroEngine`, `PomodoroUtilityContent`) moved out of `react-utility` into its own `@vigilant-broccoli/react-pomodoro` lib, so a Pomodoro change no longer rebuilds and redeploys every `react-utility` consumer. (PR: pending)
+- The Pomodoro timer (`PomodoroEngine`, `PomodoroUtilityContent`) moved out of `react-utility` into its own `@vigilant-broccoli/react-pomodoro` lib, so a Pomodoro change no longer rebuilds and redeploys every `react-utility` consumer. ([#1914](https://github.com/iamharryliu/vigilant-broccoli/pull/1914))
 - The Pomodoro timer can play focus music (`PomodoroEngine` takes `musicTracks`), auto-start breaks and/or focus sessions, mute every sound with a speaker button, show the countdown in the browser tab title, and flip the circle between time left and time passed with the full length beneath it; its settings dialog groups Timer and Music options. ([#1913](https://github.com/iamharryliu/vigilant-broccoli/pull/1913))
 
 ### react-sandbox
