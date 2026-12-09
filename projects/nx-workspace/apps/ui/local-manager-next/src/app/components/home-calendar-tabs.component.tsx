@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CalendarDays, Link2, Rows3, StickyNote } from 'lucide-react';
+import { CalendarDays, Calendars, Link2, StickyNote } from 'lucide-react';
 import {
   TabbedView,
   type TabbedViewTab,
@@ -84,7 +84,7 @@ export const HomeCalendarTabs = () => {
     {
       value: TAB.EVENT_CALENDARS,
       label: t('HOME.EVENT_CALENDARS'),
-      icon: <Rows3 size={TAB_ICON_SIZE} />,
+      icon: <Calendars size={TAB_ICON_SIZE} />,
       content: <EventCalendarsComponent />,
     },
     {
@@ -120,7 +120,11 @@ export const HomeCalendarTabs = () => {
       tabs={tabs}
       value={activeTab}
       onValueChange={handleTabChange}
-      actions={<CreateCalendarEventDialogTrigger />}
+      actions={
+        <CreateCalendarEventDialogTrigger
+          showButton={activeTab === TAB.CALENDAR_VIEW}
+        />
+      }
     />
   );
 };

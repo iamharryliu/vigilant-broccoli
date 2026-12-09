@@ -6,12 +6,12 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import {
   CalendarDays,
   CalendarPlus,
+  Calendars,
   CloudSun,
   GraduationCap,
   ShieldAlert,
   Link2,
   ListTodo,
-  Rows3,
   StickyNote,
 } from 'lucide-react';
 import {
@@ -102,7 +102,8 @@ const TAB_ICON_SIZE = 18;
 
 // Tab content isn't a flex child, so size the editor to the viewport minus
 // the top bar and tab row.
-const NOTEPAD_HEIGHT = 'calc(100dvh - var(--topbar-h) - 8rem)';
+const NOTEPAD_HEIGHT =
+  'calc(100dvh - var(--topbar-h) - var(--bottombar-h) - 8rem)';
 // Force-mounted panels fill without scrolling (the calendar scrolls itself),
 // so panels that need the default scrolling and safe-area padding wrap in this.
 const SCROLL_PANEL =
@@ -366,7 +367,7 @@ export const HomeView = () => {
     {
       value: CALENDAR_TAB.EVENT_CALENDARS,
       label: CALENDAR_TAB.EVENT_CALENDARS,
-      icon: <Rows3 size={TAB_ICON_SIZE} />,
+      icon: <Calendars size={TAB_ICON_SIZE} />,
       content: (
         <EventCalendarsList
           calendars={eventCalendarsLoaded ? eventCalendars : null}
@@ -443,15 +444,17 @@ export const HomeView = () => {
         value={tab}
         onValueChange={handleTabChange}
         actions={
-          <button
-            type="button"
-            onClick={() => setCreateOpen(true)}
-            aria-label="Create calendar event"
-            title="Create calendar event"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-500 text-white transition-colors hover:bg-blue-600 active:bg-blue-700"
-          >
-            <CalendarPlus size={18} />
-          </button>
+          tab === CALENDAR_TAB.CALENDAR && (
+            <button
+              type="button"
+              onClick={() => setCreateOpen(true)}
+              aria-label="Create calendar event"
+              title="Create calendar event"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-500 text-white transition-colors hover:bg-blue-600 active:bg-blue-700"
+            >
+              <CalendarPlus size={18} />
+            </button>
+          )
         }
       />
 

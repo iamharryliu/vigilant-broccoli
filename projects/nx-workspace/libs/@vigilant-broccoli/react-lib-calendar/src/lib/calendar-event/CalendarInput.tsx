@@ -1,7 +1,12 @@
 'use client';
 
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { resizeImage } from '@vigilant-broccoli/react-lib';
+import {
+  AnimatedHeight,
+  resizeImage,
+  SegmentedControl,
+} from '@vigilant-broccoli/react-lib';
+import { BookmarkPlus, PencilLine } from 'lucide-react';
 import { EventDraftCard, EventDraft, EventDraftStatus } from './EventDraftCard';
 import {
   getLocalTimeZone,
@@ -11,6 +16,13 @@ import {
 } from '@vigilant-broccoli/common-js';
 import { CalendarEventBookmarkletLink } from './CalendarEventBookmarkletLink';
 import { useCalendarEventTranslation } from './i18n';
+
+const INPUT_MODE = { MANUAL: 'manual', BOOKMARKLET: 'bookmarklet' } as const;
+type InputMode = (typeof INPUT_MODE)[keyof typeof INPUT_MODE];
+const MODE_ICON_SIZE = 16;
+// AnimatedHeight clips overflow; the negative margin and padding keep focus
+// rings from being cut off.
+const MODE_HEIGHT_CLASS = '-m-1 p-1';
 
 interface ImagePreview {
   data: string;
@@ -49,6 +61,7 @@ export const CalendarInput = ({
 }: CalendarInputProps) => {
   const { t } = useCalendarEventTranslation();
   const [text, setText] = useState('');
+  const [mode, setMode] = useState<InputMode>(INPUT_MODE.MANUAL);
   const [images, setImages] = useState<ImagePreview[]>([]);
   const [parsing, setParsing] = useState(false);
   const [parseError, setParseError] = useState<string | null>(null);
@@ -133,6 +146,7 @@ export const CalendarInput = ({
   // Only a new `initialText` should re-run; `handleParse` is recreated each render.
   useEffect(() => {
     if (!initialText) return;
+    setMode(INPUT_MODE.MANUAL);
     setText(initialText);
     if (autoParse) handleParse(initialText);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -208,137 +222,168 @@ export const CalendarInput = ({
     <>
       {header}
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-6">
-        <textarea
-          ref={textareaRef}
-          value={text}
-          onChange={e => setText(e.target.value)}
-          onPaste={handlePaste}
-          aria-label={t('INPUT')}
-          placeholder={t('INPUT')}
-          rows={4}
-          className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none resize-none bg-white dark:border-gray-700 dark:bg-gray-900"
+        <SegmentedControl<InputMode>
+          label={t('MODE_LABEL')}
+          fullWidth
+          value={mode}
+          onChange={setMode}
+          options={[
+            {
+              value: INPUT_MODE.MANUAL,
+              label: t('MODE_MANUAL'),
+              icon: <PencilLine size={MODE_ICON_SIZE} />,
+            },
+            {
+              value: INPUT_MODE.BOOKMARKLET,
+              label: t('MODE_BOOKMARKLET'),
+              icon: <BookmarkPlus size={MODE_ICON_SIZE} />,
+            },
+          ]}
         />
+        <AnimatedHeight className={MODE_HEIGHT_CLASS}>
+          {mode === INPUT_MODE.BOOKMARKLET ? (
+            <CalendarEventBookmarkletLink />
+          ) : (
+            <div className="space-y-4">
+              <textarea
+                ref={textareaRef}
+                value={text}
+                onChange={e => setText(e.target.value)}
+                onPaste={handlePaste}
+                aria-label={t('INPUT')}
+                placeholder={t('INPUT')}
+                rows={4}
+                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none resize-none bg-white dark:border-gray-700 dark:bg-gray-900"
+              />
 
-        {images.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {images.map((img, i) => (
-              <div key={i} className="relative">
-                <img
-                  src={img.previewUrl}
-                  alt=""
-                  className="w-20 h-20 object-cover rounded-lg border border-gray-200 dark:border-gray-700"
-                />
+              {images.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {images.map((img, i) => (
+                    <div key={i} className="relative">
+                      <img
+                        src={img.previewUrl}
+                        alt=""
+                        className="w-20 h-20 object-cover rounded-lg border border-gray-200 dark:border-gray-700"
+                      />
+                      <button
+                        aria-label={t('REMOVE_IMAGE')}
+                        onClick={() => removeImage(i)}
+                        // eslint-disable-next-line vigilant-broccoli/require-dark-variant -- remove badge overlays a photo thumbnail, not a themed surface
+                        className="absolute -top-1.5 -right-1.5 bg-gray-700 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs leading-none"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex gap-2">
                 <button
-                  aria-label={t('REMOVE_IMAGE')}
-                  onClick={() => removeImage(i)}
-                  // eslint-disable-next-line vigilant-broccoli/require-dark-variant -- remove badge overlays a photo thumbnail, not a themed surface
-                  className="absolute -top-1.5 -right-1.5 bg-gray-700 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs leading-none"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="flex-1 flex items-center justify-center gap-2 border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 active:bg-gray-100 transition-colors dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:active:bg-gray-700"
                 >
-                  ×
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                    />
+                  </svg>
+                  {t('GALLERY')}
                 </button>
+                <button
+                  onClick={() => cameraInputRef.current?.click()}
+                  className="flex-1 flex items-center justify-center gap-2 border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 active:bg-gray-100 transition-colors dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:active:bg-gray-700"
+                >
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
+                    />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
+                  </svg>
+                  {t('CAMERA')}
+                </button>
+                {renderVoiceAction?.(transcript =>
+                  setText(prev =>
+                    prev ? `${prev}\n${transcript}` : transcript,
+                  ),
+                )}
               </div>
-            ))}
-          </div>
-        )}
 
-        <div className="flex gap-2">
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="flex-1 flex items-center justify-center gap-2 border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 active:bg-gray-100 transition-colors dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:active:bg-gray-700"
-          >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={handleFileChange}
+                className="hidden"
               />
-            </svg>
-            {t('GALLERY')}
-          </button>
-          <button
-            onClick={() => cameraInputRef.current?.click()}
-            className="flex-1 flex items-center justify-center gap-2 border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 active:bg-gray-100 transition-colors dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:active:bg-gray-700"
-          >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
+              <input
+                ref={cameraInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={handleFileChange}
+                className="hidden"
               />
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
-              />
-            </svg>
-            {t('CAMERA')}
-          </button>
-          {renderVoiceAction?.(transcript =>
-            setText(prev => (prev ? `${prev}\n${transcript}` : transcript)),
+
+              {parseError && (
+                <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2 dark:text-red-300 dark:bg-red-950">
+                  {parseError}
+                </p>
+              )}
+
+              {eventStates.map((state, index) => (
+                <div
+                  key={state.id}
+                  ref={index === 0 ? firstDraftRef : undefined}
+                >
+                  <EventDraftCard
+                    draft={state.draft}
+                    status={state.status}
+                    errorMessage={state.errorMessage}
+                    eventLink={state.eventLink}
+                    onCreate={draft => handleCreate(state.id, draft)}
+                    onCancel={() => handleCancel(state.id)}
+                  />
+                </div>
+              ))}
+            </div>
           )}
+        </AnimatedHeight>
+      </div>
+
+      {mode === INPUT_MODE.MANUAL && (
+        <div className="shrink-0 px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3 sm:px-6 sm:pb-6">
+          <button
+            onClick={() => handleParse()}
+            disabled={!canParse}
+            className="w-full bg-blue-500 text-white rounded-lg px-4 py-2.5 text-sm font-medium hover:bg-blue-600 active:bg-blue-700 disabled:opacity-50 transition-colors"
+          >
+            {t(parsing ? 'EXTRACTING' : 'EXTRACT')}
+          </button>
         </div>
-
-        <CalendarEventBookmarkletLink />
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          multiple
-          onChange={handleFileChange}
-          className="hidden"
-        />
-        <input
-          ref={cameraInputRef}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          onChange={handleFileChange}
-          className="hidden"
-        />
-
-        {parseError && (
-          <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2 dark:text-red-300 dark:bg-red-950">
-            {parseError}
-          </p>
-        )}
-
-        {eventStates.map((state, index) => (
-          <div key={state.id} ref={index === 0 ? firstDraftRef : undefined}>
-            <EventDraftCard
-              draft={state.draft}
-              status={state.status}
-              errorMessage={state.errorMessage}
-              eventLink={state.eventLink}
-              onCreate={draft => handleCreate(state.id, draft)}
-              onCancel={() => handleCancel(state.id)}
-            />
-          </div>
-        ))}
-      </div>
-
-      <div className="shrink-0 px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3 sm:px-6 sm:pb-6">
-        <button
-          onClick={() => handleParse()}
-          disabled={!canParse}
-          className="w-full bg-blue-500 text-white rounded-lg px-4 py-2.5 text-sm font-medium hover:bg-blue-600 active:bg-blue-700 disabled:opacity-50 transition-colors"
-        >
-          {t(parsing ? 'EXTRACTING' : 'EXTRACT')}
-        </button>
-      </div>
+      )}
     </>
   );
 };
