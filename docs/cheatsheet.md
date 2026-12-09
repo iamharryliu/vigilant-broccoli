@@ -79,6 +79,12 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   seafile:reset               Rebuild containers + volumes (fresh environment)
   seafile:replace             Replace the VM via terraform (fresh host)
 
+📓 JOURNAL
+  journal:open                Open journal.harryliu.dev
+  journal:deploy              Build journal-md, ship it and the snapshot script to the VM, then sync
+  journal:sync                Pull the journal repo and rebuild its snapshot now
+  journal:deploy-key          Print the read-only deploy key to add on the Gitea journal repo
+
 🖼️  IMMICH
   immich:open                 Open images.harryliu.dev
   immich:ssh                  SSH into Immich VM

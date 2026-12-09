@@ -33,6 +33,9 @@ jobs:
           - name: immich
             hostname: images.harryliu.dev
             origin_ip_secret: ''
+          - name: journal
+            hostname: journal.harryliu.dev
+            origin_ip_secret: ''
           - name: rabbitmq
             hostname: queue.vigilant-broccoli.app
             origin_ip_secret: ''

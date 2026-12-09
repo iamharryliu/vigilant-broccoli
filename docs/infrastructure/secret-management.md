@@ -98,6 +98,7 @@ Upptime configuration sync uses a separate `kv/upptime-sync` path containing onl
 | `GOOGLE_CALENDAR_SA_CREDENTIALS` | Vault `kv/data/secrets` | Base64 service-account key owning the scraped event calendars; used by `local-manager-next`. |
 | `GOOGLE_GCS_SA_CREDENTIALS` | Vault `kv/data/secrets` → Fly | Service-account key for Google Cloud Storage in `bucket-service`. |
 | `GROK_API_KEY` | Vault `kv/data/secrets` → Fly | xAI Grok API key for `llm-service`. |
+| `journal_deploy` (`tls_private_key`) | Terraform state; private half in `seafile-vm`'s cloud-init at `/opt/seafile/journal-deploy-key` | Terraform-minted ed25519 read-only deploy key for the Gitea `iamharryliu/journal` repo (`aws-journal.tf`). Register the public half by hand (`pnpm journal:deploy-key`); never in Vault. |
 | `LOKI_PUSH_PASSWORD` | Vault `kv/data/secrets` → Fly (`LOKI_PASSWORD`) | Terraform-minted basic-auth password for pushing logs to `loki.vigilant-broccoli.app`. |
 | `MONGODB_URI` | Vault `kv/data/secrets` | MongoDB connection string. |
 | `NPM_TOKEN` | Vault `kv/data/secrets` | npm automation token; `deploy.yml` exports it as `NODE_AUTH_TOKEN` to publish `@vigilant-broccoli/*` libs. |

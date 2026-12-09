@@ -127,6 +127,8 @@ sites:
     expectedStatusCodes: [302]
   - name: production-drive
     url: https://drive.harryliu.dev/
+  - name: production-journal
+    url: https://journal.harryliu.dev/
   - name: production-nx-cache
     url: https://nx-cache.vigilant-broccoli.app/health
   - name: production-observability-vm
