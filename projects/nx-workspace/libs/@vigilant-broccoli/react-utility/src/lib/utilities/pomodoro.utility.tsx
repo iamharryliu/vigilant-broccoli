@@ -9,6 +9,11 @@ import {
   DialogTitle,
   DialogTrigger,
   Input,
+  Select,
+  SettingsGroup,
+  SettingsRow,
+  Switch,
+  Text,
 } from '@vigilant-broccoli/react-lib';
 import {
   BellOff,
@@ -17,9 +22,16 @@ import {
   RotateCcw,
   Settings,
   SkipForward,
+  Volume2,
+  VolumeOff,
 } from 'lucide-react';
-import { CSSProperties, useEffect, useId, useRef, useState } from 'react';
+import { CSSProperties, useEffect, useRef, useState } from 'react';
 import { playBeep } from '../audio';
+import {
+  createPomodoroMusic,
+  MUSIC_TRACK_ALL,
+  type PomodoroMusicTrack,
+} from '../pomodoro-music';
 
 const NOTIFICATION_FREQUENCY = 880;
 const NOTIFICATION_DURATION = 0.15;
@@ -58,6 +70,26 @@ export type PomodoroMode = (typeof POMODORO_MODE)[keyof typeof POMODORO_MODE];
 
 type MinutesKey = PomodoroMode;
 
+// Which finished sessions roll straight into the next one without waiting
+// for the alert to be dismissed.
+const AUTO_START = {
+  NONE: 'none',
+  BREAKS: 'breaks',
+  FOCUS: 'focus',
+  BOTH: 'both',
+} as const;
+
+type AutoStart = (typeof AUTO_START)[keyof typeof AUTO_START];
+
+const AUTO_START_OPTIONS: AutoStart[] = Object.values(AUTO_START);
+
+const AUTO_START_LABELS: Record<AutoStart, string> = {
+  [AUTO_START.NONE]: 'Off',
+  [AUTO_START.BREAKS]: 'Breaks',
+  [AUTO_START.FOCUS]: 'Focus sessions',
+  [AUTO_START.BOTH]: 'Breaks and focus',
+};
+
 const MODES = Object.values(POMODORO_MODE);
 
 const MODE_LABELS: Record<PomodoroMode, string> = {
@@ -91,7 +123,24 @@ const LABEL_PAUSE = 'Pause';
 const LABEL_RESET = 'Reset';
 const LABEL_SKIP = 'Skip';
 const LABEL_DISMISS = 'Dismiss';
+const LABEL_MUTE = 'Mute all sounds';
+const LABEL_UNMUTE = 'Unmute all sounds';
 const LABEL_COMPLETED_SUFFIX = 'completed';
+const LABEL_AUTO_START = 'Auto-start';
+const LABEL_LEFT = 'left';
+const LABEL_PASSED = 'passed';
+const LABEL_OF = 'of';
+const LABEL_SHOW_LEFT = 'Show time left';
+const LABEL_SHOW_PASSED = 'Show time passed';
+const LABEL_GROUP_TIMER = 'Timer';
+const LABEL_GROUP_MUSIC = 'Music';
+const LABEL_MUSIC = 'Focus music';
+const LABEL_MUSIC_VOLUME = 'Music volume';
+const LABEL_MUSIC_TRACK = 'Music track';
+const LABEL_ALL_TRACKS = 'All tracks';
+
+const DEFAULT_MUSIC_VOLUME = 30;
+const MAX_MUSIC_VOLUME = 100;
 
 const PERMISSION_GRANTED = 'granted';
 const PERMISSION_DEFAULT = 'default';
@@ -107,20 +156,38 @@ const STAGE_SEQUENCE_STYLE: CSSProperties = {
   gap: '0.75rem',
 };
 
-const SETTINGS_PANEL_STYLE: CSSProperties = {
-  display: 'grid',
-  gridTemplateColumns: '1fr auto',
-  alignItems: 'center',
-  columnGap: '1rem',
-  rowGap: '1.5rem',
+const ORIGINAL_TIME_STYLE: CSSProperties = {
+  fontSize: '0.85rem',
+  fontWeight: 400,
+  color: 'var(--gray-10)',
+};
+
+const SETTINGS_SECTIONS_STYLE: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '1.5rem',
   marginTop: '0.75rem',
+};
+
+const SETTINGS_SECTION_STYLE: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '0.75rem',
 };
 
 const NUMBER_INPUT_STYLE: CSSProperties = { width: '5rem' };
 
+const VOLUME_INPUT_STYLE: CSSProperties = { width: '7rem', cursor: 'pointer' };
+
 interface PomodoroSettings {
   work: number;
   shortBreak: number;
+  musicEnabled: boolean;
+  musicVolume: number;
+  musicTrack: string;
+  autoStart: AutoStart;
+  muted: boolean;
+  showElapsed: boolean;
 }
 
 interface PomodoroState {
@@ -129,6 +196,7 @@ interface PomodoroState {
   isRunning: boolean;
   completedCount: number;
   isAlerting: boolean;
+  musicTracks: readonly Pick<PomodoroMusicTrack, 'id' | 'label'>[];
   settings: PomodoroSettings;
 }
 
@@ -143,6 +211,12 @@ interface StoredTimer {
 const DEFAULT_SETTINGS: PomodoroSettings = {
   work: 25,
   shortBreak: 5,
+  musicEnabled: true,
+  musicVolume: DEFAULT_MUSIC_VOLUME,
+  musicTrack: MUSIC_TRACK_ALL,
+  autoStart: AUTO_START.NONE,
+  muted: false,
+  showElapsed: false,
 };
 
 const formatTime = (totalSeconds: number): string => {
@@ -153,6 +227,11 @@ const formatTime = (totalSeconds: number): string => {
 
 const getDuration = (mode: PomodoroMode, settings: PomodoroSettings): number =>
   settings[mode] * SECONDS_PER_MINUTE;
+
+const shouldAutoStart = (nextMode: PomodoroMode, autoStart: AutoStart) =>
+  autoStart === AUTO_START.BOTH ||
+  autoStart ===
+    (nextMode === POMODORO_MODE.WORK ? AUTO_START.FOCUS : AUTO_START.BREAKS);
 
 const getOtherMode = (mode: PomodoroMode): PomodoroMode =>
   mode === POMODORO_MODE.WORK ? POMODORO_MODE.SHORT_BREAK : POMODORO_MODE.WORK;
@@ -183,6 +262,13 @@ const clampInt = (value: unknown, fallback: number, max: number): number => {
   return Number.isFinite(n) && n >= 1 ? Math.min(n, max) : fallback;
 };
 
+const clampVolume = (value: unknown): number => {
+  const n = Math.floor(Number(value));
+  return Number.isFinite(n)
+    ? Math.min(Math.max(n, 0), MAX_MUSIC_VOLUME)
+    : DEFAULT_MUSIC_VOLUME;
+};
+
 const readJson = (key: string): Record<string, unknown> => {
   const raw = localStorage.getItem(key);
   return raw ? JSON.parse(raw) : {};
@@ -197,6 +283,17 @@ const loadSettings = (): PomodoroSettings => {
       DEFAULT_SETTINGS.shortBreak,
       MAX_MINUTES,
     ),
+    muted: stored.muted === true,
+    showElapsed: stored.showElapsed === true,
+    musicEnabled: stored.musicEnabled !== false,
+    musicVolume: clampVolume(stored.musicVolume),
+    musicTrack:
+      typeof stored.musicTrack === 'string'
+        ? stored.musicTrack
+        : MUSIC_TRACK_ALL,
+    autoStart: AUTO_START_OPTIONS.includes(stored.autoStart as AutoStart)
+      ? (stored.autoStart as AutoStart)
+      : AUTO_START.NONE,
   };
 };
 
@@ -210,6 +307,7 @@ const freshState = (
   isRunning: false,
   completedCount,
   isAlerting: false,
+  musicTracks: [],
   settings,
 });
 
@@ -283,12 +381,51 @@ const initialState: PomodoroState = freshState(
   0,
 );
 
-export const PomodoroEngine = () => {
+interface PomodoroEngineProps {
+  // Played during running focus sessions; pass a stable array.
+  musicTracks?: readonly PomodoroMusicTrack[];
+}
+
+export const PomodoroEngine = ({ musicTracks }: PomodoroEngineProps) => {
   const stateRef = useRef<PomodoroState>(initialState);
   const endTimeRef = useRef<number | null>(null);
   const beepIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
+    const music = musicTracks?.length ? createPomodoroMusic(musicTracks) : null;
+
+    const syncMusic = () => {
+      const s = stateRef.current;
+      music?.sync({
+        shouldPlay:
+          !s.settings.muted &&
+          s.settings.musicEnabled &&
+          s.isRunning &&
+          s.mode === POMODORO_MODE.WORK &&
+          !s.isAlerting,
+        volumePercent: s.settings.musicVolume,
+        trackId: s.settings.musicTrack,
+      });
+    };
+
+    // Shows the countdown in the tab title only while running, then restores
+    // whatever title the host page had.
+    let originalTitle: string | null = null;
+    const syncTitle = () => {
+      const s = stateRef.current;
+      if (s.isRunning) {
+        originalTitle ??= document.title;
+        document.title = `${formatTime(s.secondsLeft)} · ${MODE_LABELS[s.mode]}`;
+      } else if (originalTitle !== null) {
+        document.title = originalTitle;
+        originalTitle = null;
+      }
+    };
+
+    const playAlert = () => {
+      if (!stateRef.current.settings.muted) playNotificationSound();
+    };
+
     const persist = () => {
       localStorage.setItem(
         SETTINGS_STORAGE_KEY,
@@ -301,10 +438,15 @@ export const PomodoroEngine = () => {
       stateRef.current = { ...stateRef.current, ...patch };
       emitState(stateRef.current);
       saveTimer(stateRef.current, endTimeRef.current);
+      syncMusic();
+      syncTitle();
     };
 
     const hydrated = loadTimer(loadSettings());
-    stateRef.current = hydrated.state;
+    stateRef.current = {
+      ...hydrated.state,
+      musicTracks: (musicTracks ?? []).map(({ id, label }) => ({ id, label })),
+    };
     endTimeRef.current = hydrated.endsAt;
 
     const stopBeep = () => {
@@ -327,11 +469,8 @@ export const PomodoroEngine = () => {
     const startBeepLoop = () => {
       stopBeep();
       updateState({ isAlerting: true });
-      playNotificationSound();
-      beepIntervalRef.current = setInterval(
-        playNotificationSound,
-        BREAK_BEEP_INTERVAL_MS,
-      );
+      playAlert();
+      beepIntervalRef.current = setInterval(playAlert, BREAK_BEEP_INTERVAL_MS);
     };
 
     const advanceMode = (finished: boolean) => {
@@ -341,13 +480,17 @@ export const PomodoroEngine = () => {
       const nextMode = getOtherMode(s.mode);
       const secondsLeft = getDuration(nextMode, s.settings);
       if (finished) {
-        if (!s.isAlerting) startBeepLoop();
+        const autoStarts = shouldAutoStart(nextMode, s.settings.autoStart);
+        if (autoStarts) playAlert();
+        else if (!s.isAlerting) startBeepLoop();
         showNotification(nextMode);
-        endTimeRef.current = null;
+        endTimeRef.current = autoStarts
+          ? Date.now() + secondsLeft * MS_PER_SECOND
+          : null;
         updateState({
           mode: nextMode,
           secondsLeft,
-          isRunning: false,
+          isRunning: autoStarts,
           completedCount,
         });
       } else {
@@ -373,6 +516,8 @@ export const PomodoroEngine = () => {
     };
 
     emitState(stateRef.current);
+    syncMusic();
+    syncTitle();
 
     const interval = setInterval(() => {
       const s = stateRef.current;
@@ -434,9 +579,11 @@ export const PomodoroEngine = () => {
     return () => {
       clearInterval(interval);
       stopBeep();
+      music?.dispose();
+      if (originalTitle !== null) document.title = originalTitle;
       window.removeEventListener(POMODORO_COMMAND_EVENT, onCommand);
     };
-  }, []);
+  }, [musicTracks]);
 
   return null;
 };
@@ -458,16 +605,14 @@ const MinutesSetting = ({
   disabled,
   onCommit,
 }: MinutesSettingProps) => {
-  const id = useId();
   const [draft, setDraft] = useState(String(value));
 
   useEffect(() => setDraft(String(value)), [value]);
 
   return (
-    <>
-      <label htmlFor={id}>{label}</label>
+    <SettingsRow label={label}>
       <Input
-        id={id}
+        aria-label={label}
         type="number"
         min={1}
         max={max}
@@ -481,7 +626,7 @@ const MinutesSetting = ({
         }}
         onBlur={() => setDraft(String(value))}
       />
-    </>
+    </SettingsRow>
   );
 };
 
@@ -496,11 +641,30 @@ export const PomodoroUtilityContent = () => {
     return () => window.removeEventListener(POMODORO_STATE_EVENT, onState);
   }, []);
 
-  const { mode, secondsLeft, isRunning, completedCount, isAlerting, settings } =
-    state;
+  const {
+    mode,
+    secondsLeft,
+    isRunning,
+    completedCount,
+    isAlerting,
+    musicTracks,
+    settings,
+  } = state;
+
+  const trackOptions = [MUSIC_TRACK_ALL, ...musicTracks.map(({ id }) => id)];
+  const trackLabels: Record<string, string> = {
+    [MUSIC_TRACK_ALL]: LABEL_ALL_TRACKS,
+    ...Object.fromEntries(musicTracks.map(({ id, label }) => [id, label])),
+  };
+  const selectedTrack = trackOptions.includes(settings.musicTrack)
+    ? settings.musicTrack
+    : MUSIC_TRACK_ALL;
 
   const updateSettings = (patch: Partial<PomodoroSettings>) =>
     sendCommand(CMD_UPDATE_SETTINGS, patch);
+
+  const { showElapsed } = settings;
+  const toggleElapsed = () => updateSettings({ showElapsed: !showElapsed });
 
   // Permission prompts need a user gesture, so ask on the first Start click.
   const toggleTimer = () => {
@@ -531,10 +695,21 @@ export const PomodoroUtilityContent = () => {
       }}
     >
       <div
+        role="button"
+        tabIndex={0}
+        aria-label={showElapsed ? LABEL_SHOW_LEFT : LABEL_SHOW_PASSED}
+        onClick={toggleElapsed}
+        onKeyDown={e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleElapsed();
+          }
+        }}
         style={{
           position: 'relative',
           width: `${CIRCLE_SIZE}px`,
           height: `${CIRCLE_SIZE}px`,
+          cursor: 'pointer',
         }}
       >
         <svg
@@ -569,6 +744,7 @@ export const PomodoroUtilityContent = () => {
             position: 'absolute',
             inset: 0,
             display: 'flex',
+            flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
             fontSize: '2.5rem',
@@ -576,7 +752,11 @@ export const PomodoroUtilityContent = () => {
             fontVariantNumeric: 'tabular-nums',
           }}
         >
-          {formatTime(secondsLeft)}
+          {formatTime(showElapsed ? totalSeconds - secondsLeft : secondsLeft)}
+          <span style={ORIGINAL_TIME_STYLE}>
+            {showElapsed ? LABEL_PASSED : LABEL_LEFT} {LABEL_OF}{' '}
+            {formatTime(totalSeconds)}
+          </span>
         </div>
       </div>
 
@@ -641,6 +821,19 @@ export const PomodoroUtilityContent = () => {
           <SkipForward size={ICON_SIZE} />
           {LABEL_SKIP}
         </Button>
+        <Button
+          variant="secondary"
+          aria-label={settings.muted ? LABEL_UNMUTE : LABEL_MUTE}
+          aria-pressed={settings.muted}
+          onClick={() => updateSettings({ muted: !settings.muted })}
+          style={CURSOR_POINTER}
+        >
+          {settings.muted ? (
+            <VolumeOff size={ICON_SIZE} />
+          ) : (
+            <Volume2 size={ICON_SIZE} />
+          )}
+        </Button>
         {isAlerting && (
           <Button
             variant="destructive"
@@ -669,19 +862,83 @@ export const PomodoroUtilityContent = () => {
           <DialogDescription className="sr-only">
             {LABEL_SETTINGS}
           </DialogDescription>
-          <div style={SETTINGS_PANEL_STYLE}>
-            {MINUTE_FIELDS.map(({ key, label }) => (
-              <MinutesSetting
-                key={key}
-                label={label}
-                value={settings[key]}
-                max={MAX_MINUTES}
-                disabled={isRunning}
-                onCommit={value =>
-                  updateSettings({ [key]: value } as Partial<PomodoroSettings>)
-                }
-              />
-            ))}
+          <div style={SETTINGS_SECTIONS_STYLE}>
+            <section style={SETTINGS_SECTION_STYLE}>
+              <Text size="3" weight="medium">
+                {LABEL_GROUP_TIMER}
+              </Text>
+              <SettingsGroup>
+                {MINUTE_FIELDS.map(({ key, label }) => (
+                  <MinutesSetting
+                    key={key}
+                    label={label}
+                    value={settings[key]}
+                    max={MAX_MINUTES}
+                    disabled={isRunning}
+                    onCommit={value =>
+                      updateSettings({
+                        [key]: value,
+                      } as Partial<PomodoroSettings>)
+                    }
+                  />
+                ))}
+                <SettingsRow label={LABEL_AUTO_START}>
+                  <Select
+                    aria-label={LABEL_AUTO_START}
+                    value={settings.autoStart}
+                    options={AUTO_START_OPTIONS}
+                    displayMapper={AUTO_START_LABELS}
+                    onValueChange={autoStart => updateSettings({ autoStart })}
+                  />
+                </SettingsRow>
+              </SettingsGroup>
+            </section>
+            {musicTracks.length > 0 && (
+              <section style={SETTINGS_SECTION_STYLE}>
+                <Text size="3" weight="medium">
+                  {LABEL_GROUP_MUSIC}
+                </Text>
+                <SettingsGroup>
+                  <SettingsRow label={LABEL_MUSIC}>
+                    <Switch
+                      aria-label={LABEL_MUSIC}
+                      checked={settings.musicEnabled}
+                      onCheckedChange={musicEnabled =>
+                        updateSettings({ musicEnabled })
+                      }
+                    />
+                  </SettingsRow>
+                  <SettingsRow label={LABEL_MUSIC_TRACK}>
+                    <Select
+                      aria-label={LABEL_MUSIC_TRACK}
+                      value={selectedTrack}
+                      options={trackOptions}
+                      displayMapper={trackLabels}
+                      disabled={!settings.musicEnabled}
+                      onValueChange={musicTrack =>
+                        updateSettings({ musicTrack })
+                      }
+                    />
+                  </SettingsRow>
+                  <SettingsRow label={LABEL_MUSIC_VOLUME}>
+                    <input
+                      aria-label={LABEL_MUSIC_VOLUME}
+                      type="range"
+                      min={0}
+                      max={MAX_MUSIC_VOLUME}
+                      value={settings.musicVolume}
+                      disabled={!settings.musicEnabled}
+                      style={VOLUME_INPUT_STYLE}
+                      onChange={e =>
+                        updateSettings({
+                          musicVolume: Number(e.target.value),
+                        })
+                      }
+                    />
+                  </SettingsRow>
+                </SettingsGroup>
+              </section>
+            )}
           </div>
         </DialogContent>
       </Dialog>

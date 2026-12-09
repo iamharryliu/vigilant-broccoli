@@ -117,6 +117,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The resume's titles and experience bullets are reworded for platform engineering roles. ([#1870](https://github.com/iamharryliu/vigilant-broccoli/pull/1870))
 - A change to the resume source now rebuilds the site instead of redeploying the cached resume PDF. ([#1873](https://github.com/iamharryliu/vigilant-broccoli/pull/1873))
 
+### pomodoro-react
+
+- Gentle focus music plays during running focus sessions from three bundled CC0 tracks, with a track choice, volume and on/off in Settings. ([#1913](https://github.com/iamharryliu/vigilant-broccoli/pull/1913))
+
 ### project-overview
 
 - Selecting a project in the Project Graph shows a link to its page on the site (web application, npm package, API service or lib); a new Libs section at `/libs` gives every lib on the graph a README page, also in search. ([#1858](https://github.com/iamharryliu/vigilant-broccoli/pull/1858))
@@ -172,6 +176,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The component library has new Search Trigger and Broccoli Icon entries, and Segmented Control gains a selected-label-only example. ([#1847](https://github.com/iamharryliu/vigilant-broccoli/pull/1847))
 - The component library has a new Back To Top Button entry. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
 - The Search Input entry shows compact and full-height fields with a clearing ×, and the Highlight Match and Kanban Board searches use it. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
+
+### react-utility
+
+- The Pomodoro timer can play focus music (`PomodoroEngine` takes `musicTracks`), auto-start breaks and/or focus sessions, mute every sound with a speaker button, show the countdown in the browser tab title, and flip the circle between time left and time passed with the full length beneath it; its settings dialog groups Timer and Music options. ([#1913](https://github.com/iamharryliu/vigilant-broccoli/pull/1913))
 
 ### sidebar
 
