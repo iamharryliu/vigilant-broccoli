@@ -7,8 +7,4 @@ export const CALENDAR_TAB = 'calendar';
 // The first tab is the default. Desktop keeps the whiteboard beside the tabs;
 // mobile folds it in as a tab so the page fits one column.
 export const DESKTOP_HOME_TABS = [TASKS_TAB, CALENDAR_TAB];
-export const MOBILE_HOME_TABS = [
-  TASKS_TAB,
-  WHITEBOARD_TAB,
-  CALENDAR_TAB,
-];
+export const MOBILE_HOME_TABS = [TASKS_TAB, WHITEBOARD_TAB, CALENDAR_TAB];

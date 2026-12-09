@@ -49,10 +49,10 @@ Every dispatcher (`gh-`, `local-docker-`, `remote-` and the tmux `local-` create
 6. **Model:** a model the user names (`--model <model>` or in words) is passed through verbatim. Otherwise pick by task complexity and state the choice with a one-line reason in the report:
 
    | Tier | Claude | Codex reasoning effort | Task shape |
-   | --- | --- | --- | --- |
-   | Mechanical | `haiku` | `low` | Typo, copy or link fix, TODO row removal, one-file config or version bump with no design choice. |
-   | Standard | `sonnet` | `medium` | A feature, fix or doc change within one app or lib that follows an existing pattern. |
-   | Complex | `opus` | `high` | Spans several apps or libs, changes shared libs, infrastructure, auth, CI or migrations, needs a new pattern, or a bug whose cause is unknown. |
+| --- | --- | --- | --- |
+| Mechanical | `haiku` | `low` | Typo, copy or link fix, TODO row removal, one-file config or version bump with no design choice. |
+| Standard | `sonnet` | `medium` | A feature, fix or doc change within one app or lib that follows an existing pattern. |
+| Complex | `opus` | `high` | Spans several apps or libs, changes shared libs, infrastructure, auth, CI or migrations, needs a new pattern, or a bug whose cause is unknown. |
 
    Codex keeps its CLI default model unless the user names one; effort applies only where the dispatcher can set it. Agent flags (e.g. `agent=codex`) are added only when the user asks.
 

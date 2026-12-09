@@ -24,11 +24,13 @@ terraform apply
 cd terraform
 terraform apply \
   -target=google_project_service.secretmanager \
-  -target=google_project_iam_member.vm_default_sa_secret_accessor \
   -target=google_secret_manager_secret.wg_server_private_key \
   -target=google_secret_manager_secret.wg_server_public_key \
-  -target=google_secret_manager_secret.wg_personal_mbp_public_key
+  -target=google_secret_manager_secret.wg_personal_mbp_public_key \
+  -target=google_service_account.vb_vm_packer_build
 ```
+
+The VM's own `vb-free-vm` service account and its per-secret and KMS grants are created by the full apply in step 4, before the instance. The Packer build in step 3 runs as `vb-vm-packer-build`, which has no roles.
 
 WireGuard is for laptop access only. CI reaches Vault through the cloudflared tunnel at `vault.vigilant-broccoli.app` — the tunnel, DNS record, Access service token, `VB_VM_CLOUDFLARED_TUNNEL_TOKEN` GCP secret, and the `VAULT_CF_ACCESS_*` GitHub Actions secrets are all created by the full `terraform apply` (see `cloudflare-vault.tf`); `cloudflared-init.sh` picks the tunnel token up on first boot.
 
