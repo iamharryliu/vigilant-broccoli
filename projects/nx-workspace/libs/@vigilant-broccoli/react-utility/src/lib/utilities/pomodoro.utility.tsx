@@ -187,6 +187,7 @@ interface PomodoroSettings {
   musicTrack: string;
   autoStart: AutoStart;
   muted: boolean;
+  showElapsed: boolean;
 }
 
 interface PomodoroState {
@@ -215,6 +216,7 @@ const DEFAULT_SETTINGS: PomodoroSettings = {
   musicTrack: MUSIC_TRACK_ALL,
   autoStart: AUTO_START.NONE,
   muted: false,
+  showElapsed: false,
 };
 
 const formatTime = (totalSeconds: number): string => {
@@ -282,6 +284,7 @@ const loadSettings = (): PomodoroSettings => {
       MAX_MINUTES,
     ),
     muted: stored.muted === true,
+    showElapsed: stored.showElapsed === true,
     musicEnabled: stored.musicEnabled !== false,
     musicVolume: clampVolume(stored.musicVolume),
     musicTrack:
@@ -629,8 +632,6 @@ const MinutesSetting = ({
 
 export const PomodoroUtilityContent = () => {
   const [state, setState] = useState<PomodoroState>(initialState);
-  const [showElapsed, setShowElapsed] = useState(false);
-  const toggleElapsed = () => setShowElapsed(value => !value);
 
   useEffect(() => {
     const onState = (e: Event) =>
@@ -661,6 +662,9 @@ export const PomodoroUtilityContent = () => {
 
   const updateSettings = (patch: Partial<PomodoroSettings>) =>
     sendCommand(CMD_UPDATE_SETTINGS, patch);
+
+  const { showElapsed } = settings;
+  const toggleElapsed = () => updateSettings({ showElapsed: !showElapsed });
 
   // Permission prompts need a user gesture, so ask on the first Start click.
   const toggleTimer = () => {

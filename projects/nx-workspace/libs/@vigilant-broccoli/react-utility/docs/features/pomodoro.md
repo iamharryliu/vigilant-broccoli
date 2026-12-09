@@ -17,7 +17,7 @@
 
 ## Countdown display
 
-- Under the countdown a caption shows the stage's full length (e.g. "left of 25:00"). Clicking the circle (or Enter/Space when focused) flips the large number to the time passed ("passed of 25:00") and back. The choice is per page load and not persisted.
+- Under the countdown a caption shows the stage's full length (e.g. "left of 25:00"). Clicking the circle (or Enter/Space when focused) flips the large number to the time passed ("passed of 25:00") and back. The choice persists as `showElapsed` in `vb-pomodoro-settings`.
 
 ## Stage sequence
 
