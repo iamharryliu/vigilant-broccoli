@@ -44,7 +44,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - Markdown views use tighter paragraph, list, heading and code block spacing at desktop width, matching what phones already had. ([#1880](https://github.com/iamharryliu/vigilant-broccoli/pull/1880))
 - `DocsViewer` shows the Checklist view mode only with the new `enableChecklist` option (off by default; `docs-md` turns it on). ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
 - The docs search and the dependency graph filter both show a search icon and an × that clears them. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
-- The Edit / Preview toggle keeps the selected option's label on narrow screens. (PR: pending)
+- The Edit / Preview toggle keeps the selected option's label on narrow screens. ([#1915](https://github.com/iamharryliu/vigilant-broccoli/pull/1915))
 
 ### dotfiles
 
@@ -97,14 +97,14 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The quick links include Google Takeout after Google Drive. ([#1856](https://github.com/iamharryliu/vigilant-broccoli/pull/1856))
 - The GitHub organization page's repository, member and team searches have an × that clears them. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - The Language Learning page is removed (use Language in mobile-manager-next), and the sidebar has a Notepad link. ([#1885](https://github.com/iamharryliu/vigilant-broccoli/pull/1885))
-- The Event Calendars tab shows a spinner while loading and uses the Calendars icon, and the create-event button appears only on the Calendar tab. The Create Event Calendar and Create Calendar Event dialogs have a Manual / Bookmarklet switch that shows the bookmarklet as an action card, and the dialog height animates between them. (PR: pending)
+- The Event Calendars tab shows a spinner while loading and uses the Calendars icon, and the create-event button appears only on the Calendar tab. The Create Event Calendar and Create Calendar Event dialogs have a Manual / Bookmarklet switch that shows the bookmarklet as an action card, and the dialog height animates between them. ([#1915](https://github.com/iamharryliu/vigilant-broccoli/pull/1915))
 
 ### mobile-manager-next
 
 - The `/apps` search and the language picker have an × that clears them. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - The Language Settings tab has a Clear all card that empties the seen words, and `/apps` shows five apps per row on narrow screens. ([#1885](https://github.com/iamharryliu/vigilant-broccoli/pull/1885))
 - The right sidebar has a Search row with a `/` hint that opens the quick-links search. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
-- Phones get a bottom bar with Home, Apps and Settings tabs, and the Event Calendars tab uses the Calendars icon; the create-event button appears only on the Calendar tab and the dialog has a Manual / Bookmarklet switch. (PR: pending)
+- Phones get a bottom bar with Home, Apps and Settings tabs, and the Event Calendars tab uses the Calendars icon; the create-event button appears only on the Calendar tab and the dialog has a Manual / Bookmarklet switch. ([#1915](https://github.com/iamharryliu/vigilant-broccoli/pull/1915))
 
 ### office-presence-service
 
@@ -172,7 +172,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - New shared `TaskListsManager` (search, sort, a dashed Create New Task List button, rename, set default, delete, and an optional per-board checkbox) used by both the board's Board Task Lists dialog and Tasks' header dialog; it replaces the board's Add Lane dialog. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
 - `KanbanBoards` moves rename, delete and the task lists dialog into each board's sidebar menu, closes its sidebar with a hide icon like the docs explorer, uses a `SearchTrigger` that `/` opens, and `GoogleTasksComponent` can save its sort order remotely through `sortModeStore`. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
 - The `TaskListsManager` search has an × that clears it. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
-- `GoogleTasksComponent` hides the row drag handle in the Eisenhower, commit type and date created sorts, where dragging cannot reorder; default order and kanban keep it. (PR: pending)
+- `GoogleTasksComponent` hides the row drag handle in the Eisenhower, commit type and date created sorts, where dragging cannot reorder; default order and kanban keep it. ([#1915](https://github.com/iamharryliu/vigilant-broccoli/pull/1915))
 
 ### react-pomodoro
 
