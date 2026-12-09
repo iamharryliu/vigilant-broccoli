@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { isPhoneUserAgent } from '@vigilant-broccoli/common-js';
 import { KeyboardAccessoryToolbar } from '@vigilant-broccoli/react-lib';
 import { AppSidebar } from './sidebar';
+import { BottomBar } from './bottom-bar';
 import { Topbar } from './topbar';
 
 const CONTENT_PADDING =
@@ -35,6 +36,7 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
       />
       <Topbar onMenuClick={() => setSidebarOpen(open => !open)} />
       <div className={CONTENT_PADDING}>{children}</div>
+      <BottomBar />
       {isPhone && <KeyboardAccessoryToolbar />}
     </>
   );

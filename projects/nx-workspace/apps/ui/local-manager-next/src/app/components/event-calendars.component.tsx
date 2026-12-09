@@ -1,13 +1,16 @@
 'use client';
 import {
+  BookmarkPlus,
   ExternalLink,
   Eye,
   EyeOff,
+  Link2,
   Lock,
   RefreshCw,
   Unlock,
 } from 'lucide-react';
 import {
+  AnimatedHeight,
   Badge,
   Button,
   buttonVariants,
@@ -18,6 +21,9 @@ import {
   DeleteItemConfirmationDialog,
   Input,
   Select,
+  SegmentedControl,
+  Spinner,
+  SPINNER_SIZE,
   Switch,
   Text,
   Tooltip,
@@ -135,6 +141,14 @@ const LANGUAGE_PLACEHOLDER = "Keep each event's own language";
 const REMOVE_SOURCE_LABEL = 'Remove';
 const SOURCE_URL_PLACEHOLDER =
   'facebook.com/groups/<id>/events or facebook.com/<page>/events';
+
+const CREATE_MODE = { MANUAL: 'manual', BOOKMARKLET: 'bookmarklet' } as const;
+type CreateMode = (typeof CREATE_MODE)[keyof typeof CREATE_MODE];
+const CREATE_MODE_LABEL = 'Add calendar by';
+const CREATE_MODE_ICON_SIZE = 16;
+// AnimatedHeight clips overflow; the negative margin and padding keep focus
+// rings from being cut off.
+const FORM_HEIGHT_CLASS = '-mx-1 px-1 -mb-1 pb-1';
 
 const LIST_COPY = {
   LIST: {
@@ -700,6 +714,8 @@ export const EventCalendarsComponent = () => {
     [],
   );
 
+  if (loading) return <Spinner centered size={SPINNER_SIZE.LG} />;
+
   return (
     <div className="flex flex-col gap-4">
       {error && (
@@ -707,7 +723,6 @@ export const EventCalendarsComponent = () => {
           <CalloutText>{error}</CalloutText>
         </Callout>
       )}
-      <ManagedCalendarBookmarkletLink />
       <CRUDItemList
         items={items}
         setItems={setItems}
@@ -718,13 +733,7 @@ export const EventCalendarsComponent = () => {
         updateItem={updateItem}
         updateLabel={DETAILS_LABEL}
         deleteItem={deleteItem}
-        copy={{
-          ...LIST_COPY,
-          LIST: {
-            ...LIST_COPY.LIST,
-            EMPTY_MESSAGE: loading ? '' : EMPTY_MESSAGE,
-          },
-        }}
+        copy={LIST_COPY}
         isCards
       />
       {!untrackedAvailable && (
@@ -815,6 +824,7 @@ const EventCalendarForm = ({
   );
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [createMode, setCreateMode] = useState<CreateMode>(CREATE_MODE.MANUAL);
 
   const updateSourceUrl = (index: number, url: string) =>
     setSourceUrls(current =>
@@ -843,75 +853,111 @@ const EventCalendarForm = ({
     }
   };
 
+  const modeControl = formType === FORM_TYPE.CREATE && (
+    <SegmentedControl<CreateMode>
+      label={CREATE_MODE_LABEL}
+      fullWidth
+      value={createMode}
+      onChange={setCreateMode}
+      options={[
+        {
+          value: CREATE_MODE.MANUAL,
+          label: 'Manual URLs',
+          icon: <Link2 size={CREATE_MODE_ICON_SIZE} />,
+        },
+        {
+          value: CREATE_MODE.BOOKMARKLET,
+          label: 'Bookmarklet',
+          icon: <BookmarkPlus size={CREATE_MODE_ICON_SIZE} />,
+        },
+      ]}
+    />
+  );
+
+  // The bookmarklet creates the calendar from the page it runs on, so the
+  // manual fields and Submit do not apply.
+  if (formType === FORM_TYPE.CREATE && createMode === CREATE_MODE.BOOKMARKLET)
+    return (
+      <AnimatedHeight className={FORM_HEIGHT_CLASS}>
+        <div className="mt-3 flex flex-col gap-3">
+          {modeControl}
+          <ManagedCalendarBookmarkletLink />
+        </div>
+      </AnimatedHeight>
+    );
+
   return (
-    <div className="mt-3 flex flex-col gap-3">
-      {formError && (
-        <Callout color="red">
-          <CalloutText>{formError}</CalloutText>
-        </Callout>
-      )}
-      <Input
-        placeholder="Calendar name (e.g. Malmö Latin Dance Events)"
-        value={item.name}
-        onChange={event => setItem({ ...item, name: event.target.value })}
-      />
-      <Text size="1" color="gray">
-        {LANGUAGE_LABEL}
-      </Text>
-      <Select
-        options={EVENT_LANGUAGES}
-        value={item.language || undefined}
-        onValueChange={language => setItem({ ...item, language })}
-        placeholder={LANGUAGE_PLACEHOLDER}
-        triggerClassName="w-full"
-      />
-      <Text size="1" color="gray">
-        Source URLs
-      </Text>
-      <div className="flex flex-col gap-2">
-        {sourceUrls.map((url, index) => (
-          <div key={index} className="flex items-center gap-2">
-            <Input
-              className="flex-1"
-              placeholder={SOURCE_URL_PLACEHOLDER}
-              value={url}
-              onChange={event => updateSourceUrl(index, event.target.value)}
-            />
-            <CopyButton text={url} />
-            <Button
-              variant="secondary"
-              type="button"
-              onClick={() => removeSourceUrl(index)}
-            >
-              {REMOVE_SOURCE_LABEL}
-            </Button>
-          </div>
-        ))}
-        <Button variant="secondary" type="button" onClick={addSourceUrl}>
-          {ADD_SOURCE_LABEL}
+    <AnimatedHeight className={FORM_HEIGHT_CLASS}>
+      <div className="mt-3 flex flex-col gap-3">
+        {modeControl}
+        {formError && (
+          <Callout color="red">
+            <CalloutText>{formError}</CalloutText>
+          </Callout>
+        )}
+        <Input
+          placeholder="Calendar name (e.g. Malmö Latin Dance Events)"
+          value={item.name}
+          onChange={event => setItem({ ...item, name: event.target.value })}
+        />
+        <Text size="1" color="gray">
+          {LANGUAGE_LABEL}
+        </Text>
+        <Select
+          options={EVENT_LANGUAGES}
+          value={item.language || undefined}
+          onValueChange={language => setItem({ ...item, language })}
+          placeholder={LANGUAGE_PLACEHOLDER}
+          triggerClassName="w-full"
+        />
+        <Text size="1" color="gray">
+          Source URLs
+        </Text>
+        <div className="flex flex-col gap-2">
+          {sourceUrls.map((url, index) => (
+            <div key={index} className="flex items-center gap-2">
+              <Input
+                className="flex-1"
+                placeholder={SOURCE_URL_PLACEHOLDER}
+                value={url}
+                onChange={event => updateSourceUrl(index, event.target.value)}
+              />
+              <CopyButton text={url} />
+              <Button
+                variant="secondary"
+                type="button"
+                onClick={() => removeSourceUrl(index)}
+              >
+                {REMOVE_SOURCE_LABEL}
+              </Button>
+            </div>
+          ))}
+          <Button variant="secondary" type="button" onClick={addSourceUrl}>
+            {ADD_SOURCE_LABEL}
+          </Button>
+        </div>
+        {formType === FORM_TYPE.CREATE && (
+          <Text size="1" as="label">
+            <div className="flex items-center gap-2">
+              <Switch
+                checked={item.isPublic}
+                onCheckedChange={checked =>
+                  setItem({ ...item, isPublic: checked })
+                }
+              />
+              Public calendar
+            </div>
+          </Text>
+        )}
+        <Button
+          onClick={handleSubmit}
+          loading={submitting}
+          disabled={!item.name.trim()}
+          className="w-full"
+        >
+          Submit
         </Button>
       </div>
-      {formType === FORM_TYPE.CREATE && (
-        <Text size="1" as="label">
-          <div className="flex items-center gap-2">
-            <Switch
-              checked={item.isPublic}
-              onCheckedChange={checked =>
-                setItem({ ...item, isPublic: checked })
-              }
-            />
-            Public calendar
-          </div>
-        </Text>
-      )}
-      <Button
-        onClick={handleSubmit}
-        loading={submitting}
-        disabled={!item.name.trim()}
-        className="w-full"
-      >
-        Submit
-      </Button>
-    </div>
+    </AnimatedHeight>
   );
 };

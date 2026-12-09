@@ -1457,6 +1457,8 @@ export const GoogleTasksComponent = ({
   if (hasGoogleAuthError)
     return <GoogleReconnectView signInWithGoogle={signInWithGoogle} />;
 
+  // A sorted list has no manual order to drag into. Only a board that owns the
+  // drag context (kanban) keeps the handle, for moving cards between lanes.
   const isDragDropEnabled = sortMode === SORT_MODE.DEFAULT;
 
   const body = (
@@ -1506,7 +1508,9 @@ export const GoogleTasksComponent = ({
         onEditChange={handleEditChange}
         onSaveEdit={handleSaveEdit}
         onCancelEdit={handleCancelEdit}
-        enableDragDrop={isDragDropEnabled || enableDragDrop}
+        enableDragDrop={
+          isDragDropEnabled || (enableDragDrop && disableInternalDndContext)
+        }
         listId={taskListId}
         dragOverItem={dragOverTask}
         emptyLabel="No tasks to display"

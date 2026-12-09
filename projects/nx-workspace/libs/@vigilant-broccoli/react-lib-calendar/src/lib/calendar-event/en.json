@@ -30,5 +30,9 @@
   "CREATING": "Creating...",
   "CREATE": "Create event",
   "BOOKMARKLET": "Calendar - Add event",
-  "BOOKMARKLET_HELP": "Drag to your bookmarks bar; click it on a page with an event."
+  "BOOKMARKLET_HELP": "Drag to your bookmarks bar; click it on a page with an event.",
+  "BOOKMARKLET_LINK": "Bookmarklet",
+  "MODE_LABEL": "Add event by",
+  "MODE_MANUAL": "Manual",
+  "MODE_BOOKMARKLET": "Bookmarklet"
 }
