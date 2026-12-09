@@ -1,7 +1,11 @@
 import {
   Activity,
+  Clapperboard,
   Mail,
   MapPin,
+  MessageCircle,
+  MessageSquare,
+  MessagesSquare,
   Music,
   FileText,
   FolderGit2,
@@ -33,6 +37,13 @@ const LEISURE_APPS: AppEntry[] = [
     icon: Instagram,
   },
   {
+    label: 'Jellyfin',
+    webUrl: 'http://jellyfin-pi.echidna-rohu.ts.net:8096',
+    androidPackage: 'org.jellyfin.mobile',
+    tileColor: 'bg-purple-600',
+    icon: Clapperboard,
+  },
+  {
     label: 'Spotify',
     webUrl: 'https://open.spotify.com',
     iosUrl: 'spotify:',
@@ -50,13 +61,7 @@ const LEISURE_APPS: AppEntry[] = [
   },
 ];
 
-const UTILITY_APPS: AppEntry[] = [
-  {
-    label: 'Docs',
-    webUrl: 'https://docs.harryliu.dev',
-    tileColor: 'bg-blue-600',
-    icon: FileText,
-  },
+const PRODUCTIVITY_APPS: AppEntry[] = [
   {
     label: 'Gmail',
     webUrl: 'https://mail.google.com',
@@ -66,6 +71,23 @@ const UTILITY_APPS: AppEntry[] = [
     icon: Mail,
   },
   {
+    label: 'Proton Mail',
+    webUrl: 'https://mail.proton.me',
+    iosUrl: 'protonmail://',
+    androidPackage: 'ch.protonmail.android',
+    tileColor: 'bg-violet-600',
+    icon: Mail,
+  },
+];
+
+const UTILITY_APPS: AppEntry[] = [
+  {
+    label: 'Docs',
+    webUrl: 'https://docs.harryliu.dev',
+    tileColor: 'bg-blue-600',
+    icon: FileText,
+  },
+  {
     label: 'Google Maps',
     webUrl: 'https://www.google.com/maps',
     iosUrl: 'comgooglemaps://',
@@ -73,13 +95,32 @@ const UTILITY_APPS: AppEntry[] = [
     tileColor: 'bg-blue-600',
     icon: MapPin,
   },
+];
+
+const COMMUNICATION_APPS: AppEntry[] = [
   {
-    label: 'Proton Mail',
-    webUrl: 'https://mail.proton.me',
-    iosUrl: 'protonmail://',
-    androidPackage: 'ch.protonmail.android',
-    tileColor: 'bg-violet-600',
-    icon: Mail,
+    label: 'Messenger',
+    webUrl: 'https://www.messenger.com',
+    iosUrl: 'fb-messenger://',
+    androidPackage: 'com.facebook.orca',
+    tileColor: 'bg-blue-600',
+    icon: MessageSquare,
+  },
+  {
+    label: 'WeChat',
+    webUrl: 'https://web.wechat.com',
+    iosUrl: 'weixin://',
+    androidPackage: 'com.tencent.mm',
+    tileColor: 'bg-emerald-600',
+    icon: MessagesSquare,
+  },
+  {
+    label: 'WhatsApp',
+    webUrl: 'https://web.whatsapp.com',
+    iosUrl: 'whatsapp://',
+    androidPackage: 'com.whatsapp',
+    tileColor: 'bg-green-600',
+    icon: MessageCircle,
   },
 ];
 
@@ -125,12 +166,19 @@ const DEVELOPMENT_APPS: AppEntry[] = [
 ];
 
 export type AppSection = {
-  titleKey: 'APPS.LEISURE' | 'APPS.UTILITY' | 'APPS.DEVELOPMENT';
+  titleKey:
+    | 'APPS.PRODUCTIVITY'
+    | 'APPS.UTILITY'
+    | 'APPS.COMMUNICATION'
+    | 'APPS.DEVELOPMENT'
+    | 'APPS.LEISURE';
   apps: AppEntry[];
 };
 
 export const APP_SECTIONS: AppSection[] = [
+  { titleKey: 'APPS.PRODUCTIVITY', apps: PRODUCTIVITY_APPS },
   { titleKey: 'APPS.UTILITY', apps: UTILITY_APPS },
+  { titleKey: 'APPS.COMMUNICATION', apps: COMMUNICATION_APPS },
   { titleKey: 'APPS.DEVELOPMENT', apps: DEVELOPMENT_APPS },
   { titleKey: 'APPS.LEISURE', apps: LEISURE_APPS },
 ];
