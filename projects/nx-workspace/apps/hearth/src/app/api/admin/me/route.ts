@@ -1,6 +1,9 @@
 import { NextRequest } from 'next/server';
 import { HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
-import { hasHomeCreationInvite, isAppAdmin } from '../../../../../libs/app-admin';
+import {
+  hasHomeCreationInvite,
+  isAppAdmin,
+} from '../../../../../libs/app-admin';
 import {
   createServerClient,
   getBearerToken,
