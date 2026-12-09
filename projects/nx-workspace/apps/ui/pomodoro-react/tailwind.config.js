@@ -12,7 +12,7 @@ module.exports = {
     ),
     join(
       __dirname,
-      '../../../libs/@vigilant-broccoli/react-utility/src/**/!(*.stories|*.spec).{tsx,ts,jsx,js,html}',
+      '../../../libs/@vigilant-broccoli/react-pomodoro/src/**/!(*.stories|*.spec).{tsx,ts,jsx,js,html}',
     ),
     join(
       __dirname,

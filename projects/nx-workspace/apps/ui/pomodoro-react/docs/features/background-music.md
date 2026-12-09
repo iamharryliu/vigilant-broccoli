@@ -1,6 +1,6 @@
 # Background music
 
-- `src/app/app.tsx` passes three bundled tracks from `public/music/` to `PomodoroEngine`; playback rules live in [react-utility's Pomodoro doc](../../../../../libs/@vigilant-broccoli/react-utility/docs/features/pomodoro.md#background-music).
+- `src/app/app.tsx` passes three bundled tracks from `public/music/` to `PomodoroEngine`; playback rules live in [react-pomodoro's Pomodoro doc](../../../../../libs/@vigilant-broccoli/react-pomodoro/docs/features/pomodoro.md#background-music).
 - Tracks are CC0 (public domain dedication), so no attribution is required; sources are recorded here for provenance.
 
 ## Tracks
