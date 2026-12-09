@@ -8,7 +8,7 @@ REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 SSH="$REPO_ROOT/scripts/shell/oci-ssh.sh"
 J=/mnt/seafile-data/journal
 
-pnpm --dir "$REPO_ROOT/projects/nx-workspace" nx run journal-md:build
+pnpm --dir "$REPO_ROOT/projects/nx-workspace" exec nx run journal-md:build
 
 # snapshot/ is the sync timer's; a stale hashed asset only wastes space, so clear the rest first.
 "$SSH" aws_seafile_public_ip "sudo find $J/site -mindepth 1 -maxdepth 1 ! -name snapshot -exec rm -rf {} +"
