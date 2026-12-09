@@ -110,7 +110,9 @@ resource "aws_instance" "seafile" {
   # should always mean a fresh boot.
   user_data_replace_on_change = true
 
-  user_data = base64encode(templatefile("${path.module}/cloud-init-seafile.yaml", {
+  # gzipped: the rendered cloud-init (origin cert and keys inlined) is close to EC2's
+  # 16 KB user_data cap, and cloud-init decompresses gzip itself.
+  user_data_base64 = base64gzip(templatefile("${path.module}/cloud-init-seafile.yaml", {
     seafile_ssh_keys         = split("\n", trimspace(var.ssh_public_key))
     seafile_domain           = var.seafile_domain
     seafile_origin_cert      = cloudflare_origin_ca_certificate.seafile.certificate
@@ -121,6 +123,9 @@ resource "aws_instance" "seafile" {
     seafile_redis_password   = random_password.seafile_redis_password.result
     seafile_admin_email      = var.seafile_admin_email
     seafile_admin_password   = random_password.seafile_admin_password.result
+    journal_domain           = var.journal_domain
+    journal_git_url          = var.journal_git_url
+    journal_deploy_key       = tls_private_key.journal_deploy.private_key_openssh
   }))
 
   tags = {
@@ -155,7 +160,7 @@ resource "tls_cert_request" "seafile_origin" {
 # 15-year Cloudflare Origin CA cert — replaces ACME, which can't complete behind Access
 resource "cloudflare_origin_ca_certificate" "seafile" {
   csr                = tls_cert_request.seafile_origin.cert_request_pem
-  hostnames          = [var.seafile_domain]
+  hostnames          = [var.seafile_domain, var.journal_domain]
   request_type       = "origin-rsa"
   requested_validity = 5475
 }

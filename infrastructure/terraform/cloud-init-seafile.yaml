@@ -9,6 +9,7 @@ ssh_authorized_keys:
 packages:
   - docker.io
   - docker-compose-v2
+  - git
 
 write_files:
   - path: /opt/seafile/Caddyfile
@@ -17,6 +18,81 @@ write_files:
         tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin.key
         reverse_proxy seafile:80
       }
+
+      ${journal_domain} {
+        tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin.key
+        root * /srv/journal
+        encode gzip
+        file_server
+      }
+
+  # Read-only deploy key for the Gitea journal repo.
+  - path: /opt/seafile/journal-deploy-key
+    permissions: '0600'
+    content: |
+      ${indent(6, journal_deploy_key)}
+
+  # Container paths (journal-sync.sh mounts the volume at /journal). Not written under
+  # /mnt/seafile-data: write_files runs before that volume mounts, which would hide
+  # the file. The snapshot lands in site/.snapshot-next and journal-sync.sh swaps it
+  # into site/snapshot, which Caddy serves next to the app bundle that
+  # `pnpm journal:deploy` ships into site/.
+  - path: /opt/seafile/journal-snapshot.config.json
+    content: |
+      {
+        "root": "/journal/repo",
+        "outDir": "/journal/site/.snapshot-next",
+        "sources": ["."]
+      }
+
+  # build-docs-snapshot.mjs runs in a node container: the Ubuntu apt nodejs can be too
+  # old for it, and Docker is already here.
+  - path: /opt/seafile/journal-sync.sh
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      J=/mnt/seafile-data/journal
+      export GIT_SSH_COMMAND="ssh -i /opt/seafile/journal-deploy-key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/opt/seafile/journal-known-hosts"
+
+      if [ -d $J/repo/.git ]; then
+        git -C $J/repo fetch --depth 1 origin
+        git -C $J/repo reset --hard FETCH_HEAD
+      else
+        git clone --depth 1 ${journal_git_url} $J/repo
+      fi
+
+      if [ ! -f $J/bin/build-docs-snapshot.mjs ]; then
+        echo "journal: snapshot script missing, run pnpm journal:deploy" >&2
+        exit 0
+      fi
+      rm -rf $J/site/.snapshot-next
+      docker run --rm -v $J:/journal -v /opt/seafile/journal-snapshot.config.json:/journal-snapshot.config.json:ro -w /journal node:22-alpine node bin/build-docs-snapshot.mjs /journal-snapshot.config.json
+      rm -rf $J/site/snapshot
+      mv $J/site/.snapshot-next $J/site/snapshot
+
+  - path: /etc/systemd/system/journal-sync.service
+    content: |
+      [Unit]
+      Description=Pull the journal repo and rebuild its snapshot
+      After=docker.service network-online.target
+      Requires=docker.service
+
+      [Service]
+      Type=oneshot
+      ExecStart=/opt/seafile/journal-sync.sh
+
+  - path: /etc/systemd/system/journal-sync.timer
+    content: |
+      [Unit]
+      Description=Refresh the journal snapshot every 15 minutes
+
+      [Timer]
+      OnBootSec=2min
+      OnUnitActiveSec=15min
+
+      [Install]
+      WantedBy=timers.target
 
   - path: /opt/seafile/certs/origin.pem
     permissions: '0644'
@@ -92,6 +168,7 @@ write_files:
           volumes:
             - /opt/seafile/Caddyfile:/etc/caddy/Caddyfile:ro
             - /opt/seafile/certs:/etc/caddy/certs:ro
+            - /mnt/seafile-data/journal/site:/srv/journal:ro
             - caddy_data:/data
             - caddy_config:/config
           depends_on:
@@ -205,6 +282,9 @@ write_files:
         exit 1
       fi
 
+      # Created before compose so Docker doesn't make site/ itself, root-owned.
+      mkdir -p /mnt/seafile-data/journal/bin /mnt/seafile-data/journal/site
+
       docker compose -f /opt/seafile/docker-compose.yml up -d
 
 runcmd:
@@ -216,3 +296,4 @@ runcmd:
   - /opt/seafile/fix-seafile-conf.sh
   - systemctl daemon-reload
   - systemctl enable --now seafile-gc.timer
+  - systemctl enable --now journal-sync.timer

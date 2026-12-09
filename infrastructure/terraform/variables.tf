@@ -186,6 +186,21 @@ variable "seafile_admin_email" {
   default = "harryliu1995@gmail.com"
 }
 
+variable "journal_domain" {
+  type    = string
+  default = "journal.harryliu.dev"
+}
+
+variable "journal_allowed_emails" {
+  type    = list(string)
+  default = ["harryliu1995@gmail.com"]
+}
+
+variable "journal_git_url" {
+  type    = string
+  default = "ssh://git@ssh.git.vigilant-broccoli.app:2222/iamharryliu/journal.git"
+}
+
 variable "immich_domain" {
   type    = string
   default = "images.harryliu.dev"
