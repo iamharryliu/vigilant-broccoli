@@ -119,7 +119,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### pomodoro-react
 
-- Gentle focus music plays during running focus sessions from three bundled CC0 tracks, with a track choice, volume and on/off in Settings. (PR: pending)
+- Gentle focus music plays during running focus sessions from three bundled CC0 tracks, with a track choice, volume and on/off in Settings. ([#1913](https://github.com/iamharryliu/vigilant-broccoli/pull/1913))
 
 ### project-overview
 
@@ -179,7 +179,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-utility
 
-- The Pomodoro timer can play focus music (`PomodoroEngine` takes `musicTracks`), auto-start breaks and/or focus sessions, mute every sound with a speaker button, show the countdown in the browser tab title, and flip the circle between time left and time passed with the full length beneath it; its settings dialog groups Timer and Music options. (PR: pending)
+- The Pomodoro timer can play focus music (`PomodoroEngine` takes `musicTracks`), auto-start breaks and/or focus sessions, mute every sound with a speaker button, show the countdown in the browser tab title, and flip the circle between time left and time passed with the full length beneath it; its settings dialog groups Timer and Music options. ([#1913](https://github.com/iamharryliu/vigilant-broccoli/pull/1913))
 
 ### sidebar
 
