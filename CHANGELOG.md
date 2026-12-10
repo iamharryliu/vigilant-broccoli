@@ -18,7 +18,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### cron-terraform-drift
 
-- The daily drift plan installs the Terraform CLI version pinned in `mise.toml` instead of the latest release, and both Terraform roots require that minor (`~> 1.14.0`). (PR: pending)
+- The daily drift plan installs the Terraform CLI version pinned in `mise.toml` instead of the latest release, and both Terraform roots require that minor (`~> 1.14.0`). ([#1922](https://github.com/iamharryliu/vigilant-broccoli/pull/1922))
 
 ### deploy
 
