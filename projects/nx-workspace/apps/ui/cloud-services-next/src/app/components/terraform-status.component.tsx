@@ -5,7 +5,7 @@ import {
   StatusCardListItem,
   Text,
 } from '@vigilant-broccoli/react-lib';
-import { TERRAFORM_ORG_LINK } from '@vigilant-broccoli/private-infrastructure';
+import { TERRAFORM_STATE_LINK } from '@vigilant-broccoli/private-infrastructure';
 import { API_ENDPOINTS } from '../constants/api-endpoints';
 import { StatusListCard } from './status-list-card.component';
 import { usePolledResource } from '../hooks/usePolledResource';
@@ -16,47 +16,45 @@ import {
 } from './status-dot.component';
 
 const TERRAFORM_POLL_INTERVAL_MS = 30000;
-const TERRAFORM_DASHBOARD_LINK = {
-  href: TERRAFORM_ORG_LINK.DASHBOARD.URL,
-  label: 'Dashboard',
+const TERRAFORM_STATE_BUCKET_LINK = {
+  href: TERRAFORM_STATE_LINK.BUCKET.URL,
+  label: 'State bucket',
 };
 
-const LOGIN_COMMAND = 'terraform login';
+const LOGIN_COMMAND = 'gcloud auth application-default login';
 
-interface TerraformAuthStatus {
-  loggedIn: boolean;
-  organization: string;
-  workspace: string;
-  username: string | null;
-  email: string | null;
+interface TerraformStateStatus {
+  authenticated: boolean;
+  bucket: string;
+  prefixes: string[];
 }
 
 const LEGEND: StatusLegendEntry[] = [
-  { color: 'green', label: 'Logged in' },
-  { color: 'red', label: 'Not logged in' },
+  { color: 'green', label: 'Credentials available' },
+  { color: 'red', label: 'No Application Default Credentials' },
 ];
 
-const toItem = (status: TerraformAuthStatus): StatusCardListItem => {
-  const color = status.loggedIn ? 'green' : 'red';
+const toItem = (status: TerraformStateStatus): StatusCardListItem => {
+  const color = status.authenticated ? 'green' : 'red';
+  const label = `gs://${status.bucket}`;
   return {
-    id: status.workspace,
-    label: status.workspace,
+    id: status.bucket,
+    label,
     borderClassName: getDotBorder(color),
     badges: (
       <StatusDot
         color={color}
-        title={status.loggedIn ? 'Logged in' : 'Not logged in'}
+        title={
+          status.authenticated
+            ? 'Credentials available'
+            : 'No Application Default Credentials'
+        }
       />
     ),
-    children: status.loggedIn ? (
-      <>
-        <Text size="1" color="gray">
-          User: {status.username ?? status.email ?? 'Unknown'}
-        </Text>
-        <Text size="1" color="gray">
-          Org: {status.organization}
-        </Text>
-      </>
+    children: status.authenticated ? (
+      <Text size="1" color="gray">
+        Prefixes: {status.prefixes.join(', ')}
+      </Text>
     ) : (
       <MonospaceText text={LOGIN_COMMAND} truncate={true} />
     ),
@@ -64,7 +62,7 @@ const toItem = (status: TerraformAuthStatus): StatusCardListItem => {
 };
 
 export const TerraformStatusComponent = () => {
-  const { data, loading, error } = usePolledResource<TerraformAuthStatus>({
+  const { data, loading, error } = usePolledResource<TerraformStateStatus>({
     endpoint: API_ENDPOINTS.TERRAFORM_STATUS,
     intervalMs: TERRAFORM_POLL_INTERVAL_MS,
     errorMessage: 'Failed to fetch Terraform status',
@@ -76,7 +74,7 @@ export const TerraformStatusComponent = () => {
       loading={loading}
       error={error}
       skeletonRows={1}
-      headerLink={TERRAFORM_DASHBOARD_LINK}
+      headerLink={TERRAFORM_STATE_BUCKET_LINK}
       legend={LEGEND}
       items={data ? [toItem(data)] : []}
       emptyMessage="No Terraform status"

@@ -241,7 +241,8 @@ Run from the repo root; `pnpm nx` runs Nx in `projects/nx-workspace`.
 | `pnpm tf:init` | Run `terraform init` in `infrastructure/terraform` |
 | `pnpm tf:output` | Show Terraform outputs |
 | `pnpm tf:plan` | Load Vault env and run `terraform plan` |
-| `pnpm tf:unlock` | Load Vault env and force-unlock the HCP Terraform workspace |
+| `pnpm tf:state:bootstrap` | Create or reconcile the GCS Terraform state bucket and its IAM |
+| `pnpm tf:unlock <lock-id>` | Force-unlock infrastructure state with the lock ID from the error |
 
 ### Agentic
 

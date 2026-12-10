@@ -19,8 +19,8 @@ const forbidden = (): NextResponse =>
     { status: HTTP_STATUS_CODES.FORBIDDEN },
   );
 
-// These routes shell out to the host's gcloud, aws, fly, wrangler and
-// terraform CLIs and the credentials route returns Vault and RabbitMQ
+// These routes shell out to the host's gcloud, aws, fly and wrangler CLIs
+// and the credentials route returns Vault and RabbitMQ
 // secrets, so every one requires the owner's Supabase session. A valid session
 // alone is not enough: the Supabase project is shared with Hearth, whose
 // signup is open to anyone.

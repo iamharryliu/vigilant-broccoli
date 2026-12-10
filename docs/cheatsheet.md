@@ -50,7 +50,8 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   tf:vault:apply              Load Vault provider env and apply Vault's JWT roles and policies
   oci:config:sync-local       Refresh ~/.oci/config + key from Vault (after a rotation)
   tf:output                   Show terraform outputs
-  tf:unlock                   Load vault env and force-unlock the HCP Terraform workspace
+  tf:unlock                   Force-unlock infrastructure state: tf:unlock <lock-id from the error>
+  tf:state:bootstrap          Create or reconcile the GCS Terraform state bucket and its IAM
 
 ☁️  OCI
   oci:vm:ssh                  SSH into OCI VM (RabbitMQ)
@@ -146,7 +147,6 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   secret-rotation:flyio       Rotate Fly.io token
   secret-rotation:gitea       Rotate Gitea CI token (scoped read:repository)
   secret-rotation:profile-deploy-key  Rotate profile repo deploy key, store in Vault
-  secret-rotation:tf-cloud    Rotate HCP Terraform token (self-succession)
   secret-rotation:resend      Rotate Resend API key (single-key swap, pushes to fly app)
   secret-rotation:rabbitmq    Rotate RabbitMQ password, push connection string to fly consumers
   secret-rotation:twilio      Rotate Twilio auth token (two-phase secondary-token promotion)

@@ -2,15 +2,12 @@ terraform {
   # import blocks with for_each.
   required_version = ">= 1.7"
 
-  # Its own workspace rather than the infrastructure one: that workspace
-  # creates the VM Vault runs on and reads its provider credentials from Vault,
-  # so Vault's own configuration can only be planned once Vault is up.
-  cloud {
-    organization = "vigilant-broccoli"
-
-    workspaces {
-      name = "vigilant-broccoli-vault"
-    }
+  # Its own state rather than the infrastructure root's: that root creates the
+  # VM Vault runs on and reads its provider credentials from Vault, so Vault's
+  # own configuration can only be planned once Vault is up.
+  backend "gcs" {
+    bucket = "vigilant-broccoli-tf-state"
+    prefix = "vault"
   }
 
   required_providers {
