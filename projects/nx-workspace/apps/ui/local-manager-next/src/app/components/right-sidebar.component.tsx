@@ -16,6 +16,7 @@ import {
   Music,
   ListChecks,
   NotebookPen,
+  Cpu,
 } from 'lucide-react';
 import { NotificationRecord } from '../hooks/useNotificationHistory';
 import { NotificationsDialog } from './notifications-dialog.component';
@@ -33,6 +34,7 @@ const SIDEBAR_ROUTE_ITEMS = [
   { route: SIDEBAR_ROUTE.MUSIC, icon: Music },
   { route: SIDEBAR_ROUTE.BACKGROUND_TASKS, icon: ListChecks },
   { route: SIDEBAR_ROUTE.NOTEPAD, icon: NotebookPen },
+  { route: SIDEBAR_ROUTE.HARDWARE, icon: Cpu },
 ];
 
 const UNREAD_MAX = 9;
