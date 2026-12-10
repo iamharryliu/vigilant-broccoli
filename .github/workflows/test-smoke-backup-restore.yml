@@ -63,7 +63,7 @@ jobs:
         run: |
           set -euo pipefail
           FAIL=0
-          for PATTERN in 'repo-backup- .zip' 'gitea-backup- .zip' 'mongodb-backup- .gz' 'supabase-backup- .sql.gz' 'neon-backup- .sql.gz'; do
+          for PATTERN in 'repo-backup- .zip' 'gitea-backup- .zip' 'mongodb-backup- .gz' 'supabase-backup- .sql.gz' 'neon-backup- .sql.gz' 'terraform-state-backup- .tar.gz.age'; do
             read -r PREFIX SUFFIX <<< "$PATTERN"
             if ! LATEST=$(.github/scripts/backup-storage.sh latest "$PROVIDER" "$PREFIX" "$SUFFIX"); then
               FAIL=1

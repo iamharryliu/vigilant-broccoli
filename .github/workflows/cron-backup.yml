@@ -293,3 +293,106 @@ jobs:
           # Neon runs Postgres 18 and pg_dump refuses a newer server major; call the v18 binary directly.
           /usr/lib/postgresql/18/bin/pg_dump "$DATABASE_URL" --no-owner --no-privileges | gzip > "neon.sql.gz"
           .github/scripts/backup-storage.sh upload neon.sql.gz neon-backup- .sql.gz
+
+  # Off-provider copy of both Terraform roots' state, so losing the state
+  # backend (HCP Terraform today, GCS later) never loses state with it.
+  backup-terraform-state:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # Reads state as cron-terraform-drift does: the read-only
+      # github-actions-tf-drift SA (its WIF provider also accepts this workflow
+      # on main) and the backend token. It leaves that SA's credentials in the
+      # job for the pull; Vault stays on github-actions-role, since pulling
+      # state needs nothing from the drift role's policy and role reads.
+      - name: Import Terraform backend credentials from Vault
+        uses: ./.github/actions/vault-secrets
+        with:
+          gcp_workload_identity_provider: ${{ vars.TF_DRIFT_WIF_PROVIDER }}
+          gcp_service_account: ${{ vars.TF_DRIFT_SERVICE_ACCOUNT }}
+          secrets: |
+            kv/data/secrets TF_CLOUD_TOKEN | TF_TOKEN_app_terraform_io ;
+
+      # Separate and non-fatal so a missing key reaches the explicit check in
+      # the next step instead of vault-action's generic lookup error.
+      - name: Import age recipient from Vault
+        continue-on-error: true
+        uses: ./.github/actions/vault-secrets
+        with:
+          gcp_workload_identity_provider: ${{ vars.TF_DRIFT_WIF_PROVIDER }}
+          gcp_service_account: ${{ vars.TF_DRIFT_SERVICE_ACCOUNT }}
+          secrets: |
+            kv/data/secrets TF_STATE_BACKUP_AGE_RECIPIENT | TF_STATE_BACKUP_AGE_RECIPIENT ;
+
+      - name: Setup Terraform and age
+        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        with:
+          version: 2026.9.10
+          install_args: terraform age
+
+      # State holds every infra secret in plaintext and the repo is public:
+      # it stays under RUNNER_TEMP (removed on exit), is never printed, and
+      # only the age-encrypted archive leaves this step.
+      - name: Pull and encrypt Terraform state
+        run: |
+          set -euo pipefail
+          if [ -z "${TF_STATE_BACKUP_AGE_RECIPIENT:-}" ]; then
+            echo "::error::TF_STATE_BACKUP_AGE_RECIPIENT is missing from Vault kv/data/secrets; generate a keypair with age-keygen and store its public key there (docs/ci/terraform.md#restoring-state-from-backup)"
+            exit 1
+          fi
+          umask 077
+          STATE_DIR="$RUNNER_TEMP/terraform-state"
+          mkdir -p "$STATE_DIR"
+          trap 'rm -rf "$STATE_DIR"' EXIT
+          for root in infrastructure:infrastructure/terraform vault:infrastructure/terraform/vault; do
+            name=${root%%:*}
+            dir=${root#*:}
+            file="$STATE_DIR/$name.tfstate"
+            if ! terraform -chdir="$dir" init -input=false > /dev/null; then
+              echo "::error::terraform init failed in $dir"
+              exit 1
+            fi
+            if ! terraform -chdir="$dir" state pull > "$file"; then
+              echo "::error::terraform state pull failed in $dir"
+              exit 1
+            fi
+            if ! jq -e 'type == "object" and (.lineage | type) == "string" and (.serial | type) == "number" and (.resources | type) == "array"' "$file" > /dev/null 2>&1; then
+              echo "::error::terraform state pull in $dir returned empty or invalid state JSON"
+              exit 1
+            fi
+            # Serial and lineage carry no secrets and are what a restore checks against the backend.
+            jq -r --arg dir "$dir" '"\($dir): serial \(.serial), lineage \(.lineage), \(.resources | length) resources"' "$file"
+          done
+          tar -czf - -C "$STATE_DIR" infrastructure.tfstate vault.tfstate \
+            | age -r "$TF_STATE_BACKUP_AGE_RECIPIENT" -o terraform-state-backup.tar.gz.age
+
+      # Non-fatal like backup-vb-repo's, so the GCS copy still runs without R2.
+      - name: Import R2 backup credentials from Vault
+        continue-on-error: true
+        uses: ./.github/actions/vault-secrets
+        with:
+          gcp_workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          gcp_service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          secrets: |
+            kv/data/secrets CLOUDFLARE_ACCOUNT_ID | CLOUDFLARE_ACCOUNT_ID ;
+            kv/data/secrets BACKUP_R2_ACCESS_KEY_ID | BACKUP_R2_ACCESS_KEY_ID ;
+            kv/data/secrets BACKUP_R2_SECRET_ACCESS_KEY | BACKUP_R2_SECRET_ACCESS_KEY ;
+
+      # The drift SA is read-only, so the upload switches to the shared SA
+      # that writes gs://vigilant-broccoli-backup.
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Setup Cloud SDK
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
+
+      - name: Upload encrypted backup to GCS and R2
+        run: |
+          set -euo pipefail
+          .github/scripts/backup-storage.sh upload terraform-state-backup.tar.gz.age terraform-state-backup- .tar.gz.age
