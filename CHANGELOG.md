@@ -98,6 +98,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The GitHub organization page's repository, member and team searches have an × that clears them. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - The Language Learning page is removed (use Language in mobile-manager-next), and the sidebar has a Notepad link. ([#1885](https://github.com/iamharryliu/vigilant-broccoli/pull/1885))
 - The Event Calendars tab shows a spinner while loading and uses the Calendars icon, and the create-event button appears only on the Calendar tab. The Create Event Calendar and Create Calendar Event dialogs have a Manual / Bookmarklet switch that shows the bookmarklet as an action card, and the dialog height animates between them. ([#1915](https://github.com/iamharryliu/vigilant-broccoli/pull/1915))
+- A Hardware page (sidebar, Cpu icon) connects to a USB Arduino from Chrome or Edge over Web Serial and charts a photoresistor and a thermistor live over 20 seconds, with a Connect / Disconnect button and an error dialog when the device is lost. ([#1917](https://github.com/iamharryliu/vigilant-broccoli/pull/1917))
 
 ### mobile-manager-next
 
