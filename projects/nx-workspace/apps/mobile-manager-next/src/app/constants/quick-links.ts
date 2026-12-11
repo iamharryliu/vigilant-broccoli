@@ -1,5 +1,6 @@
 import { OPEN_TYPE, type QuickLink } from '@vigilant-broccoli/common-js';
 import { EXTERNAL_QUICK_LINKS } from '@vigilant-broccoli/manager';
+import { DEMO_QUICK_LINKS, IS_DEMO } from '../../../libs/demo/demo-mode';
 
 const HTTPS_PROTOCOL = 'https:';
 const LOCAL_HOST_PATTERN =
@@ -21,11 +22,13 @@ const isPublicHttpsUrl = (url: string) => {
 const isEmbeddable = (link: QuickLink) =>
   link.embed === true && isPublicHttpsUrl(link.target);
 
-export const QUICK_LINKS: QuickLink[] = EXTERNAL_QUICK_LINKS.filter(
-  link => link.type === OPEN_TYPE.BROWSER,
-).map(link =>
-  link.embed && !isEmbeddable(link) ? { ...link, embed: false } : link,
-);
+export const QUICK_LINKS: QuickLink[] = (
+  IS_DEMO ? DEMO_QUICK_LINKS : EXTERNAL_QUICK_LINKS
+)
+  .filter(link => link.type === OPEN_TYPE.BROWSER)
+  .map(link =>
+    link.embed && !isEmbeddable(link) ? { ...link, embed: false } : link,
+  );
 
 const EMBED_LINKS = QUICK_LINKS.filter(isEmbeddable);
 
