@@ -1,5 +1,11 @@
 {
   "LOCAL": {
     "TITLE": "Local Services"
+  },
+  "NETWORK": {
+    "TITLE": "Network"
+  },
+  "LOCAL_NETWORK": {
+    "TITLE": "Local Network"
   }
 }
