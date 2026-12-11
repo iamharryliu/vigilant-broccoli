@@ -25,6 +25,7 @@ Mobile dashboard with calendar, tasks, notepad, weather, language learning and q
   - `infrastructure`
   - `llm-schemas`
   - `manager`
+  - `newspaper`
   - `public-links`
   - `react-lib`
   - `react-lib-auth`
@@ -35,7 +36,6 @@ Mobile dashboard with calendar, tasks, notepad, weather, language learning and q
   - `react-lib-speech`
   - `react-lib-tasks`
   - `realtime`
-  - `security-news`
   - `sidebar`
 - Cloud services
   - Google Workspace APIs

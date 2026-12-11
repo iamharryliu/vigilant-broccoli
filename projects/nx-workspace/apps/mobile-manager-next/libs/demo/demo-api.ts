@@ -22,7 +22,7 @@ import {
   type DemoTask,
   type DemoTaskList,
   seedCalendarEvents,
-  seedSecurityNews,
+  seedNewspaper,
   seedTaskLists,
 } from './seed';
 
@@ -429,13 +429,13 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
     [HTTP_METHOD.GET]: getNotepad,
     [HTTP_METHOD.POST]: saveNotepad,
   },
-  '/api/security-news': {
+  '/api/newspaper': {
     [HTTP_METHOD.GET]: () => {
-      const items = seedSecurityNews();
+      const items = seedNewspaper();
       return json({
         items,
-        failedFeeds: [],
-        checkedFeeds: 1,
+        failedSources: [],
+        checkedSources: 1,
         fetchedAt: Date.now(),
       });
     },

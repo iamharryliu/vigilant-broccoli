@@ -9,9 +9,9 @@ import {
   Calendars,
   CloudSun,
   GraduationCap,
-  ShieldAlert,
   Link2,
   ListTodo,
+  Newspaper,
   StickyNote,
 } from 'lucide-react';
 import {
@@ -67,8 +67,8 @@ const WeatherView = dynamic(
   { ssr: false },
 );
 
-const SecurityNewsView = dynamic(
-  () => import('./security-news-view').then(module => module.SecurityNewsView),
+const NewspaperView = dynamic(
+  () => import('./newspaper-view').then(module => module.NewspaperView),
   { ssr: false },
 );
 
@@ -426,10 +426,10 @@ export const HomeView = () => {
       content: <WeatherView />,
     },
     {
-      value: CALENDAR_TAB.SECURITY_NEWS,
-      label: CALENDAR_TAB.SECURITY_NEWS,
-      icon: <ShieldAlert size={TAB_ICON_SIZE} />,
-      content: <SecurityNewsView />,
+      value: CALENDAR_TAB.NEWSPAPER,
+      label: CALENDAR_TAB.NEWSPAPER,
+      icon: <Newspaper size={TAB_ICON_SIZE} />,
+      content: <NewspaperView />,
     },
     {
       value: CALENDAR_TAB.LANGUAGE_LEARNING,

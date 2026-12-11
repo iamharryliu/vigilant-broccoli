@@ -3,7 +3,11 @@ import {
   WEATHER_PROVIDER,
   type WeatherSnapshot,
 } from '@vigilant-broccoli/common-js';
-import type { SecurityNewsResponse } from '@vigilant-broccoli/security-news';
+import {
+  SECTION,
+  SUBSCRIPTION_ID,
+  type NewspaperResponse,
+} from '@vigilant-broccoli/newspaper';
 import type { TodoRow } from '../../src/app/api/todo/_lib/todo-markdown.utils';
 import {
   BackgroundTask,
@@ -154,25 +158,32 @@ export const createBackgroundTasks = (): BackgroundTask[] => [
   },
 ];
 
-export const createSecurityNews = (): SecurityNewsResponse => ({
+// One item per column: the first is subscribed ("Our stack"), the second falls
+// to "everything else".
+export const createNewspaper = (): NewspaperResponse => ({
   items: [
     {
       title: 'Example Router OS 4.2 fixes remote code execution flaw',
       source: 'Example Security Advisories',
-      reason: 'Matches a device in your watch list',
+      section: SECTION.SECURITY,
+      reason: 'remote code execution',
       link: 'https://security.example.com/advisories/router-os-4-2',
       published: Date.now() - 4 * MS_PER_HOUR,
+      stackMatch: 'Example Router OS',
+      subscriptions: [SUBSCRIPTION_ID.OUR_STACK],
     },
     {
-      title: 'Sample Browser 120 patches two high-severity bugs',
+      title: 'Sample Browser 120 patches an actively exploited bug',
       source: 'Example Vendor Blog',
-      reason: 'Browser you use',
+      section: SECTION.SECURITY,
+      reason: 'actively exploited',
       link: 'https://blog.example.com/sample-browser-120',
       published: Date.now() - 28 * MS_PER_HOUR,
+      subscriptions: [],
     },
   ],
-  failedFeeds: [],
-  checkedFeeds: 2,
+  failedSources: [],
+  checkedSources: 2,
   fetchedAt: Date.now(),
 });
 

@@ -1,12 +1,22 @@
-import { FeedItem } from './security-news.parse';
+import { SourceItem } from './newspaper.parse';
+import { Section, SECTION } from './newspaper.sources';
+import { getStackMatch } from './newspaper.stack';
 
-export type SecurityNewsItem = {
+export type NewspaperItem = {
   title: string;
   source: string;
+  section: Section;
+  // Why the item made the paper.
   reason: string;
   link: string;
   published: number;
+  // The dependency, infrastructure or provider that ties it to the repo.
+  stackMatch?: string;
+  // Ids of the reader's subscriptions it falls under; empty means "everything else".
+  subscriptions: string[];
 };
+
+export type ScreenedItem = Omit<NewspaperItem, 'subscriptions'>;
 
 const MS_PER_HOUR = 60 * 60 * 1000;
 export const LOOKBACK_DAYS = 7;
@@ -56,23 +66,41 @@ const STATUS_OUTAGE =
 const STATUS_REASON = 'major outage';
 const VULNERABILITY_ID = /cve-|ghsa-/i;
 
-// Status-page RSS carries no impact level, only prose, so outage wording in the
-// incident text is the signal. Advisory prose uses loose words like
-// "compromise", so only the registry's own severity rating can flag one.
-const getReason = (item: FeedItem, text: string) => {
+// Advisory prose uses loose words like "compromise", so only the registry's
+// own severity rating can flag one.
+const getSecurityReason = (item: SourceItem, text: string) => {
   if (item.kev) return KEV_REASON;
   if ((item.cvss ?? 0) >= CRITICAL_CVSS)
     return `critical advisory (CVSS ${item.cvss})`;
   if (item.severity === CRITICAL_SEVERITY) return 'critical advisory';
   if (item.advisory) return undefined;
-  if (item.status) return STATUS_OUTAGE.test(text) ? STATUS_REASON : undefined;
   return SIGNALS.find(({ pattern }) => pattern.test(text))?.label;
 };
 
-export const matchSecurityItems = (
-  items: FeedItem[],
+const screenSecurity = (item: SourceItem, text: string) => {
+  const routine =
+    !item.kev &&
+    ROUTINE_ONLY.test(item.title) &&
+    !VULNERABILITY_ID.test(item.title) &&
+    !SIGNALS.some(({ pattern }) => pattern.test(text));
+  return routine ? undefined : getSecurityReason(item, text);
+};
+
+// Returns why an item belongs in the paper, or undefined to drop it.
+const SECTION_SCREENS: Record<
+  Section,
+  (item: SourceItem, text: string) => string | undefined
+> = {
+  [SECTION.SECURITY]: screenSecurity,
+  [SECTION.STATUS]: (_item, text) =>
+    STATUS_OUTAGE.test(text) ? STATUS_REASON : undefined,
+};
+
+export const screenItems = (
+  items: SourceItem[],
+  stackPackages: ReadonlySet<string> = new Set(),
   now = Date.now(),
-): SecurityNewsItem[] => {
+): ScreenedItem[] => {
   const earliest = now - LOOKBACK_MS;
   const selected = items.flatMap(item => {
     const published = Date.parse(item.date);
@@ -83,21 +111,17 @@ export const matchSecurityItems = (
     )
       return [];
     const text = `${item.title} ${item.description}`;
-    const reason = getReason(item, text);
-    const routine =
-      ROUTINE_ONLY.test(item.title) &&
-      !VULNERABILITY_ID.test(item.title) &&
-      !item.kev &&
-      !item.status &&
-      !SIGNALS.some(({ pattern }) => pattern.test(text));
-    if (!reason || routine) return [];
+    const reason = SECTION_SCREENS[item.section](item, text);
+    if (!reason) return [];
     return [
       {
         title: item.title,
         source: item.source,
+        section: item.section,
         reason,
         link: item.link,
         published,
+        stackMatch: getStackMatch(item, text, stackPackages),
       },
     ];
   });

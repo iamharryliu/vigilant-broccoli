@@ -19,7 +19,7 @@ import {
   createBackgroundTasks,
   createCalendarEvents,
   createEventCalendars,
-  createSecurityNews,
+  createNewspaper,
   createSeededTaskStore,
   createWeather,
 } from './seed';
@@ -279,8 +279,8 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
   [API_ENDPOINTS.BACKGROUND_TASKS]: {
     [HTTP_METHOD.GET]: json(() => ({ tasks: createBackgroundTasks() })),
   },
-  [API_ENDPOINTS.SECURITY_NEWS]: {
-    [HTTP_METHOD.GET]: json(createSecurityNews),
+  [API_ENDPOINTS.NEWSPAPER]: {
+    [HTTP_METHOD.GET]: json(createNewspaper),
   },
   [API_ENDPOINTS.TODO]: {
     [HTTP_METHOD.GET]: json(() => ({ rows: TODO_ROWS })),
