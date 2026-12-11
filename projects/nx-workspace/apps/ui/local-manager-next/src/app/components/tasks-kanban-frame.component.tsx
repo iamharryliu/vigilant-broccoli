@@ -9,10 +9,17 @@ import {
 import { VB_APP_URL } from '@vigilant-broccoli/infrastructure';
 import { useEmbedSessionProvider } from '@vigilant-broccoli/react-lib-auth';
 import {
+  KanbanBoards,
+  createRemoteKanbanStore,
+} from '@vigilant-broccoli/react-lib-tasks';
+import {
+  authFetch,
   getSupabaseAccessToken,
+  googleTasksAuth,
   signInWithGoogle,
   useAuth,
 } from '../../../libs/auth';
+import { DEMO_KANBAN_BOARD_URL, IS_DEMO } from '../../../libs/demo/demo-mode';
 
 // NEXT_PUBLIC_* must be read directly here for build-time inlining; set it to
 // point at a local tasks-next.
@@ -30,13 +37,13 @@ const getKanbanEmbedUrl = (storage: EmbedStorage) => {
   return url;
 };
 
+type TasksKanbanFrameProps = { storage?: EmbedStorage };
+
 // The frame borrows this app's session, so no second sign-in. The board is
 // the one tasks-next shows in the chosen storage mode (same Supabase row).
-export const TasksKanbanFrame = ({
+const KanbanFrame = ({
   storage = EMBED_STORAGE.GOOGLE,
-}: {
-  storage?: EmbedStorage;
-}) => {
+}: TasksKanbanFrameProps) => {
   const kanbanEmbedUrl = getKanbanEmbedUrl(storage);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const session = useAuth();
@@ -59,3 +66,19 @@ export const TasksKanbanFrame = ({
     />
   );
 };
+
+// Created once: a new store reloads the boards.
+const demoKanbanStore = createRemoteKanbanStore({
+  authFetch,
+  url: DEMO_KANBAN_BOARD_URL,
+});
+
+// Same reason as TasksCard: the demo board runs here on the seeded tasks.
+export const TasksKanbanFrame = (props: TasksKanbanFrameProps) =>
+  IS_DEMO ? (
+    <div className="h-full p-4">
+      <KanbanBoards auth={googleTasksAuth} store={demoKanbanStore} />
+    </div>
+  ) : (
+    <KanbanFrame {...props} />
+  );

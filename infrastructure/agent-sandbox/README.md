@@ -25,6 +25,8 @@ Dockerised Node.js sandbox that runs an autonomous Claude Code or Codex agent be
 
 ## Shell and toolchain
 
+Step-by-step attended coding and how the sandbox relates to the local Docker services: [local-dev-sandbox-workflow.md](./docs/features/local-dev-sandbox-workflow.md).
+
 - Start the container with `pnpm agentic:dev-sandbox:up`, then open a CLI with one of:
   - `pnpm agentic:dev-sandbox:claude:auto`: Claude auto permission mode.
   - `pnpm agentic:dev-sandbox:codex:auto`: Codex workspace-write sandbox with on-request approvals and [Auto-review](https://developers.openai.com/codex/concepts/sandboxing/auto-review).
@@ -32,7 +34,7 @@ Dockerised Node.js sandbox that runs an autonomous Claude Code or Codex agent be
   - `pnpm agentic:dev-sandbox:codex:yolo`: Codex with approvals and its sandbox disabled.
 - `pnpm agentic:dev-sandbox:shell` opens Bash directly. Interactive shell and CLI launchers treat status 130 (Ctrl-C, including a subsequent bare `exit` in Bash) as a normal exit so pnpm does not print a lifecycle error. Other failure statuses are preserved, and Docker CLI hints are disabled for these launchers.
 - Each command creates or reattaches its own `<agent>-<mode>` tmux session in the sandbox checkout. CLI arguments apply when creating the session; Claude defaults to Sonnet and accepts `--model <model>` overrides. Existing `cli` and `codexyolo` sessions are left running; the new commands use separate sessions.
-- Container dev-server ports 3000, 4200 and 8080 are published on the Mac loopback as `127.0.0.1:13000`, `14200` and `18080`, so they never collide with app dev servers running on the host (e.g. `mobile-manager-next` on 3000). Open `http://localhost:13000` for an app listening on 3000 inside the sandbox; bind the app to `0.0.0.0` in the container.
+- Container dev-server port 3000 is published on the Mac loopback as `127.0.0.1:3000`, so stop any host app on 3000 (e.g. `mobile-manager-next`) before starting the sandbox, or `up` fails with a port conflict. Ports 4200 and 8080 are published as `14200` and `18080`, so they never collide with host dev servers. Open `http://localhost:3000` for an app listening on 3000 inside the sandbox; bind the app to `0.0.0.0` in the container.
 
 - The image installs `zsh` from apt and a pinned `mise` (`MISE_VERSION` build arg in the Dockerfile) at `/usr/local/bin/mise`. Both are fetched at build time, outside the egress firewall.
 - The image also bakes in Playwright's headless Chromium shell (`PLAYWRIGHT_VERSION` build arg, default matching the workspace lockfile) under `~agent/.cache/ms-playwright`, because the `resume-pdf-fit` pre-commit hook renders the resume PDF and the egress firewall blocks a runtime browser download. Bump the arg with the root `playwright` dependency.

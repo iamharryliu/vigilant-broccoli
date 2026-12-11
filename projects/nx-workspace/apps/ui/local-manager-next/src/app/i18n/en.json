@@ -6,7 +6,9 @@
     "CALENDAR_VIEW": "Calendar view",
     "EVENT_CALENDARS": "Event calendars",
     "NOTEPAD": "Notepad",
-    "QUICK_LINKS": "Quick Links"
+    "QUICK_LINKS": "Quick Links",
+    "NEWSPAPER": "Newspaper",
+    "GO_TO_NEWSPAPER": "Go to Newspaper page"
   },
   "STATUS": {
     "TITLE": "Status"

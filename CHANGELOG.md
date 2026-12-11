@@ -16,6 +16,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The code-server GitHub token refresh runs every 10 minutes instead of every 30, so several delayed or dropped scheduled runs no longer let the 1-hour token expire on the VM. ([#1857](https://github.com/iamharryliu/vigilant-broccoli/pull/1857))
 
+### cron-terraform-drift
+
+- The daily drift plan installs the Terraform CLI version pinned in `mise.toml` instead of the latest release, and both Terraform roots require that minor (`~> 1.14.0`). ([#1922](https://github.com/iamharryliu/vigilant-broccoli/pull/1922))
+
 ### deploy
 
 - Each push to `main` now gets one Claude security review before anything deploys: a high or critical verdict stops every staging deploy (so it never reaches production) and emails the findings, while any other outcome deploys as before with a note in the run summary. It replaces the advisory per-PR `ci-pr-security-review`, and `gh workflow run deploy -f skip_security_gate=true` deploys a blocked commit after review. The review starts from the last commit the gate cleared, so a push whose run was cancelled or failed open, or a flagged commit under a later clean push, is still reviewed, and pushes touching only workflows, scripts, infrastructure or dependency manifests now run `deploy` too. ([#1864](https://github.com/iamharryliu/vigilant-broccoli/pull/1864))
@@ -100,6 +104,14 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The GitHub organization page's repository, member and team searches have an × that clears them. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - The Language Learning page is removed (use Language in mobile-manager-next), and the sidebar has a Notepad link. ([#1885](https://github.com/iamharryliu/vigilant-broccoli/pull/1885))
 - The Event Calendars tab shows a spinner while loading and uses the Calendars icon, and the create-event button appears only on the Calendar tab. The Create Event Calendar and Create Calendar Event dialogs have a Manual / Bookmarklet switch that shows the bookmarklet as an action card, and the dialog height animates between them. ([#1915](https://github.com/iamharryliu/vigilant-broccoli/pull/1915))
+- A Hardware page (sidebar, Cpu icon) connects to a USB Arduino from Chrome or Edge over Web Serial and charts a photoresistor and a thermistor live over 20 seconds, with a Connect / Disconnect button and an error dialog when the device is lost. ([#1917](https://github.com/iamharryliu/vigilant-broccoli/pull/1917))
+- `pnpm serve:demo local-manager-next` runs the dashboard with no Vault, Supabase or Google credentials: it signs in as a fictional user, answers every API call from in-memory sample tasks, notepad, calendars, files and news, gives canned chat replies, and shows a "not available in the demo" notice on Docs, Job Hunt, Music, Hardware, Network Audit, Status, GitHub Manager and the dev-dashboard tabs that need local services. ([#1927](https://github.com/iamharryliu/vigilant-broccoli/pull/1927))
+- A Network Audit page embeds a local NetAlertX container (`pnpm network-audit:up`, at `netalertx.vigilant-broccoli.internal`) that inventories every device on the LAN and flags new ones. The Dev Dashboard splits its network cards into a Network tab (the Connection Map) and a Local Network tab, and every dashboard tab has an icon. ([#1928](https://github.com/iamharryliu/vigilant-broccoli/pull/1928))
+- Security News is now the Newspaper (`/newspaper`): your subscriptions (today "Our stack": advisories for workspace dependencies, infrastructure the repo runs and provider outages) fill the left column as cards and everything else the right. Home gets a Newspaper tab (Newspaper icon) with only the subscriptions column and a Go to Newspaper page button. ([#1930](https://github.com/iamharryliu/vigilant-broccoli/pull/1930))
+
+### local-services-next
+
+- The Connection Map opens on the whole world (the Americas left, Europe to Australia right), sized north to south; open connections glow and pulse, the direction filter is a segmented control, and its dropdowns no longer open under the map. A Network Audit card turns the 2-minute LAN sync for NetAlertX on or off and refreshes it on demand, and the Outbound Connections card becomes Local Connections, listing only LAN and loopback peers the map leaves out. ([#1928](https://github.com/iamharryliu/vigilant-broccoli/pull/1928))
 
 ### mobile-manager-next
 
@@ -107,6 +119,12 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The Language Settings tab has a Clear all card that empties the seen words, and `/apps` shows five apps per row on narrow screens. ([#1885](https://github.com/iamharryliu/vigilant-broccoli/pull/1885))
 - The right sidebar has a Search row with a `/` hint that opens the quick-links search. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
 - Phones get a bottom bar with Home, Apps and Settings tabs, and the Event Calendars tab uses the Calendars icon; the create-event button appears only on the Calendar tab and the dialog has a Manual / Bookmarklet switch. `/apps` is grouped into Productivity, Utility, Communication (Messenger, WeChat, WhatsApp), Development and Leisure (now with Jellyfin), and Settings uses a theme card and a Sign out card. ([#1915](https://github.com/iamharryliu/vigilant-broccoli/pull/1915))
+- A local demo mode (`pnpm serve:demo mobile-manager-next`) signs in as a fictional user and runs every tab, Apps and Settings on bundled sample data with no Vault, Supabase or Google account: tasks, events and the notepad can be edited until the server restarts, and AI and speech features return canned results. ([#1926](https://github.com/iamharryliu/vigilant-broccoli/pull/1926))
+- The Security tab is now Newspaper (Newspaper icon) and shows only your subscribed items as cards, now also matching advisories for the workspace's npm dependencies. ([#1930](https://github.com/iamharryliu/vigilant-broccoli/pull/1930))
+
+### newspaper
+
+- `@vigilant-broccoli/security-news` is renamed `@vigilant-broccoli/newspaper`: sources belong to sections (security, status), each with its own screen, and subscriptions mark the items a reader follows, so new kinds of sources and filters can be added later. `getNewspaper({ manifest })` matches advisories against the given dependencies, and react-lib-higher-level's `NewspaperList` replaces `SecurityNewsList` with split and subscribed-only layouts. ([#1930](https://github.com/iamharryliu/vigilant-broccoli/pull/1930))
 
 ### office-presence-service
 
@@ -121,6 +139,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - `harryliu.dev/cv` serves the same resume PDF as `/resume`. ([#1869](https://github.com/iamharryliu/vigilant-broccoli/pull/1869))
 - The resume's titles and experience bullets are reworded for platform engineering roles. ([#1870](https://github.com/iamharryliu/vigilant-broccoli/pull/1870))
 - A change to the resume source now rebuilds the site instead of redeploying the cached resume PDF. ([#1873](https://github.com/iamharryliu/vigilant-broccoli/pull/1873))
+
+### photography-react
+
+- A public demo at `demo-photography-react.pages.dev`, also run locally with `pnpm serve:demo photography-react`, shows the gallery on sample albums with no backend; it replaces the dev-only `?mock` query. ([#1924](https://github.com/iamharryliu/vigilant-broccoli/pull/1924))
 
 ### pomodoro-react
 
@@ -175,6 +197,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - `KanbanBoards` moves rename, delete and the task lists dialog into each board's sidebar menu, closes its sidebar with a hide icon like the docs explorer, uses a `SearchTrigger` that `/` opens, and `GoogleTasksComponent` can save its sort order remotely through `sortModeStore`. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
 - The `TaskListsManager` search has an × that clears it. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - `GoogleTasksComponent` hides the row drag handle in the Eisenhower, commit type and date created sorts, where dragging cannot reorder; default order and kanban keep it. ([#1915](https://github.com/iamharryliu/vigilant-broccoli/pull/1915))
+- A checked task no longer pops back into the active list when a focus refresh that started before the check returns; it stays in Completed (most visible in Tasks' database storage). ([#1925](https://github.com/iamharryliu/vigilant-broccoli/pull/1925))
 
 ### react-pomodoro
 
@@ -183,6 +206,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-sandbox
 
+- The Security News List entry is now Newspaper List (`/newspaper-list`), showing a subscribed item beside everything else. ([#1930](https://github.com/iamharryliu/vigilant-broccoli/pull/1930))
 - The component library has a new Action Card entry, and its overview page groups the `react-lib` components into subsections (Action Card, Alerts, Avatar, Buttons, Dashboard, Data Visualization, Images, Links, Loading, Menu, Search, Text Input, User Selection). ([#1884](https://github.com/iamharryliu/vigilant-broccoli/pull/1884))
 - The component library has new Search Trigger and Broccoli Icon entries, and Segmented Control gains a selected-label-only example. ([#1847](https://github.com/iamharryliu/vigilant-broccoli/pull/1847))
 - The component library has a new Back To Top Button entry. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))

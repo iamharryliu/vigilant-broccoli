@@ -2,7 +2,7 @@
 
 ## Overview
 
-- The home panel uses shared `TabbedView` icon-only tabs with translated accessible labels and titles: Calendar view, Event calendars, Notepad and Quick Links. The existing Weather card and desktop task list stay alongside it, so neither is duplicated in a tab.
+- The home panel uses shared `TabbedView` icon-only tabs with translated accessible labels and titles: Calendar view, Event calendars, Notepad, Quick Links and Newspaper (the subscriptions column of [`/newspaper`](./newspaper.md), as on mobile-manager-next's Home). The existing Weather card and desktop task list stay alongside it, so neither is duplicated in a tab.
 - The tab row stays above the panel; content fills the remaining height and scrolls inside the panel.
 - A blue Create calendar event button sits to the right of the tabs and stays available on every tab, matching mobile-manager. Both apps use the shared responsive `CreateCalendarEventDialog` from `react-lib-calendar`, with gallery uploads, camera capture and app-provided voice input; Extract events produces editable drafts that must be confirmed before creation in the connected Google calendar.
 - Notepad reuses the desktop `NotepadEditorComponent` and stays mounted to preserve cursor, scroll and realtime state. Its eye button (or Cmd/Ctrl+Shift+V) toggles a rendered markdown preview. Quick Links uses the shared `QuickLinksPanel` with desktop links, browser-local favorites (star toggle in rows view, star-prefixed label in badge views); favorites appear in their own group at the top. On desktop (wide viewport, fine pointer) links flagged `embed` open as an in-app `/embed` page (quick links search and Home tab alike; app-route links navigate in the same tab); on narrow or touch viewports they open in a new tab. Its Agentic group (shared with mobile) lists every workflow from the README-derived phases in `@vigilant-broccoli/manager`, labelled by workflow name.
@@ -15,7 +15,7 @@
 ## Navigation and State
 
 - Calendar view is the default when no tab preference exists.
-- The selected tab is saved in browser local storage using `calendar-page-tab`, preserving the existing `personal` and `event-calendars` values. A valid `?tab=` takes precedence over storage; otherwise the stored preference is restored after mount and mirrored into the URL. Calendar view omits `tab`; other values are `event-calendars`, `Notepad` and `Quick Links`. Unrelated query parameters and URL fragments are retained.
+- The selected tab is saved in browser local storage using `calendar-page-tab`, preserving the existing `personal` and `event-calendars` values. A valid `?tab=` takes precedence over storage; otherwise the stored preference is restored after mount and mirrored into the URL. Calendar view omits `tab`; other values are `event-calendars`, `Notepad`, `Quick Links` and `Newspaper`. Unrelated query parameters and URL fragments are retained.
 - The separate Calendar sidebar and search entries are removed. Existing `/calendar` links redirect to `/`.
 - Hidden event calendar ids are saved in browser local storage under `calendar-view-hidden-event-calendars`, so the choice is per browser and new calendars appear by default.
 - The Shift+C calendar dialog remains available.

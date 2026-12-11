@@ -11,6 +11,9 @@
     "NOT_FOUND": "This album doesn't exist.",
     "OPEN_PHOTO": "Open photo {number} of {name}"
   },
+  "DEMO": {
+    "NOTICE": "Demo mode: these albums are sample photos from Picsum, not a real collection."
+  },
   "STATUS": {
     "ERROR": "Failed to load albums. Please try again in a moment."
   },

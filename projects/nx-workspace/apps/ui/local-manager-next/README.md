@@ -38,6 +38,7 @@ Management dashboard with calendar, notepad and quick links home tabs.
   - `llm-schemas`
   - `manager`
   - `money-movement`
+  - `newspaper`
   - `private-infrastructure`
   - `public-links`
   - `react-lib`
@@ -52,7 +53,6 @@ Management dashboard with calendar, notepad and quick links home tabs.
   - `react-utility`
   - `realtime`
   - `resume`
-  - `security-news`
   - `sidebar`
   - `storage`
 - Cloud services
@@ -87,3 +87,4 @@ Management dashboard with calendar, notepad and quick links home tabs.
 ## Environment
 
 - [.env.local.example](./.env.local.example)
+- [.env.demo](./.env.demo)

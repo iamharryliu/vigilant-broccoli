@@ -217,6 +217,11 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
     { name: 'Checkbox', entryId: 'checkbox' },
     { name: 'Popover', entryId: 'popover' },
   ],
+  'newspaper-list': [
+    { name: 'Badge', entryId: 'badge' },
+    { name: 'Card', entryId: 'card' },
+    { name: 'Text', entryId: 'typography' },
+  ],
   pomodoro: [
     { name: 'Badge', entryId: 'badge' },
     { name: 'Button', entryId: 'buttons' },
@@ -240,10 +245,6 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
   ],
   'scroll-timeline': [{ name: 'Text', entryId: 'typography' }],
   'search-input': [{ name: 'Input', entryId: 'input' }],
-  'security-news-list': [
-    { name: 'Badge', entryId: 'badge' },
-    { name: 'Text', entryId: 'typography' },
-  ],
   'segmented-control': [{ name: 'ToggleGroup', entryId: 'toggle-group' }],
   'sign-out-button': [{ name: 'Button', entryId: 'buttons' }],
   skeleton: [

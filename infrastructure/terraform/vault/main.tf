@@ -1,6 +1,6 @@
 terraform {
   # import blocks with for_each.
-  required_version = ">= 1.7"
+  required_version = "~> 1.14.0"
 
   # Its own state rather than the infrastructure root's: that root creates the
   # VM Vault runs on and reads its provider credentials from Vault, so Vault's

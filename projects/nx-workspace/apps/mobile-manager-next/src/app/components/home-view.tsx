@@ -9,9 +9,9 @@ import {
   Calendars,
   CloudSun,
   GraduationCap,
-  ShieldAlert,
   Link2,
   ListTodo,
+  Newspaper,
   StickyNote,
 } from 'lucide-react';
 import {
@@ -52,6 +52,7 @@ import {
   CalendarTab,
 } from '../app.const';
 import { QUICK_LINKS } from '../constants/quick-links';
+import { DEMO_CALENDAR_SOURCES, IS_DEMO } from '../../../libs/demo/demo-mode';
 import {
   authFetch,
   buildAuthHeaders,
@@ -66,8 +67,8 @@ const WeatherView = dynamic(
   { ssr: false },
 );
 
-const SecurityNewsView = dynamic(
-  () => import('./security-news-view').then(module => module.SecurityNewsView),
+const NewspaperView = dynamic(
+  () => import('./newspaper-view').then(module => module.NewspaperView),
   { ssr: false },
 );
 
@@ -81,15 +82,16 @@ const LanguageLearningView = dynamic(
 
 const CALENDAR_TITLE = BASE_CALENDAR_CONFIG.title;
 
+const CALENDAR_SOURCES = IS_DEMO
+  ? DEMO_CALENDAR_SOURCES
+  : PERSONAL_CALENDAR_SOURCES;
+
 const BASE_CALENDAR_COLOR_BY_ID = new Map(
-  PERSONAL_CALENDAR_SOURCES.map(source => [
-    source.id,
-    decodeURIComponent(source.color),
-  ]),
+  CALENDAR_SOURCES.map(source => [source.id, decodeURIComponent(source.color)]),
 );
 
 const BASE_CALENDAR_NAME_BY_ID = new Map(
-  PERSONAL_CALENDAR_SOURCES.map(source => [source.id, source.label]),
+  CALENDAR_SOURCES.map(source => [source.id, source.label]),
 );
 
 const EVENT_CALENDARS_API = '/api/event-calendars';
@@ -149,9 +151,7 @@ const replaceTabQueryParam = (value: CalendarTab) => {
 
 const eventsApiUrl = (extraCalendarIds: string[]) => {
   const params = new URLSearchParams();
-  PERSONAL_CALENDAR_SOURCES.forEach(source =>
-    params.append('calendarId', source.id),
-  );
+  CALENDAR_SOURCES.forEach(source => params.append('calendarId', source.id));
   extraCalendarIds.forEach(id => params.append('calendarId', id));
   return `${EVENTS_API}?${params.toString()}`;
 };
@@ -159,8 +159,10 @@ const eventsApiUrl = (extraCalendarIds: string[]) => {
 const useIsMobileBrowser = () => {
   const [isMobile, setIsMobile] = useState<boolean | null>(null);
 
+  // The demo has no Google account for the desktop calendar embed, so every
+  // browser gets the agenda.
   useEffect(() => {
-    setIsMobile(isMobileUserAgent(navigator.userAgent));
+    setIsMobile(IS_DEMO || isMobileUserAgent(navigator.userAgent));
   }, []);
 
   return isMobile;
@@ -424,10 +426,10 @@ export const HomeView = () => {
       content: <WeatherView />,
     },
     {
-      value: CALENDAR_TAB.SECURITY_NEWS,
-      label: CALENDAR_TAB.SECURITY_NEWS,
-      icon: <ShieldAlert size={TAB_ICON_SIZE} />,
-      content: <SecurityNewsView />,
+      value: CALENDAR_TAB.NEWSPAPER,
+      label: CALENDAR_TAB.NEWSPAPER,
+      icon: <Newspaper size={TAB_ICON_SIZE} />,
+      content: <NewspaperView />,
     },
     {
       value: CALENDAR_TAB.LANGUAGE_LEARNING,

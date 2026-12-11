@@ -2,7 +2,7 @@
 
 ## Local
 
-- The Local tab iframes `local-services-next` at `/dev-dashboard/local`, which this app rewrites to the PM2 process on `127.0.0.1:1339` (`LOCAL_SERVICES_ORIGIN` overrides the target). It holds the host cards plus the Connection Map, LAN devices and outbound connections. See [local-services.md](../../../local-services-next/docs/features/local-services.md).
+- The Local tab iframes `local-services-next` at `/dev-dashboard/local`, which this app rewrites to the PM2 process on `127.0.0.1:1339` (`LOCAL_SERVICES_ORIGIN` overrides the target). It holds the host cards. The Network tab iframes the same app's `/dev-dashboard/local/network` page (the Connection Map), and the Local Network tab its `/dev-dashboard/local/local-network` page: Network Audit, LAN devices and Local Connections. See [local-services.md](../../../local-services-next/docs/features/local-services.md).
 
 ## Cloud Services
 

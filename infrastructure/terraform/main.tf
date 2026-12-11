@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.0"
+  required_version = "~> 1.14.0"
 
   # The bucket holds this root's state, so scripts/bootstrap-tf-state-bucket.sh
   # creates it and its IAM instead of this root.

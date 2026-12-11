@@ -162,7 +162,15 @@ const useTasks = (
   taskListId: string,
   authFetch: GoogleTasksAuthAdapter['authFetch'],
 ) => {
-  const [tasks, setTasks] = useState<Task[]>([]);
+  const [tasks, setFetchedTasks] = useState<Task[]>([]);
+  // Bumped by every local edit. useRefetchOnFocus's busy flag only blocks
+  // refetches that start mid-edit; one already in flight (e.g. focus fired by
+  // the same click that checks a task) would otherwise restore the stale row.
+  const localEditVersion = useRef(0);
+  const setTasks = useCallback<typeof setFetchedTasks>(update => {
+    localEditVersion.current += 1;
+    setFetchedTasks(update);
+  }, []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const loadedTaskListId = useRef<string | null>(null);
@@ -218,6 +226,7 @@ const useTasks = (
       setOlderCompletedFailed(false);
     }
     const windowStart = recentCompletedSince.current;
+    const editVersion = localEditVersion.current;
     setError(null);
     try {
       const completedRequest = fetchTasksByStatus(
@@ -230,7 +239,7 @@ const useTasks = (
       const activeTasks = await fetchTasksByStatus(TASK_STATUS_FILTER.ACTIVE);
       if (isStale()) return;
       if (isFirstLoad) {
-        setTasks(activeTasks);
+        setFetchedTasks(activeTasks);
         setCompletedLoading(true);
         setLoading(false);
       }
@@ -239,13 +248,13 @@ const useTasks = (
       if (isFirstLoad) {
         // Keep edits made while completed tasks were loading.
         appendTasks(completedTasks);
-      } else {
+      } else if (localEditVersion.current === editVersion) {
         const fetchedIds = new Set(
           [...activeTasks, ...completedTasks].map(t => t.id),
         );
         // Older completed tasks are outside the refetched window, so keep the
         // ones already loaded instead of fetching the full history again.
-        setTasks(prevTasks => [
+        setFetchedTasks(prevTasks => [
           ...activeTasks,
           ...completedTasks,
           ...prevTasks.filter(
@@ -268,7 +277,7 @@ const useTasks = (
   };
 
   const appendTasks = (newTasks: Task[]) =>
-    setTasks(prevTasks => {
+    setFetchedTasks(prevTasks => {
       const shownIds = new Set(prevTasks.map(t => t.id));
       return [...prevTasks, ...newTasks.filter(t => !shownIds.has(t.id))];
     });

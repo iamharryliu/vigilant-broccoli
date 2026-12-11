@@ -1,0 +1,23 @@
+{
+  "name": "@vigilant-broccoli/newspaper",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/@vigilant-broccoli/newspaper/src",
+  "projectType": "library",
+  "tags": ["type:util"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/@vigilant-broccoli/newspaper",
+        "tsConfig": "libs/@vigilant-broccoli/newspaper/tsconfig.lib.json",
+        "packageJson": "libs/@vigilant-broccoli/newspaper/package.json",
+        "main": "libs/@vigilant-broccoli/newspaper/src/index.ts",
+        "assets": ["libs/@vigilant-broccoli/newspaper/*.md"]
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

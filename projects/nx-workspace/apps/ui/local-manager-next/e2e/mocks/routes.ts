@@ -1,5 +1,5 @@
 import { Page, Route } from '@playwright/test';
-import { createMockStore } from './task-data';
+import { createMockStore } from '../../libs/demo/task-store';
 
 export const setupMockRoutes = async (page: Page) => {
   const store = createMockStore();
