@@ -244,11 +244,16 @@ export const LanDevicesComponent = () => {
   }
 
   return (
-    <CardContainer title={`${TITLE}${devices ? ` (${devices.length})` : ''}`}>
-      <StatusCardList
-        items={(devices ?? []).map(toItem)}
-        emptyMessage={EMPTY_MESSAGE}
-      />
+    <CardContainer
+      title={`${TITLE}${devices ? ` (${devices.length})` : ''}`}
+      fill
+    >
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <StatusCardList
+          items={(devices ?? []).map(toItem)}
+          emptyMessage={EMPTY_MESSAGE}
+        />
+      </div>
     </CardContainer>
   );
 };

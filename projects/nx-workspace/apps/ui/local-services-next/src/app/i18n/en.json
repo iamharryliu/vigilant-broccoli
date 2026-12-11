@@ -1,11 +1,8 @@
 {
   "LOCAL": {
-    "TITLE": "Local Services"
-  },
-  "NETWORK": {
-    "TITLE": "Network"
-  },
-  "LOCAL_NETWORK": {
-    "TITLE": "Local Network"
+    "TITLE": "Local Services",
+    "MACHINE_TAB": "This Machine",
+    "LAN_TAB": "LAN",
+    "CONNECTION_MAP_TAB": "Connection Map"
   }
 }
