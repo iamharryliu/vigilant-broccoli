@@ -58,6 +58,20 @@
         }
       ]
     },
+    "serve:demo": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/mobile-manager-next",
+        "envFile": "apps/mobile-manager-next/.env.demo",
+        "command": "next dev --webpack --port 3000"
+      },
+      "dependsOn": [
+        {
+          "target": "generate-agentic-workflows",
+          "projects": ["@vigilant-broccoli/manager"]
+        }
+      ]
+    },
     "serve:no-vault": {
       "executor": "nx:run-commands",
       "defaultConfiguration": "development",
