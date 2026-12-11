@@ -221,6 +221,7 @@ export const PM2StatusComponent = () => {
       legend={LEGEND}
       items={(pm2Processes ?? []).map(toItem)}
       emptyMessage="No PM2 processes found"
+      fill
     />
   );
 };
