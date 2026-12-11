@@ -14,7 +14,6 @@ Hardcoded identity and account values a fork must change, plus values that must 
 - [Other Cloud and SaaS](#other-cloud-and-saas)
 - [Public Hostnames and Domains](#public-hostnames-and-domains)
 - [Render](#render)
-- [Terraform Cloud](#terraform-cloud)
 - [Vault](#vault)
 - [Vercel](#vercel)
 - [Literal Values and Personal Content](#literal-values-and-personal-content)
@@ -39,8 +38,7 @@ Hardcoded identity and account values a fork must change, plus values that must 
 | Second-level site domain | `cloud8skate.com` | [Public Hostnames and Domains](#public-hostnames-and-domains) |
 | Supabase project ref | `jrdosjjgmsoodpjmjqxx` | [Other Cloud and SaaS](#other-cloud-and-saas) |
 | Tailscale tailnet | `echidna-rohu.ts.net` | [Other Cloud and SaaS](#other-cloud-and-saas) |
-| Terraform Cloud organization | `vigilant-broccoli` | [Terraform Cloud](#terraform-cloud) |
-| Terraform Cloud workspace | `vigilant-broccoli-infrastructure` | [Terraform Cloud](#terraform-cloud) |
+| Terraform state bucket | `vigilant-broccoli-tf-state` | [GCP](#gcp) |
 | Vercel team id | `team_K8XGLgKfYA0WKlMX80jaVSvg` | [Vercel](#vercel) |
 
 ## Cloudflare
@@ -96,7 +94,8 @@ Hardcoded identity and account values a fork must change, plus values that must 
 | Project id | `vigilant-broccoli` | 14 files: `infrastructure/config.sh` (`GCP_PROJECT`), `infrastructure/terraform/main.tf` (`provider "google"`, `projects/vigilant-broccoli/serviceAccounts/…`), `.github/workflows/ci-health-check.yml`, `libs/@vigilant-broccoli/devops-cli/src/lib/gcloud/gcloud.consts.ts`, `setup/dotfiles/zsh/aliases/vigilant-broccoli_aliases.sh`, `deployment-configs/fly-configs/*-bucket-service.toml` | Terraform, workflow, code | Most shell scripts read `GCP_PROJECT` from `infrastructure/config.sh`. |
 | Project number | `88091895337` | 1 file: `infrastructure/terraform/supabase-auth.tf` (inside the Google OAuth client id) | Terraform | Terraform otherwise derives it from `data.google_project.project.number`; workflows get it through the WIF provider variables. |
 | Secret Manager secret names | `VB_VM_VAULT_ROOT_TOKEN`, `VB_VM_VAULT_UNSEAL_KEYS`, `VB_VM_CLOUDFLARED_TUNNEL_TOKEN`, `VB_VM_WG_*`, `VAULT_CF_ACCESS_CLIENT_ID/SECRET`, `GOOGLE_GCS_SA_CREDENTIALS`, `GOOGLE_CALENDAR_SA_CREDENTIALS` | 47 files: `infrastructure/terraform/main.tf` (`secret_id`), `infrastructure/terraform/packer/scripts/*.sh`, `.github/actions/vault-secrets/action.yml`, `.github/workflows/*.yml` (`vigilant-broccoli/VAULT_CF_ACCESS_*` in 7 files), `infrastructure/agent-sandbox/load-env-from-vault.sh` | Terraform, workflow, code | Names are project-scoped. Workflow references are prefixed with the project id. |
-| Service accounts | `github-actions-pr-check@vigilant-broccoli.iam.gserviceaccount.com`, `github-actions-tf-drift@…`, `github-actions-deploy-preview@…`; ids `github-actions`, `github-actions-prod-promotion`, `github-actions-upptime-sync`, `gcs-manager`, `google-calendar-manager` | 7 `account_id` declarations in `infrastructure/terraform/main.tf`, `github-actions-*.tf` | Terraform | Workflows read the emails from the `GCP_SERVICE_ACCOUNT` repo secret or Terraform-managed repo variables (`*_SERVICE_ACCOUNT`), so a fork's apply fills them. |
+| Service accounts | `github-actions-pr-check@vigilant-broccoli.iam.gserviceaccount.com`, `github-actions-tf-drift@…`, `github-actions-deploy-preview@…`; ids `github-actions`, `github-actions-prod-promotion`, `github-actions-upptime-sync`, `gcs-manager`, `google-calendar-manager` | 7 `account_id` declarations in `infrastructure/terraform/main.tf`, `github-actions-*.tf` | Terraform | Workflows read the emails from the `GCP_SERVICE_ACCOUNT` repo secret or Terraform-managed repo variables (`*_SERVICE_ACCOUNT`), so a fork's apply fills them. `infrastructure/terraform/scripts/bootstrap-tf-state-bucket.sh` also derives the `github-actions` and `github-actions-tf-drift` emails from `GCP_PROJECT`. |
+| Terraform state bucket | `vigilant-broccoli-tf-state` | 4 files: `infrastructure/config.sh` (`TF_STATE_BUCKET`), `infrastructure/terraform/main.tf` and `infrastructure/terraform/vault/main.tf` (`backend "gcs"`), `libs/@vigilant-broccoli/private-infrastructure/src/lib/account.consts.ts` (`TERRAFORM_STATE_BUCKET`, read by the `cloud-services-next` Terraform card); also `docs/ci/terraform.md` | Terraform, code, docs | Bucket names are global, so a fork must pick a new one; create it with `pnpm tf:state:bootstrap` before `pnpm tf:init`. |
 | Workload identity pool / providers | `projects/88091895337/locations/global/workloadIdentityPools/github-actions/providers/github-pr-check` (also `github`, `github-tf-drift`, `github-deploy-preview`, `github-upptime-sync`) | Pool and providers in `infrastructure/terraform/main.tf`, `github-actions-*.tf` | Terraform | Workflows read the paths from the `GCP_WORKLOAD_IDENTITY_PROVIDER` repo secret or Terraform-managed repo variables (`*_WIF_PROVIDER`). Provider attribute conditions come from `var.github_owner`/`var.github_repo`. |
 
 ## GitHub
@@ -149,14 +148,6 @@ Hardcoded identity and account values a fork must change, plus values that must 
 | Registry credential name | `vb-render-dockerhub` | 1 file: `projects/nx-workspace/scripts/deploy-render.ts` | code | Reused or created in the selected workspace using the existing Docker Hub identity/token. |
 | Service name | `staging-llm-service` | 1 file: `projects/nx-workspace/scripts/render-services.config.ts` | code | Resolved by name and workspace; service IDs are discovered at runtime. The API key comes from Vault; optional `RENDER_OWNER_ID` selects a workspace. |
 | Workspace ID | `tea-d98nviecjfls73evpnmg` | 1 file: `projects/nx-workspace/libs/@vigilant-broccoli/private-infrastructure/src/lib/account.consts.ts` | code | Render workspace billing quick link; replace with the fork’s workspace ID. |
-
-## Terraform Cloud
-
-| Value kind | Example value found | Files/locations (count + representative paths) | Consumed by | Notes |
-| --- | --- | --- | --- | --- |
-| Organization | `vigilant-broccoli` | 6 files: `infrastructure/terraform/main.tf` and `infrastructure/terraform/vault/main.tf` (`cloud { organization }`), `package.json`, `cloud-services-next/src/app/api/terraform/status/route.ts`, `libs/@vigilant-broccoli/private-infrastructure/src/lib/account.consts.ts`, `docs/infrastructure/free-tier-infrastructure.md` | Terraform, code, docs | Organization names are global. |
-| Workspace | `vigilant-broccoli-infrastructure` | The same files except `account.consts.ts` (4) | Terraform, code | `tf:unlock` in `package.json` references `vigilant-broccoli/vigilant-broccoli-infrastructure`. |
-| Workspace | `vigilant-broccoli-vault` | `infrastructure/terraform/vault/main.tf`, `docs/ci/terraform.md`, `docs/infrastructure/free-tier-infrastructure.md` | Terraform | Create it with local execution before `pnpm tf:vault:init`: the organization's default is remote, which cannot use the locally exported provider credentials. |
 
 ## Vault
 

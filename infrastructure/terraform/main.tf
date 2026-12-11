@@ -1,13 +1,11 @@
 terraform {
   required_version = "~> 1.14.0"
 
-  # Terraform Cloud - using local execution with remote state storage
-  cloud {
-    organization = "vigilant-broccoli"
-
-    workspaces {
-      name = "vigilant-broccoli-infrastructure"
-    }
+  # The bucket holds this root's state, so scripts/bootstrap-tf-state-bucket.sh
+  # creates it and its IAM instead of this root.
+  backend "gcs" {
+    bucket = "vigilant-broccoli-tf-state"
+    prefix = "infrastructure"
   }
 
   required_providers {

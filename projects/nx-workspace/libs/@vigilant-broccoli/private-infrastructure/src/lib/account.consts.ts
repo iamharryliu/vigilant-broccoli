@@ -66,18 +66,12 @@ export const GCP_PROJECT_LINK = {
   },
 } as const;
 
-export const TERRAFORM_ORG_LINK = {
-  DASHBOARD: {
-    NAME: `${VB_LINK_PREFIX}Terraform Dashboard`,
-    URL: 'https://app.terraform.io/app/vigilant-broccoli/workspaces',
-  },
-  BILLING: {
-    NAME: `${VB_LINK_PREFIX}Terraform Billing`,
-    URL: 'https://app.terraform.io/app/vigilant-broccoli/settings/billing',
-  },
-  USAGE: {
-    NAME: `${VB_LINK_PREFIX}Terraform Usage`,
-    URL: 'https://app.terraform.io/app/vigilant-broccoli/usage',
+export const TERRAFORM_STATE_BUCKET = 'vigilant-broccoli-tf-state';
+
+export const TERRAFORM_STATE_LINK = {
+  BUCKET: {
+    NAME: `${VB_LINK_PREFIX}Terraform State Bucket`,
+    URL: `https://console.cloud.google.com/storage/browser/${TERRAFORM_STATE_BUCKET}?project=vigilant-broccoli`,
   },
 } as const;
 
