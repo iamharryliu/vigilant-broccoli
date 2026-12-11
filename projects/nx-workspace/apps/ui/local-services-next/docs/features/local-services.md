@@ -1,7 +1,8 @@
 # Local Services
 
 - The Dev Dashboard's Local Service tab in `local-manager-next` is an iframe of this app at `/dev-dashboard/local`. `local-manager-next` rewrites that prefix to this app's PM2 process on `127.0.0.1:1339` (`LOCAL_SERVICES_ORIGIN` overrides the target); the app's `basePath` is the same prefix, so its `_next` assets and `/api` routes live under it and never collide with the manager's.
-- The page shows public/local IP with disk and speed test, WireGuard, Tailscale machines, listening local services, Local Credentials, Docker containers and PM2 processes, followed by the network monitor: Connection Map, LAN devices and outbound connections. Each card's API route runs the host's CLI as before the split; only the process moved.
+- The root page shows public/local IP with disk and speed test, WireGuard, Tailscale machines, listening local services, Local Credentials, Docker containers and PM2 processes. The `/network` page, iframed by the Dev Dashboard's Network tab, holds the Connection Map; the `/local-network` page, iframed by its Local Network tab, holds Network Audit, LAN devices and Local Connections. Each card's API route runs the host's CLI as before the split; only the process moved.
+- Local Connections lists established TCP connections to LAN and loopback peers only (`GET /api/network-monitor/local-connections`), with PID and local port. External peers are left to the Connection Map, which already shows them with history, direction and bytes.
 - Every `/api` route requires a Supabase bearer token (`src/proxy.ts`). The session comes from `local-manager-next`'s sign-in through the shared origin's `localStorage`.
 - The frame is same-origin only: `next.config.js` sends `Content-Security-Policy: frame-ancestors 'self'`.
 - Deploy with `pnpm deploy:local` (pull, then `startOrReload` of both zone apps, then reload of the manager). `pnpm local-services-next:logs` tails its PM2 logs.
@@ -23,3 +24,10 @@
 - Connections that open and close within one second can still be missed, and `lsof` runs as the PM2 user, so other users' and root-owned processes' sockets are not visible.
 - The basemap is OpenStreetMap's standard tiles, inverted by a CSS filter on Leaflet's tile pane: CARTO's dark basemap now serves "API KEY REQUIRED" placeholder tiles with a 200 status.
 - Geolocation is a local lookup against DB-IP Lite City (`_lib/mmdb.ts` is a minimal MaxMind DB reader). The first request downloads the ~60MB gzip into `~/.cache/vigilant-broccoli/dbip-city-lite.mmdb`, refreshed after 35 days. The map lists flows without locations until the download finishes. The ~120MB file is held in memory. DB-IP Lite is CC BY 4.0, so the map keeps the DB-IP attribution.
+
+## Network Audit
+
+- The Network Audit card turns the scheduled LAN sync for NetAlertX on or off and has a Refresh now button. Open Network Audit sends the top window to the manager's `/network-audit` page; the card is iframed on the manager's origin, so it navigates `window.top`. The sync runs `infrastructure/local/netalertx/sync-lan-devices.sh` (`NETWORK_AUDIT_DIR` overrides the folder), which rewrites the lease file NetAlertX imports. See [network-audit.md](../../../local-manager-next/docs/features/network-audit.md).
+- `src/app/api/network-audit/_lib/network-audit-scheduler.ts` owns a 2-minute timer, started at boot by `src/instrumentation.ts` and kept on `globalThis` so instrumentation and the route share it. Overlapping runs are skipped. The on/off choice persists in `~/.local/share/vigilant-broccoli/network-audit.json` and defaults to on.
+- `GET /api/network-audit` returns the status; `POST` takes `{ enabled }` to toggle and `{ refresh: true }` to sync now, returning after the run. The toggle only controls the sync, not the NetAlertX container.
+- The script needs `nmap`; PM2's `PATH` lacks Homebrew, so the scheduler prepends `/opt/homebrew/bin`.

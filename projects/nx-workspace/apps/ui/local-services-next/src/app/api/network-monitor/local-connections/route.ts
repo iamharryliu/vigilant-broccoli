@@ -15,25 +15,29 @@ const execAsync = promisify(exec);
 
 const LSOF_CMD = 'lsof -iTCP -sTCP:ESTABLISHED -n -P';
 const ADDR_REGEX = /^(.+)->(.+)$/;
-const FETCH_ERROR = 'Failed to fetch outbound connections';
+const FETCH_ERROR = 'Failed to fetch local connections';
 
-export interface OutboundConnection {
+type LocalScope = Exclude<ConnectionScope, typeof CONNECTION_SCOPE.EXTERNAL>;
+
+export interface LocalConnection {
   pid: number;
   name: string;
   localIp: string;
   localPort: number;
   remoteIp: string;
   remotePort: number;
-  scope: ConnectionScope;
+  scope: LocalScope;
 }
 
+// External peers are left to the Connection Map, which tracks them with
+// history, direction and bytes; this card covers only LAN and loopback.
 export async function GET() {
   try {
     const { stdout } = await execAsync(LSOF_CMD).catch(err => ({
       stdout: (err.stdout as string) ?? '',
     }));
 
-    const connections: OutboundConnection[] = [];
+    const connections: LocalConnection[] = [];
     const seen = new Set<string>();
     const lines = stdout.trim().split('\n').slice(1);
 
@@ -51,6 +55,8 @@ export async function GET() {
       const local = parseAddr(addrMatch[1]);
       const remote = parseAddr(addrMatch[2]);
       if (!local || !remote || isNaN(pid)) continue;
+      const scope = classifyIp(remote.ip);
+      if (scope === CONNECTION_SCOPE.EXTERNAL) continue;
 
       const key = `${pid}-${local.port}-${remote.ip}:${remote.port}`;
       if (seen.has(key)) continue;
@@ -63,14 +69,13 @@ export async function GET() {
         localPort: local.port,
         remoteIp: remote.ip,
         remotePort: remote.port,
-        scope: classifyIp(remote.ip),
+        scope,
       });
     }
 
-    const scopeOrder: Record<ConnectionScope, number> = {
-      [CONNECTION_SCOPE.EXTERNAL]: 0,
-      [CONNECTION_SCOPE.PRIVATE]: 1,
-      [CONNECTION_SCOPE.LOOPBACK]: 2,
+    const scopeOrder: Record<LocalScope, number> = {
+      [CONNECTION_SCOPE.PRIVATE]: 0,
+      [CONNECTION_SCOPE.LOOPBACK]: 1,
     };
     connections.sort((a, b) => {
       const s = scopeOrder[a.scope] - scopeOrder[b.scope];

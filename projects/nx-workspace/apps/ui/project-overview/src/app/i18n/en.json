@@ -173,6 +173,10 @@
       "TITLE": "Photography",
       "DESCRIPTION": "Public photo albums with a lightbox viewer, served from the CMS photography folder."
     },
+    "PHOTOGRAPHY_DEMO": {
+      "TITLE": "Photography Demo",
+      "DESCRIPTION": "Browse the photo gallery and viewer on sample albums, with no backend."
+    },
     "WEB_TERMINAL": {
       "TITLE": "Web Terminal",
       "DESCRIPTION": "Phone-friendly browser shell with an on-screen key toolbar, behind owner-only access."

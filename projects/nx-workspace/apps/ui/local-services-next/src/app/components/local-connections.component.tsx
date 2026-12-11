@@ -10,35 +10,34 @@ import {
 } from '@vigilant-broccoli/react-lib';
 import { useEffect, useState } from 'react';
 import { API_ENDPOINTS } from '../constants/api-endpoints';
-import {
-  CONNECTION_SCOPE,
-  ConnectionScope,
-} from '../constants/network-monitor';
+import { CONNECTION_SCOPE } from '../constants/network-monitor';
 import { authFetch } from '../../../libs/auth';
 
-const TITLE = 'Outbound Connections';
+const TITLE = 'Local Connections';
 const REFRESH_MS = 15000;
-const FETCH_ERROR = 'Failed to fetch outbound connections';
-const EMPTY_MESSAGE = 'No established outbound connections';
-const EXTERNAL_LABEL_SUFFIX = 'external';
+const FETCH_ERROR = 'Failed to fetch local connections';
+const EMPTY_MESSAGE = 'No established LAN or loopback connections';
+const LAN_LABEL_SUFFIX = 'LAN';
 
-interface OutboundConnection {
+type LocalScope =
+  typeof CONNECTION_SCOPE.PRIVATE | typeof CONNECTION_SCOPE.LOOPBACK;
+
+interface LocalConnection {
   pid: number;
   name: string;
   localIp: string;
   localPort: number;
   remoteIp: string;
   remotePort: number;
-  scope: ConnectionScope;
+  scope: LocalScope;
 }
 
-const SCOPE_COLOR: Record<ConnectionScope, 'red' | 'amber' | 'gray'> = {
-  [CONNECTION_SCOPE.EXTERNAL]: 'red',
+const SCOPE_COLOR: Record<LocalScope, 'amber' | 'gray'> = {
   [CONNECTION_SCOPE.PRIVATE]: 'amber',
   [CONNECTION_SCOPE.LOOPBACK]: 'gray',
 };
 
-const toItem = (c: OutboundConnection): StatusCardListItem => ({
+const toItem = (c: LocalConnection): StatusCardListItem => ({
   id: `${c.pid}-${c.localPort}-${c.remoteIp}:${c.remotePort}`,
   label: `${c.name} → ${c.remoteIp}:${c.remotePort}`,
   badges: (
@@ -56,8 +55,8 @@ const toItem = (c: OutboundConnection): StatusCardListItem => ({
   ),
 });
 
-export const OutboundConnectionsComponent = () => {
-  const [connections, setConnections] = useState<OutboundConnection[] | null>(
+export const LocalConnectionsComponent = () => {
+  const [connections, setConnections] = useState<LocalConnection[] | null>(
     null,
   );
   const [loading, setLoading] = useState(true);
@@ -66,7 +65,7 @@ export const OutboundConnectionsComponent = () => {
   const fetchConnections = async () => {
     try {
       const res = await authFetch(
-        API_ENDPOINTS.NETWORK_MONITOR_OUTBOUND_CONNECTIONS,
+        API_ENDPOINTS.NETWORK_MONITOR_LOCAL_CONNECTIONS,
       );
       if (!res.ok) throw new Error(FETCH_ERROR);
       const data = await res.json();
@@ -95,13 +94,13 @@ export const OutboundConnectionsComponent = () => {
     );
   }
 
-  const externalCount = (connections ?? []).filter(
-    c => c.scope === CONNECTION_SCOPE.EXTERNAL,
+  const lanCount = (connections ?? []).filter(
+    c => c.scope === CONNECTION_SCOPE.PRIVATE,
   ).length;
 
   return (
     <CardContainer
-      title={`${TITLE}${connections ? ` (${connections.length}, ${externalCount} ${EXTERNAL_LABEL_SUFFIX})` : ''}`}
+      title={`${TITLE}${connections ? ` (${connections.length}, ${lanCount} ${LAN_LABEL_SUFFIX})` : ''}`}
     >
       <StatusCardList
         items={(connections ?? []).map(toItem)}
