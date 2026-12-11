@@ -1,10 +1,10 @@
 import { Album } from './photography.types';
 
-// Dev-only: `?mock` swaps the API for these albums so the layout can be
-// tried with many photos. Picsum serves a stable random photo per seed.
-export const MOCK_QUERY_PARAM = 'mock';
+// Set by `.env.demo` (`serve:demo`, `deploy:demo`): albums come from
+// `DEMO_ALBUMS` and VB Express is never called.
+export const IS_DEMO = import.meta.env.VITE_PHOTOGRAPHY_DEMO === 'true';
 
-const MOCK_ALBUM_NAMES = [
+const DEMO_ALBUM_NAMES = [
   'Summer Trip',
   'City Nights',
   'Mountain Hikes',
@@ -20,7 +20,7 @@ const MOCK_ALBUM_NAMES = [
   'Concerts',
   'Desert',
 ];
-const MOCK_SIZES = [
+const DEMO_SIZES = [
   '1200/800',
   '800/1200',
   '1000/1000',
@@ -28,25 +28,22 @@ const MOCK_SIZES = [
   '900/1600',
   '1600/600',
 ];
-const MOCK_MIN_PHOTOS = 6;
-const MOCK_PHOTO_SPREAD = 18;
+const DEMO_MIN_PHOTOS = 6;
+const DEMO_PHOTO_SPREAD = 18;
 
 const toSlug = (name: string) => name.toLowerCase().replace(/\s+/g, '-');
 
-export const MOCK_ALBUMS: Album[] = MOCK_ALBUM_NAMES.map((title, album) => {
+// Picsum serves a stable random photo per seed.
+export const DEMO_ALBUMS: Album[] = DEMO_ALBUM_NAMES.map((title, album) => {
   const slug = toSlug(title);
-  const count = MOCK_MIN_PHOTOS + ((album * 7) % MOCK_PHOTO_SPREAD);
+  const count = DEMO_MIN_PHOTOS + ((album * 7) % DEMO_PHOTO_SPREAD);
   return {
     slug,
     title,
     photos: Array.from({ length: count }, (_, photo) => ({
       path: `https://picsum.photos/seed/${slug}-${photo}/${
-        MOCK_SIZES[(album + photo) % MOCK_SIZES.length]
+        DEMO_SIZES[(album + photo) % DEMO_SIZES.length]
       }`,
     })),
   };
 });
-
-export const isMockMode = () =>
-  import.meta.env.DEV &&
-  new URLSearchParams(window.location.search).has(MOCK_QUERY_PARAM);

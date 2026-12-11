@@ -35,6 +35,8 @@ Project names are environment-prefixed (`staging-docs-md`, `production-cloud-8-s
 
 `office-presence-ui` is a demo-only site: one `demo-office-presence-ui` project (`--production-branch main`, `--branch main`), the trio plus `deploy:demo` (builds with `--configuration=production-env` to bake in the single demo API host) and `manual-deploy`, with no `:preview` trio because every build would call the one demo backend. `deploy-demo-apps` deploys it.
 
+`photography-react` keeps its staging and production projects and adds a `demo-photography-react` project (`--production-branch main`, `--branch main`) through `ensure-cf-project:demo`, `prune-deployments:demo` and `deploy:demo`. `deploy:demo` builds with `--configuration=demo` (Vite `--mode demo`), so Vite loads the same `.env.demo` that `serve:demo` reads and the build never calls VB Express. `deploy-demo-apps` deploys it.
+
 ## Branch matching: every deploy passes `--branch` explicitly
 
 Cloudflare files a deploy as a **Production** deployment only when its branch equals the project's `production_branch`; anything else becomes a **Preview**. Only Production deployments are served by the root `pages.dev` URL and by any attached custom domain. So the two settings must agree per environment, and they mirror the branches `deploy.yml` deploys from:
