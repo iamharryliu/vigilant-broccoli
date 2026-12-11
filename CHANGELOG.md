@@ -178,6 +178,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - `KanbanBoards` moves rename, delete and the task lists dialog into each board's sidebar menu, closes its sidebar with a hide icon like the docs explorer, uses a `SearchTrigger` that `/` opens, and `GoogleTasksComponent` can save its sort order remotely through `sortModeStore`. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
 - The `TaskListsManager` search has an × that clears it. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - `GoogleTasksComponent` hides the row drag handle in the Eisenhower, commit type and date created sorts, where dragging cannot reorder; default order and kanban keep it. ([#1915](https://github.com/iamharryliu/vigilant-broccoli/pull/1915))
+- A checked task no longer pops back into the active list when a focus refresh that started before the check returns; it stays in Completed (most visible in Tasks' database storage). (PR: pending)
 
 ### react-pomodoro
 
