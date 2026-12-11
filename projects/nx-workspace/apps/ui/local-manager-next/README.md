@@ -87,3 +87,4 @@ Management dashboard with calendar, notepad and quick links home tabs.
 ## Environment
 
 - [.env.local.example](./.env.local.example)
+- [.env.demo](./.env.demo)

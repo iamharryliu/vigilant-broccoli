@@ -11,6 +11,8 @@ import { GithubTeamManager } from '../../components/github-manager.component';
 import { FeatureSandboxPage } from '../../components/pages/FeatureSandboxPage';
 import { ApiKeysComponent } from '../../components/api-keys.component';
 import { TodoListComponent } from '../../components/todo-list.component';
+import { DemoUnavailable } from '../../components/demo-unavailable.component';
+import { IS_DEMO } from '../../../../libs/demo/demo-mode';
 import { VB_APP_URL } from '@vigilant-broccoli/infrastructure';
 import { SIDEBAR_ROUTE } from '../../app.const';
 import { usePageTitle } from '../../use-page-title';
@@ -37,6 +39,15 @@ const CLOUD_SERVICES_PATH = '/dev-dashboard/cloud';
 
 // Static Pages app; its _headers frame-ancestors allows only the manager origin.
 const TEXT_TOOLS_URL = VB_APP_URL.TEXT_TOOLS.URL;
+
+const DEMO_REASON = {
+  LOCAL: 'Local frames the local-services-next zone running under PM2.',
+  CLOUD:
+    'Cloud Services frames the cloud-services-next zone running under PM2.',
+  TEAM_MANAGEMENT: 'Team Management changes real GitHub organization teams.',
+  FEATURE_SANDBOX:
+    'The sandbox exercises live services: storage, Stripe, the socket server, LLMs and speech.',
+};
 
 const isTab = (value: string | null): value is Tab =>
   Object.values(TAB).includes(value as Tab);
@@ -72,23 +83,38 @@ export default function Page() {
         <TabsTrigger value={TAB.FEATURE_SANDBOX}>Feature Sandbox</TabsTrigger>
       </TabsList>
       <TabsContent value={TAB.LOCAL} className="pt-4 flex-1 min-h-0">
-        <iframe
-          src={LOCAL_SERVICES_PATH}
-          title="Local"
-          className="block h-full min-h-[40rem] w-full border-0"
-        />
+        {IS_DEMO ? (
+          <DemoUnavailable title="Local" reason={DEMO_REASON.LOCAL} />
+        ) : (
+          <iframe
+            src={LOCAL_SERVICES_PATH}
+            title="Local"
+            className="block h-full min-h-[40rem] w-full border-0"
+          />
+        )}
       </TabsContent>
       <TabsContent value={TAB.CLOUD} className="pt-4 flex-1 min-h-0">
-        <iframe
-          src={CLOUD_SERVICES_PATH}
-          title="Cloud Services"
-          className="block h-full min-h-[40rem] w-full border-0"
-        />
+        {IS_DEMO ? (
+          <DemoUnavailable title="Cloud Services" reason={DEMO_REASON.CLOUD} />
+        ) : (
+          <iframe
+            src={CLOUD_SERVICES_PATH}
+            title="Cloud Services"
+            className="block h-full min-h-[40rem] w-full border-0"
+          />
+        )}
       </TabsContent>
       <TabsContent value={TAB.TEAM_MANAGEMENT} className="pt-4 flex-1 min-h-0">
-        <div className="grid grid-cols-3 gap-4">
-          <GithubTeamManager />
-        </div>
+        {IS_DEMO ? (
+          <DemoUnavailable
+            title="Team Management"
+            reason={DEMO_REASON.TEAM_MANAGEMENT}
+          />
+        ) : (
+          <div className="grid grid-cols-3 gap-4">
+            <GithubTeamManager />
+          </div>
+        )}
       </TabsContent>
       <TabsContent value={TAB.TEXT_TOOLS} className="pt-4 flex-1 min-h-0">
         <iframe
@@ -110,7 +136,14 @@ export default function Page() {
         value={TAB.FEATURE_SANDBOX}
         className="pt-4 flex-1 min-h-0 overflow-y-auto"
       >
-        <FeatureSandboxPage />
+        {IS_DEMO ? (
+          <DemoUnavailable
+            title="Feature Sandbox"
+            reason={DEMO_REASON.FEATURE_SANDBOX}
+          />
+        ) : (
+          <FeatureSandboxPage />
+        )}
       </TabsContent>
     </Tabs>
   );
