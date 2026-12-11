@@ -471,14 +471,17 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
 
 // Answers every /api route from the in-memory store and canned results, so the
 // demo never reaches Supabase, Google, VB Express or a speech vendor.
+// `pathname` is the original /api/... path: the demo route receives requests
+// rewritten to /api/demo/..., so request.url does not carry it.
 export const handleDemoApiRequest = (
   request: Request,
+  pathname: string,
 ): Promise<Response> | Response => {
   const authHeader = request.headers.get(AUTHORIZATION_HEADER);
   if (authHeader !== `${BEARER_PREFIX}${DEMO_ACCESS_TOKEN}`) {
     return error('Invalid session', HTTP_STATUS_CODES.UNAUTHORIZED);
   }
-  const handler = ROUTES[new URL(request.url).pathname]?.[request.method];
+  const handler = ROUTES[pathname]?.[request.method];
   return handler
     ? handler(request, getStore())
     : error(DEMO_DISABLED_MESSAGE, HTTP_STATUS_CODES.INVALID_PATH);
