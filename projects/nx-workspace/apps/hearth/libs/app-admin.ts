@@ -15,6 +15,17 @@ export const isAppAdmin = async (userId: string) => {
   return Boolean(data);
 };
 
+export const hasHomeCreationInvite = async (email: string | undefined) => {
+  if (!email) return false;
+  const { data } = await createAdminClient()
+    .from('home_creation_invites')
+    .select('id')
+    .ilike('email', email)
+    .is('used_at', null)
+    .maybeSingle();
+  return Boolean(data);
+};
+
 export const authorizeAppAdmin = async (request: NextRequest) => {
   const {
     data: { user },

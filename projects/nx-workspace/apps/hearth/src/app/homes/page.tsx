@@ -11,7 +11,7 @@ import { FORM_TYPE } from '@vigilant-broccoli/common-js';
 import { Button } from '@vigilant-broccoli/react-lib';
 import { supabase } from '../../../libs/supabase';
 import { useAuth } from '../providers/auth-provider';
-import { useIsAppAdmin } from '../hooks/use-is-app-admin';
+import { useCanCreateHome } from '../hooks/use-is-app-admin';
 import { Home } from '../../lib/types';
 import { PAGE_TITLES, usePageTitle } from '../../lib/page-title';
 
@@ -75,7 +75,7 @@ export default function HomesPage() {
   usePageTitle(PAGE_TITLES.HOMES);
   const router = useRouter();
   const session = useAuth();
-  const isAppAdmin = useIsAppAdmin();
+  const canCreateHome = useCanCreateHome();
   const [ownedHomes, setOwnedHomes] = useState<Home[]>([]);
   const [memberHomes, setMemberHomes] = useState<Home[]>([]);
 
@@ -126,7 +126,7 @@ export default function HomesPage() {
       <CRUDItemList
         items={ownedHomes}
         setItems={setOwnedHomes}
-        createItem={isAppAdmin ? createHome : undefined}
+        createItem={canCreateHome ? createHome : undefined}
         createItemFormDefaultValues={DEFAULT_HOME}
         updateItem={updateHome}
         deleteItem={deleteHome}

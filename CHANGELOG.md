@@ -67,6 +67,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
+- App administrators can email a one-time invite from a new Invites tab on `/admin`: the invitee signs in, gets the Create Home dialog and owns the home they create, after which the invite is used up (it can be revoked or re-sent). ([#1908](https://github.com/iamharryliu/vigilant-broccoli/pull/1908))
 - Kitchen Planner now sits above Storage Manager in the sidebar, and Home Settings' General tab titles its Export Data, Import Data and Delete Home rows with a Data heading. ([#1911](https://github.com/iamharryliu/vigilant-broccoli/pull/1911))
 - Home Settings no longer has a Data tab: Export Data, Import Data and Delete Home are rows of one group on the General tab. Account Settings groups Language and Theme under App Settings, lists Display Name first as a smaller input, and `/admin` shows a spinner while it loads. ([#1910](https://github.com/iamharryliu/vigilant-broccoli/pull/1910))
 - The Kitchen Planner's task search button has an outline and matches the list select's height, the top bar's "Add new home" option no longer repeats its plus sign beside the plus icon, and the whiteboard shows loading lines instead of "Shared family notes..." while it loads. ([#1903](https://github.com/iamharryliu/vigilant-broccoli/pull/1903))
