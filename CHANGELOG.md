@@ -130,6 +130,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The resume's titles and experience bullets are reworded for platform engineering roles. ([#1870](https://github.com/iamharryliu/vigilant-broccoli/pull/1870))
 - A change to the resume source now rebuilds the site instead of redeploying the cached resume PDF. ([#1873](https://github.com/iamharryliu/vigilant-broccoli/pull/1873))
 
+### photography-react
+
+- A public demo at `demo-photography-react.pages.dev`, also run locally with `pnpm serve:demo photography-react`, shows the gallery on sample albums with no backend; it replaces the dev-only `?mock` query. ([#1924](https://github.com/iamharryliu/vigilant-broccoli/pull/1924))
+
 ### pomodoro-react
 
 - Gentle focus music plays during running focus sessions from three bundled CC0 tracks, with a track choice, volume and on/off in Settings. ([#1913](https://github.com/iamharryliu/vigilant-broccoli/pull/1913))

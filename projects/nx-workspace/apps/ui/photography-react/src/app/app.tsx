@@ -3,6 +3,7 @@ import { PHOTOGRAPHY_STATE } from '../lib/photography.consts';
 import { Album, PhotographyState } from '../lib/photography.types';
 import { AlbumList } from './components/AlbumList';
 import { AlbumView } from './components/AlbumView';
+import { DemoNotice } from './components/DemoNotice';
 import { useAlbums } from './hooks/useAlbums';
 import { usePathSlug } from './hooks/usePathSlug';
 import { usePageTitle } from './hooks/usePageTitle';
@@ -55,6 +56,7 @@ export const App = () => (
   <I18nProvider>
     <ThemeProvider storageKey={THEME_STORAGE_KEY}>
       <main className="mx-auto w-full max-w-5xl px-4 py-8 text-foreground">
+        <DemoNotice />
         <Albums />
       </main>
     </ThemeProvider>
