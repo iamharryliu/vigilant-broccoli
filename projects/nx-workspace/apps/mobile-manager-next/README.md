@@ -56,4 +56,5 @@ Mobile dashboard with calendar, tasks, notepad, weather, language learning and q
 
 ## Environment
 
+- [.env.demo](./.env.demo)
 - [.env.example](./.env.example)
