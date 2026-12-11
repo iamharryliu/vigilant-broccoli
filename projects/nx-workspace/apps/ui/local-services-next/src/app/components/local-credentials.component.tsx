@@ -18,7 +18,7 @@ import { authFetch } from '../../../libs/auth';
 
 const TITLE = 'Local Credentials';
 const SSH_KEY_ITEM_ID = 'ssh-key';
-const SECRET_GEN_ITEM_ID = 'secret-gen';
+const GENERATOR_ITEM_ID = 'value-generator';
 
 interface LocalCredential {
   service: LocalCredentialService;
@@ -27,10 +27,10 @@ interface LocalCredential {
   detail: string;
 }
 
-type SecretType = 'hex' | 'base64' | 'url-safe' | 'uuid';
+type ValueFormat = 'hex' | 'base64' | 'url-safe' | 'uuid';
 
-const SECRET_TYPE_OPTIONS: {
-  value: SecretType;
+const VALUE_FORMAT_OPTIONS: {
+  value: ValueFormat;
   label: string;
   description: string;
 }[] = [
@@ -88,7 +88,7 @@ const fetchSshKey = async (): Promise<string> => {
   return data.key;
 };
 
-const generateSecret = async (type: SecretType): Promise<string> => {
+const generateSecret = async (type: ValueFormat): Promise<string> => {
   const data = await (
     await authFetch(`${API_ENDPOINTS.GENERATE_SECRET}?type=${type}`)
   ).json();
@@ -131,33 +131,33 @@ const SSH_KEY_ITEM: StatusCardListItem = {
 };
 
 export const LocalCredentialsComponent = () => {
-  const [secretType, setSecretType] = useState<SecretType>('hex');
-  const secretOption =
-    SECRET_TYPE_OPTIONS.find(o => o.value === secretType) ??
-    SECRET_TYPE_OPTIONS[0];
+  const [valueFormat, setValueFormat] = useState<ValueFormat>('hex');
+  const formatOption =
+    VALUE_FORMAT_OPTIONS.find(o => o.value === valueFormat) ??
+    VALUE_FORMAT_OPTIONS[0];
 
-  const secretGenItem: StatusCardListItem = {
-    id: SECRET_GEN_ITEM_ID,
+  const generatorItem: StatusCardListItem = {
+    id: GENERATOR_ITEM_ID,
     label: 'Secret Gen',
     actions: (
       <div className="flex items-center gap-2">
         <Select
-          value={secretOption}
-          onValueChange={opt => setSecretType(opt.value)}
-          options={SECRET_TYPE_OPTIONS}
+          value={formatOption}
+          onValueChange={opt => setValueFormat(opt.value)}
+          options={VALUE_FORMAT_OPTIONS}
           optionIdentifier="value"
           optionDisplayKey="label"
           triggerClassName="w-[100px]"
         />
         <CopyButton
-          text={() => generateSecret(secretType)}
+          text={() => generateSecret(valueFormat)}
           label="Copy a new secret"
         />
       </div>
     ),
     children: (
       <Text size="1" color="gray">
-        {secretOption.description} A new secret is generated on each copy.
+        {formatOption.description} A new secret is generated on each copy.
       </Text>
     ),
   };
@@ -165,7 +165,7 @@ export const LocalCredentialsComponent = () => {
   return (
     <CardContainer title={TITLE}>
       <StatusCardList
-        items={[...LOCAL_CREDENTIALS.map(toItem), SSH_KEY_ITEM, secretGenItem]}
+        items={[...LOCAL_CREDENTIALS.map(toItem), SSH_KEY_ITEM, generatorItem]}
       />
     </CardContainer>
   );
