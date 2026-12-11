@@ -1,16 +1,18 @@
-import { Feed, FEED_FORMAT } from './security-news.feeds';
+import { Section, Source, SOURCE_FORMAT } from './newspaper.sources';
 
-export type FeedItem = {
+export type SourceItem = {
   title: string;
   description: string;
   date: string;
   link: string;
   source: string;
+  section: Section;
   kev?: boolean;
   advisory?: boolean;
-  status?: boolean;
+  stack?: boolean;
   severity?: string | null;
   cvss?: number | null;
+  packages?: string[];
 };
 
 type KevEntry = {
@@ -70,7 +72,9 @@ const tagValue = (block: string, tag: string) => {
   return decodeEntities(match?.[1]?.replace(/<[^>]*>/g, ' ').trim() ?? '');
 };
 
-const parseXmlFeed = (xml: string, source: string): FeedItem[] =>
+type ParsedItem = Omit<SourceItem, 'source' | 'section' | 'stack'>;
+
+const parseXmlFeed = (xml: string): ParsedItem[] =>
   [...xml.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/gi)]
     .map(([, , block]) => {
       const linkTag = block.match(
@@ -90,25 +94,19 @@ const parseXmlFeed = (xml: string, source: string): FeedItem[] =>
           tagValue(block, 'published') ||
           tagValue(block, 'updated'),
         link: href ?? decodeEntities(linkTag?.[2]?.trim() ?? ''),
-        source,
       };
     })
     .filter(({ title, link }) => title && link);
 
-export const parseFeed = (body: string, feed: Feed): FeedItem[] => {
-  if (feed.format === FEED_FORMAT.RSS)
-    return parseXmlFeed(body, feed.name).map(item => ({
-      ...item,
-      status: feed.status,
-    }));
-  if (feed.format === FEED_FORMAT.KEV) {
+const parseByFormat = (body: string, source: Source): ParsedItem[] => {
+  if (source.format === SOURCE_FORMAT.RSS) return parseXmlFeed(body);
+  if (source.format === SOURCE_FORMAT.KEV) {
     const data = JSON.parse(body) as { vulnerabilities?: KevEntry[] };
     return (data.vulnerabilities ?? []).map(entry => ({
       title: `${entry.cveID}: ${entry.vulnerabilityName}`,
       description: `${entry.product} by ${entry.vendorProject}. ${entry.shortDescription}`,
       date: entry.dateAdded,
       link: entry.notes || `https://nvd.nist.gov/vuln/detail/${entry.cveID}`,
-      source: feed.name,
       kev: true,
     }));
   }
@@ -117,9 +115,19 @@ export const parseFeed = (body: string, feed: Feed): FeedItem[] => {
     description: '',
     date: entry.published_at,
     link: entry.html_url,
-    source: feed.name,
     advisory: true,
     severity: entry.severity,
     cvss: entry.cvss?.score,
+    packages: (entry.vulnerabilities ?? []).flatMap(({ package: pkg }) =>
+      pkg?.name ? [pkg.name] : [],
+    ),
   }));
 };
+
+export const parseSource = (body: string, source: Source): SourceItem[] =>
+  parseByFormat(body, source).map(item => ({
+    ...item,
+    source: source.name,
+    section: source.section,
+    stack: source.stack,
+  }));

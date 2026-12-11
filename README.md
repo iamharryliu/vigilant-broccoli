@@ -158,6 +158,7 @@ Personal monorepo, supporting **34 applications**, **7 API services**, **15 Dock
 | [@vigilant-broccoli/manager](./projects/nx-workspace/libs/@vigilant-broccoli/manager) | Personal account links, Access-gated app links and the full quick-link list for local-manager-next. | `type:util`, `visibility:private` |
 | [@vigilant-broccoli/messaging](./projects/nx-workspace/libs/@vigilant-broccoli/messaging) | Email and text message services. | `type:util` |
 | [@vigilant-broccoli/money-movement](./projects/nx-workspace/libs/@vigilant-broccoli/money-movement) | Stripe payment service. | `type:util` |
+| [@vigilant-broccoli/newspaper](./projects/nx-workspace/libs/@vigilant-broccoli/newspaper) | Collects news sources, screens each section for what is worth reading and marks the reader's subscriptions. | `type:util` |
 | [@vigilant-broccoli/private-infrastructure](./projects/nx-workspace/libs/@vigilant-broccoli/private-infrastructure) | URLs embedding an account, org, project or workspace id, and private-network hosts. | `type:util`, `visibility:private` |
 | [@vigilant-broccoli/public-links](./projects/nx-workspace/libs/@vigilant-broccoli/public-links) | Generic vendor links, public quick links and the pastebin. | `type:util`, `visibility:public` |
 | [@vigilant-broccoli/react-lib-auth](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-auth) | Supabase auth provider factory and Google sign-in page for React apps. | `type:domain` |
@@ -174,7 +175,6 @@ Personal monorepo, supporting **34 applications**, **7 API services**, **15 Dock
 | [@vigilant-broccoli/react-sandbox](./projects/nx-workspace/libs/@vigilant-broccoli/react-sandbox) | Component sandbox and demos for the component library. | `type:higher-level` |
 | [@vigilant-broccoli/react-utility](./projects/nx-workspace/libs/@vigilant-broccoli/react-utility) | QR code, audio, clock, geolocation and weather display utilities for React. | `type:higher-level` |
 | [@vigilant-broccoli/realtime](./projects/nx-workspace/libs/@vigilant-broccoli/realtime) | Supabase Realtime hooks for the collaborative whiteboard and live location sharing. | `type:domain` |
-| [@vigilant-broccoli/security-news](./projects/nx-workspace/libs/@vigilant-broccoli/security-news) | Filters vulnerability and incident feeds to exploitable issues affecting stack products. | `type:util` |
 | [@vigilant-broccoli/resume](./projects/nx-workspace/libs/@vigilant-broccoli/resume) | Resume schema, experience data and PDF generation. | `type:util` |
 | [@vigilant-broccoli/sidebar](./projects/nx-workspace/libs/@vigilant-broccoli/sidebar) | Collapsible icon rail that becomes a drawer on narrow screens, with nested groups, search and an optional footer. | `type:higher-level` |
 | [@vigilant-broccoli/storage](./projects/nx-workspace/libs/@vigilant-broccoli/storage) | Multi-provider object storage bucket service. | `type:util` |

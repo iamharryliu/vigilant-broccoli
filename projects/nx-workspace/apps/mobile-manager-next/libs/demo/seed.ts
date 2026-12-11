@@ -1,4 +1,8 @@
-import type { SecurityNewsItem } from '@vigilant-broccoli/security-news';
+import {
+  SECTION,
+  SUBSCRIPTION_ID,
+  type NewspaperItem,
+} from '@vigilant-broccoli/newspaper';
 import {
   LANGUAGE,
   WORD_TYPE,
@@ -194,29 +198,37 @@ export const DEMO_NOTEPAD_CONTENT = `# Weekend plan
 
 const NEWS_SOURCE = 'Demo Security Wire';
 
-export const seedSecurityNews = (): SecurityNewsItem[] =>
+// The Newspaper tab shows only subscribed items, so each one carries the
+// "Our stack" subscription.
+export const seedNewspaper = (): NewspaperItem[] =>
   [
     {
       title: 'Popular photo app patches token leak in share links',
-      reason: 'Matches an app on your phone',
+      reason: 'critical advisory',
+      stackMatch: 'photo-app',
       hoursAgo: 3,
     },
     {
       title: 'Browser update fixes actively exploited rendering bug',
-      reason: 'Actively exploited',
+      reason: 'actively exploited',
+      stackMatch: 'Browser',
       hoursAgo: 9,
     },
     {
       title: 'Router vendor issues firmware fix for remote admin flaw',
-      reason: 'Matches your home network gear',
+      reason: 'remote code execution',
+      stackMatch: 'Router',
       hoursAgo: 26,
     },
-  ].map(({ title, reason, hoursAgo }, index) => ({
+  ].map(({ title, reason, stackMatch, hoursAgo }, index) => ({
     title,
     reason,
+    stackMatch,
     source: NEWS_SOURCE,
+    section: SECTION.SECURITY,
+    subscriptions: [SUBSCRIPTION_ID.OUR_STACK],
     // The list keys rows by link.
-    link: `https://example.com/security-news/${index + 1}`,
+    link: `https://example.com/newspaper/${index + 1}`,
     published: Date.now() - hoursAgo * HOUR_MS,
   }));
 

@@ -65,9 +65,9 @@ export const SIDEBAR_ROUTE = {
     title: en.STATUS.TITLE,
     path: '/status',
   },
-  SECURITY_NEWS: {
-    title: 'Security News',
-    path: '/security-news',
+  NEWSPAPER: {
+    title: 'Newspaper',
+    path: '/newspaper',
   },
   BACKGROUND_TASKS: {
     title: 'Background Tasks',

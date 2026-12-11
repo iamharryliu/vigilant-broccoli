@@ -22,6 +22,7 @@ Component sandbox and demos for the component library.
   - `github-workspace-js`
   - `infrastructure`
   - `leaderboard`
+  - `newspaper`
   - `public-links`
   - `react-lib`
   - `react-lib-auth`
@@ -35,5 +36,4 @@ Component sandbox and demos for the component library.
   - `react-music-lib`
   - `react-pomodoro`
   - `react-utility`
-  - `security-news`
   - `sidebar`
