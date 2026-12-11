@@ -10,6 +10,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### cron-backup
 
+- A nightly age-encrypted copy of both Terraform roots' state now goes to GCS and R2, so losing the state backend no longer loses state; the decryption key stays offline. ([#1923](https://github.com/iamharryliu/vigilant-broccoli/pull/1923))
 - The nightly Neon backup uses the Postgres 18 `pg_dump`, so it runs again now that Neon is on Postgres 18. ([#1853](https://github.com/iamharryliu/vigilant-broccoli/pull/1853))
 
 ### cron-refresh-code-server-github-token
