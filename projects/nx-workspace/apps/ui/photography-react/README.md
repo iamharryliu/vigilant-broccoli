@@ -5,6 +5,7 @@ Public photo albums with a lightbox viewer, served from the CMS `photography/` f
 ## Table of Contents
 
 - [Stack](#stack)
+- [Environment](#environment)
 - [App Dependencies](#app-dependencies)
 
 ## Stack
@@ -20,6 +21,10 @@ Public photo albums with a lightbox viewer, served from the CMS `photography/` f
 - Cloud services
   - Cloudflare Pages
   - Cloudflare R2
+
+## Environment
+
+- [.env.demo](./.env.demo)
 
 ## App Dependencies
 

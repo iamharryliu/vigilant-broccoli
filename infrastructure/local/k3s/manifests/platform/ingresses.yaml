@@ -166,3 +166,27 @@ spec:
                 name: docs-md
                 port:
                   number: 4400
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: netalertx
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: local-platform-redirect-https@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - netalertx.vigilant-broccoli.internal
+      secretName: local-tls
+  rules:
+    - host: netalertx.vigilant-broccoli.internal
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: netalertx
+                port:
+                  number: 20211

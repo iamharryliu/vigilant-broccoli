@@ -104,6 +104,11 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The Event Calendars tab shows a spinner while loading and uses the Calendars icon, and the create-event button appears only on the Calendar tab. The Create Event Calendar and Create Calendar Event dialogs have a Manual / Bookmarklet switch that shows the bookmarklet as an action card, and the dialog height animates between them. ([#1915](https://github.com/iamharryliu/vigilant-broccoli/pull/1915))
 - A Hardware page (sidebar, Cpu icon) connects to a USB Arduino from Chrome or Edge over Web Serial and charts a photoresistor and a thermistor live over 20 seconds, with a Connect / Disconnect button and an error dialog when the device is lost. ([#1917](https://github.com/iamharryliu/vigilant-broccoli/pull/1917))
 - `pnpm serve:demo local-manager-next` runs the dashboard with no Vault, Supabase or Google credentials: it signs in as a fictional user, answers every API call from in-memory sample tasks, notepad, calendars, files and news, gives canned chat replies, and shows a "not available in the demo" notice on Docs, Job Hunt, Music, Hardware, Status, GitHub Manager and the dev-dashboard tabs that need local services. ([#1927](https://github.com/iamharryliu/vigilant-broccoli/pull/1927))
+- A Network Audit page embeds a local NetAlertX container (`pnpm network-audit:up`, at `netalertx.vigilant-broccoli.internal`) that inventories every device on the LAN and flags new ones. The Dev Dashboard splits its network cards into a Network tab (the Connection Map) and a Local Network tab, and every dashboard tab has an icon. ([#1928](https://github.com/iamharryliu/vigilant-broccoli/pull/1928))
+
+### local-services-next
+
+- The Connection Map opens on the whole world (the Americas left, Europe to Australia right), sized north to south; open connections glow and pulse, the direction filter is a segmented control, and its dropdowns no longer open under the map. A Network Audit card turns the 2-minute LAN sync for NetAlertX on or off and refreshes it on demand, and the Outbound Connections card becomes Local Connections, listing only LAN and loopback peers the map leaves out. ([#1928](https://github.com/iamharryliu/vigilant-broccoli/pull/1928))
 
 ### mobile-manager-next
 
@@ -125,6 +130,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - `harryliu.dev/cv` serves the same resume PDF as `/resume`. ([#1869](https://github.com/iamharryliu/vigilant-broccoli/pull/1869))
 - The resume's titles and experience bullets are reworded for platform engineering roles. ([#1870](https://github.com/iamharryliu/vigilant-broccoli/pull/1870))
 - A change to the resume source now rebuilds the site instead of redeploying the cached resume PDF. ([#1873](https://github.com/iamharryliu/vigilant-broccoli/pull/1873))
+
+### photography-react
+
+- A public demo at `demo-photography-react.pages.dev`, also run locally with `pnpm serve:demo photography-react`, shows the gallery on sample albums with no backend; it replaces the dev-only `?mock` query. ([#1924](https://github.com/iamharryliu/vigilant-broccoli/pull/1924))
 
 ### pomodoro-react
 
@@ -179,6 +188,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - `KanbanBoards` moves rename, delete and the task lists dialog into each board's sidebar menu, closes its sidebar with a hide icon like the docs explorer, uses a `SearchTrigger` that `/` opens, and `GoogleTasksComponent` can save its sort order remotely through `sortModeStore`. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
 - The `TaskListsManager` search has an × that clears it. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - `GoogleTasksComponent` hides the row drag handle in the Eisenhower, commit type and date created sorts, where dragging cannot reorder; default order and kanban keep it. ([#1915](https://github.com/iamharryliu/vigilant-broccoli/pull/1915))
+- A checked task no longer pops back into the active list when a focus refresh that started before the check returns; it stays in Completed (most visible in Tasks' database storage). ([#1925](https://github.com/iamharryliu/vigilant-broccoli/pull/1925))
 
 ### react-pomodoro
 

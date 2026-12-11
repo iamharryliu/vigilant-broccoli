@@ -43,3 +43,14 @@ spec:
   ports:
     - name: http
       port: 4400
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: netalertx
+spec:
+  type: ExternalName
+  externalName: host.k3d.internal
+  ports:
+    - name: http
+      port: 20211

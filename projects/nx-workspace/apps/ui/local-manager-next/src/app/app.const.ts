@@ -53,6 +53,10 @@ export const SIDEBAR_ROUTE = {
     title: 'Hardware',
     path: '/hardware',
   },
+  NETWORK_AUDIT: {
+    title: 'Network Audit',
+    path: '/network-audit',
+  },
   JOB_HUNT: {
     title: 'Job Hunt',
     path: '/job-hunt',

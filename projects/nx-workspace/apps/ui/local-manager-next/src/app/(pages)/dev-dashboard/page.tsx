@@ -2,6 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import {
+  Cloud,
+  FlaskConical,
+  KeyRound,
+  Laptop,
+  ListTodo,
+  Network,
+  Router,
+  Type,
+  Users,
+} from 'lucide-react';
+import {
   Tabs,
   TabsList,
   TabsTrigger,
@@ -19,6 +30,8 @@ import { usePageTitle } from '../../use-page-title';
 
 const TAB = {
   LOCAL: 'local',
+  NETWORK: 'network',
+  LOCAL_NETWORK: 'local-network',
   CLOUD: 'cloud',
   TEAM_MANAGEMENT: 'team-management',
   TEXT_TOOLS: 'text-tools',
@@ -33,6 +46,8 @@ const TAB_STORAGE_KEY = 'dev-dashboard-tab';
 
 // Served by local-services-next through the rewrite in next.config.js.
 const LOCAL_SERVICES_PATH = '/dev-dashboard/local';
+const NETWORK_PATH = `${LOCAL_SERVICES_PATH}/network`;
+const LOCAL_NETWORK_PATH = `${LOCAL_SERVICES_PATH}/local-network`;
 
 // Served by cloud-services-next through the rewrite in next.config.js.
 const CLOUD_SERVICES_PATH = '/dev-dashboard/cloud';
@@ -74,13 +89,42 @@ export default function Page() {
       className="h-full flex flex-col"
     >
       <TabsList>
-        <TabsTrigger value={TAB.LOCAL}>Local</TabsTrigger>
-        <TabsTrigger value={TAB.CLOUD}>Cloud Services</TabsTrigger>
-        <TabsTrigger value={TAB.TEAM_MANAGEMENT}>Team Management</TabsTrigger>
-        <TabsTrigger value={TAB.TEXT_TOOLS}>Text Tools</TabsTrigger>
-        <TabsTrigger value={TAB.API_KEYS}>API Keys</TabsTrigger>
-        <TabsTrigger value={TAB.TODO}>Todo</TabsTrigger>
-        <TabsTrigger value={TAB.FEATURE_SANDBOX}>Feature Sandbox</TabsTrigger>
+        <TabsTrigger value={TAB.LOCAL} className="gap-2">
+          <Laptop size={16} />
+          Local
+        </TabsTrigger>
+        <TabsTrigger value={TAB.NETWORK} className="gap-2">
+          <Network size={16} />
+          Network
+        </TabsTrigger>
+        <TabsTrigger value={TAB.LOCAL_NETWORK} className="gap-2">
+          <Router size={16} />
+          Local Network
+        </TabsTrigger>
+        <TabsTrigger value={TAB.CLOUD} className="gap-2">
+          <Cloud size={16} />
+          Cloud Services
+        </TabsTrigger>
+        <TabsTrigger value={TAB.TEAM_MANAGEMENT} className="gap-2">
+          <Users size={16} />
+          Team Management
+        </TabsTrigger>
+        <TabsTrigger value={TAB.TEXT_TOOLS} className="gap-2">
+          <Type size={16} />
+          Text Tools
+        </TabsTrigger>
+        <TabsTrigger value={TAB.API_KEYS} className="gap-2">
+          <KeyRound size={16} />
+          API Keys
+        </TabsTrigger>
+        <TabsTrigger value={TAB.TODO} className="gap-2">
+          <ListTodo size={16} />
+          Todo
+        </TabsTrigger>
+        <TabsTrigger value={TAB.FEATURE_SANDBOX} className="gap-2">
+          <FlaskConical size={16} />
+          Feature Sandbox
+        </TabsTrigger>
       </TabsList>
       <TabsContent value={TAB.LOCAL} className="pt-4 flex-1 min-h-0">
         {IS_DEMO ? (
@@ -92,6 +136,20 @@ export default function Page() {
             className="block h-full min-h-[40rem] w-full border-0"
           />
         )}
+      </TabsContent>
+      <TabsContent value={TAB.NETWORK} className="pt-4 flex-1 min-h-0">
+        <iframe
+          src={NETWORK_PATH}
+          title="Network"
+          className="block h-full min-h-[40rem] w-full border-0"
+        />
+      </TabsContent>
+      <TabsContent value={TAB.LOCAL_NETWORK} className="pt-4 flex-1 min-h-0">
+        <iframe
+          src={LOCAL_NETWORK_PATH}
+          title="Local Network"
+          className="block h-full min-h-[40rem] w-full border-0"
+        />
       </TabsContent>
       <TabsContent value={TAB.CLOUD} className="pt-4 flex-1 min-h-0">
         {IS_DEMO ? (
