@@ -57,6 +57,10 @@ const TEXT_TOOLS_URL = VB_APP_URL.TEXT_TOOLS.URL;
 
 const DEMO_REASON = {
   LOCAL: 'Local frames the local-services-next zone running under PM2.',
+  NETWORK:
+    "Network frames local-services-next's Connection Map, which reads this computer's live connections.",
+  LOCAL_NETWORK:
+    'Local Network frames local-services-next, which reads the LAN through NetAlertX.',
   CLOUD:
     'Cloud Services frames the cloud-services-next zone running under PM2.',
   TEAM_MANAGEMENT: 'Team Management changes real GitHub organization teams.',
@@ -138,18 +142,29 @@ export default function Page() {
         )}
       </TabsContent>
       <TabsContent value={TAB.NETWORK} className="pt-4 flex-1 min-h-0">
-        <iframe
-          src={NETWORK_PATH}
-          title="Network"
-          className="block h-full min-h-[40rem] w-full border-0"
-        />
+        {IS_DEMO ? (
+          <DemoUnavailable title="Network" reason={DEMO_REASON.NETWORK} />
+        ) : (
+          <iframe
+            src={NETWORK_PATH}
+            title="Network"
+            className="block h-full min-h-[40rem] w-full border-0"
+          />
+        )}
       </TabsContent>
       <TabsContent value={TAB.LOCAL_NETWORK} className="pt-4 flex-1 min-h-0">
-        <iframe
-          src={LOCAL_NETWORK_PATH}
-          title="Local Network"
-          className="block h-full min-h-[40rem] w-full border-0"
-        />
+        {IS_DEMO ? (
+          <DemoUnavailable
+            title="Local Network"
+            reason={DEMO_REASON.LOCAL_NETWORK}
+          />
+        ) : (
+          <iframe
+            src={LOCAL_NETWORK_PATH}
+            title="Local Network"
+            className="block h-full min-h-[40rem] w-full border-0"
+          />
+        )}
       </TabsContent>
       <TabsContent value={TAB.CLOUD} className="pt-4 flex-1 min-h-0">
         {IS_DEMO ? (

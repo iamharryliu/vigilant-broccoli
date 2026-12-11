@@ -30,6 +30,10 @@ const DEMO_UNAVAILABLE_ROUTES: DemoUnavailableRoute[] = [
     reason: 'Music frames the music-next zone running under PM2.',
   },
   {
+    ...SIDEBAR_ROUTE.NETWORK_AUDIT,
+    reason: 'Network Audit frames the NetAlertX container scanning this LAN.',
+  },
+  {
     ...SIDEBAR_ROUTE.STATUS,
     reason:
       'Status frames the live Upptime page, which monitors the real services.',
