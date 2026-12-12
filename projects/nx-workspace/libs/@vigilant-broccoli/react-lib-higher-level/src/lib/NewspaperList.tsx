@@ -51,7 +51,7 @@ const NewspaperColumn = ({
   items: NewspaperItem[];
   emptyText: string;
 }) => (
-  <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto pr-1">
+  <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto">
     {items.length === 0 ? (
       <Text size="2" color="gray">
         {emptyText}
@@ -93,7 +93,7 @@ export const NewspaperList = ({
   error,
   layout = NEWSPAPER_LAYOUT.SPLIT,
 }: NewspaperListProps) => (
-  <div className="flex h-full min-h-0 flex-col gap-4 overflow-hidden p-4">
+  <div className="flex h-full min-h-0 flex-col gap-4 overflow-hidden">
     {loading && <Text>Loading…</Text>}
     {error && <Text color="red">{error}</Text>}
     {data && <NewspaperItems items={data.items} layout={layout} />}

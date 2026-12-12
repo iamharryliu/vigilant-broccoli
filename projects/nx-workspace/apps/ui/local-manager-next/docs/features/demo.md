@@ -26,6 +26,7 @@ These show a "not available in the demo" notice (`src/app/components/demo-unavai
 | Docs | Frames the docs-md container on the local k3s cluster. |
 | GitHub Manager (`/github-manager/*`) | Changes real GitHub organization teams and members. |
 | Hardware | Reads an Arduino over Web Serial. |
+| Home → Language tab | Calls the LLM and text-to-speech services. |
 | Job Hunt | Frames the job-hunt-next container on the local cluster. |
 | Music | Frames the music-next zone under PM2. |
 | Network Audit | Frames the NetAlertX container scanning the LAN. |

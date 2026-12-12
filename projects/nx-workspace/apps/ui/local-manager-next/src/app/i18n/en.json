@@ -8,7 +8,8 @@
     "NOTEPAD": "Notepad",
     "QUICK_LINKS": "Quick Links",
     "NEWSPAPER": "Newspaper",
-    "GO_TO_NEWSPAPER": "Go to Newspaper page"
+    "GO_TO_NEWSPAPER": "Go to Newspaper page",
+    "LANGUAGE": "Language"
   },
   "STATUS": {
     "TITLE": "Status"
