@@ -64,6 +64,12 @@
       "@vigilant-broccoli/react-lib-speech": [
         "./libs/@vigilant-broccoli/react-lib-speech/src/index.ts"
       ],
+      "@vigilant-broccoli/react-lib-language-learning": [
+        "./libs/@vigilant-broccoli/react-lib-language-learning/src/index.ts"
+      ],
+      "@vigilant-broccoli/react-lib-language-learning/server": [
+        "./libs/@vigilant-broccoli/react-lib-language-learning/src/lib/language-learning.server.ts"
+      ],
       "@vigilant-broccoli/react-lib-higher-level": [
         "./libs/@vigilant-broccoli/react-lib-higher-level/src/index.ts"
       ],

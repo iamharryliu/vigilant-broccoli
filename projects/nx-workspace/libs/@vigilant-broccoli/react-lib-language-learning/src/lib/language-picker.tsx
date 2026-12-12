@@ -7,7 +7,7 @@ import {
   LANGUAGE_META,
   LANGUAGE_ORDER,
   type Language,
-} from '../constants/language-learning-words';
+} from './language-learning-words';
 
 const SEARCH_PLACEHOLDER = 'Search languages to add';
 const EMPTY_LABEL = 'No matching languages';

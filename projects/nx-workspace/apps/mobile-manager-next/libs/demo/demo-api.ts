@@ -10,7 +10,7 @@ import {
   WORD_TYPE_ORDER,
   type Language,
   type WordType,
-} from '../../src/app/constants/language-learning-words';
+} from '@vigilant-broccoli/react-lib-language-learning';
 import { DEMO_ACCESS_TOKEN, DEMO_DISABLED_MESSAGE } from './demo-mode';
 import {
   DEMO_EVENT_CALENDARS,

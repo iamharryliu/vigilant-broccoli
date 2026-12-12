@@ -107,6 +107,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - A Network Audit page embeds a local NetAlertX container (`pnpm network-audit:up`, at `netalertx.vigilant-broccoli.internal`) that inventories every device on the LAN and flags new ones. The Dev Dashboard splits its network cards into a Network tab (the Connection Map) and a Local Network tab, and every dashboard tab has an icon. ([#1928](https://github.com/iamharryliu/vigilant-broccoli/pull/1928))
 - Security News is now the Newspaper (`/newspaper`): your subscriptions (today "Our stack": advisories for workspace dependencies, infrastructure the repo runs and provider outages) fill the left column as cards and everything else the right. Home gets a Newspaper tab (Newspaper icon) with only the subscriptions column and a Go to Newspaper page button. ([#1930](https://github.com/iamharryliu/vigilant-broccoli/pull/1930))
 - The Dev Dashboard's Local, Network and Local Network tabs are one Local tab. ([#1931](https://github.com/iamharryliu/vigilant-broccoli/pull/1931))
+- Home has a Language tab (graduation-cap icon, `/?tab=Language`) like mobile-manager-next's: a word in each chosen language with synonyms, opposite, example sentences, speakers and autoplay, plus Review, Seen and Settings tabs, with a spinner while the first word loads; the demo shows a "not available" notice. The Newspaper cards now fill their column without padding. ([#1932](https://github.com/iamharryliu/vigilant-broccoli/pull/1932))
 
 ### local-services-next
 
@@ -121,6 +122,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - Phones get a bottom bar with Home, Apps and Settings tabs, and the Event Calendars tab uses the Calendars icon; the create-event button appears only on the Calendar tab and the dialog has a Manual / Bookmarklet switch. `/apps` is grouped into Productivity, Utility, Communication (Messenger, WeChat, WhatsApp), Development and Leisure (now with Jellyfin), and Settings uses a theme card and a Sign out card. ([#1915](https://github.com/iamharryliu/vigilant-broccoli/pull/1915))
 - A local demo mode (`pnpm serve:demo mobile-manager-next`) signs in as a fictional user and runs every tab, Apps and Settings on bundled sample data with no Vault, Supabase or Google account: tasks, events and the notepad can be edited until the server restarts, and AI and speech features return canned results. ([#1926](https://github.com/iamharryliu/vigilant-broccoli/pull/1926))
 - The Security tab is now Newspaper (Newspaper icon) and shows only your subscribed items as cards, now also matching advisories for the workspace's npm dependencies. ([#1930](https://github.com/iamharryliu/vigilant-broccoli/pull/1930))
+- The Language tab has a check button that marks a word as mastered, a Review tab that cycles through the seen words you have not mastered with the same view as Learn new words, mastered words marked with a check in the Seen tab, and a spinner while the first word loads. ([#1932](https://github.com/iamharryliu/vigilant-broccoli/pull/1932))
 
 ### newspaper
 
@@ -183,6 +185,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - `deleteConfirmation` takes a `label` that renames the Delete menu entry and its confirm button. ([#1898](https://github.com/iamharryliu/vigilant-broccoli/pull/1898))
 - The `search` field shows a search icon beside its ×. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - `CRUDItemList` can draw an outline around each row (`outlined`) and style its create button (`createButtonVariant`, `createButtonSize`, `createButtonClassName`), and `CRUDItemFormDialog` takes `triggerVariant`, `triggerSize` and `triggerClassName`. ([#1863](https://github.com/iamharryliu/vigilant-broccoli/pull/1863))
+
+### react-lib-language-learning
+
+- New lib holding the Language view (learn, review, seen and settings tabs, mastered words, first-load spinner) and the word and sentence route handlers (`@vigilant-broccoli/react-lib-language-learning/server`) that mobile-manager-next and local-manager-next share; it replaces mobile-manager-next's own copies. ([#1932](https://github.com/iamharryliu/vigilant-broccoli/pull/1932))
 
 ### react-lib-media
 

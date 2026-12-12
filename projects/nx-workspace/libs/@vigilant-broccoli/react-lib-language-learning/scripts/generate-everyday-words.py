@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Regenerates src/app/constants/everyday-words.ts.
+"""Regenerates src/lib/everyday-words.ts.
 
 Takes the most frequent English words from `wordfreq`, tags each as a noun,
 verb or adjective with WordNet, and keeps only everyday base forms.
 
 Setup: python3 -m venv .venv && .venv/bin/pip install wordfreq nltk
 Run:   .venv/bin/python scripts/generate-everyday-words.py
-Then:  pnpm exec prettier --write src/app/constants/everyday-words.ts
+Then:  pnpm exec prettier --write src/lib/everyday-words.ts
+(from libs/@vigilant-broccoli/react-lib-language-learning)
 """
 import json
 from pathlib import Path
@@ -18,7 +19,7 @@ from wordfreq import top_n_list
 
 TOP_WORDS = 3500
 MIN_LENGTH = 3
-OUTPUT = Path(__file__).resolve().parent.parent / "src/app/constants/everyday-words.ts"
+OUTPUT = Path(__file__).resolve().parent.parent / "src/lib/everyday-words.ts"
 
 # WordNet part-of-speech tag -> WORD_TYPE value in language-learning-words.ts.
 # Adjective satellites ("s") count as adjectives.

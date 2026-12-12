@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   CalendarDays,
   Calendars,
+  GraduationCap,
   Link2,
   Newspaper,
   StickyNote,
@@ -21,6 +22,9 @@ import { PersonalCalendarComponent } from './personal-calendar.component';
 import { EventCalendarsComponent } from './event-calendars.component';
 import { NotepadEditorComponent } from './notepad-editor.component';
 import { NewspaperComponent } from './newspaper.component';
+import { DemoUnavailable } from './demo-unavailable.component';
+import { LanguageLearningComponent } from './language-learning.component';
+import { IS_DEMO } from '../../../libs/demo/demo-mode';
 import { CreateCalendarEventDialogTrigger } from './create-calendar-event-dialog.component';
 import { toEmbedRoute } from '@vigilant-broccoli/common-js';
 import { isDesktopEmbedEnvironment } from '../utils/embed.utils';
@@ -38,11 +42,14 @@ const TAB = {
   NOTEPAD: 'Notepad',
   QUICK_LINKS: 'Quick Links',
   NEWSPAPER: 'Newspaper',
+  LANGUAGE: 'Language',
 } as const;
 type Tab = (typeof TAB)[keyof typeof TAB];
 const isTab = (value: string | null): value is Tab =>
   Object.values(TAB).includes(value as Tab);
 const TAB_ICON_SIZE = 18;
+const LANGUAGE_DEMO_REASON =
+  'Language calls the LLM and text-to-speech services, which the demo does not run.';
 
 const replaceTabQueryParam = (value: Tab) => {
   const url = new URL(window.location.href);
@@ -143,6 +150,23 @@ export const HomeCalendarTabs = () => {
           <div className="min-h-0 flex-1">
             <NewspaperComponent layout={NEWSPAPER_LAYOUT.SUBSCRIBED} />
           </div>
+        </div>
+      ),
+    },
+    {
+      value: TAB.LANGUAGE,
+      label: t('HOME.LANGUAGE'),
+      icon: <GraduationCap size={TAB_ICON_SIZE} />,
+      content: (
+        <div className="flex min-h-0 flex-1 flex-col">
+          {IS_DEMO ? (
+            <DemoUnavailable
+              title={t('HOME.LANGUAGE')}
+              reason={LANGUAGE_DEMO_REASON}
+            />
+          ) : (
+            <LanguageLearningComponent />
+          )}
         </div>
       ),
     },
