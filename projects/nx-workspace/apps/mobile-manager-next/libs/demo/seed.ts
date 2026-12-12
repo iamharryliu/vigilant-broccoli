@@ -10,7 +10,7 @@ import {
   type SentenceResult,
   type WordEntry,
   type WordType,
-} from '../../src/app/constants/language-learning-words';
+} from '@vigilant-broccoli/react-lib-language-learning';
 import { DEMO_CALENDAR_ID } from './demo-mode';
 
 const HOUR_MS = 60 * 60 * 1000;

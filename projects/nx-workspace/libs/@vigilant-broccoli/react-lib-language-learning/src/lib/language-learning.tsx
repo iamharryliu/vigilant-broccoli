@@ -1,14 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSeenWords } from '../../hooks/useSeenWords';
-import { useAutoplayLanguages } from '../../hooks/useAutoplayLanguages';
-import { SPEECH_SPEEDS, useSpeechSpeed } from '../../hooks/useSpeechSpeed';
-import { useVisibleLanguages } from '../../hooks/useVisibleLanguages';
+import { useSeenWords } from './use-seen-words';
+import { useAutoplayLanguages } from './use-autoplay-languages';
+import { SPEECH_SPEEDS, useSpeechSpeed } from './use-speech-speed';
+import { useVisibleLanguages } from './use-visible-languages';
+import { normalizeWord, useMasteredWords } from './use-mastered-words';
+import { nextReviewWord } from './review-cycle';
 import {
   SPEECH_LANGUAGE_ATTRIBUTE,
   useSpeakOnSelect,
-} from '../../hooks/useSpeakOnSelect';
+} from './use-speak-on-select';
 import { HTTP_METHOD } from '@vigilant-broccoli/common-js';
 import { AudioButton } from '@vigilant-broccoli/react-lib-media';
 import {
@@ -23,16 +25,17 @@ import {
 import { useTextToSpeech } from '@vigilant-broccoli/react-lib-speech';
 import {
   ArrowLeftRight,
+  CircleCheck,
   Eye,
   Loader2,
   type LucideIcon,
   MessageSquareText,
   PlayCircle,
+  Repeat,
   Settings,
   SkipForward,
   Sparkles,
 } from 'lucide-react';
-import { API_ENDPOINTS } from '../../constants/api-endpoints';
 import {
   LANGUAGE,
   LANGUAGE_META,
@@ -41,12 +44,24 @@ import {
   type SentenceResult,
   type WordResult,
   type WordType,
-} from '../../constants/language-learning-words';
-import { EntryList, ListViewToggle, useListView } from './entry-list.component';
-import { LanguagePicker } from './language-picker.component';
-import { LearnWordDialog } from './learn-word-dialog.component';
-import { SentenceText } from './sentence-text.component';
-import { authFetch } from '../../../../libs/auth';
+} from './language-learning-words';
+import { EntryList, ListViewToggle, useListView } from './entry-list';
+import { LanguagePicker } from './language-picker';
+import { LearnWordDialog } from './learn-word-dialog';
+import { SentenceText } from './sentence-text';
+
+// Both apps serve these routes: the first two from `handleWordRequest` and
+// `handleSentenceRequest` (language-learning.server.ts), the last as a speech proxy.
+const ENDPOINT = {
+  WORD: '/api/language-learning/word',
+  SENTENCE: '/api/language-learning/sentence',
+  TEXT_TO_SPEECH: '/api/text-to-speech',
+} as const;
+
+export type AuthFetch = (
+  input: RequestInfo | URL,
+  init?: RequestInit,
+) => Promise<Response>;
 
 // Caps the prompt size; older seen words stay stored but are no longer sent.
 const EXCLUDE_LIMIT = 300;
@@ -78,6 +93,7 @@ const wait = (ms: number) =>
 
 const TAB = {
   LEARN: 'learn',
+  REVIEW: 'review',
   SEEN: 'seen',
   SETTINGS: 'settings',
 } as const;
@@ -85,9 +101,22 @@ type Tab = (typeof TAB)[keyof typeof TAB];
 
 const TABS: { tab: Tab; label: string; Icon: LucideIcon }[] = [
   { tab: TAB.LEARN, label: 'Learn new words', Icon: Sparkles },
+  { tab: TAB.REVIEW, label: 'Review', Icon: Repeat },
   { tab: TAB.SEEN, label: 'Seen', Icon: Eye },
   { tab: TAB.SETTINGS, label: 'Settings', Icon: Settings },
 ];
+
+// Learn and Review show the same word view; each keeps its own current word.
+const STUDY_MODE = {
+  LEARN: 'learn',
+  REVIEW: 'review',
+} as const;
+type StudyMode = (typeof STUDY_MODE)[keyof typeof STUDY_MODE];
+
+const MASTERED_LABEL = 'Mastered';
+const MARK_MASTERED_LABEL = 'Mark as mastered';
+const NOTHING_TO_REVIEW =
+  'Nothing to review. Words from Learn new words show up here until you mark them as mastered.';
 
 const SPEED_LABEL = 'Speech speed';
 const LANGUAGES_LABEL = 'Languages shown';
@@ -104,9 +133,19 @@ const TYPE_LABELS: Record<WordTab, string> = {
 };
 const TYPE_OPTIONS = Object.keys(TYPE_LABELS) as WordTab[];
 
-export const LanguageLearningComponent = () => {
-  const [result, setResult] = useState<WordResult | null>(null);
+export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
+  const [results, setResults] = useState<Record<StudyMode, WordResult | null>>({
+    [STUDY_MODE.LEARN]: null,
+    [STUDY_MODE.REVIEW]: null,
+  });
+  // Set only when a word finishes loading, so switching tabs never replays autoplay.
+  const [playTarget, setPlayTarget] = useState<WordResult | null>(null);
   const [tab, setTab] = useState<Tab>(TAB.LEARN);
+  const mode = tab === TAB.REVIEW ? STUDY_MODE.REVIEW : STUDY_MODE.LEARN;
+  const modeRef = useRef<StudyMode>(mode);
+  modeRef.current = mode;
+  const result = results[mode];
+  const isStudyTab = tab === TAB.LEARN || tab === TAB.REVIEW;
   const [wordTab, setWordTab] = useState<WordTab>(TYPE_ALL);
   // Starts true: the mount effect requests the first word.
   const [isLoading, setIsLoading] = useState(true);
@@ -124,6 +163,14 @@ export const LanguageLearningComponent = () => {
   const [copiedLanguage, setCopiedLanguage] = useState<Language | null>(null);
   const copiedTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
   const { seen, seenRef, hydrate, add, remove, clear } = useSeenWords();
+  const {
+    mastered,
+    masteredRef,
+    hydrate: hydrateMastered,
+    toggle: toggleMastered,
+  } = useMasteredWords();
+  // The English seen word Review last showed, so the next one follows it.
+  const reviewCurrent = useRef<string | undefined>(undefined);
   const {
     visible: visibleLanguages,
     visibleRef,
@@ -147,19 +194,26 @@ export const LanguageLearningComponent = () => {
   const listRef = useRef<HTMLUListElement>(null);
   const { speak, prefetch } = useTextToSpeech({
     authFetch,
-    endpoint: API_ENDPOINTS.TEXT_TO_SPEECH,
+    endpoint: ENDPOINT.TEXT_TO_SPEECH,
     cacheAudio: true,
   });
 
   // `word` loads that specific word instead of a random one; `wordLanguage`
   // says which language it is in when it is not English (a clicked synonym).
+  // `forMode` is the view the word is for; it defaults to the open tab's, which
+  // a handler that also changes tab must pass because the tab is not rendered yet.
   const loadWord = useCallback(
-    async (nextTab: WordTab, word?: string, wordLanguage?: Language) => {
+    async (
+      nextTab: WordTab,
+      word?: string,
+      wordLanguage?: Language,
+      forMode: StudyMode = modeRef.current,
+    ) => {
       const id = ++requestId.current;
       setIsLoading(true);
       setHasError(false);
       try {
-        const res = await authFetch(API_ENDPOINTS.LANGUAGE_LEARNING_WORD, {
+        const res = await authFetch(ENDPOINT.WORD, {
           method: HTTP_METHOD.POST,
           body: JSON.stringify({
             type: nextTab === TYPE_ALL ? undefined : nextTab,
@@ -172,8 +226,11 @@ export const LanguageLearningComponent = () => {
         if (!res.ok) throw new Error(String(res.status));
         const next = (await res.json()) as WordResult;
         if (id !== requestId.current) return;
-        add(next.entry[LANGUAGE.ENGLISH].word);
-        setResult(next);
+        // Review revisits seen words, so it must not reorder the Seen list.
+        if (forMode === STUDY_MODE.LEARN)
+          add(next.entry[LANGUAGE.ENGLISH].word);
+        setResults(current => ({ ...current, [forMode]: next }));
+        setPlayTarget(next);
         setSentences({});
       } catch {
         if (id === requestId.current) setHasError(true);
@@ -181,32 +238,92 @@ export const LanguageLearningComponent = () => {
         if (id === requestId.current) setIsLoading(false);
       }
     },
-    [add, seenRef, visibleRef],
+    [add, authFetch, seenRef, visibleRef],
   );
 
   // Hydrate before the first load so the stored list reaches the LLM.
   useEffect(() => {
     hydrate();
+    hydrateMastered();
     hydrateLanguages();
     hydrateAutoplay();
     hydrateSpeed();
-    loadWord(TYPE_ALL);
-  }, [hydrate, hydrateLanguages, hydrateAutoplay, hydrateSpeed, loadWord]);
+    loadWord(TYPE_ALL, undefined, undefined, STUDY_MODE.LEARN);
+  }, [
+    hydrate,
+    hydrateMastered,
+    hydrateLanguages,
+    hydrateAutoplay,
+    hydrateSpeed,
+    loadWord,
+  ]);
 
   const { view, changeView } = useListView();
+
+  // Shows the next seen word that is not mastered, or the empty message when
+  // there is none.
+  const loadReviewWord = useCallback(() => {
+    const next = nextReviewWord(
+      seenRef.current,
+      masteredRef.current,
+      reviewCurrent.current,
+    );
+    if (!next) {
+      setResults(current => ({ ...current, [STUDY_MODE.REVIEW]: null }));
+      return;
+    }
+    reviewCurrent.current = next;
+    loadWord(TYPE_ALL, next, undefined, STUDY_MODE.REVIEW);
+  }, [loadWord, masteredRef, seenRef]);
+
+  const hasMissingLanguage = (shown: WordResult, languages: Language[]) =>
+    languages.some(language => !shown.entry[language].word);
+
+  // Review loads its first word when it opens. A language turned on since its
+  // word loaded needs that same word loaded again.
+  const selectTab = (next: Tab) => {
+    setTab(next);
+    if (next !== TAB.REVIEW) return;
+    const review = results[STUDY_MODE.REVIEW];
+    if (!review) loadReviewWord();
+    else if (hasMissingLanguage(review, visibleRef.current))
+      loadWord(
+        TYPE_ALL,
+        review.entry[LANGUAGE.ENGLISH].word,
+        undefined,
+        STUDY_MODE.REVIEW,
+      );
+  };
 
   // Leaves the Seen tab to study the word again, under the current type filter.
   const learnAgain = (word: string) => {
     setTab(TAB.LEARN);
-    loadWord(wordTab, word);
+    loadWord(wordTab, word, undefined, STUDY_MODE.LEARN);
   };
 
   // The server only translates the languages it was asked for, so a language
   // turned on after this word loaded needs the same word loaded again.
   const changeLanguages = (next: Language[]) => {
     updateLanguages(next);
-    if (result && next.some(language => !result.entry[language].word))
+    if (result && hasMissingLanguage(result, next))
       loadWord(wordTab, result.entry[LANGUAGE.ENGLISH].word);
+  };
+
+  const loadNextWord = () =>
+    mode === STUDY_MODE.REVIEW ? loadReviewWord() : loadWord(wordTab);
+
+  const englishWord = result?.entry[LANGUAGE.ENGLISH].word;
+  const isMastered =
+    englishWord !== undefined && mastered.includes(normalizeWord(englishWord));
+  const reviewCount = seen.filter(
+    word => !mastered.includes(normalizeWord(word)),
+  ).length;
+
+  // A mastered word leaves the review cycle, so Review moves on to the next one.
+  const handleMasteredToggle = () => {
+    if (englishWord === undefined) return;
+    toggleMastered(englishWord);
+    if (!isMastered && mode === STUDY_MODE.REVIEW) loadReviewWord();
   };
 
   const selectWordTab = (next: WordTab) => {
@@ -254,7 +371,7 @@ export const LanguageLearningComponent = () => {
     setSentenceLoading(language);
     let loaded: SentenceResult | null = null;
     try {
-      const res = await authFetch(API_ENDPOINTS.LANGUAGE_LEARNING_SENTENCE, {
+      const res = await authFetch(ENDPOINT.SENTENCE, {
         method: HTTP_METHOD.POST,
         body: JSON.stringify({ language, word }),
       });
@@ -325,9 +442,9 @@ export const LanguageLearningComponent = () => {
     playLanguage(result, language, startPlayback());
   };
   useEffect(() => {
-    if (!result) return;
-    playRef.current?.(result, startPlayback());
-  }, [result, startPlayback]);
+    if (!playTarget) return;
+    playRef.current?.(playTarget, startPlayback());
+  }, [playTarget, startPlayback]);
 
   useSpeakOnSelect(listRef, (text, language) =>
     speakManually(text, `${language}${SELECTION_ID_SUFFIX}`),
@@ -337,7 +454,7 @@ export const LanguageLearningComponent = () => {
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <Tabs
         value={tab}
-        onValueChange={value => setTab(value as Tab)}
+        onValueChange={value => selectTab(value as Tab)}
         className="shrink-0"
       >
         <IconTabList
@@ -348,40 +465,65 @@ export const LanguageLearningComponent = () => {
           }))}
         />
       </Tabs>
-      {tab === TAB.LEARN && (
+      {isStudyTab && (
         <div className="flex shrink-0 items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-            <label htmlFor={WORD_TYPE_SELECT_ID} className="shrink-0">
-              {WORD_TYPE_LABEL}
-            </label>
-            <Select
-              id={WORD_TYPE_SELECT_ID}
-              value={wordTab}
-              onValueChange={selectWordTab}
-              options={TYPE_OPTIONS}
-              displayMapper={TYPE_LABELS}
-            />
+          {tab === TAB.LEARN ? (
+            <div className="flex min-w-0 items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+              <label htmlFor={WORD_TYPE_SELECT_ID} className="shrink-0">
+                {WORD_TYPE_LABEL}
+              </label>
+              <Select
+                id={WORD_TYPE_SELECT_ID}
+                value={wordTab}
+                onValueChange={selectWordTab}
+                options={TYPE_OPTIONS}
+                displayMapper={TYPE_LABELS}
+              />
+            </div>
+          ) : (
+            <span className="text-sm text-gray-500 dark:text-gray-400">
+              {reviewCount} to review
+            </span>
+          )}
+          <div className="flex shrink-0 items-center">
+            {result && (
+              <button
+                type="button"
+                onClick={handleMasteredToggle}
+                aria-pressed={isMastered}
+                aria-label={isMastered ? MASTERED_LABEL : MARK_MASTERED_LABEL}
+                title={isMastered ? MASTERED_LABEL : MARK_MASTERED_LABEL}
+                className={`flex h-11 w-11 items-center justify-center transition-colors ${isMastered ? 'text-green-600 dark:text-green-500' : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100'}`}
+              >
+                <CircleCheck size={20} />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={loadNextWord}
+              disabled={isLoading}
+              aria-label="New word"
+              className="flex h-11 w-11 shrink-0 items-center justify-center text-gray-500 hover:text-gray-900 disabled:opacity-40 dark:text-gray-400 dark:hover:text-gray-100"
+            >
+              <SkipForward
+                size={20}
+                className={isLoading ? 'animate-pulse' : ''}
+              />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => loadWord(wordTab)}
-            disabled={isLoading}
-            aria-label="New word"
-            className="flex h-11 w-11 shrink-0 items-center justify-center text-gray-500 hover:text-gray-900 disabled:opacity-40 dark:text-gray-400 dark:hover:text-gray-100"
-          >
-            <SkipForward
-              size={20}
-              className={isLoading ? 'animate-pulse' : ''}
-            />
-          </button>
         </div>
       )}
-      {tab === TAB.LEARN && hasError && (
+      {isStudyTab && hasError && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {ERROR_MESSAGE}
         </p>
       )}
-      {tab === TAB.LEARN && isLoading && !result && (
+      {tab === TAB.REVIEW && !isLoading && !result && !hasError && (
+        <p className="text-sm text-gray-500 dark:text-gray-400">
+          {NOTHING_TO_REVIEW}
+        </p>
+      )}
+      {isStudyTab && isLoading && !result && (
         <div
           role="status"
           aria-label={LOADING_LABEL}
@@ -393,7 +535,7 @@ export const LanguageLearningComponent = () => {
           />
         </div>
       )}
-      {tab === TAB.LEARN && result && (
+      {isStudyTab && result && (
         <ul
           ref={listRef}
           className={`flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pb-[env(safe-area-inset-bottom)] transition-opacity ${isLoading ? 'opacity-40' : ''}`}
@@ -524,7 +666,7 @@ export const LanguageLearningComponent = () => {
           })}
         </ul>
       )}
-      {tab === TAB.LEARN && result?.antonym && (
+      {isStudyTab && result?.antonym && (
         <button
           type="button"
           onClick={() => loadWord(wordTab, result.antonym)}
@@ -567,7 +709,10 @@ export const LanguageLearningComponent = () => {
         <div className="flex min-h-0 flex-1 flex-col gap-2 text-sm text-gray-500 dark:text-gray-400">
           <div className="flex shrink-0 items-center justify-between gap-4">
             <span>
-              {SEEN_LABEL} ({seen.length})
+              {SEEN_LABEL} ({seen.length}
+              {seen.length > reviewCount &&
+                `, ${seen.length - reviewCount} ${MASTERED_LABEL.toLowerCase()}`}
+              )
             </span>
             <div className="flex items-center gap-2">
               <ListViewToggle view={view} onChange={changeView} />
@@ -583,9 +728,16 @@ export const LanguageLearningComponent = () => {
             </div>
           </div>
           <EntryList
-            items={[...seen]
-              .reverse()
-              .map(word => ({ key: word, label: word }))}
+            items={[...seen].reverse().map(word => ({
+              key: word,
+              label: word,
+              prefix: mastered.includes(normalizeWord(word)) ? (
+                <CircleCheck
+                  size={14}
+                  className="text-green-600 dark:text-green-500"
+                />
+              ) : undefined,
+            }))}
             view={view}
             onRemove={remove}
             onSelect={learnAgain}

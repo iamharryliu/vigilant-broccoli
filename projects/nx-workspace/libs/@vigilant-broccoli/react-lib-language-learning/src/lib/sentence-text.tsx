@@ -5,7 +5,7 @@ import {
   LANGUAGE,
   LANGUAGE_META,
   type Language,
-} from '../../constants/language-learning-words';
+} from './language-learning-words';
 
 // Skips articles and particles, which are not worth a lookup. Chinese words
 // are short by nature, so it only drops single characters (的, 了).

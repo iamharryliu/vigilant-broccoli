@@ -23,7 +23,7 @@ import { EventCalendarsComponent } from './event-calendars.component';
 import { NotepadEditorComponent } from './notepad-editor.component';
 import { NewspaperComponent } from './newspaper.component';
 import { DemoUnavailable } from './demo-unavailable.component';
-import { LanguageLearningComponent } from './language-learning/language-learning.component';
+import { LanguageLearningComponent } from './language-learning.component';
 import { IS_DEMO } from '../../../libs/demo/demo-mode';
 import { CreateCalendarEventDialogTrigger } from './create-calendar-event-dialog.component';
 import { toEmbedRoute } from '@vigilant-broccoli/common-js';
