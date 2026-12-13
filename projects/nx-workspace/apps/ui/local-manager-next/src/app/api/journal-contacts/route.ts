@@ -1,10 +1,10 @@
 import { NextRequest } from 'next/server';
 import { HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
+import { readJournalContacts } from '@vigilant-broccoli/common-node';
 import { getUserEmail } from '../../../../libs/server-auth';
-import { readJournalContacts } from '../../../lib/journal-contacts';
 
 export const runtime = 'nodejs';
-// Read on every request so a journal edit shows up without a redeploy.
+// Read per request (the service caches briefly) so a journal edit shows up without a redeploy.
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {

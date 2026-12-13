@@ -12,6 +12,7 @@ export * from './lib/google-calendar/google-calendar.const';
 export * from './lib/google-calendar/google-calendar.models';
 export * from './lib/google-calendar/google-calendar.utils';
 export * from './lib/locale/locale.utils';
+export * from './lib/journal/journal-contacts.models';
 
 export const FORM_TYPE = {
   CREATE: 'CREATE',

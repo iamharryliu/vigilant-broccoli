@@ -14,6 +14,7 @@ import {
 import { DEMO_ACCESS_TOKEN, DEMO_DISABLED_MESSAGE } from './demo-mode';
 import {
   DEMO_EVENT_CALENDARS,
+  DEMO_JOURNAL_CONTACTS,
   DEMO_NOTEPAD_CONTENT,
   DEMO_PARSED_TASKS,
   DEMO_TRANSCRIPT,
@@ -423,6 +424,9 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
   },
   '/api/calendar/parse': { [HTTP_METHOD.POST]: parseEvent },
   '/api/event-calendars': { [HTTP_METHOD.GET]: listEventCalendars },
+  '/api/journal-contacts': {
+    [HTTP_METHOD.GET]: () => json({ contacts: DEMO_JOURNAL_CONTACTS }),
+  },
   '/api/language-learning/sentence': { [HTTP_METHOD.POST]: getSentence },
   '/api/language-learning/word': { [HTTP_METHOD.POST]: getWord },
   '/api/notepad': {

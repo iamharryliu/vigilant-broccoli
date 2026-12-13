@@ -1,3 +1,4 @@
+import type { JournalContact } from '@vigilant-broccoli/common-js';
 import {
   SECTION,
   SUBSCRIPTION_ID,
@@ -24,6 +25,12 @@ const atHour = (offset: number, hour: number) => {
   date.setUTCHours(hour, 0, 0, 0);
   return date.toISOString();
 };
+
+// Stands in for the phone numbers read from the owner's journal; the demo never reads one.
+export const DEMO_JOURNAL_CONTACTS: JournalContact[] = [
+  { provider: 'Home mobile', number: '+1 (555) 010-0142' },
+  { provider: 'Travel SIM', number: '+46 70 000 00 00' },
+];
 
 export type DemoCalendarEvent = {
   id: string;

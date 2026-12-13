@@ -9,7 +9,7 @@ import {
   type NewspaperResponse,
 } from '@vigilant-broccoli/newspaper';
 import type { TodoRow } from '../../src/app/api/todo/_lib/todo-markdown.utils';
-import type { JournalContact } from '../../src/lib/journal-contacts';
+import type { JournalContact } from '@vigilant-broccoli/common-js';
 import {
   BackgroundTask,
   TASK_KIND,

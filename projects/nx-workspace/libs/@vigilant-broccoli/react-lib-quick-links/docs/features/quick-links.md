@@ -18,3 +18,7 @@ Searchable, grouped link launcher. `QuickLinksDialog` wraps `QuickLinksPanel` in
 - Focuses the search box when opened and closes after a link opens.
 - Animates its height as search filtering changes the row count (`sm:` and up, honors reduced motion); the full-screen mobile layout is unchanged.
 - Owns the embedded link and renders it in `EmbedDialog`.
+
+## useJournalContactLinks
+
+Returns the owner's journal phone numbers as `OPEN_TYPE.COPY` links under a `Phone numbers` subgroup. The app passes a stable, signed-in `fetchContacts` for its `/api/journal-contacts` route (answering `{ contacts: JournalContact[] }`, served by `readJournalContacts` in `common-node`); `enabled` holds the request until the surface is shown and re-asks each time it turns on. Empty until loaded or on failure.
