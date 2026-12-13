@@ -17,7 +17,7 @@ Keep `pm2 save` as the final successful step of start/reload: boot restore reads
 
 ### Lib-only class changes ship stale CSS from Next's build cache
 
-Next's webpack cache can miss Tailwind classes added only in workspace libs. `next.config.js` includes lib source paths, mtimes and sizes in `cache.version` to invalidate it on lib changes. If CSS remains stale, remove `dist/apps/ui/local-manager-next/.next/cache` and rebuild.
+Next's webpack cache can miss Tailwind classes added only in workspace libs. `next.config.js` includes lib source paths, mtimes and sizes in `cache.version` to invalidate it on lib changes. If CSS remains stale, remove `dist/apps/ui/local-manager-next/.next/cache` and rebuild. The dev server keeps its own cache in `.next/dev/cache`, where even a class first added in an app file can stay missing across `serve`/`serve:demo` restarts; remove that directory and restart.
 
 ### Native server dependencies can fail under PM2's Node
 

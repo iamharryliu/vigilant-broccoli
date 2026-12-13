@@ -44,6 +44,7 @@ export const LocalServicesComponent = () => {
       error={error}
       items={(data ?? []).map(toItem)}
       emptyMessage="No services exposed on 0.0.0.0"
+      fill
     />
   );
 };

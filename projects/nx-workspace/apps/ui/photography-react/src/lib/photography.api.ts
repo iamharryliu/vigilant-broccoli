@@ -4,7 +4,7 @@ import { Album } from './photography.types';
 
 const ABSOLUTE_URL = /^https?:\/\//;
 
-// Mock photos carry absolute URLs; real ones are bucket paths.
+// Demo photos carry absolute URLs; real ones are bucket paths.
 export const photoUrl = (path: string) =>
   ABSOLUTE_URL.test(path)
     ? path

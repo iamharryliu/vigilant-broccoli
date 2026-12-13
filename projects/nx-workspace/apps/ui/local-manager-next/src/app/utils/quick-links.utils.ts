@@ -1,7 +1,13 @@
 import { HTTP_METHOD, HTTP_HEADERS } from '@vigilant-broccoli/common-js';
 import { type ShellExecuteHandler } from '@vigilant-broccoli/react-lib-quick-links';
+import { toast } from '@vigilant-broccoli/react-lib/toaster';
 import { API_ENDPOINTS } from '../constants/api-endpoints';
 import { authFetch } from '../../../libs/auth';
+
+// Confirms a copy link (such as a phone number) reached the clipboard.
+export const handleCopied = (value: string) => {
+  toast.success(`Copied ${value}`);
+};
 
 export const handleShellExecute: ShellExecuteHandler = async (
   type,

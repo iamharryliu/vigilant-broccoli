@@ -9,10 +9,12 @@ module.exports = {
     '../../libs/@vigilant-broccoli/react-lib-calendar/src/**/*.{tsx,ts,jsx,js,html}',
     '../../libs/@vigilant-broccoli/entry-directory/src/**/*.{tsx,ts,jsx,js,html}',
     '../../libs/@vigilant-broccoli/react-lib-higher-level/src/**/*.{tsx,ts,jsx,js,html}',
+    '../../libs/@vigilant-broccoli/react-lib-language-learning/src/**/*.{tsx,ts,jsx,js,html}',
     '../../libs/@vigilant-broccoli/sidebar/src/**/*.{tsx,ts,jsx,js,html}',
     '../../libs/@vigilant-broccoli/react-lib-quick-links/src/**/*.{tsx,ts,jsx,js,html}',
     '../../libs/@vigilant-broccoli/react-lib/src/**/*.{tsx,ts,jsx,js,html}',
     '../../libs/@vigilant-broccoli/react-lib-auth/src/**/*.{tsx,ts,jsx,js,html}',
+    '../../libs/@vigilant-broccoli/react-lib-tasks/src/**/*.{tsx,ts,jsx,js,html}',
   ],
   darkMode: 'class',
   theme: {

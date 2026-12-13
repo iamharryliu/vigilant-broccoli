@@ -107,7 +107,7 @@ import {
 import {
   ChatPanelDemo,
   PreviewDeploymentsDemo,
-  SecurityNewsListDemo,
+  NewspaperListDemo,
   WeatherEmbedCardDemo,
 } from './demos/HigherLevelExtrasDemo';
 import {
@@ -1019,11 +1019,12 @@ const ALL_ENTRIES: SandboxEntry[] = [
     content: <PreviewDeploymentsDemo />,
   },
   {
-    id: 'security-news-list',
-    label: 'Security News List',
-    description: 'Matched security news items, from sample data.',
+    id: 'newspaper-list',
+    label: 'Newspaper List',
+    description:
+      'Subscribed news items beside everything else, from sample data.',
     lib: LIB.HIGHER_LEVEL,
-    content: <SecurityNewsListDemo />,
+    content: <NewspaperListDemo />,
   },
   {
     id: 'weather-embed-card',

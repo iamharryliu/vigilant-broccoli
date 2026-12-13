@@ -2,11 +2,13 @@
 
 import { useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { ArrowDownLeft, ArrowUpDown, ArrowUpRight } from 'lucide-react';
 import {
   Badge,
-  Button,
   CardContainer,
   CardSkeleton,
+  SegmentedControl,
+  SegmentedControlOption,
   Select,
   Text,
   cn,
@@ -59,6 +61,23 @@ const DIRECTION_FILTER = {
   ...CONNECTION_DIRECTION,
 } as const;
 type DirectionFilter = (typeof DIRECTION_FILTER)[keyof typeof DIRECTION_FILTER];
+const DIRECTION_OPTIONS: SegmentedControlOption<DirectionFilter>[] = [
+  {
+    value: DIRECTION_FILTER.ALL,
+    label: 'All',
+    icon: <ArrowUpDown size={16} />,
+  },
+  {
+    value: DIRECTION_FILTER.OUTBOUND,
+    label: 'Outbound',
+    icon: <ArrowUpRight size={16} />,
+  },
+  {
+    value: DIRECTION_FILTER.INBOUND,
+    label: 'Inbound',
+    icon: <ArrowDownLeft size={16} />,
+  },
+];
 
 const DIRECTION_BADGE_COLOR: Record<ConnectionDirection, 'blue' | 'orange'> = {
   [CONNECTION_DIRECTION.OUTBOUND]: 'blue',
@@ -205,18 +224,15 @@ export const NetworkMapComponent = () => {
   return (
     <CardContainer
       title={`${TITLE} (${flows.length} flows, ${destinations.length} locations, ${countries} countries)`}
+      fill
     >
       <div className="flex flex-wrap items-center gap-2">
-        {Object.values(DIRECTION_FILTER).map(value => (
-          <Button
-            key={value}
-            size="xs"
-            variant={direction === value ? 'default' : 'outline'}
-            onClick={() => setDirection(value)}
-          >
-            {value}
-          </Button>
-        ))}
+        <SegmentedControl
+          label="Direction"
+          value={direction}
+          options={DIRECTION_OPTIONS}
+          onChange={setDirection}
+        />
         <Select
           value={processFilter}
           onValueChange={setProcessFilter}
@@ -248,8 +264,12 @@ export const NetworkMapComponent = () => {
           {geoMessage}
         </Text>
       )}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 h-[480px]">
+      {/* The map fills its box and refits WORLD_BOUNDS on resize, so it is
+          sized from the page height with the flow list below it. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-4">
+        {/* `isolate` keeps Leaflet's pane z-indexes (400-1000) inside the map,
+            so the filter dropdowns above open over it instead of under it. */}
+        <div className="isolate min-h-0 flex-[3]">
           <ConnectionWorldMap
             home={data.home}
             destinations={destinations}
@@ -258,7 +278,7 @@ export const NetworkMapComponent = () => {
             fadeWindowMs={CONNECTION_MAP_WINDOW[windowKey]}
           />
         </div>
-        <div className="h-[480px] overflow-y-auto flex flex-col gap-0.5">
+        <div className="flex min-h-0 flex-[2] flex-col gap-0.5 overflow-y-auto">
           {flows.length === 0 && (
             <Text size="2" color="gray">
               {EMPTY_MESSAGE}

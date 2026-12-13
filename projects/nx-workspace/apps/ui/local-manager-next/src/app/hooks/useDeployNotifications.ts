@@ -10,6 +10,7 @@ import {
   formatDuration,
   DeployPayload,
 } from '@vigilant-broccoli/deployment';
+import { IS_DEMO } from '../../../libs/demo/demo-mode';
 import { useEventStream } from './useEventStream';
 
 const TOAST_DURATION_MS = 8000;
@@ -60,7 +61,8 @@ export function useDeployNotifications(
   onNotification?: (payload: DeployPayload) => void,
 ) {
   useEventStream<DeployPayload>(
-    process.env.NEXT_PUBLIC_SOCKET_SERVER_URL,
+    // No stream in the demo: deploy toasts come from the real socket server.
+    IS_DEMO ? undefined : process.env.NEXT_PUBLIC_SOCKET_SERVER_URL,
     DEPLOY_APP,
     DEPLOY_RECEIVER_ID,
     ({ payload }) => {

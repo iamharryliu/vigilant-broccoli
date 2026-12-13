@@ -4,6 +4,7 @@ import { Button, Input, Textarea } from '@vigilant-broccoli/react-lib';
 import { EMAIL_ADDRESS } from '@harry/personal';
 import { useState } from 'react';
 import { authFetch } from '../../../libs/auth';
+import { DEMO_USER, IS_DEMO } from '../../../libs/demo/demo-mode';
 
 const API_BASE_URL = '';
 
@@ -18,7 +19,7 @@ interface EmailMessageFormProps {
 
 export const EmailMessageForm = ({
   defaultFrom = '',
-  defaultTo = EMAIL_ADDRESS,
+  defaultTo = IS_DEMO ? DEMO_USER.EMAIL : EMAIL_ADDRESS,
   defaultSubject = 'Default subject',
   defaultText = 'Default text',
   defaultHtml = '',

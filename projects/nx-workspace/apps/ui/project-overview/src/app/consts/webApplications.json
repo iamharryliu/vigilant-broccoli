@@ -220,6 +220,13 @@
       "titleKey": "WEB_APPLICATIONS_PAGE.OFFICE_PRESENCE.TITLE",
       "descriptionKey": "WEB_APPLICATIONS_PAGE.OFFICE_PRESENCE.DESCRIPTION",
       "readmePath": "projects/nx-workspace/apps/ui/office-presence-ui/README.md"
+    },
+    {
+      "id": "photography-demo",
+      "href": "https://demo-photography-react.pages.dev/",
+      "titleKey": "WEB_APPLICATIONS_PAGE.PHOTOGRAPHY_DEMO.TITLE",
+      "descriptionKey": "WEB_APPLICATIONS_PAGE.PHOTOGRAPHY_DEMO.DESCRIPTION",
+      "readmePath": "projects/nx-workspace/apps/ui/photography-react/README.md"
     }
   ],
   "private": [

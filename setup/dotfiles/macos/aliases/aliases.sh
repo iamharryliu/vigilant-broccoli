@@ -67,13 +67,22 @@ alias pushbrew="cdvb && git add $MAC_SETUP_DIR/Brewfile && gc feat brew 'Update 
 # npmfile is authoritative, mirroring the Brewfile: npminit installs what it lists and npmsync
 # removes what it does not, so a stray `npm i -g` gets pruned instead of absorbed by npmdump.
 # Both readers share _npmglobals so they can never disagree about what counts as installed.
+# Entries are exact `name@version` pins so npminit never installs whatever was published last;
+# npmdump records the installed versions and npmsync compares names only, so a version
+# difference is never mistaken for an extra package. cron-agentic-pr-create-unpinned-installs
+# flags an unpinned entry.
 # npmdump shipped as an alias in earlier revisions; zsh refuses to define a function whose name
 # is a live alias, so a shell predating that change cannot re-source this file without the unalias.
 unalias npmdump npmsync 2>/dev/null || true
 
 _npmglobals() {
   npm list -g --depth=0 --json \
-    | python3 -c 'import json,sys; pkgs=json.load(sys.stdin).get("dependencies",{}); [print(k) for k in pkgs if k not in ("npm","corepack")]'
+    | python3 -c 'import json,sys; pkgs=json.load(sys.stdin).get("dependencies",{}); [print(k + "@" + v["version"]) for k, v in pkgs.items() if k not in ("npm","corepack")]'
+}
+
+# Drops the trailing @version, keeping a scope's leading @ (@bitwarden/cli@1.2.3 -> @bitwarden/cli).
+_npmnames() {
+  sed -E 's/^(@?[^@]+)@.*$/\1/' | LC_ALL=C sort
 }
 
 alias npminit="xargs npm install -g < $MAC_SETUP_DIR/npmfile"
@@ -94,7 +103,7 @@ npmsync() {
   [ -r "$MAC_SETUP_DIR/npmfile" ] || { echo "npmfile not found at $MAC_SETUP_DIR/npmfile" >&2; return 1; }
   local installed extras
   installed=$(_npmglobals) || return 1
-  extras=$(comm -23 <(printf '%s\n' "$installed" | LC_ALL=C sort) <(LC_ALL=C sort "$MAC_SETUP_DIR/npmfile"))
+  extras=$(comm -23 <(printf '%s\n' "$installed" | _npmnames) <(_npmnames < "$MAC_SETUP_DIR/npmfile"))
   if [ -z "$extras" ]; then
     echo "npmfile is in sync; no extra global packages."
     return 0

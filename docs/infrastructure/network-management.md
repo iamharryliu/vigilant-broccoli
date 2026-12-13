@@ -94,6 +94,7 @@ pages.dev                                 Cloudflare Pages provider aliases (ret
 ├── preview-bookmarks-react.pages.dev         Bookmarks (PR previews)
 ├── staging-photography-react.pages.dev       Photography (staging, Cloudflare Access)
 ├── production-photography-react.pages.dev    Photography (production origin)
+├── demo-photography-react.pages.dev          Photography (demo, sample albums, no backend)
 ├── staging-pomodoro-react.pages.dev          Pomodoro (staging, Cloudflare Access)
 ├── production-pomodoro-react.pages.dev       Pomodoro (production origin)
 ├── preview-pomodoro-react.pages.dev          Pomodoro (PR previews)

@@ -148,6 +148,10 @@ export const VB_APP_URL = {
     NAME: 'Office Presence Service Demo',
     URL: 'https://demo-office-presence-service.fly.dev/',
   },
+  PHOTOGRAPHY_DEMO: {
+    NAME: 'Photography Demo',
+    URL: 'https://demo-photography-react.pages.dev/',
+  },
   CAREER: {
     NAME: 'Career',
     URL: `https://career.${HARRYLIU_DOMAIN}/`,

@@ -145,6 +145,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   secret-rotation:all         Run the local rotations, dispatch ci-rotate-secrets, rotate the OCI key, then back up Vault to Bitwarden
   secret-rotation:flyio       Rotate Fly.io token
   secret-rotation:gitea       Rotate Gitea CI token (scoped read:repository)
+  secret-rotation:gitea-journal  Rotate the journal-only read token for journal-reader
   secret-rotation:profile-deploy-key  Rotate profile repo deploy key, store in Vault
   secret-rotation:tf-cloud    Rotate HCP Terraform token (self-succession)
   secret-rotation:resend      Rotate Resend API key (single-key swap, pushes to fly app)
@@ -186,6 +187,9 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   docs-md:docker:down  Stop the editable Docs MD container
   docs-md:docker:logs  Tail the editable Docs MD container logs
   docs-md:serve-editable  Build and serve Docs MD at localhost:3000 with create, edit, delete and AI edit writing straight to notes/, the gateway key coming from Vault
+  network-audit:up  Scan the LAN, then start NetAlertX on 127.0.0.1:20211 (netalertx.vigilant-broccoli.internal, embedded by local-manager-next)
+  network-audit:sync  Rescan the LAN and rewrite the lease file NetAlertX imports
+  network-audit:down  Stop the NetAlertX container
   local-manager-next:start       Start local-manager-next via PM2 and save the process list
   event-calendars:sync        Sync every event calendar with sources from Facebook to Google Calendar (exits non-zero on failure, 3 when Facebook login is required; logs to ~/.vb-manager/event-calendars-sync.log)
   deploy:local                Pull latest (ff-only), install nx-workspace deps, then reload cloud-services-next, local-services-next, music-next and local-manager-next via PM2 and save the process list, then rebuild the job-hunt-next container (starting Docker first if needed)

@@ -1,7 +1,9 @@
 export const API_ENDPOINTS = {
   SHELL_EXECUTE: '/api/shell/execute',
 
-  SECURITY_NEWS: '/api/security-news',
+  NEWSPAPER: '/api/newspaper',
+
+  JOURNAL_CONTACTS: '/api/journal-contacts',
 
   LOCAL_SERVICES: '/api/local-services',
 

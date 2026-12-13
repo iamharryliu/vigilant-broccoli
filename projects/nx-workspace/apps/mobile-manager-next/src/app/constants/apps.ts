@@ -14,6 +14,7 @@ import {
   Instagram,
   Play,
   Rocket,
+  ShieldCheck,
   Workflow,
   type LucideIcon,
 } from 'lucide-react';
@@ -62,6 +63,13 @@ const LEISURE_APPS: AppEntry[] = [
 ];
 
 const PRODUCTIVITY_APPS: AppEntry[] = [
+  {
+    label: 'Ente Auth',
+    webUrl: 'https://auth.ente.com',
+    androidPackage: 'io.ente.auth',
+    tileColor: 'bg-emerald-600',
+    icon: ShieldCheck,
+  },
   {
     label: 'Gmail',
     webUrl: 'https://mail.google.com',

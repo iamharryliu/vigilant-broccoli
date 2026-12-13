@@ -1,0 +1,133 @@
+name: cron-agentic-pr-create-unpinned-installs
+
+# Scans for global npm/pnpm installs that are not pinned to an exact version
+# (Dockerfiles, workflows, scripts and setup/mac/npmfile) and dispatches one
+# `manual-agentic-pr-create` run that pins them. Lock files do not cover global
+# installs, so an unpinned one pulls whatever was published last on every
+# rebuild. Nothing is merged. Policy: docs/ci/agentic-pr-maintenance.md.
+
+on:
+  schedule:
+    - cron: '5 8 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Static group: two overlapping runs would dispatch competing PRs for the same findings.
+concurrency:
+  group: cron-agentic-pr-create-unpinned-installs
+  cancel-in-progress: false
+
+env:
+  BRANCH: main
+  MARKER: unpinned-installs
+  MODEL: sonnet
+  FIREWALL: 'on'
+
+jobs:
+  overview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout summary helper
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: .github
+
+      - name: Publish overview
+        continue-on-error: true
+        uses: ./.github/actions/agentic-summary
+        with:
+          mode: overview
+          title: Pin unpinned global installs
+          agent: claude
+          model: ${{ env.MODEL }}
+          firewall: ${{ env.FIREWALL }}
+          operation: Pin global package installs to exact versions
+          description: Scan Dockerfiles, workflows, scripts and setup/mac/npmfile for global npm/pnpm installs without an exact version and dispatch one manual-agentic-pr-create run that pins them. Skipped while an open PR carries the [${{ env.MARKER }}:…] marker, when the same findings were already dispatched, or when every install is pinned. Nothing is merged.
+
+  scan:
+    needs: overview
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      findings: ${{ steps.scan.outputs.findings }}
+      count: ${{ steps.scan.outputs.count }}
+      marker: ${{ steps.scan.outputs.marker }}
+      open_pr: ${{ steps.scan.outputs.open_pr }}
+      prior_run_url: ${{ steps.scan.outputs.prior_run_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Scan for unpinned global installs
+        id: scan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bash .github/scripts/find-unpinned-installs.sh > findings.json
+          jq -r '.[] | "\(.path):\(.line) \(.spec)"' findings.json
+          COUNT=$(jq length findings.json)
+
+          # Hash path and spec, not line numbers, so an unrelated edit that shifts a
+          # line does not look like new findings.
+          HASH=$(jq -r '.[] | "\(.path) \(.spec)"' findings.json | LC_ALL=C sort -u | sha256sum | cut -c1-8)
+          FULL_MARKER="$MARKER:$HASH"
+          OPEN_PR=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 200 --json number,body \
+            --jq "[.[] | select(.body // \"\" | contains(\"[$MARKER:\")) | .number][0] // \"\"")
+          # A no-change solve opens no PR, so also skip findings already dispatched.
+          # cron-cleanup-workflow-runs deletes runs after 14 days, so unresolved
+          # findings are re-dispatched about every other week as a reminder.
+          PRIOR_RUN_URL=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow manual-agentic-pr-create.yml --limit 100 \
+            --json displayTitle,url --jq "[.[] | select(.displayTitle | contains(\"[$FULL_MARKER]\")) | .url][0] // \"\"")
+          echo "$COUNT unpinned install(s); marker [$FULL_MARKER]; open marker PR: ${OPEN_PR:-none}; prior run: ${PRIOR_RUN_URL:-none}"
+          {
+            echo "findings=$(cat findings.json)"
+            echo "count=$COUNT"
+            echo "marker=$FULL_MARKER"
+            echo "open_pr=$OPEN_PR"
+            echo "prior_run_url=$PRIOR_RUN_URL"
+          } >> "$GITHUB_OUTPUT"
+
+  dispatch:
+    needs: scan
+    if: always() && needs.scan.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Checkout dispatch script and summary helper
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: .github
+
+      - name: Dispatch pin fixes
+        id: dispatch
+        if: needs.scan.result == 'success' && needs.scan.outputs.count != '0' && needs.scan.outputs.open_pr == '' && needs.scan.outputs.prior_run_url == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REF: ${{ env.BRANCH }}
+          FINDINGS: ${{ needs.scan.outputs.findings }}
+          MARKER: ${{ needs.scan.outputs.marker }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$FINDINGS" > "$RUNNER_TEMP/findings.json"
+          bash .github/scripts/dispatch-unpinned-install-fixes.sh "$RUNNER_TEMP/findings.json"
+
+      - name: Report result
+        if: always()
+        uses: ./.github/actions/agentic-summary
+        with:
+          mode: result
+          outcome: ${{ (steps.dispatch.outcome == 'success' && 'dispatched') || (needs.scan.result == 'success' && needs.scan.outputs.count == '0' && 'no-changes') || (needs.scan.result == 'success' && steps.dispatch.outcome == 'skipped' && 'no-pr') || (job.status == 'cancelled' && 'cancelled') || 'failed' }}
+          note: >-
+            ${{ (needs.scan.result != 'success' && 'The scan failed, so nothing was dispatched; see the scan job log.') || (needs.scan.outputs.count == '0' && 'Every global install is pinned to an exact version; nothing to dispatch.') || format('{0} unpinned global install(s). {1}', needs.scan.outputs.count, (needs.scan.outputs.open_pr != '' && format('Skipped: open PR #{0} already carries [{1}:…].', needs.scan.outputs.open_pr, env.MARKER)) || (needs.scan.outputs.prior_run_url != '' && format('Skipped: these findings were already dispatched in {0}.', needs.scan.outputs.prior_run_url)) || (steps.dispatch.outcome == 'success' && 'Dispatched manual-agentic-pr-create.') || 'Dispatch failed.') }}

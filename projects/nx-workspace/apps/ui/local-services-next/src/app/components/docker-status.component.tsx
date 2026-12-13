@@ -291,6 +291,7 @@ export const DockerStatusComponent = () => {
       legend={LEGEND}
       items={items}
       emptyMessage="No Docker containers found"
+      fill
       errorContent={
         <Button
           onClick={handleOpenDocker}

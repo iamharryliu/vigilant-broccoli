@@ -25,10 +25,6 @@ export const SIDEBAR_ROUTE = {
     title: 'Dev Dashboard',
     path: '/dev-dashboard',
   },
-  PASTEBIN: {
-    title: 'Pastebin',
-    path: '/pastebin',
-  },
   CHATBOT: {
     title: 'Chatbot',
     path: '/chatbot',
@@ -53,6 +49,10 @@ export const SIDEBAR_ROUTE = {
     title: 'Hardware',
     path: '/hardware',
   },
+  NETWORK_AUDIT: {
+    title: 'Network Audit',
+    path: '/network-audit',
+  },
   JOB_HUNT: {
     title: 'Job Hunt',
     path: '/job-hunt',
@@ -61,9 +61,9 @@ export const SIDEBAR_ROUTE = {
     title: en.STATUS.TITLE,
     path: '/status',
   },
-  SECURITY_NEWS: {
-    title: 'Security News',
-    path: '/security-news',
+  NEWSPAPER: {
+    title: 'Newspaper',
+    path: '/newspaper',
   },
   BACKGROUND_TASKS: {
     title: 'Background Tasks',
