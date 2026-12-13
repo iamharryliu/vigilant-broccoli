@@ -140,7 +140,7 @@ export const HomeCalendarTabs = () => {
       label: t('HOME.NEWSPAPER'),
       icon: <Newspaper size={TAB_ICON_SIZE} />,
       content: (
-        <div className="flex min-h-0 flex-1 flex-col gap-2">
+        <div className="flex h-full min-h-0 flex-col gap-2">
           <Button
             variant="outline"
             size="sm"
