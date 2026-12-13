@@ -6,4 +6,4 @@
 - `centered` makes it fill its container (min 50vh) and center, for a page or panel's first load.
 - `fill` takes the remaining height of a flex-column parent and places the spinner a third of the way down, leaving space above it. The parent must be a flex column with a definite height; the icon is positioned by a wrapper because `animate-spin` overwrites `transform`.
 - It renders `role="status"` with the label in an `sr-only` span, so the icon itself is `aria-hidden`.
-- Consumers: Hearth's `/admin` page while its overview loads; `fill` in mobile-manager's Newspaper tab and the language-learning word views.
+- Consumers: Hearth's `/admin` page while its overview loads; `fill` in react-lib-higher-level's `NewspaperList` (local-manager's `/newspaper` page and Home Newspaper tab, mobile-manager's Newspaper tab) and the language-learning word views.

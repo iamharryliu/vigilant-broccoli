@@ -1,5 +1,13 @@
-import { Badge, Card, Text } from '@vigilant-broccoli/react-lib';
+import {
+  Badge,
+  Card,
+  SPINNER_SIZE,
+  Spinner,
+  Text,
+} from '@vigilant-broccoli/react-lib';
 import { NewspaperItem, NewspaperResponse } from '@vigilant-broccoli/newspaper';
+
+const LOADING_LABEL = 'Loading newspaper';
 
 // SPLIT: two scroll columns, the reader's subscriptions then everything else.
 // SUBSCRIBED: just the subscriptions column, for compact panels.
@@ -94,7 +102,7 @@ export const NewspaperList = ({
   layout = NEWSPAPER_LAYOUT.SPLIT,
 }: NewspaperListProps) => (
   <div className="flex h-full min-h-0 flex-col gap-4 overflow-hidden">
-    {loading && <Text>Loading…</Text>}
+    {loading && <Spinner fill size={SPINNER_SIZE.XL} label={LOADING_LABEL} />}
     {error && <Text color="red">{error}</Text>}
     {data && <NewspaperItems items={data.items} layout={layout} />}
     {data && data.failedSources.length > 0 && (
