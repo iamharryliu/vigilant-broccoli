@@ -2,6 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { JournalContact } from '@vigilant-broccoli/common-js';
+import { getEnvironmentVariable } from '../utils';
 
 const GITEA_URL = 'https://git.vigilant-broccoli.app';
 const GITEA_JOURNAL_REPO = 'iamharryliu/journal';
@@ -73,18 +74,28 @@ const readLocalJournalContacts = async (): Promise<JournalContact[]> => {
 
 type GiteaTreeEntry = { path: string; sha: string; type: string };
 
-// Read directly, not with getEnvironmentVariable: the credentials are optional
-// and it would warn on every request where they are unset.
-const getGiteaHeaders = () => {
-  const token = process.env[GITEA_TOKEN_ENV_VAR];
-  const clientId = process.env[CF_ACCESS_CLIENT_ID_ENV_VAR];
-  const clientSecret = process.env[CF_ACCESS_CLIENT_SECRET_ENV_VAR];
-  if (!token || !clientId || !clientSecret) return undefined;
-  return {
-    Authorization: `token ${token}`,
-    'CF-Access-Client-Id': clientId,
-    'CF-Access-Client-Secret': clientSecret,
+type GiteaHeaders = Record<string, string> | undefined;
+
+// Resolved once per process: the credentials are optional, and the helper warns
+// on every unset read, which would repeat on each request.
+let giteaHeaders: { value: GiteaHeaders } | undefined;
+
+const getGiteaHeaders = (): GiteaHeaders => {
+  if (giteaHeaders) return giteaHeaders.value;
+  const token = getEnvironmentVariable(GITEA_TOKEN_ENV_VAR);
+  const clientId = getEnvironmentVariable(CF_ACCESS_CLIENT_ID_ENV_VAR);
+  const clientSecret = getEnvironmentVariable(CF_ACCESS_CLIENT_SECRET_ENV_VAR);
+  giteaHeaders = {
+    value:
+      token && clientId && clientSecret
+        ? {
+            Authorization: `token ${token}`,
+            'CF-Access-Client-Id': clientId,
+            'CF-Access-Client-Secret': clientSecret,
+          }
+        : undefined,
   };
+  return giteaHeaders.value;
 };
 
 const giteaGet = async <T>(
