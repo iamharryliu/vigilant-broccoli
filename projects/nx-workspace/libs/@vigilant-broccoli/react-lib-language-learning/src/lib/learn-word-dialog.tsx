@@ -19,6 +19,8 @@ const CLOSE_LABEL = 'Close';
 
 type LearnWordDialogProps = {
   word: string | null;
+  // Shown under the word once looked up; `null` while loading.
+  definition: string | null;
   onConfirm: (word: string) => void;
   onMaster: (word: string) => void;
   isMastering: boolean;
@@ -27,6 +29,7 @@ type LearnWordDialogProps = {
 
 export const LearnWordDialog = ({
   word,
+  definition,
   onConfirm,
   onMaster,
   isMastering,
@@ -49,6 +52,9 @@ export const LearnWordDialog = ({
           Learn the word, replacing the current one, or mark it as mastered.
         </AlertDialogDescription>
       </AlertDialogHeader>
+      <p className="min-h-5 text-sm text-muted-foreground">
+        {definition ?? <Loader2 size={16} className="animate-spin" />}
+      </p>
       <AlertDialogFooter className="flex-row justify-end gap-2">
         <Button
           variant="outline"
