@@ -101,11 +101,14 @@ export const LocalConnectionsComponent = () => {
   return (
     <CardContainer
       title={`${TITLE}${connections ? ` (${connections.length}, ${lanCount} ${LAN_LABEL_SUFFIX})` : ''}`}
+      fill
     >
-      <StatusCardList
-        items={(connections ?? []).map(toItem)}
-        emptyMessage={EMPTY_MESSAGE}
-      />
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <StatusCardList
+          items={(connections ?? []).map(toItem)}
+          emptyMessage={EMPTY_MESSAGE}
+        />
+      </div>
     </CardContainer>
   );
 };

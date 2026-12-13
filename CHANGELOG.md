@@ -60,6 +60,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The directory takes an `emptyState` shown, under the search and view controls, when it has no entries; `QuickLinksPanel` passes it through. ([#1905](https://github.com/iamharryliu/vigilant-broccoli/pull/1905))
 - The directory search shows a search icon beside its ×. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
+- A consumer can show a "Copied" message after an entry copies its value, through `onEntryCopy`. ([#1937](https://github.com/iamharryliu/vigilant-broccoli/pull/1937))
 
 ### file-explorer
 
@@ -108,19 +109,25 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - `pnpm serve:demo local-manager-next` runs the dashboard with no Vault, Supabase or Google credentials: it signs in as a fictional user, answers every API call from in-memory sample tasks, notepad, calendars, files and news, gives canned chat replies, and shows a "not available in the demo" notice on Docs, Job Hunt, Music, Hardware, Network Audit, Status, GitHub Manager and the dev-dashboard tabs that need local services. ([#1927](https://github.com/iamharryliu/vigilant-broccoli/pull/1927))
 - A Network Audit page embeds a local NetAlertX container (`pnpm network-audit:up`, at `netalertx.vigilant-broccoli.internal`) that inventories every device on the LAN and flags new ones. The Dev Dashboard splits its network cards into a Network tab (the Connection Map) and a Local Network tab, and every dashboard tab has an icon. ([#1928](https://github.com/iamharryliu/vigilant-broccoli/pull/1928))
 - Security News is now the Newspaper (`/newspaper`): your subscriptions (today "Our stack": advisories for workspace dependencies, infrastructure the repo runs and provider outages) fill the left column as cards and everything else the right. Home gets a Newspaper tab (Newspaper icon) with only the subscriptions column and a Go to Newspaper page button. ([#1930](https://github.com/iamharryliu/vigilant-broccoli/pull/1930))
+- The Dev Dashboard's Local, Network and Local Network tabs are one Local tab. ([#1931](https://github.com/iamharryliu/vigilant-broccoli/pull/1931))
+- Home has a Language tab (graduation-cap icon, `/?tab=Language`) like mobile-manager-next's: a word in each chosen language with synonyms, opposite, example sentences, speakers and autoplay, plus Review, Seen and Settings tabs, with a spinner while the first word loads; the demo shows a "not available" notice. The Newspaper cards now fill their column without padding. ([#1932](https://github.com/iamharryliu/vigilant-broccoli/pull/1932))
+- Your phone numbers from the journal are quick links that copy the number, under a Phone numbers group in Home's Quick Links tab and the search dialog, and in the mobile manager's Quick Links tab. They are read from the journal repo on Gitea with a read-only token that sees only that repo (or from `~/journal` when it is not set), when the page asks, so they never enter the repo or a bundle, and the demo shows fictional ones. The `/pastebin` page is removed. ([#1937](https://github.com/iamharryliu/vigilant-broccoli/pull/1937))
 
 ### local-services-next
 
 - The Connection Map opens on the whole world (the Americas left, Europe to Australia right), sized north to south; open connections glow and pulse, the direction filter is a segmented control, and its dropdowns no longer open under the map. A Network Audit card turns the 2-minute LAN sync for NetAlertX on or off and refreshes it on demand, and the Outbound Connections card becomes Local Connections, listing only LAN and loopback peers the map leaves out. ([#1928](https://github.com/iamharryliu/vigilant-broccoli/pull/1928))
+- The Local and Network pages are one page that fits the frame's height: IP, disk and speed (with icons), Local Credentials (now also copying the public SSH key and generating secrets), WireGuard, Tailscale and Network Audit in the first column, and This Machine (listening services full height, Docker and PM2 half height each), LAN and Connection Map tabs beside it. The map shows its connection list below it, every card scrolls inside itself, and `next dev` no longer fails to compile the instrumentation hook. ([#1931](https://github.com/iamharryliu/vigilant-broccoli/pull/1931))
 
 ### mobile-manager-next
 
+- `/apps` has an Ente Auth tile under Productivity that opens the Android app or, on iOS and desktop, `auth.ente.com`. ([#1933](https://github.com/iamharryliu/vigilant-broccoli/pull/1933))
 - The `/apps` search and the language picker have an × that clears them. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - The Language Settings tab has a Clear all card that empties the seen words, and `/apps` shows five apps per row on narrow screens. ([#1885](https://github.com/iamharryliu/vigilant-broccoli/pull/1885))
 - The right sidebar has a Search row with a `/` hint that opens the quick-links search. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
 - Phones get a bottom bar with Home, Apps and Settings tabs, and the Event Calendars tab uses the Calendars icon; the create-event button appears only on the Calendar tab and the dialog has a Manual / Bookmarklet switch. `/apps` is grouped into Productivity, Utility, Communication (Messenger, WeChat, WhatsApp), Development and Leisure (now with Jellyfin), and Settings uses a theme card and a Sign out card. ([#1915](https://github.com/iamharryliu/vigilant-broccoli/pull/1915))
 - A local demo mode (`pnpm serve:demo mobile-manager-next`) signs in as a fictional user and runs every tab, Apps and Settings on bundled sample data with no Vault, Supabase or Google account: tasks, events and the notepad can be edited until the server restarts, and AI and speech features return canned results. ([#1926](https://github.com/iamharryliu/vigilant-broccoli/pull/1926))
 - The Security tab is now Newspaper (Newspaper icon) and shows only your subscribed items as cards, now also matching advisories for the workspace's npm dependencies. ([#1930](https://github.com/iamharryliu/vigilant-broccoli/pull/1930))
+- The Language tab has a check button that marks a word as mastered, a Review tab that cycles through the seen words you have not mastered with the same view as Learn new words, mastered words marked with a check in the Seen tab, and a spinner while the first word loads. ([#1932](https://github.com/iamharryliu/vigilant-broccoli/pull/1932))
 
 ### newspaper
 
@@ -183,6 +190,12 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - `deleteConfirmation` takes a `label` that renames the Delete menu entry and its confirm button. ([#1898](https://github.com/iamharryliu/vigilant-broccoli/pull/1898))
 - The `search` field shows a search icon beside its ×. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - `CRUDItemList` can draw an outline around each row (`outlined`) and style its create button (`createButtonVariant`, `createButtonSize`, `createButtonClassName`), and `CRUDItemFormDialog` takes `triggerVariant`, `triggerSize` and `triggerClassName`. ([#1863](https://github.com/iamharryliu/vigilant-broccoli/pull/1863))
+
+### react-lib-language-learning
+
+- New lib holding the Language view (learn, review, seen and settings tabs, mastered words, first-load spinner) and the word and sentence route handlers (`@vigilant-broccoli/react-lib-language-learning/server`) that mobile-manager-next and local-manager-next share; it replaces mobile-manager-next's own copies. ([#1932](https://github.com/iamharryliu/vigilant-broccoli/pull/1932))
+- Mastered words are per language: each language row has its own check button, Review shows a word until it is mastered in every shown language, and the Seen list flags the languages mastered so far. Example sentences use the English meaning being learned, Review sentences work in words you have seen but not mastered, the next button turns into a spinner while loading, and tapping a sentence word offers Mastered beside Learn. Mastered words turn green in a sentence as soon as you mark them, matched by spelling on your device, so no mastered words go to the model. ([#1936](https://github.com/iamharryliu/vigilant-broccoli/pull/1936))
+- The dialog that opens when you tap a word in an example sentence shows a short English definition of the word, and Mastered reuses the lookup that produced it. ([#1938](https://github.com/iamharryliu/vigilant-broccoli/pull/1938))
 
 ### react-lib-media
 

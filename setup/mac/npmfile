@@ -1,5 +1,5 @@
-@bitwarden/cli
-@usebruno/cli
-nx
-pm2
-tsx
+@bitwarden/cli@2026.11.1
+@usebruno/cli@4.4.0
+nx@23.3.0
+pm2@7.1.4
+tsx@4.23.15

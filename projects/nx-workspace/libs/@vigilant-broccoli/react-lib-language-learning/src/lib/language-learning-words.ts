@@ -54,6 +54,8 @@ export type WordResult = {
   type: WordType;
   // English antonym; empty when the word has none.
   antonym: string;
+  // One short English sentence defining the word in this sense.
+  definition: string;
 };
 
 export type SentenceResult = {

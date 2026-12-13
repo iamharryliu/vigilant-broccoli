@@ -1,10 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
-import {
-  LANGUAGE_ORDER,
-  type Language,
-} from '../constants/language-learning-words';
+import { LANGUAGE_ORDER, type Language } from './language-learning-words';
 
 const STORAGE_KEY = 'language-learning-visible-languages';
 

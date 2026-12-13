@@ -200,13 +200,13 @@ jobs:
           secrets: |
             kv/data/secrets CLAUDE_CODE_OAUTH_TOKEN | CLAUDE_CODE_OAUTH_TOKEN ;
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.collect.outputs.status == 'review'
         continue-on-error: true
         with:
           node-version-file: repo/.nvmrc
 
-      # Exact pin at or above the agent sandbox image's floor (>=2.1.277); the
+      # Exact pin, deliberately apart from the agent sandbox image's: the
       # file-tool confinement in deploy-security-gate.sh was verified on it.
       - name: Install Claude Code
         if: steps.collect.outputs.status == 'review'

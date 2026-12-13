@@ -25,10 +25,6 @@ export const SIDEBAR_ROUTE = {
     title: 'Dev Dashboard',
     path: '/dev-dashboard',
   },
-  PASTEBIN: {
-    title: 'Pastebin',
-    path: '/pastebin',
-  },
   CHATBOT: {
     title: 'Chatbot',
     path: '/chatbot',

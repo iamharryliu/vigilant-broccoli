@@ -224,6 +224,7 @@ export const NetworkMapComponent = () => {
   return (
     <CardContainer
       title={`${TITLE} (${flows.length} flows, ${destinations.length} locations, ${countries} countries)`}
+      fill
     >
       <div className="flex flex-wrap items-center gap-2">
         <SegmentedControl
@@ -263,12 +264,12 @@ export const NetworkMapComponent = () => {
           {geoMessage}
         </Text>
       )}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* ~16:9 matches the Mercator shape of WORLD_BOUNDS, so the whole
-            inhabited world fits north to south at any card width. `isolate`
-            keeps Leaflet's pane z-indexes (400-1000) inside the map, so the
-            filter dropdowns above open over it instead of under it. */}
-        <div className="lg:col-span-2 aspect-[16/9] isolate">
+      {/* The map fills its box and refits WORLD_BOUNDS on resize, so it is
+          sized from the page height with the flow list below it. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-4">
+        {/* `isolate` keeps Leaflet's pane z-indexes (400-1000) inside the map,
+            so the filter dropdowns above open over it instead of under it. */}
+        <div className="isolate min-h-0 flex-[3]">
           <ConnectionWorldMap
             home={data.home}
             destinations={destinations}
@@ -277,33 +278,29 @@ export const NetworkMapComponent = () => {
             fadeWindowMs={CONNECTION_MAP_WINDOW[windowKey]}
           />
         </div>
-        {/* Absolute inner list: the row's height comes from the map alone, and
-            the list scrolls within it instead of stretching the row. */}
-        <div className="relative h-[480px] lg:h-auto">
-          <div className="absolute inset-0 overflow-y-auto flex flex-col gap-0.5">
-            {flows.length === 0 && (
-              <Text size="2" color="gray">
-                {EMPTY_MESSAGE}
-              </Text>
-            )}
-            {flows.map(flow => (
-              <FlowRow
-                key={flow.id}
-                flow={flow}
-                now={data.sampledAt}
-                selected={flow.id === selectedFlowId}
-                onSelect={() =>
-                  setSelectedFlowId(id => (id === flow.id ? null : flow.id))
-                }
-              />
-            ))}
-            {unlocated > 0 && data.geoStatus === GEO_STATUS.READY && (
-              <Text size="1" color="gray" className="px-2 pt-2">
-                {unlocated} flow{unlocated === 1 ? '' : 's'} without a known
-                location
-              </Text>
-            )}
-          </div>
+        <div className="flex min-h-0 flex-[2] flex-col gap-0.5 overflow-y-auto">
+          {flows.length === 0 && (
+            <Text size="2" color="gray">
+              {EMPTY_MESSAGE}
+            </Text>
+          )}
+          {flows.map(flow => (
+            <FlowRow
+              key={flow.id}
+              flow={flow}
+              now={data.sampledAt}
+              selected={flow.id === selectedFlowId}
+              onSelect={() =>
+                setSelectedFlowId(id => (id === flow.id ? null : flow.id))
+              }
+            />
+          ))}
+          {unlocated > 0 && data.geoStatus === GEO_STATUS.READY && (
+            <Text size="1" color="gray" className="px-2 pt-2">
+              {unlocated} flow{unlocated === 1 ? '' : 's'} without a known
+              location
+            </Text>
+          )}
         </div>
       </div>
     </CardContainer>
