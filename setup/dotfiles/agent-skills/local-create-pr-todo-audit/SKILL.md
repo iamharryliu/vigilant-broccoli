@@ -7,7 +7,7 @@ Use the current vigilant-broccoli Git root. Outside this repo, ask which checkou
 
 Verify every row in root `TODO.md` against current source, following `docs/todo-pattern.md`. Only `TODO.md` may change; do not implement tasks or publish.
 
-Skip `QA` rows ([QA rows](../../../../docs/todo-pattern.md#qa-rows)) and leave them byte-identical: they are manual checks a person deletes after trying them, so never resolve or correct one because the code it checks exists or moved. For every other row:
+`QA` rows ([QA rows](../../../../docs/todo-pattern.md#qa-rows)) are manual checks, so the code they check existing is not evidence they were checked: resolve one only when its feature was removed or replaced, and otherwise correct drifted paths or links. For every row:
 
 - **RESOLVED:** positively confirm the condition was fixed or removed, then delete the row.
 - **DRIFTED:** the issue remains; correct only inaccurate Description/Recommended Fix claims, paths, quoted snippets or counts, and update the Brief when its summary no longer holds. Partly resolved rows retain their remaining claims.

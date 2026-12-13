@@ -5,8 +5,8 @@ import { useSeenWords } from './use-seen-words';
 import { useAutoplayLanguages } from './use-autoplay-languages';
 import { SPEECH_SPEEDS, useSpeechSpeed } from './use-speech-speed';
 import { useVisibleLanguages } from './use-visible-languages';
-import { normalizeWord, useMasteredWords } from './use-mastered-words';
-import { nextReviewWord } from './review-cycle';
+import { formsOf, isMastered, useMasteredWords } from './use-mastered-words';
+import { needsReview, nextReviewWord, pickReviewWords } from './review-cycle';
 import {
   SPEECH_LANGUAGE_ATTRIBUTE,
   useSpeakOnSelect,
@@ -65,6 +65,7 @@ export type AuthFetch = (
 
 // Caps the prompt size; older seen words stay stored but are no longer sent.
 const EXCLUDE_LIMIT = 300;
+const REVIEW_PROMPT_COUNT = 8;
 const SEEN_LABEL = 'Seen words';
 const CLEAR_ALL_LABEL = 'Clear all';
 const CLEAR_CONFIRM = 'Clear all seen words? They can come up again.';
@@ -156,6 +157,12 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     language: Language;
     word: string;
   } | null>(null);
+  // Lookup of the tapped sentence word: `null` while loading, `false` when it
+  // failed. Shows its definition and spares Mastered a second request.
+  const [pendingLookup, setPendingLookup] = useState<WordResult | false | null>(
+    null,
+  );
+  const [isMastering, setIsMastering] = useState(false);
   const [sentences, setSentences] = useState<
     Partial<Record<Language, SentenceResult>>
   >({});
@@ -166,6 +173,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
   const {
     mastered,
     masteredRef,
+    forms: masteredForms,
     hydrate: hydrateMastered,
     toggle: toggleMastered,
   } = useMasteredWords();
@@ -260,12 +268,13 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
 
   const { view, changeView } = useListView();
 
-  // Shows the next seen word that is not mastered, or the empty message when
-  // there is none.
+  // Shows the next seen word not yet mastered in every shown language, or the
+  // empty message when there is none.
   const loadReviewWord = useCallback(() => {
     const next = nextReviewWord(
       seenRef.current,
       masteredRef.current,
+      visibleRef.current,
       reviewCurrent.current,
     );
     if (!next) {
@@ -274,7 +283,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     }
     reviewCurrent.current = next;
     loadWord(TYPE_ALL, next, undefined, STUDY_MODE.REVIEW);
-  }, [loadWord, masteredRef, seenRef]);
+  }, [loadWord, masteredRef, seenRef, visibleRef]);
 
   const hasMissingLanguage = (shown: WordResult, languages: Language[]) =>
     languages.some(language => !shown.entry[language].word);
@@ -301,6 +310,55 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     loadWord(wordTab, word, undefined, STUDY_MODE.LEARN);
   };
 
+  const lookupWord = useCallback(
+    async (language: Language, word: string) => {
+      const res = await authFetch(ENDPOINT.WORD, {
+        method: HTTP_METHOD.POST,
+        body: JSON.stringify({
+          word,
+          wordLanguage: language,
+          languages: [LANGUAGE.ENGLISH, language],
+        }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      return (await res.json()) as WordResult;
+    },
+    [authFetch],
+  );
+
+  useEffect(() => {
+    setPendingLookup(null);
+    if (!pendingWord) return;
+    let isCurrent = true;
+    lookupWord(pendingWord.language, pendingWord.word)
+      .then(lookup => isCurrent && setPendingLookup(lookup))
+      .catch(() => isCurrent && setPendingLookup(false));
+    return () => {
+      isCurrent = false;
+    };
+  }, [pendingWord, lookupWord]);
+
+  // Marks a word tapped in a sentence as mastered in its language. Mastery is
+  // keyed by English headword, so the word is looked up first (unless the dialog
+  // already did); the word on screen and the Seen list stay as they are.
+  const masterPendingWord = async () => {
+    if (!pendingWord) return;
+    const { language, word } = pendingWord;
+    setIsMastering(true);
+    try {
+      const { entry } = pendingLookup || (await lookupWord(language, word));
+      const english = entry[LANGUAGE.ENGLISH].word;
+      if (!isMastered(masteredRef.current, language, english))
+        toggleMastered(language, english, [entry[language].word, word]);
+      setPendingWord(null);
+    } catch {
+      setHasError(true);
+      setPendingWord(null);
+    } finally {
+      setIsMastering(false);
+    }
+  };
+
   // The server only translates the languages it was asked for, so a language
   // turned on after this word loaded needs the same word loaded again.
   const changeLanguages = (next: Language[]) => {
@@ -313,17 +371,38 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     mode === STUDY_MODE.REVIEW ? loadReviewWord() : loadWord(wordTab);
 
   const englishWord = result?.entry[LANGUAGE.ENGLISH].word;
-  const isMastered =
-    englishWord !== undefined && mastered.includes(normalizeWord(englishWord));
-  const reviewCount = seen.filter(
-    word => !mastered.includes(normalizeWord(word)),
+  const reviewCount = seen.filter(word =>
+    needsReview(word, mastered, visibleLanguages),
   ).length;
 
-  // A mastered word leaves the review cycle, so Review moves on to the next one.
-  const handleMasteredToggle = () => {
+  // Mastery is per language. Once every shown language is mastered the word
+  // leaves the review cycle, so Review moves on to the next one.
+  const handleMasteredToggle = (language: Language) => {
     if (englishWord === undefined) return;
-    toggleMastered(englishWord);
-    if (!isMastered && mode === STUDY_MODE.REVIEW) loadReviewWord();
+    toggleMastered(language, englishWord, [result?.entry[language].word ?? '']);
+    if (
+      mode === STUDY_MODE.REVIEW &&
+      !needsReview(englishWord, masteredRef.current, visibleRef.current)
+    )
+      loadReviewWord();
+  };
+
+  // A seen word's mark: a check once every shown language is mastered, else the
+  // flags of the languages that are.
+  const masteredMark = (word: string) => {
+    const done = visibleLanguages.filter(language =>
+      isMastered(mastered, language, word),
+    );
+    if (done.length === 0) return undefined;
+    if (done.length === visibleLanguages.length)
+      return (
+        <CircleCheck size={14} className="text-green-600 dark:text-green-500" />
+      );
+    return (
+      <span className="text-xs">
+        {done.map(language => LANGUAGE_META[language].flag).join('')}
+      </span>
+    );
   };
 
   const selectWordTab = (next: WordTab) => {
@@ -365,15 +444,41 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     return handleSpeak(text, id);
   };
 
-  // Fetches and shows the sentence without speaking it.
-  const fetchSentence = async (language: Language, word: string) => {
+  // Fetches and shows the sentence without speaking it. `shown` is the word on
+  // screen: its English meaning and part of speech go along, because a word
+  // can have several senses (Swedish "ren" is both "clean" and "reindeer") and
+  // the sentence must use the one being learned.
+  const fetchSentence = async (
+    language: Language,
+    word: string,
+    shown: WordResult,
+  ) => {
     const wordRequestId = requestId.current;
+    const english = shown.entry[LANGUAGE.ENGLISH].word;
+    // Review sentences work words not yet mastered in this language in.
+    const masteredHere = masteredRef.current[language] ?? [];
     setSentenceLoading(language);
     let loaded: SentenceResult | null = null;
     try {
       const res = await authFetch(ENDPOINT.SENTENCE, {
         method: HTTP_METHOD.POST,
-        body: JSON.stringify({ language, word }),
+        body: JSON.stringify({
+          language,
+          word,
+          english,
+          type: shown.type,
+          // Review sentences work some words not yet mastered in this language
+          // in, so the learner meets them in context.
+          reviewWords:
+            modeRef.current === STUDY_MODE.REVIEW
+              ? pickReviewWords(
+                  seenRef.current,
+                  masteredHere,
+                  english,
+                  REVIEW_PROMPT_COUNT,
+                )
+              : undefined,
+        }),
       });
       if (!res.ok) throw new Error(String(res.status));
       const sentence = (await res.json()) as SentenceResult;
@@ -393,8 +498,9 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     handleSpeak(sentence.sentence, `${language}${SENTENCE_ID_SUFFIX}`);
 
   const loadSentence = async (language: Language, word: string) => {
+    if (!result) return;
     startPlayback();
-    const loaded = await fetchSentence(language, word);
+    const loaded = await fetchSentence(language, word, result);
     if (loaded) await speakSentence(language, loaded);
   };
 
@@ -412,7 +518,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     // ready when the word and the gap after it end.
     const [, sentence] = await Promise.all([
       handleSpeak(text, language).then(() => wait(SPEECH_GAP_MS)),
-      fetchSentence(language, text).then(loaded => {
+      fetchSentence(language, text, word).then(loaded => {
         // Fetch its audio too, so it is cached when the word ends.
         if (loaded)
           prefetch(loaded.sentence, {
@@ -486,29 +592,18 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
             </span>
           )}
           <div className="flex shrink-0 items-center">
-            {result && (
-              <button
-                type="button"
-                onClick={handleMasteredToggle}
-                aria-pressed={isMastered}
-                aria-label={isMastered ? MASTERED_LABEL : MARK_MASTERED_LABEL}
-                title={isMastered ? MASTERED_LABEL : MARK_MASTERED_LABEL}
-                className={`flex h-11 w-11 items-center justify-center transition-colors ${isMastered ? 'text-green-600 dark:text-green-500' : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100'}`}
-              >
-                <CircleCheck size={20} />
-              </button>
-            )}
             <button
               type="button"
               onClick={loadNextWord}
               disabled={isLoading}
               aria-label="New word"
-              className="flex h-11 w-11 shrink-0 items-center justify-center text-gray-500 hover:text-gray-900 disabled:opacity-40 dark:text-gray-400 dark:hover:text-gray-100"
+              className="flex h-11 w-11 shrink-0 items-center justify-center text-gray-500 hover:text-gray-900 disabled:cursor-wait dark:text-gray-400 dark:hover:text-gray-100"
             >
-              <SkipForward
-                size={20}
-                className={isLoading ? 'animate-pulse' : ''}
-              />
+              {isLoading ? (
+                <Loader2 size={20} className="animate-spin" />
+              ) : (
+                <SkipForward size={20} />
+              )}
             </button>
           </div>
         </div>
@@ -546,6 +641,14 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
             const sentence = sentences[language];
             const isSentenceButtonHidden =
               autoplay.includes(language) || sentence !== undefined;
+            const isLanguageMastered = isMastered(
+              mastered,
+              language,
+              result.entry[LANGUAGE.ENGLISH].word,
+            );
+            const masteredLabel = isLanguageMastered
+              ? MASTERED_LABEL
+              : MARK_MASTERED_LABEL;
             return (
               <li
                 key={language}
@@ -584,6 +687,16 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
                     )}
                     {pinyin && <span className="ml-2 text-sm">{pinyin}</span>}
                   </p>
+                  <button
+                    type="button"
+                    onClick={() => handleMasteredToggle(language)}
+                    aria-pressed={isLanguageMastered}
+                    aria-label={`${masteredLabel} (${language})`}
+                    title={masteredLabel}
+                    className={`self-center rounded p-1 transition-colors hover:bg-muted ${isLanguageMastered ? 'text-green-600 dark:text-green-500' : 'text-muted-foreground'}`}
+                  >
+                    <CircleCheck size={16} />
+                  </button>
                   <button
                     type="button"
                     onClick={() => handleAutoplayToggle(language)}
@@ -639,6 +752,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
                         <SentenceText
                           sentence={sentence.sentence}
                           language={language}
+                          masteredForms={formsOf(masteredForms, language)}
                           onWordSelect={text =>
                             setPendingWord({ language, word: text })
                           }
@@ -731,12 +845,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
             items={[...seen].reverse().map(word => ({
               key: word,
               label: word,
-              prefix: mastered.includes(normalizeWord(word)) ? (
-                <CircleCheck
-                  size={14}
-                  className="text-green-600 dark:text-green-500"
-                />
-              ) : undefined,
+              prefix: masteredMark(word),
             }))}
             view={view}
             onRemove={remove}
@@ -747,6 +856,15 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
       )}
       <LearnWordDialog
         word={pendingWord?.word ?? null}
+        definition={
+          pendingLookup === null
+            ? null
+            : pendingLookup
+              ? pendingLookup.definition
+              : ''
+        }
+        isMastering={isMastering}
+        onMaster={masterPendingWord}
         onCancel={() => setPendingWord(null)}
         onConfirm={() => {
           if (pendingWord)
