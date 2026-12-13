@@ -5,10 +5,12 @@ import {
   NEWSPAPER_LAYOUT,
   NewspaperList,
 } from '@vigilant-broccoli/react-lib-higher-level';
+import { SPINNER_SIZE, Spinner } from '@vigilant-broccoli/react-lib';
 import { NewspaperResponse } from '@vigilant-broccoli/newspaper';
 import { authFetch } from '../providers/auth-provider';
 
 const NEWSPAPER_API = '/api/newspaper';
+const LOADING_LABEL = 'Loading newspaper';
 const FETCH_ERROR = 'Failed to fetch the newspaper';
 
 export const NewspaperView = () => {
@@ -27,10 +29,18 @@ export const NewspaperView = () => {
       .finally(() => setLoading(false));
   }, []);
 
+  if (loading) {
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <Spinner fill size={SPINNER_SIZE.XL} label={LOADING_LABEL} />
+      </div>
+    );
+  }
+
   return (
     <NewspaperList
       data={data}
-      loading={loading}
+      loading={false}
       error={error}
       layout={NEWSPAPER_LAYOUT.SUBSCRIBED}
     />
