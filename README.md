@@ -160,7 +160,7 @@ Personal monorepo, supporting **34 applications**, **7 API services**, **15 Dock
 | [@vigilant-broccoli/money-movement](./projects/nx-workspace/libs/@vigilant-broccoli/money-movement) | Stripe payment service. | `type:util` |
 | [@vigilant-broccoli/newspaper](./projects/nx-workspace/libs/@vigilant-broccoli/newspaper) | Collects news sources, screens each section for what is worth reading and marks the reader's subscriptions. | `type:util` |
 | [@vigilant-broccoli/private-infrastructure](./projects/nx-workspace/libs/@vigilant-broccoli/private-infrastructure) | URLs embedding an account, org, project or workspace id, and private-network hosts. | `type:util`, `visibility:private` |
-| [@vigilant-broccoli/public-links](./projects/nx-workspace/libs/@vigilant-broccoli/public-links) | Generic vendor links, public quick links and the pastebin. | `type:util`, `visibility:public` |
+| [@vigilant-broccoli/public-links](./projects/nx-workspace/libs/@vigilant-broccoli/public-links) | Generic vendor links, and public quick links. | `type:util`, `visibility:public` |
 | [@vigilant-broccoli/react-lib-auth](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-auth) | Supabase auth provider factory and Google sign-in page for React apps. | `type:domain` |
 | [@vigilant-broccoli/react-lib-calendar](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-calendar) | Calendar list view, phone agenda, event details, Create calendar event dialog and date grouping helpers. | `type:domain` |
 | [@vigilant-broccoli/react-lib-checklist](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-checklist) | Sortable checklist with completion transitions, the presentational checklist rows and the checklist panel. | `type:primitive` |

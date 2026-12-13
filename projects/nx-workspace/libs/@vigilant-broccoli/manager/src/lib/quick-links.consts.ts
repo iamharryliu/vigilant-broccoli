@@ -8,7 +8,6 @@ import {
   LINK_GROUP_SUBGROUP,
   MAC_OS_APP,
   OPENAI_LINK,
-  PERSONAL_SITE_LINK,
   PROTON_LINK,
   UI_APP_LINKS,
   UTILITY_URL,
@@ -38,6 +37,7 @@ import { ACCESS_GATED_URL } from './access-gated.consts';
 import { PERSONAL_ACCOUNT_LINK, PERSONAL_URL } from './personal-account.consts';
 import { JOURNAL_PATH, VB_REPO_PATH } from '@harry/private';
 import {
+  VB_APP_URL,
   VB_GITHUB_WORKFLOWS_URL,
   VB_LINK_PREFIX,
 } from '@vigilant-broccoli/infrastructure';
@@ -45,6 +45,25 @@ import {
   AGENTIC_PHASES,
   DISPATCHABLE_WORKFLOW_NAMES,
 } from './agentic-workflows';
+
+const PERSONAL_SITE_LINK = {
+  INDEX: {
+    NAME: 'Index',
+    URL: VB_APP_URL.PERSONAL_WEBSITE.URL,
+  },
+  LINKS: {
+    NAME: 'Links',
+    URL: 'https://harryliu.dev/links',
+  },
+  CONTACT: {
+    NAME: 'Contact',
+    URL: 'https://harryliu.dev/contact',
+  },
+  RESUME: {
+    NAME: 'Resume',
+    URL: VB_APP_URL.RESUME.URL,
+  },
+} as const;
 
 const DEV_LINKS: QuickLink[] = [
   ...toQuickLinks(LINK_GROUP_SUBGROUP.DEV, [

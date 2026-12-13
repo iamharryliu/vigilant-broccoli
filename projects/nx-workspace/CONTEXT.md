@@ -4,7 +4,7 @@
 
 - [Nuances](#nuances)
   - [A `react-lib` component renders unstyled in an app that never scanned it](#a-react-lib-component-renders-unstyled-in-an-app-that-never-scanned-it)
-  - [The three link surfaces share one section structure and drift silently](#the-three-link-surfaces-share-one-section-structure-and-drift-silently)
+  - [The two link surfaces share one section structure and drift silently](#the-two-link-surfaces-share-one-section-structure-and-drift-silently)
   - [Nx formatting must not hand the agent symlinks to Prettier](#nx-formatting-must-not-hand-the-agent-symlinks-to-prettier)
   - [Next.js workspace-root inference warnings are accepted](#nextjs-workspace-root-inference-warnings-are-accepted)
   - [`fileReplacements` in a Vite app's `project.json` is ignored](#filereplacements-in-a-vite-apps-projectjson-is-ignored)
@@ -17,15 +17,14 @@
 
 When an app starts importing an internal UI lib, add its `src/**` glob to the app's Tailwind `content`. Classes used only by that lib otherwise disappear silently from the CSS; build and lint still pass.
 
-### The three link surfaces share one section structure and drift silently
+### The two link surfaces share one section structure and drift silently
 
-When editing one of these, check all three; their URLs are shared but their section structures are not:
+When editing one of these, check both; their URLs are shared but their section structures are not:
 
 - `apps/ui/personal-website-react/src/app/content/about.md` (also the GitHub profile README).
 - `apps/ui/personal-website-react/src/app/components/pages/link-tree.page.tsx` (`LINK_TREE_SECTIONS`).
-- `libs/@vigilant-broccoli/public-links/src/lib/pastebin.consts.ts` (`PASTEBIN_LINKS`, grouped by `subgroup` in array order).
 
-Keep matching links under the same headings and order: Personal, Contact, Address, Career, Software, Business, Community, Interests and Hobbies. Exceptions: Address is pastebin-only, Maps is `about.md`-only, and no surface links to itself.
+Keep matching links under the same headings and order: Personal, Contact, Address, Career, Software, Business, Community, Interests and Hobbies. Exceptions: Maps is `about.md`-only, and no surface links to itself.
 
 Use `libs/@harry/personal/src/index.ts` for URLs; manually check `about.md` against those consts because Markdown cannot import them.
 

@@ -1,6 +1,6 @@
 # Public Links
 
-Generic vendor links, public quick links and the pastebin.
+Generic vendor links, and public quick links.
 
 ## Table of Contents
 
