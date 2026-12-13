@@ -206,7 +206,7 @@ jobs:
         with:
           node-version-file: repo/.nvmrc
 
-      # Exact pin at or above the agent sandbox image's floor (>=2.1.277); the
+      # Exact pin, deliberately apart from the agent sandbox image's: the
       # file-tool confinement in deploy-security-gate.sh was verified on it.
       - name: Install Claude Code
         if: steps.collect.outputs.status == 'review'

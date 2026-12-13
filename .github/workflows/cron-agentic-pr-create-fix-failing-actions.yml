@@ -117,9 +117,9 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      # Same version floor as the agent sandbox image.
+      # Same pin as the agent sandbox image.
       - name: Install Claude Code
-        run: npm install -g '@anthropic-ai/claude-code@>=2.1.277'
+        run: npm install -g @anthropic-ai/claude-code@2.1.340
 
       - name: Triage failures
         id: triage
