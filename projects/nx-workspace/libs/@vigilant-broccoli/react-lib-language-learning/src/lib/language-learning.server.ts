@@ -26,7 +26,7 @@ You are given one English word or phrase, sometimes with its part of speech; use
 If instead you are given a word or phrase in another language, first pick the single most common everyday English equivalent in the same sense, then answer for that English word, with the "English" entry being that equivalent.
 Give the equivalent in ${languages.join(', ')} (for English, the word itself), and for each of those languages two or three common synonyms (everyday alternatives, also common words).
 If Chinese is included, fill its "pinyin" with Hanyu Pinyin using tone marks; for every other language set "pinyin" to an empty string "".
-Also set "type" to the English word's part of speech (noun, adjective, verb or phrase) and "antonym" to its single most common English antonym of the same part of speech (for example "open" and "close", "day" and "night", "please" and "no thanks"), or "" if it has no natural antonym. Do not invent forced antonyms.`;
+Also set "type" to the English word's part of speech (noun, adjective, verb or phrase) and "antonym" to its single most common English antonym of the same part of speech (for example "open" and "close", "day" and "night", "please" and "no thanks"), or "" if it has no natural antonym. Do not invent forced antonyms. Also set "definition" to a short plain-English definition (one sentence, at most 15 words) of the English word in that sense, written for a beginner.`;
 
 const languageSchema = {
   type: 'object',
@@ -45,13 +45,14 @@ const buildWordSchema = (languages: Language[]) =>
     schema: {
       type: 'object',
       additionalProperties: false,
-      required: [...languages, 'type', 'antonym'],
+      required: [...languages, 'type', 'antonym', 'definition'],
       properties: {
         ...Object.fromEntries(
           languages.map(language => [language, languageSchema]),
         ),
         type: { type: 'string', enum: WORD_TYPE_ORDER },
         antonym: { type: 'string' },
+        definition: { type: 'string' },
       },
     },
   }) as const;
@@ -128,9 +129,13 @@ export const handleWordRequest = async (
   if (!res.ok) return res;
 
   const { outputs } = (await res.json()) as {
-    outputs: (Partial<WordEntry> & { type: WordType; antonym: string })[];
+    outputs: (Partial<WordEntry> & {
+      type: WordType;
+      antonym: string;
+      definition: string;
+    })[];
   };
-  const { type: llmType, antonym, ...translated } = outputs[0];
+  const { type: llmType, antonym, definition, ...translated } = outputs[0];
   // Languages left out come back empty; the client asks again when one is turned on.
   const entry = Object.fromEntries(
     LANGUAGE_ORDER.map(language => [
@@ -142,6 +147,7 @@ export const handleWordRequest = async (
     entry,
     type: chosen.type ?? llmType,
     antonym,
+    definition,
   } satisfies WordResult);
 };
 

@@ -157,6 +157,11 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     language: Language;
     word: string;
   } | null>(null);
+  // Lookup of the tapped sentence word: `null` while loading, `false` when it
+  // failed. Shows its definition and spares Mastered a second request.
+  const [pendingLookup, setPendingLookup] = useState<WordResult | false | null>(
+    null,
+  );
   const [isMastering, setIsMastering] = useState(false);
   const [sentences, setSentences] = useState<
     Partial<Record<Language, SentenceResult>>
@@ -305,14 +310,8 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     loadWord(wordTab, word, undefined, STUDY_MODE.LEARN);
   };
 
-  // Marks a word tapped in a sentence as mastered in its language. Mastery is
-  // keyed by English headword, so the word is looked up first; the word on screen
-  // and the Seen list stay as they are.
-  const masterPendingWord = async () => {
-    if (!pendingWord) return;
-    const { language, word } = pendingWord;
-    setIsMastering(true);
-    try {
+  const lookupWord = useCallback(
+    async (language: Language, word: string) => {
       const res = await authFetch(ENDPOINT.WORD, {
         method: HTTP_METHOD.POST,
         body: JSON.stringify({
@@ -322,7 +321,32 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
         }),
       });
       if (!res.ok) throw new Error(String(res.status));
-      const { entry } = (await res.json()) as WordResult;
+      return (await res.json()) as WordResult;
+    },
+    [authFetch],
+  );
+
+  useEffect(() => {
+    setPendingLookup(null);
+    if (!pendingWord) return;
+    let isCurrent = true;
+    lookupWord(pendingWord.language, pendingWord.word)
+      .then(lookup => isCurrent && setPendingLookup(lookup))
+      .catch(() => isCurrent && setPendingLookup(false));
+    return () => {
+      isCurrent = false;
+    };
+  }, [pendingWord, lookupWord]);
+
+  // Marks a word tapped in a sentence as mastered in its language. Mastery is
+  // keyed by English headword, so the word is looked up first (unless the dialog
+  // already did); the word on screen and the Seen list stay as they are.
+  const masterPendingWord = async () => {
+    if (!pendingWord) return;
+    const { language, word } = pendingWord;
+    setIsMastering(true);
+    try {
+      const { entry } = pendingLookup || (await lookupWord(language, word));
       const english = entry[LANGUAGE.ENGLISH].word;
       if (!isMastered(masteredRef.current, language, english))
         toggleMastered(language, english, [entry[language].word, word]);
@@ -832,6 +856,13 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
       )}
       <LearnWordDialog
         word={pendingWord?.word ?? null}
+        definition={
+          pendingLookup === null
+            ? null
+            : pendingLookup
+              ? pendingLookup.definition
+              : ''
+        }
         isMastering={isMastering}
         onMaster={masterPendingWord}
         onCancel={() => setPendingWord(null)}
