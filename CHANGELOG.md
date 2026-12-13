@@ -118,6 +118,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### mobile-manager-next
 
+- The Newspaper tab shows a large spinner a third of the way down the panel while it loads, like the Language tab, instead of "Loading…" text. (PR: pending)
 - `/apps` has an Ente Auth tile under Productivity that opens the Android app or, on iOS and desktop, `auth.ente.com`. ([#1933](https://github.com/iamharryliu/vigilant-broccoli/pull/1933))
 - The `/apps` search and the language picker have an × that clears them. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - The Language Settings tab has a Clear all card that empties the seen words, and `/apps` shows five apps per row on narrow screens. ([#1885](https://github.com/iamharryliu/vigilant-broccoli/pull/1885))
@@ -162,6 +163,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib
 
+- `Spinner` takes `fill` to take a flex column's remaining height with the spinner a third of the way down, and a new `SPINNER_SIZE.XL` (48px). (PR: pending)
 - New `Spinner` is a rotating loading icon with a screen-reader label, sizes and a `centered` option, and `SettingsGroup` with `SettingsRow` is a bordered list of label and control rows for account and app settings; both have Component Library demos. ([#1910](https://github.com/iamharryliu/vigilant-broccoli/pull/1910))
 - New `ThemeSettingCard` is the settings row for the System, Light and Dark theme choice, with icon-only options on mobile; Job Hunt and Bookmarks use it. ([#1905](https://github.com/iamharryliu/vigilant-broccoli/pull/1905))
 - `ActionCard`'s main action is optional, so a card can hold only `extraActions`, such as a setting's control. ([#1904](https://github.com/iamharryliu/vigilant-broccoli/pull/1904))

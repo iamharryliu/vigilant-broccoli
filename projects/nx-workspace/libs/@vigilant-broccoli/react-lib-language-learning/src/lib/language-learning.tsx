@@ -20,6 +20,8 @@ import {
   SegmentedControl,
   Select,
   IconTabList,
+  SPINNER_SIZE,
+  Spinner,
   Tabs,
 } from '@vigilant-broccoli/react-lib';
 import { useTextToSpeech } from '@vigilant-broccoli/react-lib-speech';
@@ -619,16 +621,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
         </p>
       )}
       {isStudyTab && isLoading && !result && (
-        <div
-          role="status"
-          aria-label={LOADING_LABEL}
-          className="flex min-h-0 flex-1 items-center justify-center"
-        >
-          <Loader2
-            size={28}
-            className="animate-spin text-gray-500 dark:text-gray-400"
-          />
-        </div>
+        <Spinner fill size={SPINNER_SIZE.XL} label={LOADING_LABEL} />
       )}
       {isStudyTab && result && (
         <ul
