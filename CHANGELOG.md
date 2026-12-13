@@ -190,6 +190,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### react-lib-language-learning
 
 - New lib holding the Language view (learn, review, seen and settings tabs, mastered words, first-load spinner) and the word and sentence route handlers (`@vigilant-broccoli/react-lib-language-learning/server`) that mobile-manager-next and local-manager-next share; it replaces mobile-manager-next's own copies. ([#1932](https://github.com/iamharryliu/vigilant-broccoli/pull/1932))
+- Mastered words are per language: each language row has its own check button, Review shows a word until it is mastered in every shown language, and the Seen list flags the languages mastered so far. Example sentences use the English meaning being learned, Review sentences work in words you have seen but not mastered, the next button turns into a spinner while loading, and tapping a sentence word offers Mastered beside Learn. Mastered words turn green in a sentence as soon as you mark them, matched by spelling on your device, so no mastered words go to the model. (PR: pending)
 
 ### react-lib-media
 

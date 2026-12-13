@@ -11,20 +11,25 @@ import {
   AlertDialogTitle,
   Button,
 } from '@vigilant-broccoli/react-lib';
-import { X } from 'lucide-react';
+import { BookOpen, CircleCheck, Loader2, X } from 'lucide-react';
 
 const CONFIRM_LABEL = 'Learn';
+const MASTER_LABEL = 'Mastered';
 const CLOSE_LABEL = 'Close';
 
 type LearnWordDialogProps = {
   word: string | null;
   onConfirm: (word: string) => void;
+  onMaster: (word: string) => void;
+  isMastering: boolean;
   onCancel: () => void;
 };
 
 export const LearnWordDialog = ({
   word,
   onConfirm,
+  onMaster,
+  isMastering,
   onCancel,
 }: LearnWordDialogProps) => (
   <AlertDialog open={word !== null} onOpenChange={open => !open && onCancel()}>
@@ -39,14 +44,30 @@ export const LearnWordDialog = ({
         </button>
       </AlertDialogCancel>
       <AlertDialogHeader>
-        <AlertDialogTitle>Learn &ldquo;{word}&rdquo;?</AlertDialogTitle>
+        <AlertDialogTitle>&ldquo;{word}&rdquo;</AlertDialogTitle>
         <AlertDialogDescription className="sr-only">
-          Replaces the current word.
+          Learn the word, replacing the current one, or mark it as mastered.
         </AlertDialogDescription>
       </AlertDialogHeader>
-      <AlertDialogFooter className="flex-row justify-end">
+      <AlertDialogFooter className="flex-row justify-end gap-2">
+        <Button
+          variant="outline"
+          disabled={isMastering}
+          onClick={() => word && onMaster(word)}
+        >
+          {isMastering ? (
+            <Loader2 size={16} className="mr-2 animate-spin" />
+          ) : (
+            <CircleCheck size={16} className="mr-2" />
+          )}
+          {MASTER_LABEL}
+        </Button>
         <AlertDialogAction asChild>
-          <Button onClick={() => word && onConfirm(word)}>
+          <Button
+            disabled={isMastering}
+            onClick={() => word && onConfirm(word)}
+          >
+            <BookOpen size={16} className="mr-2" />
             {CONFIRM_LABEL}
           </Button>
         </AlertDialogAction>

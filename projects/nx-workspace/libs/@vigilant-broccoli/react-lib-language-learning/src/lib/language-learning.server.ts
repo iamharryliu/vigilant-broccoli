@@ -147,6 +147,8 @@ export const handleWordRequest = async (
 
 const SENTENCE_SYSTEM_PROMPT = `You write example sentences for a beginner language learner.
 Write one short, natural, everyday sentence (at most 12 words) in the requested language that uses the given word, so the learner sees how it is used. Vary the situation each time; use simple vocabulary.
+A word can have several meanings (Swedish "ren" is both "clean" and "reindeer"). When an English meaning is given, use the word only in that sense, never another one.
+When review words are given, the sentence must also use at least two of them, as their equivalents in the requested language, alongside the given word. You may go up to 14 words to fit them; the given word and its sense still come first.
 Also give its English translation (for English, repeat the sentence). For Chinese only, fill "pinyin" with Hanyu Pinyin using tone marks; otherwise set "pinyin" to an empty string "".`;
 
 const SENTENCE_SCHEMA = {
@@ -163,26 +165,70 @@ const SENTENCE_SCHEMA = {
   },
 } as const;
 
-type SentenceRequest = { language?: Language; word?: string };
+type SentenceRequest = {
+  language?: Language;
+  word?: string;
+  // The English word the learner is studying and its part of speech: the sense
+  // the sentence must use.
+  english?: string;
+  type?: WordType;
+  // English words still being reviewed, for a review sentence to work in.
+  reviewWords?: string[];
+};
+
+const MAX_MEANING_LENGTH = 100;
+const MAX_LISTED_WORD_LENGTH = 40;
+const MAX_REVIEW_WORDS = 8;
+
+const toWordList = (words: unknown, limit: number) =>
+  Array.isArray(words)
+    ? words
+        .filter((word): word is string => typeof word === 'string')
+        .map(word => word.trim().slice(0, MAX_LISTED_WORD_LENGTH))
+        .filter(Boolean)
+        .slice(0, limit)
+    : [];
+
+// For English the word is its own meaning.
+const describeMeaning = ({ language, english, type }: SentenceRequest) =>
+  typeof english === 'string' && english.trim() && language !== LANGUAGE.ENGLISH
+    ? ` In English it means "${english.trim().slice(0, MAX_MEANING_LENGTH)}"${type && WORD_TYPE_ORDER.includes(type) ? ` (${type})` : ''}; use that sense.`
+    : '';
+
+const buildSentencePrompt = (
+  body: SentenceRequest,
+  language: Language,
+  word: string,
+  review: string[],
+) => {
+  const reviewNote = review.length
+    ? ` Also use at least two of these review words, as their ${language} equivalents: ${review.join(', ')}.`
+    : '';
+  return `Language: ${language}. Word: ${word}.${describeMeaning(body)}${reviewNote}`;
+};
 
 // Answers `POST /api/language-learning/sentence`; the app checks sign-in first.
 export const handleSentenceRequest = async (
   request: Request,
   proxyToExpress: ProxyToExpress,
 ): Promise<Response> => {
-  const { language, word } = (await request.json()) as SentenceRequest;
+  const body = (await request.json()) as SentenceRequest;
+  const { language, word } = body;
   if (!language || !word || !LANGUAGE_ORDER.includes(language)) {
     return Response.json({ error: 'Invalid request' }, { status: 400 });
   }
 
+  const review = toWordList(body.reviewWords, MAX_REVIEW_WORDS);
   const res = await proxyToExpress(VB_EXPRESS_ENDPOINT.LLM, {
-    userPrompt: `Language: ${language}. Word: ${word}.`,
+    userPrompt: buildSentencePrompt(body, language, word, review),
     systemPrompt: SENTENCE_SYSTEM_PROMPT,
-    model: LLM_MODEL.GPT_4O_MINI,
+    // Weaving review words into a natural sentence needs the stronger model;
+    // plain sentences stay on the cheap one.
+    model: review.length ? LLM_MODEL.GPT_4O : LLM_MODEL.GPT_4O_MINI,
     jsonSchema: SENTENCE_SCHEMA,
   });
   if (!res.ok) return res;
 
   const { outputs } = (await res.json()) as { outputs: SentenceResult[] };
-  return Response.json(outputs[0]);
+  return Response.json(outputs[0] satisfies SentenceResult);
 };
