@@ -110,7 +110,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The Dev Dashboard's Local, Network and Local Network tabs are one Local tab. ([#1931](https://github.com/iamharryliu/vigilant-broccoli/pull/1931))
 - Home has a Language tab (graduation-cap icon, `/?tab=Language`) like mobile-manager-next's: a word in each chosen language with synonyms, opposite, example sentences, speakers and autoplay, plus Review, Seen and Settings tabs, with a spinner while the first word loads; the demo shows a "not available" notice. The Newspaper cards now fill their column without padding. ([#1932](https://github.com/iamharryliu/vigilant-broccoli/pull/1932))
 - Your phone numbers from the journal are quick links that copy the number, under a Phone numbers group in Home's Quick Links tab and the search dialog, and in the mobile manager's Quick Links tab. They are read from the journal repo on Gitea with a read-only token that sees only that repo (or from `~/journal` when it is not set), when the page asks, so they never enter the repo or a bundle, and the demo shows fictional ones. The `/pastebin` page is removed. ([#1937](https://github.com/iamharryliu/vigilant-broccoli/pull/1937))
-- The `/newspaper` page and Home's Newspaper tab show a large spinner a third of the way down while the newspaper first loads, instead of "Loading…" text. (PR: pending)
+- The `/newspaper` page and Home's Newspaper tab show a large spinner a third of the way down while the newspaper first loads, instead of "Loading…" text. ([#1941](https://github.com/iamharryliu/vigilant-broccoli/pull/1941))
 
 ### local-services-next
 
@@ -194,7 +194,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib-higher-level
 
-- `NewspaperList` shows react-lib's `fill` `Spinner` instead of "Loading…" text while `loading`, so mobile-manager-next's Newspaper tab no longer renders its own. (PR: pending)
+- `NewspaperList` shows react-lib's `fill` `Spinner` instead of "Loading…" text while `loading`, so mobile-manager-next's Newspaper tab no longer renders its own. ([#1941](https://github.com/iamharryliu/vigilant-broccoli/pull/1941))
 
 ### react-lib-language-learning
 
