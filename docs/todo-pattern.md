@@ -43,7 +43,7 @@ Source of truth for the shape of the repo root `TODO.md`. `/local-create-pr-todo
   - `Description`: one `<br>`-separated entry per PR, `PR: <url> — <what changed, with the entry point to open (page, route, command)>`.
   - `Recommended Fix`: numbered checks continuing the row's numbering, `1. <action and expected result> (PR: <url>)<br>2. …`.
 - **PR link placeholder**: a create run does not know its PR number while editing, so it writes the literal `PR: pending` wherever the link goes. After `gh pr create`, the runner (`pr_publish` in `infrastructure/agent-sandbox/publish-pr.sh`) or the local `ship-pr` session replaces it, on the rows this PR added or changed only, with `PR: <PR URL>` and pushes a follow-up commit. An update run already knows its PR and writes the URL directly; the update runner still fills a stray placeholder before committing.
-- **Removal**: only a person removes checks or rows. Agents never drop a QA check while folding, and the TODO audit leaves QA rows byte-identical; a QA row is not "resolved" because the code it checks exists.
+- **Removal**: a person or an agent may remove, correct or fold QA checks and rows, and the TODO audit verifies them like any other row. A QA row is resolved only when the audit can positively confirm the check no longer applies (its feature was removed or replaced), never merely because the code it checks exists.
 - **Parallel PRs** folding into the same row conflict on that one line. Conflict resolution keeps both sides' checks and links; open PRs are handled by the scheduled `resolve-conflicts` maintenance ([agentic-pr-maintenance.md](./ci/agentic-pr-maintenance.md)).
 
 ## Follow-up Rows
@@ -61,7 +61,7 @@ In `agentic-pr-create` and `agentic-pr-update` (`change`) runs the agent writes 
 
 `solve-todo-runner.sh` and `update-pr-runner.sh` (`change`) keep the agent's `QA` row edits, add its [follow-up rows](#follow-up-rows) and restore every other TODO.md line it changed (`pr_restore_todo_edits` in `publish-pr.sh`); resolved rows are still removed by the runner from `todo_ids`. Apart from a `Remove TODO.md row <id>` request, a create run whose only change is TODO.md publishes nothing.
 
-`audit-todo-runner.sh` diffs the same `^| <id> |` match before and after its run and aborts rather than committing if an id vanished without being reported resolved, if one was added or renumbered, or if any `QA` row changed. An id is a permanent handle: correct a row in place, never reissue it.
+`audit-todo-runner.sh` diffs the same `^| <id> |` match before and after its run and aborts rather than committing if an id vanished without being reported resolved or if one was added or renumbered. An id is a permanent handle: correct a row in place, never reissue it.
 
 ## Staleness
 
