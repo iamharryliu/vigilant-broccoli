@@ -1,27 +1,34 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Popover } from '@vigilant-broccoli/react-lib';
-import { Home, Menu, User } from 'lucide-react';
+import { Menu, Plus, User } from 'lucide-react';
+import { SIDEBAR_TOGGLE_PROPS } from '@vigilant-broccoli/sidebar';
 import { supabase } from '../../../libs/supabase';
 import { useHome } from '../providers/home-provider';
 import { useAuth } from '../providers/auth-provider';
 import { useTopbarSlotNode } from '../providers/topbar-slot-provider';
 import { CreateHomeDialog } from '../homes/components/CreateHomeDialog';
 import { ROUTES } from '../../lib/routes';
+import { useIsAppAdmin } from '../hooks/use-is-app-admin';
+import { useTranslation } from '../i18n';
+import { getActivePageIcon } from './Sidebar';
 import {
   Button,
   DropdownMenu,
   IconButton,
   Select,
+  SignOutLabel,
+  TeamAvatar,
   Text,
   UserAvatar,
 } from '@vigilant-broccoli/react-lib';
 
 const ACCEPT_INVITES_ENDPOINT = '/api/auth/accept-invites';
-// Sentinel entry in the home picker; selecting it opens the create dialog.
-const ADD_HOME_OPTION = { id: -1, name: '+ Add new home' };
+// Sentinel id in the home picker; selecting it opens the create dialog.
+const ADD_HOME_ID = -1;
 
 type PendingInvite = {
   id: string;
@@ -34,9 +41,12 @@ type TopbarProps = {
 };
 
 export default function Topbar({ onMenuClick }: TopbarProps) {
+  const { t } = useTranslation();
   const { homes, selectedHomeId, setSelectedHomeId } = useHome();
   const session = useAuth();
+  const isAppAdmin = useIsAppAdmin();
   const setSlotNode = useTopbarSlotNode();
+  const PageIcon = getActivePageIcon(usePathname());
   const [invites, setInvites] = useState<PendingInvite[]>([]);
   const [createHomeOpen, setCreateHomeOpen] = useState(false);
 
@@ -77,12 +87,19 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
     >
       <button
         type="button"
-        aria-label="Open menu"
+        aria-label={t('TOPBAR.OPEN_MENU')}
         onClick={onMenuClick}
+        {...SIDEBAR_TOGGLE_PROPS}
         className="md:hidden shrink-0 cursor-pointer rounded-md p-1 text-gray-500 hover:bg-gray-50 hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
       >
         <Menu size={20} />
       </button>
+
+      {PageIcon && (
+        <span className="shrink-0 text-gray-500 dark:text-gray-400 md:hidden">
+          <PageIcon size={20} />
+        </span>
+      )}
 
       <div
         ref={setSlotNode}
@@ -97,12 +114,17 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
                 variant="ghost"
                 className="relative after:absolute after:-right-0.5 after:-top-0.5 after:h-2 after:w-2 after:rounded-full after:bg-red-500 after:content-['']"
                 icon="bell"
-                aria-label={`${invites.length} pending invite${invites.length === 1 ? '' : 's'}`}
+                aria-label={t(
+                  invites.length === 1
+                    ? 'TOPBAR.PENDING_INVITES_ONE'
+                    : 'TOPBAR.PENDING_INVITES_OTHER',
+                  { count: invites.length },
+                )}
               />
             </Popover.Trigger>
             <Popover.Content align="end" style={{ width: 280 }}>
               <Text size="2" weight="medium" as="p" mb="2">
-                Pending invites
+                {t('TOPBAR.PENDING_INVITES_TITLE')}
               </Text>
               <div className="flex flex-col gap-2">
                 {invites.map(invite => (
@@ -111,7 +133,11 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
                     className="flex items-center justify-between gap-2 rounded border border-gray-200 px-3 py-2 dark:border-gray-800"
                   >
                     <Text size="2" className="truncate">
-                      Invited by {invite.invited_by_email ?? 'unknown'}
+                      {t('TOPBAR.INVITED_BY', {
+                        email:
+                          invite.invited_by_email ??
+                          t('TOPBAR.UNKNOWN_INVITER'),
+                      })}
                     </Text>
                     <Button
                       size="sm"
@@ -119,7 +145,7 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
                       className="cursor-pointer shrink-0"
                       onClick={() => acceptInvite(invite)}
                     >
-                      Accept
+                      {t('TOPBAR.ACCEPT')}
                     </Button>
                   </div>
                 ))}
@@ -128,26 +154,43 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
           </Popover.Root>
         )}
         {homes.length > 0 && (
-          <div className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
-            <Home size={14} />
-            <Select
-              value={homes.find(h => h.id === selectedHomeId)}
-              onValueChange={home =>
-                home.id === ADD_HOME_OPTION.id
-                  ? setCreateHomeOpen(true)
-                  : setSelectedHomeId(home.id)
-              }
-              options={[...homes, ADD_HOME_OPTION]}
-              optionIdentifier="id"
-              optionDisplayKey="name"
-            />
-          </div>
+          <Select
+            value={homes.find(h => h.id === selectedHomeId)}
+            onValueChange={home =>
+              home.id === ADD_HOME_ID
+                ? setCreateHomeOpen(true)
+                : setSelectedHomeId(home.id)
+            }
+            options={
+              isAppAdmin
+                ? [...homes, { id: ADD_HOME_ID, name: t('TOPBAR.ADD_HOME') }]
+                : homes
+            }
+            optionIdentifier="id"
+            optionDisplayKey="name"
+            renderItem={home => (
+              <span className="flex items-center gap-2">
+                {home.id === ADD_HOME_ID ? (
+                  <Plus size={20} />
+                ) : (
+                  <TeamAvatar
+                    name={String(home.id)}
+                    size="xsmall"
+                    variant="marble"
+                  />
+                )}
+                {home.name}
+              </span>
+            )}
+          />
         )}
 
-        <CreateHomeDialog
-          open={createHomeOpen}
-          onOpenChange={setCreateHomeOpen}
-        />
+        {isAppAdmin && (
+          <CreateHomeDialog
+            open={createHomeOpen}
+            onOpenChange={setCreateHomeOpen}
+          />
+        )}
 
         <DropdownMenu.Root>
           <DropdownMenu.Trigger>
@@ -162,16 +205,15 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
                 className="flex items-center gap-2"
               >
                 <User size={14} />
-                Account
+                {t('TOPBAR.ACCOUNT')}
               </Link>
             </DropdownMenu.Item>
             <DropdownMenu.Separator />
             <DropdownMenu.Item
-              color="red"
-              className="cursor-pointer"
+              className="flex cursor-pointer items-center gap-2"
               onClick={() => supabase.auth.signOut()}
             >
-              Sign out
+              <SignOutLabel iconSize={14} label={t('TOPBAR.SIGN_OUT')} />
             </DropdownMenu.Item>
           </DropdownMenu.Content>
         </DropdownMenu.Root>

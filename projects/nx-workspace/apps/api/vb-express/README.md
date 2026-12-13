@@ -16,6 +16,7 @@
   - node-postgres
   - Supabase JS
 - Internal libs
+  - `audio`
   - `common-js`
   - `common-node`
   - `fastify`
@@ -28,6 +29,7 @@
   - Google OAuth
   - Google reCAPTCHA
   - Google Tasks
+  - Neon
   - Supabase
   - Twilio
 

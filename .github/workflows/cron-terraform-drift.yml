@@ -65,9 +65,10 @@ jobs:
           chmod 600 ~/.oci/config ~/.oci/oci_api_key.pem
 
       - name: Setup Terraform
-        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          terraform_wrapper: false
+          version: 2026.9.10
+          install_args: terraform
 
       # The repo is public, so the plan body (attribute values, IPs, rendered
       # cloud-init) never reaches the log: stdout goes to /dev/null and only
@@ -85,8 +86,9 @@ jobs:
           drifted=""
           for dir in infrastructure/terraform infrastructure/terraform/vault; do
             terraform -chdir="$dir" init -input=false > /dev/null || exit 1
-            terraform -chdir="$dir" plan -input=false -lock=false -detailed-exitcode -out=drift.tfplan > /dev/null
-            PLAN_EXIT=$?
+            # Steps run under `bash -e`: a bare plan exiting 2 (drift) would end the step before $? is read.
+            PLAN_EXIT=0
+            terraform -chdir="$dir" plan -input=false -lock=false -detailed-exitcode -out=drift.tfplan > /dev/null || PLAN_EXIT=$?
             if [ "$PLAN_EXIT" -eq 1 ]; then
               echo "::error::terraform plan failed in $dir"
               exit 1

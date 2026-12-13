@@ -4,6 +4,7 @@ import { KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { ChatSendButton, Text, Textarea } from '@vigilant-broccoli/react-lib';
 import { useAuth } from '../providers/auth-provider';
 import { useHome } from '../providers/home-provider';
+import { toYmd } from '../../lib/date-utils';
 
 const CHAT_ENDPOINT = '/api/kitchen-planner/chat';
 const PLACEHOLDER = 'Ask about meals, or say what to buy or cook…';
@@ -51,6 +52,7 @@ const postChat = async (
     },
     body: JSON.stringify({
       homeId,
+      date: toYmd(new Date()),
       messages: history.map(({ role, content }) => ({ role, content })),
     }),
   }).catch(() => null);

@@ -1,15 +1,15 @@
+import {
+  ALL_DAYS,
+  TaskSchedule,
+  getMaxOccurrenceGapDays,
+  occursOn,
+} from '@vigilant-broccoli/react-lib-tasks/recurrence';
 import { toYmd } from '../../lib/date-utils';
+import { TASK_LIST, TaskListKey } from '../../lib/task-lists';
 
-export type RecurringTask = {
+export type RecurringTask = TaskSchedule & {
   id: string;
   title: string;
-  /** Weekdays the task shows on, 0 = Sunday (Date.getDay). */
-  days: number[];
-  /**
-   * Weeks of the month the weekdays apply in (1-4, LAST_WEEK_OF_MONTH); null
-   * or absent repeats every week.
-   */
-  monthlyNth?: number[] | null;
   /** ISO timestamp; its local date bounds the first pending instance. */
   createdAt?: string;
   /** Assignee of the pending occurrence only; cleared when it is completed. */
@@ -45,63 +45,21 @@ export type TaskAssignee = {
 export const getAssigneeLabel = ({ displayName, email }: TaskAssignee) =>
   displayName || email;
 
-export const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
-
-// Week order shown in the UI: Monday first.
-export const WEEKDAYS = [
-  { day: 1, label: 'Mon' },
-  { day: 2, label: 'Tue' },
-  { day: 3, label: 'Wed' },
-  { day: 4, label: 'Thu' },
-  { day: 5, label: 'Fri' },
-  { day: 6, label: 'Sat' },
-  { day: 0, label: 'Sun' },
-];
-
-export const LAST_WEEK_OF_MONTH = -1;
-
-export const MONTHLY_ORDINALS = [
-  { nth: 1, label: '1st' },
-  { nth: 2, label: '2nd' },
-  { nth: 3, label: '3rd' },
-  { nth: 4, label: '4th' },
-  { nth: LAST_WEEK_OF_MONTH, label: 'Last' },
-];
-
-export const isEveryDay = (days: number[]) =>
-  ALL_DAYS.every(day => days.includes(day));
-
-export const isDaily = ({
-  days,
-  monthlyNth,
-}: Pick<RecurringTask, 'days' | 'monthlyNth'>) =>
-  !monthlyNth && isEveryDay(days);
-
 export const toDefaultTask = ({
   title,
   days,
   monthlyNth,
-}: RecurringTask): DefaultTask =>
-  monthlyNth ? { title, days, monthlyNth } : { title, days };
-
-const DAYS_PER_WEEK = 7;
-// Consecutive occurrences of one ordinal weekday are 28 or 35 days apart.
-const MAX_MONTHLY_GAP_DAYS = 5 * DAYS_PER_WEEK;
-
-const getDaysInMonth = (date: Date) =>
-  new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
-
-const isInWeekOfMonth = (date: Date, nth: number) =>
-  nth === LAST_WEEK_OF_MONTH
-    ? date.getDate() + DAYS_PER_WEEK > getDaysInMonth(date)
-    : Math.ceil(date.getDate() / DAYS_PER_WEEK) === nth;
-
-export const occursOn = (
-  { days, monthlyNth }: Pick<RecurringTask, 'days' | 'monthlyNth'>,
-  date: Date,
-) =>
-  days.includes(date.getDay()) &&
-  (!monthlyNth || monthlyNth.some(nth => isInWeekOfMonth(date, nth)));
+  monthlyDates,
+  onceDate,
+  annualDate,
+}: RecurringTask): DefaultTask => ({
+  title,
+  days,
+  ...(monthlyNth && { monthlyNth }),
+  ...(monthlyDates && { monthlyDates }),
+  ...(onceDate && { onceDate }),
+  ...(annualDate && { annualDate }),
+});
 
 const fromYmd = (ymd: string) => {
   const [year, month, day] = ymd.split('-').map(Number);
@@ -126,6 +84,10 @@ export const getPendingOccurrenceDate = (
       (max, { date }) => (max === null || date > max ? date : max),
       null,
     );
+  // A one-time task stays pending from its date until completed, however
+  // long ago that date was; the scan below only looks back one repeat gap.
+  if (task.onceDate)
+    return !latest && task.onceDate <= toYmd(today) ? task.onceDate : null;
   const cursor = latest
     ? fromYmd(latest)
     : task.createdAt
@@ -135,7 +97,7 @@ export const getPendingOccurrenceDate = (
   if (latest) cursor.setDate(cursor.getDate() + 1);
 
   const end = fromYmd(toYmd(today));
-  const scanDays = task.monthlyNth ? MAX_MONTHLY_GAP_DAYS : DAYS_PER_WEEK;
+  const scanDays = getMaxOccurrenceGapDays(task);
   for (let i = 0; i < scanDays && cursor <= end; i++) {
     if (occursOn(task, cursor)) return toYmd(cursor);
     cursor.setDate(cursor.getDate() + 1);
@@ -147,33 +109,59 @@ export const getPendingOccurrenceDate = (
 export const formatInstanceDate = (ymd: string) =>
   fromYmd(ymd).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
-const joinWithAmpersand = (labels: string[]) =>
-  labels.length > 1
-    ? `${labels.slice(0, -1).join(', ')} & ${labels[labels.length - 1]}`
-    : labels.join('');
-
-const getWeekdayLabels = (days: number[]) =>
-  WEEKDAYS.filter(({ day }) => days.includes(day)).map(({ label }) => label);
-
-export const describeDays = ({
-  days,
-  monthlyNth,
-}: Pick<RecurringTask, 'days' | 'monthlyNth'>) => {
-  if (monthlyNth) {
-    const ordinals = MONTHLY_ORDINALS.filter(({ nth }) =>
-      monthlyNth.includes(nth),
-    ).map(({ label }) => label);
-    return `${joinWithAmpersand(ordinals)} ${joinWithAmpersand(getWeekdayLabels(days))}`;
-  }
-  return isEveryDay(days) ? 'Daily' : getWeekdayLabels(days).join(', ');
-};
-
 export const TASKS_API = {
   RECURRING: '/api/tasks/recurring',
   RECURRING_IMPORT: '/api/tasks/recurring/import',
   COMPLETIONS: '/api/tasks/completions',
-  ONE_OFF: '/api/tasks/one-off',
 };
+
+/** A list item is a task with a single occurrence, pending from today. */
+export const toOneOffTaskBody = (
+  homeId: number | string,
+  list: TaskListKey,
+  title: string,
+) => ({ homeId, list, title, days: ALL_DAYS, onceDate: toYmd(new Date()) });
+
+/**
+ * Whether a task is still open: not archived, and, when it has a single
+ * occurrence, not completed yet.
+ */
+export const isOpenTask = (
+  { archivedAt, onceDate, id }: RecurringTask,
+  completedTaskIds: Set<string>,
+) => !archivedAt && !(onceDate && completedTaskIds.has(id));
+
+/**
+ * Whether a task is a plain list item: a single occurrence dated no later than
+ * the day it was created, as opposed to one scheduled ahead. Items are listed
+ * like one-off rows, never counted in progress and never shown as missed.
+ */
+export const isOneOffTask = ({ onceDate, createdAt }: RecurringTask) =>
+  !!onceDate && !!createdAt && onceDate <= toYmd(new Date(createdAt));
+
+// What differs between the lists: the copy around them. Recurring tasks and
+// completions take a `list` parameter.
+export const LIST_CONFIG = {
+  [TASK_LIST.HOME_TASKS]: {
+    addPlaceholder: 'TASKS.ADD_PLACEHOLDER',
+    emptyLabel: 'TASKS.NO_DUE_TODAY',
+    listId: 'recurring-tasks',
+  },
+  [TASK_LIST.KITCHEN_TASKS]: {
+    addPlaceholder: 'KITCHEN_CHORES.ADD_PLACEHOLDER',
+    emptyLabel: 'KITCHEN_CHORES.EMPTY',
+    listId: 'kitchen-tasks',
+  },
+  [TASK_LIST.GROCERY]: {
+    addPlaceholder: 'GROCERY.ADD_PLACEHOLDER',
+    emptyLabel: 'GROCERY.EMPTY',
+    listId: 'grocery',
+  },
+} as const;
+
+/** `list` scopes the recurring tasks and completions of one task list. */
+export const withList = (url: string, homeId: number | string, list: string) =>
+  `${url}?homeId=${homeId}&list=${list}`;
 
 // Tasks lived in localStorage before they moved to Supabase; the keys are
 // removed once so stale copies do not linger in the browser.

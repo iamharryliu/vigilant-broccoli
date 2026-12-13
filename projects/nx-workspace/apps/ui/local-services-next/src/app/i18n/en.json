@@ -1,5 +1,8 @@
 {
   "LOCAL": {
-    "TITLE": "Local Services"
+    "TITLE": "Local Services",
+    "MACHINE_TAB": "This Machine",
+    "LAN_TAB": "LAN",
+    "CONNECTION_MAP_TAB": "Connection Map"
   }
 }

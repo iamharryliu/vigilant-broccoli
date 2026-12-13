@@ -5,6 +5,8 @@ import HomeProvider from './providers/home-provider';
 import AppLayout from './components/AppLayout';
 import { RootThemeWrapper } from './components/RootThemeWrapper';
 import { I18nProvider } from './i18n';
+import DemoBanner from './components/DemoBanner';
+import { IS_DEMO } from '../../libs/demo/demo-mode';
 
 export const metadata = {
   title: 'Home | Hearth',
@@ -28,6 +30,7 @@ export default function RootLayout({
             <HomeProvider>
               <I18nProvider>
                 <AppLayout>{children}</AppLayout>
+                {IS_DEMO && <DemoBanner />}
               </I18nProvider>
             </HomeProvider>
           </AuthProvider>

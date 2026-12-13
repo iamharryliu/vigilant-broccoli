@@ -7,6 +7,12 @@ export * from './lib/services/services.consts';
 export * from './lib/socket/socket.consts';
 export * from './lib/job-application-bookmarklet/job-application-bookmarklet.consts';
 export * from './lib/calendar-event-bookmarklet/calendar-event-bookmarklet.consts';
+export * from './lib/device/mobile-user-agent';
+export * from './lib/google-calendar/google-calendar.const';
+export * from './lib/google-calendar/google-calendar.models';
+export * from './lib/google-calendar/google-calendar.utils';
+export * from './lib/locale/locale.utils';
+export * from './lib/journal/journal-contacts.models';
 
 export const FORM_TYPE = {
   CREATE: 'CREATE',
@@ -21,6 +27,8 @@ export const OPEN_TYPE = {
   FILE_SYSTEM: 'file_system',
   VSCODE: 'vscode',
   INTERNAL: 'internal',
+  // Clicking copies the link's `target` (such as a phone number) instead of opening it.
+  COPY: 'copy',
 } as const;
 
 export type OpenType = (typeof OPEN_TYPE)[keyof typeof OPEN_TYPE];
@@ -34,9 +42,9 @@ export type QuickLink = {
   embed?: boolean;
 };
 
-export * from './lib/audio/audio.consts';
 export * from './lib/embed/embed.utils';
 export * from './lib/embed/embed-session.consts';
+export * from './lib/embed/embed-storage.consts';
 
 export * from './lib/llm/llm.consts';
 export * from './lib/llm/llm.types';

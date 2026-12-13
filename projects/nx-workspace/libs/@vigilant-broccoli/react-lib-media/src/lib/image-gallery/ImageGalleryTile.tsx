@@ -51,6 +51,7 @@ export const ImageGalleryImage = ({
     src={src}
     alt=""
     loading="lazy"
+    draggable={false}
     onLoad={onLoad}
     style={style}
     className={cn('block bg-muted', className)}

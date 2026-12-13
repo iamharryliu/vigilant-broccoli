@@ -27,7 +27,7 @@ harryliu.dev                              Cloudflare zone (Terraform: infrastruc
 ├── www.harryliu.dev                      301 redirect to apex (Cloudflare ruleset)
 ├── projects.harryliu.dev                 301 redirect to projects.vigilant-broccoli.app, path and query preserved (proxied CNAME + `projects_to_vigilant_broccoli` rule in the zone's redirect ruleset, `cloudflare-harryliu-dev.tf`; hash routes survive because browsers carry the fragment across redirects)
 ├── findme.vigilant-broccoli.app          FindMe — Cloudflare Pages `production-findme` (domain + CNAME in the `vigilant-broccoli.app` zone: Terraform `cloudflare-collaboration-apps.tf`)
-├── tasks.harryliu.dev                    Tasks — Vercel `production-tasks-next` (CNAME to cname.vercel-dns.com, DNS-only: Terraform, infrastructure/terraform/; domain also added on the Vercel project; `frame-ancestors` limited to the manager apps)
+├── tasks.vigilant-broccoli.app           Tasks — Vercel `production-tasks-next` (CNAME to cname.vercel-dns.com in the `vigilant-broccoli.app` zone, DNS-only: Terraform `cloudflare-vercel-apps.tf`; domain also added on the Vercel project; `frame-ancestors` limited to the manager apps; no redirect from the old `harryliu.dev` host)
 ├── balloono.vigilant-broccoli.app        Balloono — Vercel `production-balloono` (CNAME to cname.vercel-dns.com in the `vigilant-broccoli.app` zone, DNS-only: Terraform `cloudflare-vercel-apps.tf`; domain also added on the Vercel project; online rooms run over public Supabase Realtime channels, no backend of its own)
 ├── manager.harryliu.dev                  Mobile Manager Next — Vercel `production-vb-manager-next-mobile` (CNAME to cname.vercel-dns.com, DNS-only: Terraform, infrastructure/terraform/; domain also added on the Vercel project; gated by Vercel Authentication)
 ├── chat.harryliu.dev                     Chat — Vercel `production-chat` (CNAME to cname.vercel-dns.com, DNS-only: Terraform, infrastructure/terraform/; domain also added on the Vercel project; gated by Vercel Authentication)
@@ -44,6 +44,7 @@ harryliu.dev                              Cloudflare zone (Terraform: infrastruc
 ├── deployments.vigilant-broccoli.app       Preview deployments — the project-overview `DeploymentsPage` at the host root (open PRs with a deployed Cloudflare Pages preview, fetched client-side from the GitHub API without a token). Same `status-proxy` Worker and Terraform file as `status.vigilant-broccoli.app` (custom domain in the `vigilant-broccoli.app` zone, hostname from `vb_app_domains`); the app picks `DeploymentsPage` because `window.location.hostname` is this host
 ├── components.vigilant-broccoli.app        Component Library — Cloudflare Pages `production-component-library` (domain + CNAME: Terraform, infrastructure/terraform/; public, no Access gating).
 ├── calendar.harryliu.dev                 Calendars — Cloudflare Pages `production-calendars` (domain + CNAME: Terraform, infrastructure/terraform/; public, no Access gating; lists public event calendars from VB Express `GET /api/public/event-calendars` at `api.vigilant-broccoli.app` (staging Pages → `staging-vb-express.fly.dev`), allowed by a narrowly scoped CORS rule on that route only)
+├── notepad.vigilant-broccoli.app                  Notepad — Cloudflare Pages `production-notepad-react` (domain + CNAME: Terraform `cloudflare-notepad.tf`; public, no Access gating; notes stay in the browser's `localStorage`, no backend)
 ├── text-tools.vigilant-broccoli.app               Text Tools UI — Cloudflare Pages `production-text-tools-ui` (domain + CNAME: Terraform `cloudflare-text-tools.tf`; public, no Access gating; embedded by the manager Dev Dashboard via `frame-ancestors`)
 ├── utilities.vigilant-broccoli.app                Utilities UI — Cloudflare Pages `production-utilities-ui` (domain + CNAME: Terraform, infrastructure/terraform/; public, no Access gating)
 ├── waiting.vigilant-broccoli.app                  Waiting Games — Cloudflare Pages `production-waiting-games` (domain + CNAME: Terraform, infrastructure/terraform/; public, no Access gating; stateless passive games, no backend)
@@ -54,6 +55,7 @@ harryliu.dev                              Cloudflare zone (Terraform: infrastruc
 ├── code.vigilant-broccoli.app                     code-server — OCI VM (A record, proxied + Cloudflare Access; owner-email + non-identity CI service token for ci-health-check /healthz origin probes)
 ├── shell.vigilant-broccoli.app                    Web terminal — same OCI VM and Caddy as code-server, served by the `web-terminal` s6 service in the code-server image on internal port 7681, never published on the host (A record, proxied + its own owner-only Cloudflare Access application with a 4h session; the server re-verifies the Access JWT on every request and WebSocket upgrade; Terraform `oci-code-server.tf`)
 ├── drive.harryliu.dev                    Seafile — AWS EC2 VM (A record, proxied + Cloudflare Access, owner-email only; kept off the OCI Ampere pool — its 50GB-per-boot-volume floor left no free-tier storage headroom for a 4th/5th OCI VM)
+├── journal.harryliu.dev                  Journal MD — same AWS EC2 VM, Elastic IP, Caddy and Origin CA cert as drive (A record, proxied + its own owner-email Cloudflare Access application); Caddy serves the `journal-md` bundle and a snapshot of the Gitea journal repo that `journal-sync.timer` rebuilds every 15 minutes (`aws-journal.tf`)
 ├── images.harryliu.dev                   Immich — AWS EC2 VM (CNAME to cfargotunnel.com, proxied + Cloudflare Access owner-email only; reached via an outbound-only cloudflared tunnel like vault.vigilant-broccoli.app, not a direct A record like drive — no inbound 80/443 on the box at all)
 ├── grafana.vigilant-broccoli.app                  Grafana — AWS EC2 observability VM (`aws-grafana.tf`; CNAME to cfargotunnel.com, proxied + Cloudflare Access owner-email only; same tunnel pattern as images)
 ├── loki.vigilant-broccoli.app                     Loki push endpoint — same VM and tunnel as grafana (CNAME, proxied, **no Access app**: nginx basic auth on `/loki/api/v1/push`, unauthenticated `/health` (VM liveness, polled by Upptime) and `/ready`, everything else 404; client is the `vb-log-shipper` fly app. Access is not usable here — the shipper is Vector, whose Loki sink supports only basic/bearer auth, not the `CF-Access-Client-Id`/`Secret` header pair)
@@ -74,6 +76,7 @@ vercel.app                                Vercel (production projects created on
 ├── staging-hearth.vercel.app                 Hearth (staging)
 ├── production-hearth.vercel.app              Hearth (production)
 ├── demo-employee-handler-ui.vercel.app       Employee Handler UI (demo — its only Vercel deploy)
+├── demo-hearth.vercel.app                    Hearth (demo)
 ├── staging-weather-next.vercel.app    Weather (staging)
 ├── production-weather-next.vercel.app Weather (production)
 ├── staging-tasks-next.vercel.app      Tasks (staging)
@@ -91,6 +94,7 @@ pages.dev                                 Cloudflare Pages provider aliases (ret
 ├── preview-bookmarks-react.pages.dev         Bookmarks (PR previews)
 ├── staging-photography-react.pages.dev       Photography (staging, Cloudflare Access)
 ├── production-photography-react.pages.dev    Photography (production origin)
+├── demo-photography-react.pages.dev          Photography (demo, sample albums, no backend)
 ├── staging-pomodoro-react.pages.dev          Pomodoro (staging, Cloudflare Access)
 ├── production-pomodoro-react.pages.dev       Pomodoro (production origin)
 ├── preview-pomodoro-react.pages.dev          Pomodoro (PR previews)
@@ -126,9 +130,10 @@ github.io                                 GitHub Pages (custom domain projects.v
 | hearth.harryliu.dev | staging-hearth.harryliu.dev | `staging-hearth` | Vercel |
 | manager.harryliu.dev | staging-manager.harryliu.dev | `staging-vb-manager-next-mobile` | Vercel |
 | photography.harryliu.dev | staging-photography.harryliu.dev | `staging-photography-react` | Pages |
+| notepad.vigilant-broccoli.app | staging-notepad.vigilant-broccoli.app | `staging-notepad-react` | Pages |
 | pomodoro.vigilant-broccoli.app | staging-pomodoro.vigilant-broccoli.app | `staging-pomodoro-react` | Pages |
 | projects.vigilant-broccoli.app | staging-projects.vigilant-broccoli.app | `staging-project-overview` | Pages |
-| tasks.harryliu.dev | staging-tasks.harryliu.dev | `staging-tasks-next` | Vercel |
+| tasks.vigilant-broccoli.app | staging-tasks.vigilant-broccoli.app | `staging-tasks-next` | Vercel |
 | text-tools.vigilant-broccoli.app | staging-text-tools.vigilant-broccoli.app | `staging-text-tools-ui` | Pages |
 | utilities.vigilant-broccoli.app | staging-utilities.vigilant-broccoli.app | `staging-utilities-ui` | Pages |
 | waiting.vigilant-broccoli.app | staging-waiting.vigilant-broccoli.app | `staging-waiting-games` | Pages |

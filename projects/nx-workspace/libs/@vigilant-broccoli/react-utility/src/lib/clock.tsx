@@ -2,8 +2,11 @@
 
 import { Text, TextProps } from '@vigilant-broccoli/react-lib';
 import { useEffect, useState } from 'react';
-import { DATE_CONST, getISOWeekNumber } from '@vigilant-broccoli/common-js';
-import { getLocalTimeZone } from '@vigilant-broccoli/common-browser';
+import {
+  DATE_CONST,
+  getISOWeekNumber,
+  getLocalTimeZone,
+} from '@vigilant-broccoli/common-js';
 
 const DEFAULT_TIME_SIZE: TextProps['size'] = '8';
 

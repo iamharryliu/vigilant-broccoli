@@ -16,15 +16,18 @@ Shared React component library.
 | Badge | [View](https://components.vigilant-broccoli.app/badge) |
 | Button List | [View](https://components.vigilant-broccoli.app/button-list) |
 | Buttons | [View](https://components.vigilant-broccoli.app/buttons) |
+| Calendar | [View](https://components.vigilant-broccoli.app/calendar) |
 | Callout | [View](https://components.vigilant-broccoli.app/callout) |
 | Card | [View](https://components.vigilant-broccoli.app/card) |
 | Checkbox | [View](https://components.vigilant-broccoli.app/checkbox) |
-| Clearable Input | [View](https://components.vigilant-broccoli.app/clearable-input) |
+| Collapsible Card | [View](https://components.vigilant-broccoli.app/collapsible-card) |
 | Collapsible List Item | [View](https://components.vigilant-broccoli.app/collapsible-list-item) |
 | Context Menu | [View](https://components.vigilant-broccoli.app/context-menu) |
 | Copy Pastable | [View](https://components.vigilant-broccoli.app/copy-pastable) |
+| Danger Card | [View](https://components.vigilant-broccoli.app/danger-card) |
 | Delete Item Confirmation Dialog | [View](https://components.vigilant-broccoli.app/delete-item-confirmation-dialog) |
 | Dialog | [View](https://components.vigilant-broccoli.app/dialog) |
+| Dialog Actions | [View](https://components.vigilant-broccoli.app/dialog-actions) |
 | Download Button | [View](https://components.vigilant-broccoli.app/download-button) |
 | Dropdown Menu | [View](https://components.vigilant-broccoli.app/dropdown-menu) |
 | Ellipsis CTA | [View](https://components.vigilant-broccoli.app/ellipsis-cta) |
@@ -58,6 +61,7 @@ Shared React component library.
 | Textarea | [View](https://components.vigilant-broccoli.app/textarea) |
 | Theme Preference Control | [View](https://components.vigilant-broccoli.app/theme-preference-control) |
 | Toaster | [View](https://components.vigilant-broccoli.app/toaster) |
+| Toggle Chip Group | [View](https://components.vigilant-broccoli.app/toggle-chip-group) |
 | Toggle Group | [View](https://components.vigilant-broccoli.app/toggle-group) |
 | Tooltip | [View](https://components.vigilant-broccoli.app/tooltip) |
 | Typography | [View](https://components.vigilant-broccoli.app/typography) |
@@ -78,5 +82,4 @@ Shared React component library.
   - `sonner`
   - `tailwind-merge`
 - Internal libs
-  - `common-browser`
   - `common-js`

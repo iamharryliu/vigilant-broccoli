@@ -33,6 +33,8 @@ export type SelectProps<T extends SelectOption> = {
   disabled?: boolean;
   triggerClassName?: string;
   renderItem?: (option: T) => ReactNode;
+  /** Shown left of the selected value in the trigger, as a label; pair with `aria-label`. */
+  icon?: ReactNode;
   id?: string;
   'aria-label'?: string;
 };
@@ -53,6 +55,7 @@ export const Select = <T extends SelectOption>(props: SelectProps<T>) => {
     disabled = false,
     triggerClassName,
     renderItem,
+    icon,
     id,
     'aria-label': ariaLabel,
   } = props;
@@ -125,6 +128,7 @@ export const Select = <T extends SelectOption>(props: SelectProps<T>) => {
           triggerClassName,
         )}
       >
+        {icon}
         <SelectPrimitive.Value placeholder={placeholder} />
         <SelectPrimitive.Icon asChild>
           <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />

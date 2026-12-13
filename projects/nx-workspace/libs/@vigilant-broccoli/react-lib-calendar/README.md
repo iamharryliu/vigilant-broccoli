@@ -27,6 +27,5 @@ Calendar list view, phone agenda, event details, event calendars list, the Creat
 - External libs
   - `lucide-react`
 - Internal libs
-  - `common-browser`
   - `common-js`
   - `react-lib`

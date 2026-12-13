@@ -29,7 +29,13 @@ alias vbnpm="cdvb && npm run npm:packages"
 alias pushbruno="cdvb && git add $BRUNO_DIR && gc docs bruno 'Update Bruno collections.' && gpush"
 alias pushdocs="cdvb && git add $DOCS_DIR && gc docs notes 'Update Markdown docs.' && gpush"
 alias pushnotes="cdvb && git add $NOTES_DIR && gc docs notes 'Update Markdown notes.' && gpush"
+alias pushtechnotes="cdvb && git add $TECH_NOTES_DIR && gc docs notes 'Update tech notes.' && gpush"
 alias pushsoftwarenotes="cdvb && git add $SOFTWARE_NOTES_DIR && gc docs notes 'Update software notes.' && gpush"
+alias pushfoodnotes="cdvb && git add $FOOD_NOTES_DIR && gc docs notes 'Update food notes.' && gpush"
+alias pushpersonalnotes="cdvb && git add $PERSONAL_NOTES_DIR && gc docs notes 'Update personal notes.' && gpush"
+alias pushcareernotes="cdvb && git add $CAREER_NOTES_DIR && gc docs notes 'Update career notes.' && gpush"
+alias pushworkflownotes="cdvb && git add $WORKFLOW_NOTES_DIR && gc docs notes 'Update workflow notes.' && gpush"
+alias pushtravelnotes="cdvb && git add $TRAVEL_NOTES_DIR && gc docs notes 'Update travel notes.' && gpush"
 alias pushvbtodo="cdvb && git add $TODO_FILEPATH && gc docs todo 'Update TODO.md file.' && gpush"
 alias pushsnippets="cdvb && git add $SNIPPETS_DIR && gc docs snippets 'Update snippets.' && gpush"
 alias pushactions="cdvb && git add $GIT_WORKFLOWS_DIR && gc ci github-actions 'Update Github actions.' && gpush"
@@ -60,7 +66,7 @@ alias wg-status='sudo wg show'
 # Vault
 alias vbvault="open 'https://10.0.1.1:8200'"
 alias cpvaulttoken="gcloud secrets versions access latest --secret=VB_VM_VAULT_ROOT_TOKEN --project=vigilant-broccoli | pbcopy && echo 'Vault root token copied to clipboard.'"
-alias vbbackup='$NX_DIR/scripts/shell/backup-secrets.sh && $NX_DIR/scripts/shell/backup-repo.sh && $NX_DIR/scripts/shell/backup-spotify.sh'
+alias vbbackup='$NX_DIR/scripts/shell/backup-secrets.sh && $NX_DIR/scripts/shell/backup-repo.sh && $NX_DIR/scripts/shell/backup-repos.sh && $NX_DIR/scripts/shell/backup-spotify.sh'
 
 # Hobby Code
 alias dldjmusic="$NX_DIR/scripts/shell/run-spotify-to-mp3.sh --output '$HOME/resilio-sync/media/dj-music-library' --filter mix --parallel 5"

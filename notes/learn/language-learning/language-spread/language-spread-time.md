@@ -3,6 +3,7 @@
 | English | Swedish | French | Spanish |
 | :-- | :-- | :-- | :-- |
 | now | nu | maintenant | ahora |
+| current | nuvarande | actuel | actual |
 | soon | snart |  |  |
 | today | i dag | aujourdhui | hoy |
 | tonight | i kväll | ce soir | esta noche |
@@ -13,6 +14,7 @@
 | next week | nästa vecka | la semaine prochaine |  |
 | last week | förra veckan | a semaine dernière |  |
 | weekend | helgen | fin de semaine |  |
+| public holiday | helgdag | jour férié | día festivo |
 | this year | i år | cette semaine |  |
 | next year | nästa vecka | la semaine prochaine |  |
 | last year | förra veckan | a semaine dernière |  |

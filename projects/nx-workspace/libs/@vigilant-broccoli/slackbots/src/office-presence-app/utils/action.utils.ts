@@ -102,7 +102,7 @@ export async function handleAskLunchAction(
   copy: AppCopy,
   allowDemoRecipients = false,
 ) {
-  // Slack rejects (or worse, mis-targets) seeded ids, so only the local mock may address them.
+  // Slack rejects (or worse, mis-targets) seeded ids, so only the demo's mock Slack client may address them.
   const recipientIds = allowDemoRecipients
     ? selectedUserIds
     : selectedUserIds.filter(id => !isDemoUserId(id));

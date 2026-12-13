@@ -3,6 +3,14 @@
 import { useState } from 'react';
 import { Button, Text } from '@vigilant-broccoli/react-lib';
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
   Badge,
   Heading,
   Input,
@@ -41,6 +49,13 @@ const MEMBER_COPY = {
   [FORM_TYPE.UPDATE]: { TITLE: 'Update Member', DESCRIPTION: '' },
 };
 
+const MEMBER_DELETE_CONFIRMATION = {
+  title: 'Remove user',
+  description:
+    'Remove this user from the home? They lose access immediately, and a pending invite is cancelled.',
+  label: 'Remove user',
+};
+
 const DEFAULT_MEMBER: HomeMember = {
   id: '',
   email: '',
@@ -53,10 +68,34 @@ const MemberFormComponent = ({
   formType,
   initialFormValues,
   submitHandler,
+  saveHandler,
 }: CRUDFormProps<HomeMember>) => {
   const [email, setEmail] = useState(initialFormValues.email);
   const [role, setRole] = useState<HomeRole>(initialFormValues.role);
   const [submitting, setSubmitting] = useState(false);
+
+  const [confirmingAdmin, setConfirmingAdmin] = useState(false);
+
+  const handleRoleSelect = (next: HomeRole) => {
+    if (next === HOME_ROLE.ADMIN && role !== HOME_ROLE.ADMIN) {
+      setConfirmingAdmin(true);
+      return;
+    }
+    handleRoleChange(next);
+  };
+
+  const handleRoleChange = async (next: HomeRole) => {
+    const previous = role;
+    setRole(next);
+    try {
+      await saveHandler?.(
+        { ...initialFormValues, email, role: next },
+        formType,
+      );
+    } catch {
+      setRole(previous);
+    }
+  };
 
   const handleSubmit = async () => {
     if (!email.trim()) return;
@@ -85,20 +124,43 @@ const MemberFormComponent = ({
           </Text>
           <Select
             value={role}
-            onValueChange={setRole}
+            onValueChange={handleRoleSelect}
             options={ASSIGNABLE_ROLE_OPTIONS}
             displayMapper={ROLE_LABEL}
           />
+          <AlertDialog open={confirmingAdmin} onOpenChange={setConfirmingAdmin}>
+            <AlertDialogContent className="sm:max-w-[425px]">
+              <AlertDialogHeader>
+                <AlertDialogTitle>Make {email} an admin?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Admins can manage this home&apos;s settings and approve join
+                  requests.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel asChild>
+                  <Button variant="outline">Cancel</Button>
+                </AlertDialogCancel>
+                <AlertDialogAction asChild>
+                  <Button onClick={() => handleRoleChange(HOME_ROLE.ADMIN)}>
+                    Make admin
+                  </Button>
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       )}
       {formType === FORM_TYPE.CREATE && (
-        <Button
-          onClick={handleSubmit}
-          disabled={!email.trim() || submitting}
-          className="cursor-pointer"
-        >
-          Send Invite
-        </Button>
+        <div className="flex justify-end">
+          <Button
+            onClick={handleSubmit}
+            disabled={!email.trim() || submitting}
+            className="cursor-pointer"
+          >
+            Send Invite
+          </Button>
+        </div>
       )}
     </div>
   );
@@ -198,21 +260,28 @@ const MemberListItem = ({
 
 const SKELETON_ROW_COUNT = 3;
 
-export const MemberListSkeleton = () => (
-  <div className="space-y-4" aria-busy="true" aria-label="Loading members">
-    <div className="flex justify-between items-center">
-      <Heading>{MEMBER_COPY.LIST.TITLE}</Heading>
-      <Skeleton className="h-8 w-8" />
-    </div>
-    {Array.from({ length: SKELETON_ROW_COUNT }).map((_, i) => (
-      <div key={i} className="flex items-center gap-3 p-2">
-        <Skeleton className="h-10 w-10 rounded-full shrink-0" />
-        <Skeleton className="h-4 flex-1 max-w-56" />
-        <Skeleton className="h-5 w-16 rounded-full ml-auto" />
+export const MemberListSkeleton = () => {
+  const { t } = useTranslation();
+  return (
+    <div
+      className="space-y-4"
+      aria-busy="true"
+      aria-label={t('HOME_SETTINGS.LOADING_MEMBERS')}
+    >
+      <div className="flex justify-between items-center">
+        <Heading>{MEMBER_COPY.LIST.TITLE}</Heading>
+        <Skeleton className="h-8 w-8" />
       </div>
-    ))}
-  </div>
-);
+      {Array.from({ length: SKELETON_ROW_COUNT }).map((_, i) => (
+        <div key={i} className="flex items-center gap-3 p-2">
+          <Skeleton className="h-10 w-10 rounded-full shrink-0" />
+          <Skeleton className="h-4 flex-1 max-w-56" />
+          <Skeleton className="h-5 w-16 rounded-full ml-auto" />
+        </div>
+      ))}
+    </div>
+  );
+};
 
 type Props = {
   loading?: boolean;
@@ -255,6 +324,8 @@ export const MemberList = ({
           : undefined
       }
       deleteItem={isOwner ? onDelete : undefined}
+      deleteConfirmation={MEMBER_DELETE_CONFIRMATION}
+      showDialogCloseButton
       FormComponent={MemberFormComponent}
       ListItemComponent={({ item }) => (
         <MemberListItem

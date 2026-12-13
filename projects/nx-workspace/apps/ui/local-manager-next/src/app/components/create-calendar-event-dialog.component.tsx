@@ -16,7 +16,15 @@ import {
 import { TaskVoiceButton } from './task-voice-button.component';
 import { useTranslation } from '../i18n';
 
-export const CreateCalendarEventDialogTrigger = () => {
+type CreateCalendarEventDialogTriggerProps = {
+  // The dialogs also answer the bookmarklets, so they stay mounted while the
+  // button is hidden on other tabs.
+  showButton?: boolean;
+};
+
+export const CreateCalendarEventDialogTrigger = ({
+  showButton = true,
+}: CreateCalendarEventDialogTriggerProps) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [sourceDetection, setSourceDetection] =
@@ -33,15 +41,17 @@ export const CreateCalendarEventDialogTrigger = () => {
   });
   return (
     <>
-      <Button
-        size="icon"
-        onClick={() => setOpen(true)}
-        aria-label={t('CALENDAR_CREATE.TITLE')}
-        title={t('CALENDAR_CREATE.TITLE')}
-        className="h-10 w-10 shrink-0 rounded-lg bg-blue-500 text-white hover:bg-blue-600 active:bg-blue-700"
-      >
-        <CalendarPlus size={18} />
-      </Button>
+      {showButton && (
+        <Button
+          size="icon"
+          onClick={() => setOpen(true)}
+          aria-label={t('CALENDAR_CREATE.TITLE')}
+          title={t('CALENDAR_CREATE.TITLE')}
+          className="h-10 w-10 shrink-0 rounded-lg bg-blue-500 text-white hover:bg-blue-600 active:bg-blue-700"
+        >
+          <CalendarPlus size={18} />
+        </Button>
+      )}
       <CreateCalendarEventDialog
         open={open}
         onOpenChange={next => {

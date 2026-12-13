@@ -34,6 +34,16 @@ const LOCAL_SERVICES_ORIGIN =
   process.env.LOCAL_SERVICES_ORIGIN || 'http://127.0.0.1:1339';
 const MUSIC_PATH = '/music/app';
 const MUSIC_ORIGIN = process.env.MUSIC_ORIGIN || 'http://127.0.0.1:1340';
+// Mirrors IS_DEMO in libs/demo/demo-mode.ts, which this CommonJS config cannot
+// import. A rewrite rather than a proxy.ts keeps the normal app free of a
+// proxy, which would buffer every real request body (uploads) through it.
+const IS_DEMO = process.env.NEXT_PUBLIC_LOCAL_MANAGER_DEMO === 'true';
+// beforeFiles wins over the real route handlers; the zone rewrites are
+// dropped too, since the demo never frames the zone apps.
+const DEMO_API_REWRITE = {
+  source: '/api/:path((?!demo/).*)',
+  destination: '/api/demo/:path',
+};
 const LIBS_DIR = join(__dirname, '../../../libs/@vigilant-broccoli');
 const LIB_SOURCE_PATTERN = /\.(tsx?|jsx?|html)$/;
 // Tailwind scans lib sources by glob, but webpack's cache does not reliably
@@ -74,6 +84,7 @@ const nextConfig = {
   // /api/spotify/graph walks every playlist and can run longer.
   experimental: { proxyTimeout: 120_000 },
   async rewrites() {
+    if (IS_DEMO) return { beforeFiles: [DEMO_API_REWRITE] };
     return [
       {
         source: `${CLOUD_SERVICES_PATH}/:path*`,

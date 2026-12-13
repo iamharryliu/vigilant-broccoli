@@ -1,7 +1,13 @@
 'use client';
 
 import * as TabsPrimitive from '@radix-ui/react-tabs';
-import { ComponentPropsWithoutRef, ElementRef, forwardRef } from 'react';
+import {
+  ComponentPropsWithoutRef,
+  ElementRef,
+  createContext,
+  forwardRef,
+  useContext,
+} from 'react';
 import { useActiveIndicator } from '../hooks/useActiveIndicator';
 import { cn } from '../utils/cn';
 import {
@@ -10,13 +16,52 @@ import {
   ToggleIndicator,
 } from './ToggleGroup';
 
-const Tabs = TabsPrimitive.Root;
+export const TABS_VARIANT = {
+  // Segmented pill with a sliding indicator.
+  TOGGLE: 'toggle',
+  // Full-width row with an underline under the active tab.
+  UNDERLINE: 'underline',
+} as const;
+
+export type TabsVariant = (typeof TABS_VARIANT)[keyof typeof TABS_VARIANT];
+
+const TabsVariantContext = createContext<TabsVariant>(TABS_VARIANT.TOGGLE);
+
+const UNDERLINE_LIST_CLASS = 'flex gap-2 border-b border-border';
+const UNDERLINE_TRIGGER_CLASS =
+  'inline-flex cursor-pointer items-center border-0 border-b-2 border-solid border-b-transparent bg-transparent px-3 py-2 text-sm text-muted-foreground data-[state=active]:border-b-blue-500 data-[state=active]:font-medium data-[state=active]:text-blue-600';
+
+type TabsProps = ComponentPropsWithoutRef<typeof TabsPrimitive.Root> & {
+  variant?: TabsVariant;
+};
+
+const Tabs = forwardRef<ElementRef<typeof TabsPrimitive.Root>, TabsProps>(
+  ({ variant = TABS_VARIANT.TOGGLE, ...props }, ref) => (
+    <TabsVariantContext.Provider value={variant}>
+      <TabsPrimitive.Root ref={ref} {...props} />
+    </TabsVariantContext.Provider>
+  ),
+);
+Tabs.displayName = TabsPrimitive.Root.displayName;
 
 const TabsList = forwardRef<
   ElementRef<typeof TabsPrimitive.List>,
   ComponentPropsWithoutRef<typeof TabsPrimitive.List>
 >(({ className, children, ...props }, forwardedRef) => {
+  const variant = useContext(TabsVariantContext);
   const { ref, indicatorStyle, isAnimated } = useActiveIndicator(forwardedRef);
+
+  if (variant === TABS_VARIANT.UNDERLINE) {
+    return (
+      <TabsPrimitive.List
+        ref={ref}
+        className={cn(UNDERLINE_LIST_CLASS, className)}
+        {...props}
+      >
+        {children}
+      </TabsPrimitive.List>
+    );
+  }
 
   return (
     <TabsPrimitive.List
@@ -43,17 +88,21 @@ TabsList.displayName = TabsPrimitive.List.displayName;
 const TabsTrigger = forwardRef<
   ElementRef<typeof TabsPrimitive.Trigger>,
   ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
->(({ className, ...props }, ref) => (
-  <TabsPrimitive.Trigger
-    ref={ref}
-    className={cn(
-      TOGGLE_ITEM_CLASS,
-      'h-[calc(100%-1px)] flex-1 px-1.5 py-0.5',
-      className,
-    )}
-    {...props}
-  />
-));
+>(({ className, ...props }, ref) => {
+  const variant = useContext(TabsVariantContext);
+  return (
+    <TabsPrimitive.Trigger
+      ref={ref}
+      className={cn(
+        variant === TABS_VARIANT.UNDERLINE
+          ? UNDERLINE_TRIGGER_CLASS
+          : [TOGGLE_ITEM_CLASS, 'h-[calc(100%-1px)] flex-1 px-1.5 py-0.5'],
+        className,
+      )}
+      {...props}
+    />
+  );
+});
 TabsTrigger.displayName = TabsPrimitive.Trigger.displayName;
 
 const TabsContent = forwardRef<

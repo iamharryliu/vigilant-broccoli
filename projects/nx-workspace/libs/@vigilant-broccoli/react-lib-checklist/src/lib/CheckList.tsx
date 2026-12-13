@@ -22,6 +22,7 @@ import {
   CheckListRowFrameProps,
   CheckListRowVariant,
 } from './CheckListBase';
+import { formatDueDate } from './due-date.utils';
 
 const DRAG_OPACITY = {
   DRAGGING: 0.5,
@@ -97,7 +98,7 @@ const renderItemDetails = (item: CheckListItem) => (
     )}
     {item.due && (
       <Text size="1" color="blue">
-        Due: {new Date(item.due).toLocaleDateString()}
+        Due: {formatDueDate(item.due)}
       </Text>
     )}
   </>
@@ -126,10 +127,10 @@ const SortableRowFrame = ({
   } = useSortable({
     id: item.id,
     // Kept as `type: 'task'` / `task` / `taskListId` (rather than a
-    // generic `item`/`listId`) on purpose: apps/ui/local-manager-next's
-    // kanban.component.tsx reads this exact shape off the raw dnd-kit
-    // drag payload to move tasks across lanes. See the Nuances entry in
-    // that app's CONTEXT.md before renaming any of these keys.
+    // generic `item`/`listId`) on purpose: react-lib-tasks' KanbanBoards
+    // reads this exact shape off the raw dnd-kit drag payload to move tasks
+    // across lanes. See the Nuances entry in that lib's CONTEXT.md before
+    // renaming any of these keys.
     data: { type: 'task', task: item, taskListId: listId },
     disabled: !draggable || isEditing || item.isRemoving,
   });
@@ -141,7 +142,12 @@ const SortableRowFrame = ({
   };
 
   return (
-    <div ref={setNodeRef} style={style} className={className}>
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={className}
+      data-checklist-item-id={item.id}
+    >
       {draggable && !isEditing && (
         <div
           {...listeners}
@@ -228,7 +234,7 @@ export const CheckList = memo(
     const { setNodeRef, isOver } = useDroppable({
       id: listId || DEFAULT_LIST_ID,
       // See the comment in CheckListRow: kept as `type: 'taskList'` /
-      // `taskListId` for kanban.component.tsx's cross-lane drag handlers.
+      // `taskListId` for KanbanBoards' cross-lane drag handlers.
       data: { type: 'taskList', taskListId: listId },
     });
 

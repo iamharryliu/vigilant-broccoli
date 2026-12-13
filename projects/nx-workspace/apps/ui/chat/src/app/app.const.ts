@@ -4,7 +4,7 @@ export const APP_NAME = 'Chat';
 export const APP_DESCRIPTION = 'A private chatbot.';
 export const PAGE_TITLE = { HOME: 'Chatbot' } as const;
 
-// No speech-to-text entry: react-lib's useSpeechToText always posts to
+// No speech-to-text entry: react-lib-speech's useSpeechToText always posts to
 // /api/speech-to-text, so that route must keep its path.
 export const API_ROUTE = {
   CHAT: '/api/chat',

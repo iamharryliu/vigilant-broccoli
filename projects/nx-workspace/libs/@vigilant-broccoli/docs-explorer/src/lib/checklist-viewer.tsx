@@ -1,11 +1,13 @@
+import { RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MarkedOptions, Tokens } from 'marked';
 import DOMPurify from 'dompurify';
 import { createHeadingRenderer, marked } from './markdown-config';
 import { createNoteLinkClickHandler, scrollToUrlHash } from './note-links';
 import { observeThemeChange, renderMermaidDiagrams } from './mermaid-diagrams';
-import { COMPACT_PROSE_CLS } from './prose-classes';
+import { COMPACT_PROSE_CLS, TABLE_PROSE_CLS } from './prose-classes';
 
+const RESET_ICON_SIZE = 12;
 const STORAGE_PREFIX = 'docs-checklist:';
 const LIST_ID_PREFIX = 'list';
 const NESTED_LIST_SUFFIX = 'l';
@@ -20,12 +22,17 @@ const COPY = {
 
 const CLS = {
   ROOT: 'w-full',
-  PROSE: `${COMPACT_PROSE_CLS} px-3 sm:px-6 py-3 sm:py-4`,
+  PROSE: `${COMPACT_PROSE_CLS} ${TABLE_PROSE_CLS} px-3 sm:px-6 py-3 sm:py-4`,
+  // Phone width keeps the inline header; `md` and up swap it for the card.
   HEADER:
-    'flex items-center gap-1 not-prose mb-4 pb-2 border-b border-gray-200 dark:border-gray-700',
+    'flex md:hidden items-center gap-1 not-prose mb-4 pb-2 border-b border-gray-200 dark:border-gray-700',
+  FLOATING_ANCHOR:
+    'hidden md:flex sticky top-16 z-[5] h-0 justify-end overflow-visible pr-4 pointer-events-none',
+  FLOATING_CARD:
+    'pointer-events-auto flex h-fit items-center gap-2 rounded-lg border border-border bg-background/70 px-3 py-1.5 shadow-sm backdrop-blur-sm',
   HEADER_TEXT: 'text-sm text-gray-600 dark:text-gray-400',
   RESET_BTN:
-    'text-xs text-gray-500 hover:text-gray-700 dark:hover:text-gray-300',
+    'inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:hover:text-gray-300',
   BLOCK: 'contents',
   LIST: 'not-prose pl-0',
   NESTED_LIST:
@@ -306,20 +313,30 @@ export function ChecklistViewer({
 
   const handleContentClick = createNoteLinkClickHandler(filePath, onNavigate);
 
+  const progress = (
+    <>
+      <span className={CLS.HEADER_TEXT}>
+        {done} / {total} {COPY.CHECKED_SUFFIX}
+      </span>
+      <span className="text-gray-300 dark:text-gray-600">|</span>
+      <button type="button" onClick={reset} className={CLS.RESET_BTN}>
+        <RotateCcw size={RESET_ICON_SIZE} aria-hidden />
+        {COPY.RESET}
+      </button>
+    </>
+  );
+
   return (
     <div className={CLS.ROOT}>
+      {total > 0 && (
+        // Zero height, so the card floats over the content instead of
+        // pushing it down; it sticks below the content bar while scrolling.
+        <div className={CLS.FLOATING_ANCHOR}>
+          <div className={CLS.FLOATING_CARD}>{progress}</div>
+        </div>
+      )}
       <div ref={proseRef} className={CLS.PROSE} onClick={handleContentClick}>
-        {total > 0 && (
-          <div className={CLS.HEADER}>
-            <span className={CLS.HEADER_TEXT}>
-              {done} / {total} {COPY.CHECKED_SUFFIX}
-            </span>
-            <span className="text-gray-300 dark:text-gray-600">|</span>
-            <button type="button" onClick={reset} className={CLS.RESET_BTN}>
-              {COPY.RESET}
-            </button>
-          </div>
-        )}
+        {total > 0 && <div className={CLS.HEADER}>{progress}</div>}
 
         {blocks.map((block, index) =>
           block.kind === 'list' ? (

@@ -7,6 +7,7 @@
 | I would like | jag skulle vilja | je voudrais | quiero |
 | to advise | att råda |  |  |
 | to answer | att svara |  |  |
+| to apply (for) | att ansöka | demander | solicitar |
 | to ask | att fråga |  |  |
 | to be | är | être | ser |
 | to be able to | att kunna | pouvoir | poder |
@@ -22,7 +23,9 @@
 | to choose | att välja | choisir | elegido |
 | to clean | att städa |  |  |
 | to come | att komma | venir | venir |
+| to connect (a call) | att koppla | mettre en relation | conectar |
 | to cost | att kosta | coûter | costar |
+| to cry | att gråta | pleurer | llorar |
 | to cut | att skära | couper | cortar |
 | to discover | att upptäcka | découvrir |  |
 | to drink | att dricka | boire | beber |
@@ -50,6 +53,7 @@
 | to lie(recline) | att ligga | être allongé | estar acostado |
 | to like | att gilla | aimer | gustar |
 | to live | att bo | vivre/habiter |
+| to long for | att längta |  |  |
 | to look | att titta | regarder |  |
 | to look for | att leta | chercher |
 | to lose | att förlora |  |  |

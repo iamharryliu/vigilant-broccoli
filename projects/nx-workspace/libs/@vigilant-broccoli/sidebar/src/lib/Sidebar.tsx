@@ -6,8 +6,10 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   MouseEvent,
+  TransitionEvent,
 } from 'react';
 import { ChevronDown, ChevronRight, Search } from 'lucide-react';
 import {
@@ -29,6 +31,13 @@ export type SidebarCTA = {
   children?: SidebarCTA[];
 };
 
+export type SidebarSearchEntry = {
+  label: string;
+  href: string;
+  // Shown under the label, like a nested item's parent group.
+  description?: string;
+};
+
 export type SidebarBranding = {
   label: string;
   icon?: ComponentType<{ size?: number | string }>;
@@ -47,6 +56,12 @@ export type SidebarProps = {
   branding?: SidebarBranding;
   expandable?: boolean;
   searchable?: boolean;
+  // Shows the search row but hands the click to the app's own search instead
+  // of the built-in page dialog; the app owns the `/` shortcut.
+  onSearch?: () => void;
+  // Search-only destinations with no sidebar row, such as a tab of a page
+  // that has one item.
+  searchEntries?: SidebarSearchEntry[];
   // Client-side navigation for a picked search result; defaults to a full
   // page load so apps without a router still work.
   onNavigate?: (href: string) => void;
@@ -55,6 +70,10 @@ export type SidebarProps = {
   className?: string;
   mobileOpen?: boolean;
   onMobileClose?: () => void;
+  // Close the open drawer on a press outside it (default). The control that
+  // opens the drawer must spread `SIDEBAR_TOGGLE_PROPS`; otherwise its own
+  // press closes the drawer and its click reopens it. Pass false to opt out.
+  closeOnOutsidePress?: boolean;
   mobileBreakpoint?: SidebarMobileBreakpoint;
   defaultOpenId?: string | null;
   expandOn?: SidebarExpandTrigger;
@@ -64,6 +83,32 @@ export type SidebarProps = {
 // clicking it. Drawers and always-expanded sidebars are click-only either way.
 export type SidebarExpandTrigger = 'hover' | 'click';
 
+// Group content animates open over 300ms; the active row is only measurable
+// once it has.
+const GROUP_OPEN_MS = 350;
+const ACTIVE_ROW_SELECTOR = '[aria-current="page"]';
+const COLLAPSED_GROUP_SELECTOR = '[data-open="false"]';
+
+const findActiveKey = (items: SidebarCTA[]): string | null => {
+  for (const [idx, item] of items.entries()) {
+    if (item.children?.length) {
+      const nested = findActiveKey(item.children);
+      if (nested !== null) return `${item.label}/${nested}`;
+    } else if (item.isActive) {
+      return item.id ?? item.href ?? `${item.label}-${idx}`;
+    }
+  }
+  return null;
+};
+
+// Marks the control that opens the drawer, so the outside-press dismissal does
+// not close it just before that control's own click reopens it.
+export const SIDEBAR_TOGGLE_ATTRIBUTE = 'data-sidebar-toggle';
+// Spread onto the control that opens the drawer.
+export const SIDEBAR_TOGGLE_PROPS = { [SIDEBAR_TOGGLE_ATTRIBUTE]: '' };
+const SIDEBAR_TOGGLE_SELECTOR = `[${SIDEBAR_TOGGLE_ATTRIBUTE}]`;
+// The search dialog is portaled out of the drawer but belongs to it.
+const DIALOG_SELECTOR = '[role="dialog"]';
 const ICON_SIZE = 18;
 const CHEVRON_SIZE = 14;
 const BRANDING_HEIGHT = 'h-[49px]';
@@ -124,7 +169,8 @@ const labelClassFor = (expandable: boolean) =>
 
 type SearchResult = SearchDialogItem & { href: string };
 
-const SEARCH_PATH_SEPARATOR = ' › ';
+// Breadcrumb separator for a search result's parents, e.g. "Storage Manager > Rooms".
+export const SEARCH_PATH_SEPARATOR = ' > ';
 
 // Only items with a destination are searchable; a group header without an
 // href has nothing to open. Parent labels become the description so nested
@@ -159,6 +205,7 @@ const hasIcon = (item: SidebarCTA): boolean =>
 type PolymorphicRowProps = {
   href?: string;
   title?: string;
+  isActive?: boolean;
   className: string;
   onClick?: (e: MouseEvent<HTMLElement>) => void;
   onMouseEnter?: () => void;
@@ -169,6 +216,7 @@ type PolymorphicRowProps = {
 const PolymorphicRow = ({
   href,
   title,
+  isActive,
   className,
   onClick,
   onMouseEnter,
@@ -180,6 +228,7 @@ const PolymorphicRow = ({
       <LinkComponent
         href={href}
         title={title}
+        aria-current={isActive ? 'page' : undefined}
         className={className}
         onClick={onClick}
         onMouseEnter={onMouseEnter}
@@ -193,6 +242,7 @@ const PolymorphicRow = ({
       <a
         href={href}
         title={title}
+        aria-current={isActive ? 'page' : undefined}
         className={className}
         onClick={onClick}
         onMouseEnter={onMouseEnter}
@@ -205,6 +255,7 @@ const PolymorphicRow = ({
     <button
       type="button"
       title={title}
+      aria-current={isActive ? 'page' : undefined}
       className={className}
       onClick={onClick}
       onMouseEnter={onMouseEnter}
@@ -241,6 +292,7 @@ const ItemRow = ({
     <PolymorphicRow
       href={item.href}
       title={item.title}
+      isActive={item.isActive}
       className={cn(
         ROW_BASE,
         item.isActive ? ROW_ACTIVE : ROW_INACTIVE,
@@ -269,12 +321,15 @@ export const Sidebar = ({
   branding,
   expandable = true,
   searchable = false,
+  onSearch,
+  searchEntries = [],
   onNavigate,
   footer,
   LinkComponent,
   className,
   mobileOpen,
   onMobileClose,
+  closeOnOutsidePress = true,
   mobileBreakpoint = 'md',
   defaultOpenId = null,
   expandOn = 'hover',
@@ -293,6 +348,70 @@ export const Sidebar = ({
     forceExpanded ? defaultOpenId : null,
   );
   const [searchOpen, setSearchOpen] = useState(false);
+  const asideRef = useRef<HTMLElement>(null);
+
+  // The open drawer dismisses on Escape and, when opted in, on a press anywhere
+  // outside it, so a dropdown or popover elsewhere on the page does not open
+  // over a drawer that stays up.
+  const drawerOpen = isMobileAware && !!mobileOpen;
+  useEffect(() => {
+    if (!drawerOpen || !onMobileClose) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (
+        asideRef.current?.contains(target) ||
+        target.closest(SIDEBAR_TOGGLE_SELECTOR) ||
+        target.closest(DIALOG_SELECTOR)
+      )
+        return;
+      onMobileClose();
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !searchOpen) onMobileClose();
+    };
+    if (closeOnOutsidePress)
+      document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [drawerOpen, onMobileClose, searchOpen, closeOnOutsidePress]);
+
+  // A long list leaves the active row below the fold; bring it into view when
+  // the selection changes, and again as each group on its path finishes
+  // opening. Rows inside a collapsed group are skipped: they have no height.
+  const listRef = useRef<HTMLDivElement>(null);
+  const scrollActiveIntoView = useCallback(() => {
+    const list = listRef.current;
+    const row = list?.querySelector(ACTIVE_ROW_SELECTOR);
+    if (!list || !row || row.closest(COLLAPSED_GROUP_SELECTOR)) return;
+    // Aligns the row with the top of the list, as far as the list's own scroll
+    // range allows; scrolling the list directly keeps ancestors still.
+    const offset =
+      row.getBoundingClientRect().top -
+      list.getBoundingClientRect().top -
+      parseFloat(getComputedStyle(list).paddingTop);
+    list.scrollTo({ top: list.scrollTop + offset, behavior: 'smooth' });
+  }, []);
+  const activeKey = useMemo(() => findActiveKey(items), [items]);
+  useEffect(() => {
+    const frame = requestAnimationFrame(scrollActiveIntoView);
+    const timer = window.setTimeout(scrollActiveIntoView, GROUP_OPEN_MS);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [activeKey, scrollActiveIntoView]);
+  const handleGroupOpened = (event: TransitionEvent<HTMLDivElement>) => {
+    const group = event.target as HTMLElement;
+    if (
+      group.dataset.open === 'true' &&
+      group.querySelector(ACTIVE_ROW_SELECTOR)
+    )
+      scrollActiveIntoView();
+  };
 
   // Re-syncs openId whenever defaultOpenId changes (e.g. a new search
   // selection), but only while the sidebar is already fully expanded -
@@ -308,11 +427,22 @@ export const Sidebar = ({
   }, [defaultOpenId]);
 
   const searchResults = useMemo(
-    () => (searchable ? toSearchResults(items) : []),
-    [searchable, items],
+    () =>
+      searchable
+        ? [
+            ...toSearchResults(items),
+            ...searchEntries.map(({ label, href, description }) => ({
+              id: href,
+              title: label,
+              description,
+              href,
+            })),
+          ]
+        : [],
+    [searchable, items, searchEntries],
   );
   const openSearch = useCallback(() => setSearchOpen(true), []);
-  useFocusSearchShortcut(openSearch, { enabled: searchable });
+  useFocusSearchShortcut(openSearch, { enabled: searchable && !onSearch });
 
   const selectSearchResult = (result: SearchResult) => {
     onMobileClose?.();
@@ -355,6 +485,7 @@ export const Sidebar = ({
         <div className={breakpoint.backdrop} onClick={onMobileClose} />
       )}
       <aside
+        ref={asideRef}
         className={cn(
           'group/sidebar shrink-0 flex flex-col overflow-hidden transition-all duration-200',
           SURFACE_BG,
@@ -377,15 +508,17 @@ export const Sidebar = ({
         )}
 
         <div
+          ref={listRef}
+          onTransitionEnd={handleGroupOpened}
           className={cn(
             'flex flex-col flex-1 gap-1 px-2 py-4 overflow-y-auto overflow-x-hidden',
             listJustify,
           )}
         >
-          {searchable && (
+          {(searchable || onSearch) && (
             <button
               type="button"
-              onClick={openSearch}
+              onClick={onSearch ?? openSearch}
               aria-label="Search"
               aria-keyshortcuts="/"
               className={cn(ROW_BASE, ROW_INACTIVE)}
@@ -453,7 +586,7 @@ export const Sidebar = ({
           })}
         </div>
 
-        {searchable && (
+        {searchable && !onSearch && (
           <SearchDialog
             open={searchOpen}
             onOpenChange={setSearchOpen}
@@ -619,6 +752,7 @@ const NestedItem = ({
         </span>
       </button>
       <div
+        data-open={isOpen}
         className={cn(
           'grid transition-all duration-300 ease-in-out',
           isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',

@@ -8,11 +8,18 @@ const THEME = { LIGHT: 'light', DARK: 'dark', SYSTEM: 'system' } as const;
 type Theme = (typeof THEME)[keyof typeof THEME];
 const THEME_KEYS = { light: 'LIGHT', dark: 'DARK', system: 'SYSTEM' } as const;
 const THEME_ICONS = { light: Sun, dark: Moon, system: Monitor } as const;
-const EXAMPLES = ['small', 'default', 'responsive', 'fullWidth'] as const;
+const EXAMPLES = [
+  'small',
+  'default',
+  'responsive',
+  'expandSelected',
+  'fullWidth',
+] as const;
 const EXAMPLE_KEYS = {
   small: 'SEGMENTED_SMALL',
   default: 'SEGMENTED_DEFAULT',
   responsive: 'SEGMENTED_RESPONSIVE',
+  expandSelected: 'SEGMENTED_EXPAND_SELECTED',
   fullWidth: 'SEGMENTED_FULL_WIDTH',
 } as const;
 
@@ -24,6 +31,7 @@ export const SegmentedControlDemo = () => {
     small: THEME.SYSTEM,
     default: THEME.SYSTEM,
     responsive: THEME.SYSTEM,
+    expandSelected: THEME.SYSTEM,
     fullWidth: THEME.SYSTEM,
   });
   return (
@@ -43,7 +51,9 @@ export const SegmentedControlDemo = () => {
                   ),
                 }
               : {}),
-            ...(example === 'fullWidth' ? { icon: <Icon size={14} /> } : {}),
+            ...(example === 'fullWidth' || example === 'expandSelected'
+              ? { icon: <Icon size={14} /> }
+              : {}),
           };
         });
         return (
@@ -55,6 +65,7 @@ export const SegmentedControlDemo = () => {
                 options={options}
                 size={example === 'small' ? 'sm' : 'md'}
                 fullWidth={example === 'fullWidth'}
+                expandSelectedLabel={example === 'expandSelected'}
                 onChange={value =>
                   setValues(previous => ({ ...previous, [example]: value }))
                 }

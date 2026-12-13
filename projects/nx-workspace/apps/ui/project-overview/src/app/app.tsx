@@ -5,7 +5,8 @@ import {
   Routes,
   useLocation,
 } from 'react-router-dom';
-import { I18nProvider } from './i18n';
+import { BackToTopButton } from '@vigilant-broccoli/react-lib';
+import { I18nProvider, useTranslation } from './i18n';
 import { ThemeProvider } from './theme';
 import { GamesPage } from './pages/GamesPage';
 import { HomePage } from './pages/HomePage';
@@ -18,10 +19,13 @@ import { DockerImagesPage } from './pages/DockerImagesPage';
 import { DockerImageReadmePage } from './pages/DockerImageReadmePage';
 import { NpmPackagesPage } from './pages/NpmPackagesPage';
 import { NpmPackageReadmePage } from './pages/NpmPackageReadmePage';
+import { LibsPage } from './pages/LibsPage';
+import { LibReadmePage } from './pages/LibReadmePage';
 import { WebApplicationReadmePage } from './pages/WebApplicationReadmePage';
 import { WebApplicationsPage } from './pages/WebApplicationsPage';
 import { ApiServicesPage } from './pages/ApiServicesPage';
 import { ApiServiceDocsPage } from './pages/ApiServiceDocsPage';
+import { TechnicalOverviewPage } from './pages/TechnicalOverviewPage';
 import { ChangelogPage } from './pages/ChangelogPage';
 import { DeploymentsPage } from './pages/DeploymentsPage';
 import { CareerPage } from './pages/CareerPage';
@@ -36,8 +40,10 @@ import {
 import {
   GAMES_ROUTE,
   CAREER_EXPERIENCE_ROUTE,
+  TECHNICAL_OVERVIEW_ROUTE,
   CHANGELOG_ROUTE,
   DEPLOYMENTS_ROUTE,
+  LIBS_ROUTE,
   PROJECT_GRAPH_ROUTE,
   STATUS_ROUTE,
   WEB_APPLICATIONS_ROUTE,
@@ -125,6 +131,10 @@ function ProjectsRoutes() {
         <Route path={STATUS_ROUTE} element={<StatusPage />} />
         <Route path={DEPLOYMENTS_ROUTE} element={<DeploymentsPage />} />
         <Route path={CHANGELOG_ROUTE} element={<ChangelogPage />} />
+        <Route
+          path={TECHNICAL_OVERVIEW_ROUTE}
+          element={<TechnicalOverviewPage />}
+        />
         <Route path="/repo-timeline" element={<RepoTimelinePage />} />
         <Route path={PROJECT_GRAPH_ROUTE} element={<ProjectGraphPage />} />
         <Route
@@ -137,6 +147,8 @@ function ProjectsRoutes() {
         <Route path="/docker/:image" element={<DockerImageReadmePage />} />
         <Route path="/npm" element={<NpmPackagesPage />} />
         <Route path="/npm/:pkg" element={<NpmPackageReadmePage />} />
+        <Route path={LIBS_ROUTE} element={<LibsPage />} />
+        <Route path={`${LIBS_ROUTE}/:lib`} element={<LibReadmePage />} />
         <Route
           path={WEB_APPLICATIONS_ROUTE}
           element={<WebApplicationsPage />}
@@ -150,6 +162,11 @@ function ProjectsRoutes() {
       </Routes>
     </SearchProvider>
   );
+}
+
+function PageBackToTop() {
+  const { t } = useTranslation();
+  return <BackToTopButton label={t('BACK_TO_TOP')} />;
 }
 
 export function App() {
@@ -170,6 +187,7 @@ export function App() {
             ) : (
               <ProjectsRoutes />
             )}
+            <PageBackToTop />
           </BrowserRouter>
         </div>
       </ThemeProvider>

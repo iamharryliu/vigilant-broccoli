@@ -1,0 +1,6 @@
+interface:
+  display_name: 'Local Session Cleanup'
+  short_description: 'Remove finished-PR worktrees and stop session servers'
+  default_prompt: 'Use $local-session-cleanup to remove worktrees and branches of merged or closed PRs, stop servers and containers this conversation started, and sync main.'
+policy:
+  allow_implicit_invocation: false

@@ -12,6 +12,7 @@
 - [Philosophy](./philosophy.md)
 - [Photo Management](./photo-management.md)
 - [Photography](./photography.md)
+- [Plants](./plants/basil.md)
 - [Reading](./reading/reading.md)
 - [Ricoh GR IIIx](./ricoh-gr-x.md)
 - [Self Defense](./self-defense/self-defense.md)

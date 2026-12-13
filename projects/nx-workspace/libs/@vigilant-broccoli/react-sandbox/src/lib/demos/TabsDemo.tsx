@@ -1,10 +1,13 @@
 import {
+  TABS_VARIANT,
   Tabs,
+  TabsVariant,
   TabsList,
   TabsTrigger,
   TabsContent,
   Text,
 } from '@vigilant-broccoli/react-lib';
+import { DemoSection } from './DemoSection';
 
 const TAB = {
   ACCOUNT: 'account',
@@ -12,8 +15,8 @@ const TAB = {
   SETTINGS: 'settings',
 } as const;
 
-export const TabsDemo = () => (
-  <Tabs defaultValue={TAB.ACCOUNT}>
+const TabSet = ({ variant }: { variant: TabsVariant }) => (
+  <Tabs defaultValue={TAB.ACCOUNT} variant={variant}>
     <TabsList>
       <TabsTrigger value={TAB.ACCOUNT}>Account</TabsTrigger>
       <TabsTrigger value={TAB.PASSWORD}>Password</TabsTrigger>
@@ -35,4 +38,15 @@ export const TabsDemo = () => (
       </Text>
     </TabsContent>
   </Tabs>
+);
+
+export const TabsDemo = () => (
+  <div className="flex flex-col gap-8">
+    <DemoSection title={`Variant: ${TABS_VARIANT.TOGGLE} (default)`}>
+      <TabSet variant={TABS_VARIANT.TOGGLE} />
+    </DemoSection>
+    <DemoSection title={`Variant: ${TABS_VARIANT.UNDERLINE}`}>
+      <TabSet variant={TABS_VARIANT.UNDERLINE} />
+    </DemoSection>
+  </div>
 );

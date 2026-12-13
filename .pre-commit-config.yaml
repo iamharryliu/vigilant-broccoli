@@ -1,4 +1,5 @@
 exclude: ^history/
+default_install_hook_types: [pre-commit, commit-msg]
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.5.0
@@ -22,6 +23,13 @@ repos:
         files: ^projects/grind-75/python/
   - repo: local
     hooks:
+      - id: commitlint
+        name: Lint the commit message.
+        entry: pnpm exec commitlint --edit
+        language: system
+        stages: [commit-msg]
+  - repo: local
+    hooks:
       - id: lint-staged
         name: Run lint-staged
         entry: npx lint-staged
@@ -35,6 +43,22 @@ repos:
         entry: node scripts/node/md-table-compact.mjs
         language: system
         files: \.md$
+  - repo: local
+    hooks:
+      - id: dockerhub-descriptions
+        name: Check the Docker Hub descriptions fit Docker Hub's limits.
+        entry: pnpm --dir projects/nx-workspace exec tsx scripts/update-dockerhub-descriptions.ts --dry-run
+        language: system
+        files: ^projects/nx-workspace/(apps/ui/project-overview/src/app/(i18n/en|consts/dockerImages)\.json|scripts/update-dockerhub-descriptions\.ts)$|README\.md$
+        pass_filenames: false
+  - repo: local
+    hooks:
+      - id: verify-agent-adapters
+        name: Verify agent adapter symlinks.
+        entry: ./scripts/ci/verify-agent-adapters.sh
+        language: system
+        pass_filenames: false
+        always_run: true
   - repo: local
     hooks:
       - id: repo-stats

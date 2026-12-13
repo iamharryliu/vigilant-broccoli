@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import {
-  Button,
   Checkbox,
   FULL_SCREEN_ON_MOBILE_DIALOG_CLASS,
   Text,
   Dialog,
+  DialogActions,
   DialogContent,
   DialogTitle,
   cn,
@@ -14,8 +14,9 @@ import {
 import { useAuth } from '../providers/auth-provider';
 import { useHome } from '../providers/home-provider';
 import { Recipe } from './recipes.types';
+import { TASK_LIST } from '../../lib/task-lists';
+import { TASKS_API, toOneOffTaskBody } from '../components/tasks.utils';
 
-const GROCERY_ENDPOINT = '/api/grocery';
 const EXTRACT_ENDPOINT = '/api/kitchen-planner/extract-ingredients';
 
 type IngredientItem = {
@@ -82,10 +83,12 @@ export function AddToGroceryDialog({ recipe, onClose, onAdded }: Props) {
     setSaving(true);
     await Promise.all(
       toAdd.map(item =>
-        fetch(GROCERY_ENDPOINT, {
+        fetch(TASKS_API.RECURRING, {
           method: 'POST',
           headers: jsonHeaders(),
-          body: JSON.stringify({ name: item.text, homeId }),
+          body: JSON.stringify(
+            toOneOffTaskBody(homeId, TASK_LIST.GROCERY, item.text),
+          ),
         }),
       ),
     );
@@ -151,17 +154,13 @@ export function AddToGroceryDialog({ recipe, onClose, onAdded }: Props) {
           </div>
         )}
 
-        <div className="mt-4 flex justify-end gap-2">
-          <Button variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button
-            onClick={handleSubmit}
-            disabled={addCount === 0 || saving || extracting}
-          >
-            {saving ? 'Adding…' : `Add ${addCount} to Grocery List`}
-          </Button>
-        </div>
+        <DialogActions
+          className="mt-4"
+          onCancel={onClose}
+          submitLabel={saving ? 'Adding…' : `Add ${addCount} to Grocery List`}
+          onSubmit={handleSubmit}
+          submitDisabled={addCount === 0 || saving || extracting}
+        />
       </DialogContent>
     </Dialog>
   );

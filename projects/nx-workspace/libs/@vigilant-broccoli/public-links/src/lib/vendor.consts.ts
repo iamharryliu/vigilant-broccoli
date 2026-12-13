@@ -11,6 +11,10 @@ export const GOOGLE_SERVICES = {
     NAME: 'Google Drive',
     URL: 'https://drive.google.com/drive/u/0/my-drive',
   },
+  TAKEOUT: {
+    NAME: 'Google Takeout',
+    URL: 'https://takeout.google.com/',
+  },
   MAPS: {
     NAME: 'Google Maps',
     URL: 'https://www.google.com/maps',
@@ -482,6 +486,17 @@ export const STRIPE_LINK = {
   STATUS: {
     NAME: 'Stripe Status',
     URL: 'https://status.stripe.com/',
+  },
+} as const;
+
+export const CARTESIA_LINK = {
+  SUBSCRIPTION: {
+    NAME: 'Cartesia Subscription',
+    URL: 'https://play.cartesia.ai/settings/subscription',
+  },
+  API_KEYS: {
+    NAME: 'Cartesia API Keys',
+    URL: 'https://play.cartesia.ai/keys',
   },
 } as const;
 

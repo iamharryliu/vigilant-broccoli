@@ -12,6 +12,8 @@ Audit [fork-identity-inventory.md](../../../../docs/fork-identity-inventory.md) 
 1. Run `bash scripts/ci/inventory-drift.sh`. It prints `MISSING_SECRET`, `STALE_SECRET`, `STALE_VALUE` and `UNLISTED_VALUE` lines from names and identity-shaped values only. Treat them as candidates, not verdicts.
 2. Beyond the grep: secret names read from GCP Secret Manager or Vault in code, Terraform and workflows that the script's patterns miss, and fork-inventory rows (file counts, representative paths, hardcoded accounts, domains, identity values) whose paths no longer exist or whose values changed.
 
+3. Coverage gaps for the [new third-party API rule](../../../../CONTEXT.md#app-development): list the `*_API_KEY` names in committed `.env*` example files that `.github/workflows/test-smoke-api-keys.yml` never mentions, and the vendors in `docs/infrastructure/free-tier-infrastructure.md` that have neither a `cron-check-*-quota` workflow nor a "no usage API" note. Report them as skipped; the audit edits only the two docs, so a workflow fix is a TODO row, not part of this run.
+
 ## Verification
 
 - Missing: confirm the reference is live and not a comment or example, then add a row in the table's existing alphabetical position, with location (Vault path, `→ Fly`, GCP Secret Manager) and purpose taken from the referencing code. Vault paths come from the workflow or Terraform that reads them.

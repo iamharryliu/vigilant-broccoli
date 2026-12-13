@@ -26,6 +26,7 @@ Google Tasks as a standalone page, or embedded in any site at `/embed`.
 - Cloud services
   - Google Tasks API
   - Supabase
+  - Cloudflare Pages (PR previews)
 
 ## Environment
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useState } from 'react';
+import { Fragment, type ReactNode, useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import { DeleteItemConfirmationDialog } from './DeleteItemConfirmationDialog';
 import { DropdownMenu } from './DropdownMenu';
@@ -20,6 +20,8 @@ export type EllipsisAction = {
   onSelect: () => void | Promise<void>;
   color?: EllipsisActionColor;
   disabled?: boolean;
+  /** Draws a divider above the item, to set a destructive one apart. */
+  separatorBefore?: boolean;
   confirm?: {
     title?: string;
     description?: string;
@@ -94,15 +96,17 @@ export const EllipsisCTA = ({
         </DropdownMenu.Trigger>
         <DropdownMenu.Content>
           {resolvedActions.map((action, idx) => (
-            <DropdownMenu.Item
-              key={`${action.label}-${idx}`}
-              color={action.color}
-              disabled={action.disabled}
-              onSelect={() => handleSelect(action)}
-            >
-              {action.icon}
-              {action.label}
-            </DropdownMenu.Item>
+            <Fragment key={`${action.label}-${idx}`}>
+              {action.separatorBefore && <DropdownMenu.Separator />}
+              <DropdownMenu.Item
+                color={action.color}
+                disabled={action.disabled}
+                onSelect={() => handleSelect(action)}
+              >
+                {action.icon}
+                {action.label}
+              </DropdownMenu.Item>
+            </Fragment>
           ))}
         </DropdownMenu.Content>
       </DropdownMenu.Root>

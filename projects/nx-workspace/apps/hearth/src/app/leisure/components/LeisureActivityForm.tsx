@@ -10,6 +10,7 @@ import {
   Text,
 } from '@vigilant-broccoli/react-lib';
 import { LEISURE_CATEGORIES, LeisureCategory } from '../../../lib/types';
+import { useTranslation } from '../../i18n';
 
 export interface LeisureActivityFormData {
   title: string;
@@ -32,6 +33,7 @@ export function LeisureActivityForm({
   onCancel,
   isEdit,
 }: Props) {
+  const { t } = useTranslation();
   const [title, setTitle] = useState(initialData?.title ?? '');
   const [description, setDescription] = useState(
     initialData?.description ?? '',
@@ -50,31 +52,31 @@ export function LeisureActivityForm({
       <div className="flex flex-col gap-3 mt-2">
         <div>
           <Text size="1" weight="medium" as="p" mb="1">
-            Title
+            {t('LEISURE.FORM.TITLE')}
           </Text>
           <Input
             value={title}
             onChange={e => setTitle(e.target.value)}
-            placeholder="e.g. Severance Season 2"
+            placeholder={t('LEISURE.FORM.TITLE_PLACEHOLDER')}
             required
           />
         </div>
 
         <div>
           <Text size="1" weight="medium" as="p" mb="1">
-            Description
+            {t('LEISURE.FORM.DESCRIPTION')}
           </Text>
           <Textarea
             value={description}
             onChange={e => setDescription(e.target.value)}
-            placeholder="Optional notes"
+            placeholder={t('LEISURE.FORM.NOTES_PLACEHOLDER')}
             rows={2}
           />
         </div>
 
         <div>
           <Text size="1" weight="medium" as="p" mb="1">
-            Category
+            {t('LEISURE.FORM.CATEGORY')}
           </Text>
           <Select
             value={category}
@@ -87,15 +89,17 @@ export function LeisureActivityForm({
           <div>
             {isEdit && onDelete && (
               <Button type="button" variant="destructive" onClick={onDelete}>
-                Delete
+                {t('COMMON.DELETE')}
               </Button>
             )}
           </div>
           <div className="flex gap-2">
             <Button type="button" variant="secondary" onClick={onCancel}>
-              Cancel
+              {t('COMMON.CANCEL')}
             </Button>
-            <Button type="submit">{isEdit ? 'Save' : 'Add'}</Button>
+            <Button type="submit">
+              {isEdit ? t('COMMON.SAVE') : t('COMMON.ADD')}
+            </Button>
           </div>
         </div>
       </div>

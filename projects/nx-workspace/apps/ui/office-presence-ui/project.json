@@ -36,6 +36,13 @@
         "production": {}
       }
     },
+    "serve:demo": {
+      "continuous": true,
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "concurrently -n service,ui -c blue,green \"nx run office-presence-service:serve:demo\" \"nx run office-presence-ui:serve\""
+      }
+    },
     "ensure-cf-project": {
       "command": "npx wrangler pages project list 2>&1 | grep -qw demo-office-presence-ui || npx wrangler pages project create demo-office-presence-ui --production-branch main"
     },

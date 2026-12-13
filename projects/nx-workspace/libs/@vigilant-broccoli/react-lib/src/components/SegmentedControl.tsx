@@ -28,6 +28,7 @@ export function SegmentedControl<T extends string>({
   onChange,
   size = 'md',
   fullWidth = false,
+  expandSelectedLabel = false,
   className,
 }: {
   label: string;
@@ -38,6 +39,9 @@ export function SegmentedControl<T extends string>({
   // Spans the container with equal-width segments and keeps every label
   // visible beside its icon, which `md` hides below `sm`.
   fullWidth?: boolean;
+  // Below `sm` the selected option keeps its label beside its icon while the
+  // others stay icon-only.
+  expandSelectedLabel?: boolean;
   className?: string;
 }) {
   return (
@@ -51,7 +55,9 @@ export function SegmentedControl<T extends string>({
         // The visible label is dropped on mobile once an icon or short label
         // stands in for it, so the item's aria-label carries the full name.
         const isLabelResponsive =
-          !fullWidth && Boolean(option.icon || option.shortLabel);
+          !fullWidth &&
+          Boolean(option.icon || option.shortLabel) &&
+          !(expandSelectedLabel && option.value === value);
         return (
           <ToggleGroupItem
             key={option.value}

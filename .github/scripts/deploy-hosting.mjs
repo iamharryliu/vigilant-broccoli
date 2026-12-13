@@ -14,6 +14,7 @@ export const PROJECT_HOSTING = {
   'grind-75-react': { platform: 'pages', name: 'grind-75-react' },
   'context-md': { platform: 'pages', name: 'context-md' },
   'project-overview': { platform: 'pages', name: 'project-overview' },
+  'notepad-react': { platform: 'pages', name: 'notepad-react' },
   'text-tools-ui': { platform: 'pages', name: 'text-tools-ui' },
   'utilities-ui': { platform: 'pages', name: 'utilities-ui' },
   'bookmarks-react': { platform: 'pages', name: 'bookmarks-react' },
@@ -66,6 +67,7 @@ const STAGING_HOSTS = {
   'docs-md': 'staging-docs.harryliu.dev',
   'context-md': `staging-context.${VB_APP_DOMAIN}`,
   'project-overview': `staging-projects.${VB_APP_DOMAIN}`,
+  'notepad-react': `staging-notepad.${VB_APP_DOMAIN}`,
   'utilities-ui': `staging-utilities.${VB_APP_DOMAIN}`,
   'bookmarks-react': `staging-bookmarks.${VB_APP_DOMAIN}`,
   'photography-react': 'staging-photography.harryliu.dev',
@@ -100,4 +102,13 @@ export const appRows = (projects, environment) =>
   projects.map(project => {
     const url = urlFor(project, environment);
     return `| ${project} | ${url ? `[${url}](${url})` : NO_URL} |`;
+  });
+
+export const environmentRows = projects =>
+  projects.map(project => {
+    const cell = environment => {
+      const url = urlFor(project, environment);
+      return url ? `[${url}](${url})` : NO_URL;
+    };
+    return `| ${project} | ${cell('staging')} | ${cell('production')} |`;
   });

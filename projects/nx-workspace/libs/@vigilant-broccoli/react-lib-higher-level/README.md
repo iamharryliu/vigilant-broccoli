@@ -1,6 +1,6 @@
 # React Lib Higher Level
 
-Composed React components built on `react-lib`: tabbed view, notepad, chat room, preview deployments, security news and weather embed.
+Composed React components built on `react-lib`: tabbed view, notepad, markdown preview pane, chat room, preview deployments, security news and weather embed.
 
 ## Table of Contents
 
@@ -14,13 +14,14 @@ Composed React components built on `react-lib`: tabbed view, notepad, chat room,
 | --- | --- |
 | Chat Panel | [View](https://components.vigilant-broccoli.app/chat-panel) |
 | Mobile Home | [View](https://components.vigilant-broccoli.app/mobile-home) |
+| Newspaper List | [View](https://components.vigilant-broccoli.app/newspaper-list) |
 | Preview Deployments | [View](https://components.vigilant-broccoli.app/preview-deployments) |
-| Security News List | [View](https://components.vigilant-broccoli.app/security-news-list) |
 | Weather Embed Card | [View](https://components.vigilant-broccoli.app/weather-embed-card) |
 
 ## Features
 
 - [Chat Room](./docs/features/chat-room.md)
+- [Markdown Preview Pane](./docs/features/markdown-preview-pane.md)
 
 ## Stack
 
@@ -28,10 +29,12 @@ Composed React components built on `react-lib`: tabbed view, notepad, chat room,
 - Framework - React
 - External libs
   - `@supabase/supabase-js`
+  - Lucide
   - `socket.io-client`
 - Internal libs
   - `common-js`
+  - `docs-explorer`
   - `github-workspace-js`
   - `react-lib`
+  - `newspaper`
   - `realtime`
-  - `security-news`

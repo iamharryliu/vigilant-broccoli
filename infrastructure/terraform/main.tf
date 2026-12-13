@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.0"
+  required_version = "~> 1.14.0"
 
   # Terraform Cloud - using local execution with remote state storage
   cloud {
@@ -399,11 +399,6 @@ resource "google_secret_manager_secret" "vault_root_token" {
 resource "random_password" "rabbitmq_password" {
   length  = 32
   special = false
-}
-
-resource "random_password" "email_service_api_key" {
-  length  = 32
-  special = true
 }
 
 resource "random_password" "shared_app_token" {

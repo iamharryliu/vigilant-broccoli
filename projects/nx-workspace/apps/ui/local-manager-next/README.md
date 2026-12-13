@@ -24,8 +24,8 @@ Management dashboard with calendar, notepad and quick links home tabs.
 - Internal libs
   - `@harry/personal`
   - `@harry/private`
+  - `audio`
   - `chatbot`
-  - `common-browser`
   - `common-js`
   - `common-node`
   - `deployment`
@@ -38,6 +38,7 @@ Management dashboard with calendar, notepad and quick links home tabs.
   - `llm-schemas`
   - `manager`
   - `money-movement`
+  - `newspaper`
   - `private-infrastructure`
   - `public-links`
   - `react-lib`
@@ -45,13 +46,14 @@ Management dashboard with calendar, notepad and quick links home tabs.
   - `react-lib-calendar`
   - `react-lib-crud-list`
   - `react-lib-higher-level`
+  - `react-lib-language-learning`
   - `react-lib-media`
   - `react-lib-quick-links`
+  - `react-lib-speech`
   - `react-lib-tasks`
   - `react-utility`
   - `realtime`
   - `resume`
-  - `security-news`
   - `sidebar`
   - `storage`
 - Cloud services
@@ -86,3 +88,4 @@ Management dashboard with calendar, notepad and quick links home tabs.
 ## Environment
 
 - [.env.local.example](./.env.local.example)
+- [.env.demo](./.env.demo)

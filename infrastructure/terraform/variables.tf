@@ -186,6 +186,21 @@ variable "seafile_admin_email" {
   default = "harryliu1995@gmail.com"
 }
 
+variable "journal_domain" {
+  type    = string
+  default = "journal.harryliu.dev"
+}
+
+variable "journal_allowed_emails" {
+  type    = list(string)
+  default = ["harryliu1995@gmail.com"]
+}
+
+variable "journal_git_url" {
+  type    = string
+  default = "ssh://git@ssh.git.vigilant-broccoli.app:2222/iamharryliu/journal.git"
+}
+
 variable "immich_domain" {
   type    = string
   default = "images.harryliu.dev"
@@ -284,6 +299,16 @@ variable "context_pages_project" {
 variable "context_pages_subdomain" {
   type    = string
   default = "production-context-md.pages.dev"
+}
+
+variable "notepad_pages_project" {
+  type    = string
+  default = "production-notepad-react"
+}
+
+variable "notepad_pages_subdomain" {
+  type    = string
+  default = "production-notepad-react.pages.dev"
 }
 
 variable "text_tools_pages_project" {

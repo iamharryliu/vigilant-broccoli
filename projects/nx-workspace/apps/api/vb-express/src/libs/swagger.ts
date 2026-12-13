@@ -768,6 +768,7 @@ export const swaggerSpec = createSwaggerSpec({
             text: { type: 'string' },
             voiceId: { type: 'string' },
             languageCode: { type: 'string' },
+            provider: { type: 'string', enum: ['elevenlabs', 'cartesia'] },
           },
         }),
         responses: {
@@ -778,6 +779,17 @@ export const swaggerSpec = createSwaggerSpec({
             },
           },
           '400': { description: 'Text is required' },
+          '401': UNAUTHORIZED_RESPONSE,
+        },
+      },
+    },
+    '/api/text-to-speech/voices': {
+      get: {
+        summary: 'List the Cartesia voices available to the account',
+        responses: {
+          '200': {
+            description: '[{ id, name, language, gender?, description? }]',
+          },
           '401': UNAUTHORIZED_RESPONSE,
         },
       },

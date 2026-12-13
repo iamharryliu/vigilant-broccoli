@@ -3,6 +3,7 @@ import {
   Avatar,
   AvatarSize,
   AvatarUploadConfig,
+  BoringAvatarVariant,
   FALLBACK_TYPE,
 } from './Avatar';
 
@@ -14,7 +15,7 @@ export const TEAM_AVATAR_COLORS = [
   '#3b2b46',
 ];
 
-const BORING_AVATAR_STYLE = 'bauhaus' as const;
+const DEFAULT_VARIANT: BoringAvatarVariant = 'bauhaus';
 const EMPTY_FALLBACK = '?';
 
 interface TeamAvatarProps {
@@ -22,6 +23,7 @@ interface TeamAvatarProps {
   name?: string;
   className?: string;
   size?: AvatarSize;
+  variant?: BoringAvatarVariant;
   upload?: AvatarUploadConfig;
 }
 
@@ -30,13 +32,14 @@ export const TeamAvatar: FC<TeamAvatarProps> = ({
   name,
   className,
   size,
+  variant = DEFAULT_VARIANT,
   upload,
 }) => {
   const fallback = name
     ? {
         type: FALLBACK_TYPE.BORING_AVATAR,
         name,
-        variant: BORING_AVATAR_STYLE,
+        variant,
         colors: TEAM_AVATAR_COLORS,
       }
     : { type: FALLBACK_TYPE.CHARACTER, value: EMPTY_FALLBACK };

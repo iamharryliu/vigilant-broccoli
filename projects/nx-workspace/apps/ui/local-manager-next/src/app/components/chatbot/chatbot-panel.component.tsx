@@ -4,7 +4,10 @@ import {
   LLMModel,
   modelSupportsImageInput,
 } from '@vigilant-broccoli/common-js';
-import { useSpeechToText, useTextToSpeech } from '@vigilant-broccoli/react-lib';
+import {
+  useSpeechToText,
+  useTextToSpeech,
+} from '@vigilant-broccoli/react-lib-speech';
 import { useReplySpeech } from '@vigilant-broccoli/chatbot';
 import { authFetch } from '../../../../libs/auth';
 import { API_ENDPOINTS } from '../../constants/api-endpoints';

@@ -36,6 +36,35 @@
         }
       }
     },
+    "build-editable": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["^build"],
+      "outputs": ["{workspaceRoot}/dist/docs-md-local"],
+      "options": {
+        "cwd": "apps/ui/docs-md",
+        "command": "vite build --mode editable --outDir ../../../dist/docs-md-local"
+      }
+    },
+    "docker:up": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build-editable"],
+      "options": {
+        "command": "VB_EXPRESS_URL=https://staging-vb-express.fly.dev env -u GITHUB_TOKEN NODE_EXTRA_CA_CERTS=./scripts/vault-ca.crt node --import tsx scripts/fetch-secrets.ts --env-file apps/ui/docs-md/.env.local.example 'docker compose -f apps/ui/docs-md/local/docker-compose.yml up -d --build'"
+      }
+    },
+    "docker:down": {
+      "command": "docker compose -f apps/ui/docs-md/local/docker-compose.yml down"
+    },
+    "docker:logs": {
+      "command": "docker compose -f apps/ui/docs-md/local/docker-compose.yml logs -f"
+    },
+    "serve-editable": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build-editable"],
+      "options": {
+        "command": "VB_EXPRESS_URL=https://staging-vb-express.fly.dev env -u GITHUB_TOKEN NODE_EXTRA_CA_CERTS=./scripts/vault-ca.crt node --import tsx scripts/fetch-secrets.ts --env-file apps/ui/docs-md/.env.local.example 'node apps/ui/docs-md/local/server.mjs'"
+      }
+    },
     "serve": {
       "defaultConfiguration": "development",
       "configurations": {

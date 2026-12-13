@@ -24,6 +24,14 @@
     },
     "build": {
       "dependsOn": ["pre-build"],
+      "inputs": [
+        "production",
+        "^production",
+        "{workspaceRoot}/pnpm-workspace.yaml",
+        {
+          "runtime": "cat ../../notes/personal/career/resume.json"
+        }
+      ],
       "outputs": [
         "{projectRoot}/{options.outDir}",
         "{workspaceRoot}/dist/apps/ui/personal-website-react"

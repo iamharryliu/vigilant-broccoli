@@ -31,5 +31,6 @@ Chatbot message list, input, Markdown rendering, history sidebar, settings and s
   - `react-markdown`
   - `remark-gfm`
 - Internal libs
+  - `audio`
   - `common-js`
   - `react-lib`

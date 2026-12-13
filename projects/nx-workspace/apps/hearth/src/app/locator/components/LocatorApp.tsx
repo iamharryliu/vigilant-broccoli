@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { useGeolocation } from '@vigilant-broccoli/react-lib';
+import { useGeolocation } from '@vigilant-broccoli/react-utility';
 import {
   CONNECTION_STATUS,
   ConnectionStatus,

@@ -100,11 +100,14 @@ Shell aliases and functions from `setup/dotfiles/`, available in any shell. Brow
   dockercleanup               Run docker_cleanup.sh
   localcleanup                Remove all Claude worktrees instantly by renaming them to hidden `.trash-*` directories that are deleted in the background, uncommitted changes included (`--keep-dirty` skips dirty ones), and delete local branches except main and any still checked out, prune Docker images/build cache, clear npm/Yarn/Cypress/pip caches (plus the pnpm store on Linux), then print per-item reclaimed sizes and free disk before/after (confirms)
 
+💾 BACKUP
+  runbackup [-n]              Pick a plugged-in drive under /Volumes (arrows or number) and rsync ~/resilio-sync/backup to <drive>/backup and backup-media to <drive>/backup-media (-n previews; never deletes)
+  vbbackup                    Back up secrets, the repo, the Gitea repos and the Spotify library
+
 ☁️  VB INFRA
   sshocivm [cmd]              SSH into the OCI VM (IP from terraform output)
   vbvault                     Open the Vault UI
   cpvaulttoken                Copy the Vault root token to clipboard
-  vbbackup                    Back up secrets, the repo and the Spotify library
   awsprofiles                 Open ~/.aws/credentials
   vbactions / vbnpm           Open the repo's Actions / npm packages
 
@@ -115,7 +118,13 @@ Shell aliases and functions from `setup/dotfiles/`, available in any shell. Brow
 
 ⬆️  VB PUSH
   pushdocs / pushnotes        Commit and push docs/ / notes/
+  pushtechnotes               Commit and push notes/tech/
   pushsoftwarenotes           Commit and push notes/tech/software/
+  pushfoodnotes               Commit and push notes/hobbies/cooking/
+  pushpersonalnotes           Commit and push notes/personal/
+  pushcareernotes             Commit and push notes/career/
+  pushworkflownotes           Commit and push notes/workflows/
+  pushtravelnotes             Commit and push notes/travel/
   pushvbtodo / pushsnippets   Commit and push TODO.md / snippets
   pushactions / pushsetup     Commit and push workflows / setup scripts
   pushdotfiles / pushbruno    Commit and push dotfiles / bruno/
@@ -131,7 +140,7 @@ Shell aliases and functions from `setup/dotfiles/`, available in any shell. Brow
 🍺 HOMEBREW & DEPS
   brewinit / brewup           Install from Brewfile / update + upgrade + cleanup
   brewsync / brewdump         Sync to Brewfile (uninstalls extras) / dump Brewfile
-  npminit / npmdump           Install from npmfile / dump npmfile
+  npminit / npmdump           Install npmfile's pinned versions / dump installed name@version pins
   npmsync                     Uninstall globals not listed in npmfile
   depsdump / pushdeps         Dump both / dump both, commit and push
   pushbrew / pushnpm          Commit and push Brewfile / npmfile

@@ -17,7 +17,7 @@ ENV NODE_ENV=production \
     PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright
 
 # Claude Code reads project skills from the working directory's .claude/skills.
-RUN npm install -g '@anthropic-ai/claude-code@>=2.1.277'
+RUN npm install -g @anthropic-ai/claude-code@2.1.340
 
 # The bundled scripts keep Playwright external; installing it next to them lets
 # `node skill-scripts/<script>.cjs` resolve it and its Chromium.

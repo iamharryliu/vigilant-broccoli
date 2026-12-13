@@ -13,6 +13,7 @@ Local machine status dashboard for network addresses, WireGuard, Tailscale, list
 - Framework - Next.js
 - Build Tool - Next.js
 - External libs
+  - Leaflet / react-leaflet
   - lucide-react
   - Tailwind CSS
 - Internal libs

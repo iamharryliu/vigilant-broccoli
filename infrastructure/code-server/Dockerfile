@@ -68,13 +68,13 @@ RUN curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o 
 # pnpm and pre-commit (above) are what solve-todo-runner.sh needs for
 # `agentic-pr-create --vm` solves (Claude Code and Codex), matching the agent
 # sandbox image's pins.
-RUN npm install -g '@anthropic-ai/claude-code@>=2.1.277' @openai/codex pnpm@11.9.0 \
+RUN npm install -g @anthropic-ai/claude-code@2.1.340 @openai/codex@0.174.0 pnpm@11.9.0 \
   && npm cache clean --force
 
 # GitHub access reuses the agent sandbox's GitHub App (Contents + Pull requests
 # + Workflows RW, no ruleset bypass on main, so it can push branches and open
 # PRs) without its private key ever reaching this VM: the
-# manual-refresh-code-server-github-token workflow mints a 1-hour installation
+# cron-refresh-code-server-github-token workflow mints a 1-hour installation
 # token in CI and drops it in /run/secrets/gh-token.json, gh-token reads it,
 # and the gh wrapper shadows /usr/bin/gh so `gh` and git's
 # `gh auth git-credential` helper carry it.

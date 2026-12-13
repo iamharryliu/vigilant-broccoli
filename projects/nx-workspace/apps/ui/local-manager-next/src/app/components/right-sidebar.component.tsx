@@ -11,11 +11,12 @@ import {
   SquareKanban,
   LayoutDashboard,
   MessageSquare,
-  Languages,
   Cloud,
   BookOpen,
   Music,
   ListChecks,
+  NotebookPen,
+  Cpu,
 } from 'lucide-react';
 import { NotificationRecord } from '../hooks/useNotificationHistory';
 import { NotificationsDialog } from './notifications-dialog.component';
@@ -28,11 +29,12 @@ const SIDEBAR_ROUTE_ITEMS = [
   { route: SIDEBAR_ROUTE.KANBAN, icon: SquareKanban },
   { route: SIDEBAR_ROUTE.DEV_DASHBOARD, icon: LayoutDashboard },
   { route: SIDEBAR_ROUTE.CHATBOT, icon: MessageSquare },
-  { route: SIDEBAR_ROUTE.LANGUAGE_LEARNING, icon: Languages },
   { route: SIDEBAR_ROUTE.CMS, icon: Cloud },
   { route: SIDEBAR_ROUTE.KNOWLEDGE_BASE, icon: BookOpen },
   { route: SIDEBAR_ROUTE.MUSIC, icon: Music },
   { route: SIDEBAR_ROUTE.BACKGROUND_TASKS, icon: ListChecks },
+  { route: SIDEBAR_ROUTE.NOTEPAD, icon: NotebookPen },
+  { route: SIDEBAR_ROUTE.HARDWARE, icon: Cpu },
 ];
 
 const UNREAD_MAX = 9;
@@ -64,6 +66,7 @@ type Props = {
   unreadCount: number;
   notifications: NotificationRecord[];
   onClearNotifications: () => void;
+  onSearch: () => void;
 };
 
 export const RightSidebar = ({
@@ -72,6 +75,7 @@ export const RightSidebar = ({
   unreadCount,
   notifications,
   onClearNotifications,
+  onSearch,
 }: Props) => {
   const session = useAuth();
   const router = useRouter();
@@ -129,7 +133,12 @@ export const RightSidebar = ({
           />
         </div>
       </div>
-      <Sidebar items={items} side="right" align="space-evenly" />
+      <Sidebar
+        items={items}
+        side="right"
+        align="space-evenly"
+        onSearch={onSearch}
+      />
     </div>
   );
 };

@@ -29,3 +29,4 @@
 ## Environment
 
 - [.env.example](./.env.example)
+- [.env.demo](./.env.demo)

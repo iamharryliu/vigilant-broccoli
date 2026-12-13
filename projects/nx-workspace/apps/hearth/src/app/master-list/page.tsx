@@ -3,12 +3,22 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
+  BookOpen,
+  FolderKanban,
+  Gavel,
+  LucideIcon,
+  Popcorn,
+  UtensilsCrossed,
+} from 'lucide-react';
+import {
   Tabs,
   TabsList,
   TabsTrigger,
   TabsContent,
   Text,
 } from '@vigilant-broccoli/react-lib';
+import { useTranslation } from '../i18n';
+import { TAB_LABEL_KEYS } from '../i18n/tab-labels';
 import { useAuth } from '../providers/auth-provider';
 import { useHome } from '../providers/home-provider';
 import {
@@ -31,9 +41,23 @@ import { ResourceList } from '../resources/components/ResourceList';
 import { ResourceFormData } from '../resources/components/ResourceForm';
 import { HouseholdRuleList } from '../household-rules/components/HouseholdRuleList';
 import { PAGE_TITLES, usePageTitle } from '../../lib/page-title';
+import { useRememberedTab } from '../hooks/use-remembered-tab';
+
+const MASTER_LIST_TABS: { value: string; Icon: LucideIcon }[] = [
+  { value: 'leisure', Icon: Popcorn },
+  { value: 'meals', Icon: UtensilsCrossed },
+  { value: 'projects', Icon: FolderKanban },
+  { value: 'resources', Icon: BookOpen },
+  { value: 'rules', Icon: Gavel },
+];
+
+const MASTER_LIST_TAB_IDS = MASTER_LIST_TABS.map(({ value }) => value);
+const TAB_STORAGE_KEY = 'master-list:active-tab';
 
 export default function MasterListPage() {
   usePageTitle(PAGE_TITLES.MASTER_LIST);
+  const { t } = useTranslation();
+  const [tab, setTab] = useRememberedTab(TAB_STORAGE_KEY, MASTER_LIST_TAB_IDS);
   const router = useRouter();
   const session = useAuth();
   const { selectedHomeId: homeId } = useHome();
@@ -229,16 +253,17 @@ export default function MasterListPage() {
   return (
     <div className="max-w-5xl mx-auto p-6 space-y-6">
       <Text size="6" weight="bold">
-        Master List
+        {t('MASTER_LIST.TITLE')}
       </Text>
 
-      <Tabs defaultValue="leisure">
+      <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
-          <TabsTrigger value="leisure">Leisure</TabsTrigger>
-          <TabsTrigger value="meals">Meals</TabsTrigger>
-          <TabsTrigger value="projects">Projects</TabsTrigger>
-          <TabsTrigger value="resources">Resources</TabsTrigger>
-          <TabsTrigger value="rules">Household Rules</TabsTrigger>
+          {MASTER_LIST_TABS.map(({ value, Icon }) => (
+            <TabsTrigger key={value} value={value} className="gap-2">
+              <Icon size={16} />
+              {t(TAB_LABEL_KEYS[value])}
+            </TabsTrigger>
+          ))}
         </TabsList>
 
         <div className="pt-4">

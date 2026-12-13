@@ -1,0 +1,11 @@
+{
+  "name": "@vigilant-broccoli/react-lib-speech",
+  "version": "0.0.1",
+  "private": true,
+  "sideEffects": false,
+  "dependencies": {
+    "@vigilant-broccoli/audio": "workspace:*",
+    "@vigilant-broccoli/common-js": "workspace:*",
+    "react": "19.2.7"
+  }
+}

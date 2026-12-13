@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import {
   DEFAULT_VOICE_ID,
   ELEVENLABS_FREE_VOICE_OPTIONS,
-  type LLMModel,
-} from '@vigilant-broccoli/common-js';
+} from '@vigilant-broccoli/audio';
+import type { LLMModel } from '@vigilant-broccoli/common-js';
 
 export interface ChatSettingsStorageKeys {
   model: string;

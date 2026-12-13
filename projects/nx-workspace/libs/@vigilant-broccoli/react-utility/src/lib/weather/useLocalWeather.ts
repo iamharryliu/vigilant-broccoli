@@ -1,11 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { LocationService } from '@vigilant-broccoli/common-browser';
 import {
   calculateWeatherPreparation,
   Location,
 } from '@vigilant-broccoli/common-js';
+import { LocationService } from '../location/location.service';
 import { LocalWeather } from './weather.types';
 
 export const LOCAL_WEATHER_STATUS = {

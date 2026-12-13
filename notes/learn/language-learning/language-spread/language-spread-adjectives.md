@@ -50,7 +50,9 @@
 | hungry | hungrig |  |  |
 | thirsty | törstig |  |  |
 | heavy | tungt |  |  |
-| light | lätt |  |  |
+| light | lätt (!= tung) |  |  |
+| easy | lätt (!= svår) |  |  |
+| difficult | svår |  |  |
 | open | öppen |  |  |
 | closed | stängd |  |  |
 | first | första |  |  |

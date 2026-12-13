@@ -5,6 +5,7 @@ import { useDocumentTitle } from '@vigilant-broccoli/react-lib';
 export const APP_NAME = 'Hearth';
 
 export const PAGE_TITLES = {
+  ADMIN: 'Administration',
   HOME: 'Home',
   LOGIN: 'Log In',
   SIGNUP: 'Sign Up',
@@ -21,14 +22,10 @@ export const PAGE_TITLES = {
   JOIN_HOME: 'Join Home',
   HOUSEHOLD_RULE_DETAIL: 'Household Rule',
   KITCHEN_PLANNER: 'Kitchen Planner',
-  FOOD_CHAT: 'Food Assistant',
-  FOOD_CALENDAR: 'Kitchen Events',
-  ACTIVITY_PLANNER: 'Activity Planner',
-  GROCERY: 'Grocery List',
-  IN_SEASON: 'In Season',
-  KITCHEN_CHORES: 'Kitchen Chores',
-  KITCHEN_NOTES: 'Kitchen Notes',
+  KITCHEN_EVENTS: 'Kitchen Events',
   KITCHEN_PROJECTS: 'Kitchen Projects',
+  RECIPES: 'Recipes',
+  ACTIVITY_PLANNER: 'Activity Planner',
   MEAL_DETAIL: 'Meal',
   LEISURE_DETAIL: 'Leisure Activity',
   LOCATOR: 'Find Members',
@@ -40,11 +37,11 @@ export const PAGE_TITLES = {
   PROJECT_DETAIL: 'Project',
   RESOURCES: 'Resources',
   RESOURCE_DETAIL: 'Resource',
-  SETTINGS: 'Settings',
+  HOME_SETTINGS: 'Home Settings',
   TASKS: 'Tasks',
   USER: 'User',
-  WHERE_IS: 'Where Is',
-  WHERE_IS_DETAIL: 'Storage Area',
+  WHERE_IS: 'Storage Manager',
+  WHERE_IS_DETAIL: 'Storage Unit',
   WHITEBOARD: 'Whiteboard',
 } as const;
 

@@ -44,6 +44,15 @@ output "aws_seafile_url" {
   value = "https://${var.seafile_domain}"
 }
 
+output "journal_url" {
+  value = "https://${var.journal_domain}"
+}
+
+output "journal_deploy_public_key" {
+  description = "Add as a read-only deploy key on the Gitea journal repo"
+  value       = tls_private_key.journal_deploy.public_key_openssh
+}
+
 output "aws_immich_public_ip" {
   value = aws_eip.immich.public_ip
 }

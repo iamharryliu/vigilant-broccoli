@@ -14,6 +14,7 @@ What every UI app in this workspace must have, and the shared building blocks to
   - [Avoiding a wrong-theme flash](#avoiding-a-wrong-theme-flash)
   - [Manual verification](#manual-verification)
 - [Loading states](#loading-states)
+- [Smooth size changes](#smooth-size-changes)
 - [project-overview card (required)](#project-overview-card-required)
 - [Local dev](#local-dev)
 - [New UI app checklist (app-side)](#new-ui-app-checklist-app-side)
@@ -79,12 +80,7 @@ export function App() {
 }
 ```
 
-Reference implementations: `docs-md` and `context-md` (`src/app/app.tsx`); `hearth` adds a toggle. The component is `libs/@vigilant-broccoli/react-lib/src/components/ThemeProvider.tsx`; shared behavior is documented in [theme.md](../../../projects/nx-workspace/libs/@vigilant-broccoli/react-lib/docs/features/theme.md).
-
-Behavior (`useThemePreference`, shared by `ThemeProvider` and apps that own their theme context):
-
-- Without a saved `theme` in `localStorage`, the appearance tracks `prefers-color-scheme` live through a media-query listener. The page is not reloaded, so UI state survives a switch.
-- `toggleTheme` from `useTheme` saves the opposite appearance as an override; toggling back to the system appearance removes it. Cross-tab `storage` updates apply the override everywhere.
+Reference implementations: `docs-md` and `context-md` (`src/app/app.tsx`); `hearth` adds a toggle. The component is `libs/@vigilant-broccoli/react-lib/src/components/ThemeProvider.tsx`; shared behavior (`useThemePreference` system tracking, saved overrides, cross-tab sync) is documented in [theme.md](../../../projects/nx-workspace/libs/@vigilant-broccoli/react-lib/docs/features/theme.md#appearance).
 
 ### Consistency requirements
 
@@ -114,6 +110,12 @@ Behavior (`useThemePreference`, shared by `ThemeProvider` and apps that own thei
 - Build skeletons to look as close as possible to the loaded UI: match the heights, widths, paddings and gaps of rows, and include placeholders matching the size and position of inputs, buttons, checkboxes and icons, so nothing shifts when content arrives.
 - Reuse `Skeleton` from `@vigilant-broccoli/react-lib`.
 
+## Smooth size changes
+
+- Never let content that changes size snap: a search-filtered list, a section that loads, a dialog whose body grows or shrinks. Wrap the changing block in `AnimatedHeight` from `@vigilant-broccoli/react-lib` (a 200 ms height transition driven by a `ResizeObserver`; `SearchDialog` and the task lists manager use it) instead of hand-rolling `transition-[height]`, which cannot animate from `height: auto`.
+- Wrap only the block that changes, not the whole dialog, so the title, inputs and buttons stay put while the list resizes.
+- Reduced motion turns the transition off (`motion-reduce:transition-none`); keep that when adding other size, fade or slide animations.
+
 ## project-overview card (required)
 
 Every UI application with a public URL appears as a card in `apps/ui/project-overview/src/app/pages/WebApplicationsPage.tsx` (the GitHub Pages "Web Applications" page; demo-only deploys go in its Demo section). Each public URL also needs an Upptime entry and a quick-links browser entry — see [Public URL registration](../app-development.md#deployment).
@@ -121,6 +123,7 @@ Every UI application with a public URL appears as a card in `apps/ui/project-ove
 ## Local dev
 
 - Mock backends live under `apps/api/mock/*` (e.g. `mock-employee-handler-service`) — prefer extending a mock over pointing a local UI at live services.
+- Demo mode: an app with a public demo commits `.env.demo` listing the variables that put it in demo mode, and a `serve:demo` target that loads it via `envFile`. `deploy:demo` reads the same file (`readDemoEnv` in `scripts/deploy-vercel.ts`), so local and deployed demos cannot drift. `serve:demo` never calls Vault; run it with `pnpm serve:demo <project>`. Demo behaviour for service-backed apps is the real service behind a single demo-mode check, not a separate mock service.
 - Running against real secrets: the app's `serve` target (Vault-wrapped). The app's committed example file is the key list `serve` pulls from Vault, so add a newly read variable there in the same change.
 - Every UI app's local dev server defaults to port 3000 (Vite `server.port`, or Next's own unset-port default) — API services default to 3001 (see [fly-service-pattern.md](../api/deployment/fly-service-pattern.md#local-dev)). Since only one app on each side can hold its default port at a time, a new UI app should follow this default rather than picking its own — reach for a `PORT`/`--port` override only for genuinely concurrent local multi-service dev (e.g. Playwright driving two apps at once).
 

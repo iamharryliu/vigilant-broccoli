@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { useState } from 'react';
 import {
   AlertDialog,
@@ -58,7 +59,7 @@ export const DeleteItemConfirmationDialog = ({
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter>
+        <AlertDialogFooter className="flex-row justify-end gap-2 space-x-0">
           <AlertDialogCancel asChild>
             <Button variant="outline">{cancelLabel}</Button>
           </AlertDialogCancel>
@@ -75,6 +76,10 @@ export const DeleteItemConfirmationDialog = ({
             </Button>
           </AlertDialogAction>
         </AlertDialogFooter>
+        <AlertDialogCancel className="absolute right-6 top-6 flex h-[1.125rem] w-4 items-center justify-center rounded-sm border-0 bg-transparent p-0 opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
+          <X className="h-4 w-4" />
+          <span className="sr-only">{cancelLabel}</span>
+        </AlertDialogCancel>
       </AlertDialogContent>
     </AlertDialog>
   );

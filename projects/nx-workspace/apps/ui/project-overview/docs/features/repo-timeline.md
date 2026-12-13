@@ -6,12 +6,13 @@
 
 - Two views: Graph (bar chart) and Timeline (scrollable list), toggled via `TIMELINE_VIEW`
 - Metric selector (Lines/Commits/PRs) shared by both views
-- View and metric selectors sit side by side on the first row; a second fixed-height row holds the range selector (graph) or granularity selector (timeline) so switching views does not shift the content below
+- View and metric selectors sit side by side on the first row, each option with an icon; below `sm` only the selected option keeps its label (`expandSelectedLabel`). The first row has a fixed minimum height and holds the granularity selector (timeline) at its right, so switching views does not shift the content below
+- The range selector (graph) sits centered under the chart; every chip selector (`ChipSelector`) leads with an icon
 - View, range, granularity, metric, and mode live in the query string (`/repo-timeline?view=graph&range=ALL&metric=commits&mode=period`) so views are linkable; `useTimelineParams` resolves URL, then `sessionStorage` (last choice for the tab), then defaults, and mirrors the result into the URL with `replace`
 
 ## Graph View
 
-- Value selector (Cumulative / Per day) switches bars between running totals and per-day values (`getBucketValue`); per-day lines is churn (added + deleted) and per-day bars are zero-based
+- Value selector (Cumulative / Per day) overlays the chart's top-right corner as an icon-only compact chip selector and switches bars between running totals and per-day values (`getBucketValue`); per-day lines is churn (added + deleted) and per-day bars are zero-based
 - The chart is keyboard focusable: Left/Right/Home/End move the active bar; the tooltip shows added/deleted lines for the Lines metric
 - Range selector (`1W`/`1M`/`3M`/`6M`/`YTD`/`1Y`/`2Y`/`ALL`) replaces day/month/year granularity — graph is always day-bucketed; defaults to `ALL`
 - Shows only the selected range's exact bucket count — no horizontal scroll-back

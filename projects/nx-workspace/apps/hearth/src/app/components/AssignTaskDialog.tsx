@@ -11,9 +11,11 @@ import {
 } from '@vigilant-broccoli/react-lib';
 import { TaskAssignee, getAssigneeLabel } from './tasks.utils';
 
-const UNASSIGNED_LABEL = 'Unassigned';
 const OPTION_CLASS =
-  'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-muted';
+  'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left border border-border bg-muted hover:bg-accent';
+// Matches the highlight of an assigned row in the task list.
+const SELECTED_OPTION_CLASS =
+  'border-blue-500 bg-blue-200 hover:bg-blue-200 dark:bg-blue-900/50 dark:hover:bg-blue-900/50';
 
 type Props = {
   /** Title of the task being assigned; the dialog is closed when null. */
@@ -24,6 +26,8 @@ type Props = {
   onClose: () => void;
 };
 
+import { useTranslation } from '../i18n';
+
 export function AssignTaskDialog({
   taskTitle,
   assignedUserId,
@@ -31,15 +35,19 @@ export function AssignTaskDialog({
   onAssign,
   onClose,
 }: Props) {
+  const { t } = useTranslation();
   const renderOption = (
     userId: string | null,
     label: string,
     icon: React.ReactNode,
   ) => (
     <button
-      key={userId ?? UNASSIGNED_LABEL}
+      key={userId ?? 'unassigned'}
       type="button"
-      className={cn(OPTION_CLASS, assignedUserId === userId && 'bg-muted')}
+      className={cn(
+        OPTION_CLASS,
+        assignedUserId === userId && SELECTED_OPTION_CLASS,
+      )}
       onClick={() => onAssign(userId)}
     >
       {icon}
@@ -62,13 +70,23 @@ export function AssignTaskDialog({
         fullScreenOnMobile
         className="block max-h-[calc(100dvh-2rem)] max-w-sm overflow-y-auto"
       >
-        <DialogTitle className="mb-3 truncate text-xl font-bold">
-          Assign {taskTitle}
+        <DialogTitle className="text-xl font-bold">
+          {t('TASKS.ASSIGN')}
         </DialogTitle>
+        {/* The task text can be long, so it sits below the title, clamped. */}
+        <Text
+          size="2"
+          color="gray"
+          as="p"
+          title={taskTitle ?? undefined}
+          className="mb-3 mt-1 line-clamp-2 break-words"
+        >
+          {taskTitle}
+        </Text>
         <div className="flex flex-col gap-1">
           {renderOption(
             null,
-            UNASSIGNED_LABEL,
+            t('TASKS.UNASSIGNED'),
             <UserX size={20} className="shrink-0" />,
           )}
           {members.map(member =>

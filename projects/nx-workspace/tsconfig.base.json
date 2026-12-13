@@ -16,9 +16,6 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@vigilant-broccoli/common-browser": [
-        "./libs/@vigilant-broccoli/common-browser/src/index.ts"
-      ],
       "@vigilant-broccoli/common-js": [
         "./libs/@vigilant-broccoli/common-js/src/index.ts"
       ],
@@ -64,6 +61,15 @@
       "@vigilant-broccoli/react-lib-media": [
         "./libs/@vigilant-broccoli/react-lib-media/src/index.ts"
       ],
+      "@vigilant-broccoli/react-lib-speech": [
+        "./libs/@vigilant-broccoli/react-lib-speech/src/index.ts"
+      ],
+      "@vigilant-broccoli/react-lib-language-learning": [
+        "./libs/@vigilant-broccoli/react-lib-language-learning/src/index.ts"
+      ],
+      "@vigilant-broccoli/react-lib-language-learning/server": [
+        "./libs/@vigilant-broccoli/react-lib-language-learning/src/lib/language-learning.server.ts"
+      ],
       "@vigilant-broccoli/react-lib-higher-level": [
         "./libs/@vigilant-broccoli/react-lib-higher-level/src/index.ts"
       ],
@@ -87,6 +93,18 @@
       ],
       "@vigilant-broccoli/react-lib-tasks/google-tasks-server": [
         "./libs/@vigilant-broccoli/react-lib-tasks/src/lib/google-tasks.server.ts"
+      ],
+      "@vigilant-broccoli/react-lib-tasks/kanban-boards-server": [
+        "./libs/@vigilant-broccoli/react-lib-tasks/src/lib/kanban/kanban-boards.server.ts"
+      ],
+      "@vigilant-broccoli/react-lib-tasks/recurrence": [
+        "./libs/@vigilant-broccoli/react-lib-tasks/src/lib/recurrence.ts"
+      ],
+      "@vigilant-broccoli/react-lib-tasks/task-search": [
+        "./libs/@vigilant-broccoli/react-lib-tasks/src/lib/task-search.tsx"
+      ],
+      "@vigilant-broccoli/react-lib-tasks/task-schedule-fields": [
+        "./libs/@vigilant-broccoli/react-lib-tasks/src/lib/TaskScheduleFields.tsx"
       ],
       "@vigilant-broccoli/chatbot": [
         "./libs/@vigilant-broccoli/chatbot/src/index.ts"
@@ -132,17 +150,23 @@
       "@vigilant-broccoli/llm-tools": [
         "./libs/@vigilant-broccoli/llm-tools/src/index.ts"
       ],
+      "@vigilant-broccoli/audio": [
+        "./libs/@vigilant-broccoli/audio/src/index.ts"
+      ],
       "@vigilant-broccoli/llm-schemas": [
         "./libs/@vigilant-broccoli/llm-schemas/src/index.ts"
       ],
-      "@vigilant-broccoli/security-news": [
-        "./libs/@vigilant-broccoli/security-news/src/index.ts"
+      "@vigilant-broccoli/newspaper": [
+        "./libs/@vigilant-broccoli/newspaper/src/index.ts"
       ],
       "@vigilant-broccoli/react-music-lib": [
         "./libs/@vigilant-broccoli/react-music-lib/src/index.ts"
       ],
       "@vigilant-broccoli/react-sandbox": [
         "./libs/@vigilant-broccoli/react-sandbox/src/index.ts"
+      ],
+      "@vigilant-broccoli/react-pomodoro": [
+        "./libs/@vigilant-broccoli/react-pomodoro/src/index.ts"
       ],
       "@vigilant-broccoli/react-utility": [
         "./libs/@vigilant-broccoli/react-utility/src/index.ts"

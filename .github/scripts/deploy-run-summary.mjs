@@ -34,6 +34,7 @@ const commitMessage =
 const FAILED = ['failure', 'cancelled'];
 const jobs = {
   gitleaks: env('GITLEAKS_RESULT'),
+  securityGate: env('SECURITY_GATE_RESULT'),
   npm: env('NPM_RESULT'),
   apps: env('APPS_RESULT'),
   pages: env('PAGES_RESULT'),
@@ -46,12 +47,30 @@ const projects = list(env('APP_PROJECTS'));
 const pageUrl = env('PAGE_URL');
 const migrations = env('MIGRATIONS_OUTCOME');
 const dispatch = env('DISPATCH_OUTCOME');
+const gateOutcome = env('SECURITY_GATE_OUTCOME');
+const gateReason = env('SECURITY_GATE_REASON');
+const gateSeverity = env('SECURITY_GATE_SEVERITY');
+const gateBlocked = gateOutcome === 'blocked';
+
+// Outputs are severities and fixed reason codes, never model text.
+const securityGateDisplay = () => {
+  if (jobs.securityGate === 'skipped' || !jobs.securityGate)
+    return env('SKIP_SECURITY_GATE') === 'true'
+      ? 'skipped — overridden with skip_security_gate'
+      : 'skipped — push to main only';
+  if (gateBlocked) return `**blocked — ${gateSeverity}**`;
+  if (gateOutcome === 'passed')
+    return `passed — ${gateSeverity ? `severity ${gateSeverity}` : gateReason}`;
+  if (jobs.securityGate === 'failure') return 'failure';
+  return `**failed open — ${gateReason || 'no result'}; deployed unreviewed**`;
+};
 
 const display = (result, nothing, note) =>
   `${result || 'skipped'}${result === 'success' && nothing ? ` — ${note}` : ''}`;
 
 const jobRows = [
   ['gitleaks', display(jobs.gitleaks)],
+  ['security gate', securityGateDisplay()],
   [
     'npm packages',
     jobs.npm === 'skipped' && environment !== 'production'
@@ -87,6 +106,11 @@ const lines = [
   '',
 ];
 
+if (gateBlocked)
+  lines.push(
+    '**The security gate blocked this push; nothing deployed.** Revert the change with a PR, or after review run `gh workflow run deploy -f skip_security_gate=true`.',
+    '',
+  );
 if (nothingToDeploy) lines.push('**Nothing to deploy.**', '');
 
 if (packages.length) {

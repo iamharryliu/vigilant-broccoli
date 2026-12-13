@@ -1,6 +1,6 @@
 # Pomodoro React
 
-Static Pomodoro timer using the shared `react-utility` Pomodoro component.
+Static Pomodoro timer using the shared `react-pomodoro` Pomodoro component.
 
 ## Table of Contents
 
@@ -15,4 +15,4 @@ Static Pomodoro timer using the shared `react-utility` Pomodoro component.
   - Tailwind CSS
 - Internal libs
   - `react-lib`
-  - `react-utility`
+  - `react-pomodoro`

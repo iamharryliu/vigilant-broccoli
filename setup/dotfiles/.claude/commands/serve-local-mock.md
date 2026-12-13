@@ -1,0 +1,1 @@
+../../agent-skills/serve-local-mock/SKILL.md

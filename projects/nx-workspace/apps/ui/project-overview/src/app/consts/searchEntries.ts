@@ -1,27 +1,34 @@
+import type { GithubRepoInfo } from './githubRepos';
 import { toApiServiceDocsHref, API_SERVICES } from './apiServices';
 import { DOCKER_IMAGES } from './dockerImages';
 import { NPM_PACKAGE_SLUGS } from './npmPackages';
 import {
   API_SERVICES_ROUTE,
+  TECHNICAL_OVERVIEW_ROUTE,
   CHANGELOG_ROUTE,
   DEPLOYMENTS_ROUTE,
   DOCKER_ROUTE,
   GAMES_ROUTE,
   GITHUB_ROUTE,
   HOME_ROUTE,
+  LIBS_ROUTE,
   NPM_ROUTE,
   PROJECT_GRAPH_ROUTE,
   REPO_TIMELINE_ROUTE,
   STATUS_ROUTE,
   WEB_APPLICATIONS_ROUTE,
+  toLibRoute,
   toWebApplicationRoute,
 } from './routes';
+import { toLibDescription, toLibSlug } from './libs';
+import type { GraphProject } from './projectGraph';
 import WEB_APPLICATIONS from './webApplications.json';
 
 export type SearchEntry = {
   id: string;
   title: string;
   description?: string;
+  type: string;
   href: string;
   route: boolean;
 };
@@ -32,21 +39,27 @@ const PAGE_ENTRIES = [
   [HOME_ROUTE, 'HOME.PAGE_TITLE', 'HOME.TITLE'],
   [STATUS_ROUTE, 'HOME.STATUS.TITLE', 'HOME.STATUS.DESCRIPTION'],
   [DEPLOYMENTS_ROUTE, 'HOME.DEPLOYMENTS.TITLE', 'HOME.DEPLOYMENTS.DESCRIPTION'],
-  [CHANGELOG_ROUTE, 'HOME.CHANGELOG.TITLE', 'HOME.CHANGELOG.DESCRIPTION'],
   [
-    REPO_TIMELINE_ROUTE,
-    'HOME.REPO_TIMELINE.TITLE',
-    'HOME.REPO_TIMELINE.DESCRIPTION',
+    TECHNICAL_OVERVIEW_ROUTE,
+    'HOME.TECHNICAL_OVERVIEW.TITLE',
+    'HOME.TECHNICAL_OVERVIEW.DESCRIPTION',
   ],
+  [CHANGELOG_ROUTE, 'HOME.CHANGELOG.TITLE', 'HOME.CHANGELOG.DESCRIPTION'],
   [
     PROJECT_GRAPH_ROUTE,
     'HOME.PROJECT_GRAPH.TITLE',
     'HOME.PROJECT_GRAPH.DESCRIPTION',
   ],
+  [
+    REPO_TIMELINE_ROUTE,
+    'HOME.REPO_TIMELINE.TITLE',
+    'HOME.REPO_TIMELINE.DESCRIPTION',
+  ],
   [GAMES_ROUTE, 'GAMES_PAGE.TITLE', 'GAMES_PAGE.DESCRIPTION'],
   [GITHUB_ROUTE, 'HOME.GITHUB.TITLE', 'HOME.GITHUB.DESCRIPTION'],
   [DOCKER_ROUTE, 'HOME.DOCKER_HUB.TITLE', 'HOME.DOCKER_HUB.DESCRIPTION'],
   [NPM_ROUTE, 'HOME.NPM.TITLE', 'HOME.NPM.DESCRIPTION'],
+  [LIBS_ROUTE, 'HOME.LIBS.TITLE', 'HOME.LIBS.DESCRIPTION'],
   [
     WEB_APPLICATIONS_ROUTE,
     'HOME.WEB_APPLICATIONS.TITLE',
@@ -82,6 +95,7 @@ export const buildSearchEntries = (t: Translate): SearchEntry[] => {
       id: route,
       title: translate(titleKey),
       description: translate(descriptionKey),
+      type: translate('SEARCH_TYPE.PAGE'),
       href: route,
       route: true,
     })),
@@ -89,6 +103,7 @@ export const buildSearchEntries = (t: Translate): SearchEntry[] => {
       id: toWebApplicationRoute(id),
       title: translate(titleKey),
       description: translate(descriptionKey),
+      type: translate('SEARCH_TYPE.WEB_APPLICATION'),
       href: toWebApplicationRoute(id),
       route: true,
     })),
@@ -96,6 +111,7 @@ export const buildSearchEntries = (t: Translate): SearchEntry[] => {
       id: `${GAMES_ROUTE}/${id}`,
       title: translate(titleKey),
       description: translate(descriptionKey),
+      type: translate('SEARCH_TYPE.GAME'),
       href,
       route: false,
     })),
@@ -103,6 +119,7 @@ export const buildSearchEntries = (t: Translate): SearchEntry[] => {
       id: `${DOCKER_ROUTE}/${slug}`,
       title: slug,
       description: translate(descriptionKey),
+      type: translate('SEARCH_TYPE.DOCKER_IMAGE'),
       href: `${DOCKER_ROUTE}/${slug}`,
       route: true,
     })),
@@ -112,6 +129,7 @@ export const buildSearchEntries = (t: Translate): SearchEntry[] => {
       description: translate(
         `NPM_PACKAGES_PAGE.${toKeySegment(slug)}.DESCRIPTION`,
       ),
+      type: translate('SEARCH_TYPE.NPM_PACKAGE'),
       href: `${NPM_ROUTE}/${slug}`,
       route: true,
     })),
@@ -121,9 +139,36 @@ export const buildSearchEntries = (t: Translate): SearchEntry[] => {
         id: `${API_SERVICES_ROUTE}/${slug}`,
         title: translate(`API_SERVICES_PAGE.${segment}.TITLE`),
         description: translate(`API_SERVICES_PAGE.${segment}.DESCRIPTION`),
+        type: translate('SEARCH_TYPE.API_SERVICE'),
         href: toApiServiceDocsHref(slug),
         route: true,
       };
     }),
   ];
 };
+
+export const buildGithubSearchEntries = (
+  t: Translate,
+  repos: GithubRepoInfo[],
+): SearchEntry[] =>
+  repos.map(({ name, description }) => ({
+    id: `${GITHUB_ROUTE}/${name}`,
+    title: name,
+    description: description ?? undefined,
+    type: t('SEARCH_TYPE.GITHUB_REPO' as never),
+    href: `${GITHUB_ROUTE}/${encodeURIComponent(name)}`,
+    route: true,
+  }));
+
+export const buildLibSearchEntries = (
+  t: Translate,
+  libs: GraphProject[],
+): SearchEntry[] =>
+  libs.map(lib => ({
+    id: toLibRoute(toLibSlug(lib.name)),
+    title: lib.name,
+    description: toLibDescription(lib),
+    type: t('SEARCH_TYPE.LIB' as never),
+    href: toLibRoute(toLibSlug(lib.name)),
+    route: true,
+  }));

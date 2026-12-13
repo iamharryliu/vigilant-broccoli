@@ -13,6 +13,11 @@ export const VB_APP_URL = {
     URL: `https://components.${VB_APP_DOMAIN}/`,
     STAGING_URL: `https://staging-components.${VB_APP_DOMAIN}/`,
   },
+  NOTEPAD: {
+    NAME: 'Notepad',
+    URL: `https://notepad.${VB_APP_DOMAIN}/`,
+    STAGING_URL: `https://staging-notepad.${VB_APP_DOMAIN}/`,
+  },
   TEXT_TOOLS: {
     NAME: 'Text Tools',
     URL: `https://text-tools.${VB_APP_DOMAIN}/`,
@@ -55,8 +60,8 @@ export const VB_APP_URL = {
   },
   TASKS: {
     NAME: 'Tasks',
-    URL: `https://tasks.${HARRYLIU_DOMAIN}/`,
-    STAGING_URL: `https://staging-tasks.${HARRYLIU_DOMAIN}/`,
+    URL: `https://tasks.${VB_APP_DOMAIN}/`,
+    STAGING_URL: `https://staging-tasks.${VB_APP_DOMAIN}/`,
   },
   FIND_ME: {
     NAME: 'Find Me',
@@ -127,6 +132,10 @@ export const VB_APP_URL = {
     NAME: 'Employee Handler Demo',
     URL: 'https://demo-employee-handler-ui.vercel.app/',
   },
+  HEARTH_DEMO: {
+    NAME: 'Hearth Demo',
+    URL: 'https://demo-hearth.vercel.app/',
+  },
   JOB_HUNT_DEMO: {
     NAME: 'Job Hunt Demo',
     URL: 'https://demo-job-hunt-next.vercel.app/',
@@ -138,6 +147,10 @@ export const VB_APP_URL = {
   OFFICE_PRESENCE_SERVICE_DEMO: {
     NAME: 'Office Presence Service Demo',
     URL: 'https://demo-office-presence-service.fly.dev/',
+  },
+  PHOTOGRAPHY_DEMO: {
+    NAME: 'Photography Demo',
+    URL: 'https://demo-photography-react.pages.dev/',
   },
   CAREER: {
     NAME: 'Career',
