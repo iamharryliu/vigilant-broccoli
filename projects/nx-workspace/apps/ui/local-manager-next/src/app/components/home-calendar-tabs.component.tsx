@@ -28,8 +28,9 @@ import { IS_DEMO } from '../../../libs/demo/demo-mode';
 import { CreateCalendarEventDialogTrigger } from './create-calendar-event-dialog.component';
 import { toEmbedRoute } from '@vigilant-broccoli/common-js';
 import { isDesktopEmbedEnvironment } from '../utils/embed.utils';
-import { handleShellExecute } from '../utils/quick-links.utils';
+import { handleCopied, handleShellExecute } from '../utils/quick-links.utils';
 import { QUICK_LINKS } from '../constants/quick-links';
+import { useJournalContactLinks } from '../hooks/useJournalContactLinks';
 import { useTranslation } from '../i18n';
 import { SIDEBAR_ROUTE } from '../app.const';
 
@@ -66,6 +67,7 @@ export const HomeCalendarTabs = () => {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<Tab>(TAB.CALENDAR_VIEW);
   const router = useRouter();
+  const phoneLinks = useJournalContactLinks(activeTab === TAB.QUICK_LINKS);
 
   useEffect(() => {
     const queryTab = new URLSearchParams(window.location.search).get(
@@ -123,11 +125,12 @@ export const HomeCalendarTabs = () => {
       icon: <Link2 size={TAB_ICON_SIZE} />,
       content: (
         <QuickLinksPanel
-          links={QUICK_LINKS}
+          links={[...QUICK_LINKS, ...phoneLinks]}
           enableFavorites
           onShellExecute={handleShellExecute}
           onEmbedOpen={link => router.push(toEmbedRoute(link))}
           onInternalOpen={router.push}
+          onCopy={handleCopied}
           canEmbed={isDesktopEmbedEnvironment}
         />
       ),

@@ -42,7 +42,10 @@ import {
   TabbedView,
   TabbedViewTab,
 } from '@vigilant-broccoli/react-lib-higher-level';
-import { QuickLinksPanel } from '@vigilant-broccoli/react-lib-quick-links';
+import {
+  QuickLinksPanel,
+  useJournalContactLinks,
+} from '@vigilant-broccoli/react-lib-quick-links';
 import { CalendarVoiceInput } from './calendar-voice-input';
 import { GoogleTasksView } from './google-tasks-view';
 import { NotepadEditor } from './notepad-editor';
@@ -51,6 +54,7 @@ import {
   CALENDAR_TAB_QUERY_PARAM,
   CalendarTab,
 } from '../app.const';
+import { API_ENDPOINTS } from '../constants/api-endpoints';
 import { QUICK_LINKS } from '../constants/quick-links';
 import { DEMO_CALENDAR_SOURCES, IS_DEMO } from '../../../libs/demo/demo-mode';
 import {
@@ -112,6 +116,8 @@ const SCROLL_PANEL =
   'min-h-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]';
 
 const canEmbed = () => true;
+
+const fetchJournalContacts = () => authFetch(API_ENDPOINTS.JOURNAL_CONTACTS);
 
 const CALENDAR_TABS = Object.values(CALENDAR_TAB);
 
@@ -194,6 +200,10 @@ export const HomeView = () => {
   );
   const [hiddenIds, setHiddenIds] = useState<Set<string>>(new Set());
   const isMobile = useIsMobileBrowser();
+  const phoneLinks = useJournalContactLinks({
+    fetchContacts: fetchJournalContacts,
+    enabled: tab === CALENDAR_TAB.QUICK_LINKS,
+  });
 
   // localStorage is read after mount, not in the useState initializer, so the
   // server-rendered markup matches the first client render.
@@ -410,7 +420,7 @@ export const HomeView = () => {
       icon: <Link2 size={TAB_ICON_SIZE} />,
       content: (
         <QuickLinksPanel
-          links={QUICK_LINKS}
+          links={[...QUICK_LINKS, ...phoneLinks]}
           enableFavorites
           canEmbed={canEmbed}
           onEmbedOpen={link => router.push(toEmbedRoute(link))}

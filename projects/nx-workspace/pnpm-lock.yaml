@@ -1154,9 +1154,6 @@ importers:
 
   libs/@vigilant-broccoli/public-links:
     dependencies:
-      '@harry/personal':
-        specifier: workspace:*
-        version: link:../../@harry/personal
       '@vigilant-broccoli/common-js':
         specifier: workspace:*
         version: link:../common-js

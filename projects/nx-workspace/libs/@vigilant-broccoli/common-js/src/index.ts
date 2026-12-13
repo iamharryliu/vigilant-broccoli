@@ -12,6 +12,7 @@ export * from './lib/google-calendar/google-calendar.const';
 export * from './lib/google-calendar/google-calendar.models';
 export * from './lib/google-calendar/google-calendar.utils';
 export * from './lib/locale/locale.utils';
+export * from './lib/journal/journal-contacts.models';
 
 export const FORM_TYPE = {
   CREATE: 'CREATE',
@@ -26,6 +27,8 @@ export const OPEN_TYPE = {
   FILE_SYSTEM: 'file_system',
   VSCODE: 'vscode',
   INTERNAL: 'internal',
+  // Clicking copies the link's `target` (such as a phone number) instead of opening it.
+  COPY: 'copy',
 } as const;
 
 export type OpenType = (typeof OPEN_TYPE)[keyof typeof OPEN_TYPE];

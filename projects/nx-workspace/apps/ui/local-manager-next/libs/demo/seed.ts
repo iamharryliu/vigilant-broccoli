@@ -9,6 +9,7 @@ import {
   type NewspaperResponse,
 } from '@vigilant-broccoli/newspaper';
 import type { TodoRow } from '../../src/app/api/todo/_lib/todo-markdown.utils';
+import type { JournalContact } from '@vigilant-broccoli/common-js';
 import {
   BackgroundTask,
   TASK_KIND,
@@ -160,6 +161,12 @@ export const createBackgroundTasks = (): BackgroundTask[] => [
 
 // One item per column: the first is subscribed ("Our stack"), the second falls
 // to "everything else".
+// Stands in for the phone numbers read from the owner's journal; the demo never reads one.
+export const DEMO_JOURNAL_CONTACTS: JournalContact[] = [
+  { provider: 'Home mobile', number: '+1 (555) 010-0142' },
+  { provider: 'Travel SIM', number: '+46 70 000 00 00' },
+];
+
 export const createNewspaper = (): NewspaperResponse => ({
   items: [
     {
