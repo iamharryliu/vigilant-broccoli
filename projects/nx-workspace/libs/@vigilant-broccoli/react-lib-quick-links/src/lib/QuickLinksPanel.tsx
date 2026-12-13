@@ -39,6 +39,8 @@ export type QuickLinksPanelProps = {
   onShellExecute?: ShellExecuteHandler;
   autoFocusSearch?: boolean;
   onLinkOpen?: () => void;
+  /** Called with the value after clicking an `OPEN_TYPE.COPY` link copied it, for a "Copied" message. */
+  onCopy?: (value: string) => void;
   onEmbedOpen?: (link: QuickLink) => void;
   /** Navigates app routes (OPEN_TYPE.INTERNAL) in the current tab instead of opening a new one. */
   onInternalOpen?: (path: string) => void;
@@ -82,6 +84,7 @@ export function QuickLinksPanel({
   onShellExecute,
   autoFocusSearch = false,
   onLinkOpen,
+  onCopy,
   onEmbedOpen,
   onInternalOpen,
   canEmbed,
@@ -101,26 +104,35 @@ export function QuickLinksPanel({
       link.subgroup ?? '',
       link.embed ?? false,
     ]);
+    // A copy link has no open action: the directory copies its value when the
+    // row is activated, and shows no open button.
+    const isCopyLink = link.type === OPEN_TYPE.COPY;
     return {
       label: link.label,
       value: link.target,
-      isExternal: !isShellLink(link),
+      isExternal: !isShellLink(link) && !isCopyLink,
       isFavorite: favorites.has(favoriteId),
       onFavoriteToggle: enableFavorites
         ? () => toggleFavorite(favoriteId)
         : undefined,
       menuActions: getMenuActions?.(link),
-      onOpen: () => {
-        if (isShellLink(link)) {
-          onShellExecute?.(link.type, link.target, link.args);
-        } else if (link.type === OPEN_TYPE.INTERNAL && onInternalOpen) {
-          onInternalOpen(link.target);
-        } else if (link.embed && onEmbedOpen && canEmbed?.()) {
-          onEmbedOpen(link);
-        } else {
-          window.open(link.target, WINDOW_TARGET_BLANK, WINDOW_OPEN_FEATURES);
-        }
-      },
+      onOpen: isCopyLink
+        ? undefined
+        : () => {
+            if (isShellLink(link)) {
+              onShellExecute?.(link.type, link.target, link.args);
+            } else if (link.type === OPEN_TYPE.INTERNAL && onInternalOpen) {
+              onInternalOpen(link.target);
+            } else if (link.embed && onEmbedOpen && canEmbed?.()) {
+              onEmbedOpen(link);
+            } else {
+              window.open(
+                link.target,
+                WINDOW_TARGET_BLANK,
+                WINDOW_OPEN_FEATURES,
+              );
+            }
+          },
     };
   };
 
@@ -153,6 +165,7 @@ export function QuickLinksPanel({
       defaultView={defaultView}
       storageKey={STORAGE_KEY}
       onEntryOpen={onLinkOpen}
+      onEntryCopy={onCopy}
       autoFocusSearch={autoFocusSearch}
       emptyState={emptyState}
     />

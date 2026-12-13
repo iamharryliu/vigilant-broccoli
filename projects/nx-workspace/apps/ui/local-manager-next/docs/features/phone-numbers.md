@@ -1,0 +1,6 @@
+# Phone Numbers
+
+- The owner's phone numbers from `~/journal` join the quick links as `OPEN_TYPE.COPY` links under a **Phone numbers** group, labelled "Provider · number". Clicking one copies just the number and shows a "Copied" toast. The group appears in Home's Quick Links tab and the quick-links search dialog, searchable by provider or number. The dialog asks each time it opens; the tab only while it is shown (`useJournalContactLinks`).
+- `GET /api/journal-contacts` reads them at request time, so a journal edit shows up on the next load with no redeploy. It needs a signed-in session (`getUserEmail`) and answers `{ contacts: { provider, number }[] }`.
+- `readJournalContacts` (`src/lib/journal-contacts.ts`) walks `~/journal` for `.md` files in path order (skipping hidden folders such as `.obsidian`) and returns the rows of the first table whose header is `Provider | Number`, matched by header names, not by file. A missing folder or table gives an empty list, as on a machine or in CI without the journal.
+- The numbers are never written into the repo, so they cannot reach a commit, CI or a public bundle. The demo answers the same route with fictional numbers (`DEMO_JOURNAL_CONTACTS` in `libs/demo/seed.ts`) and never reads a journal. mobile-manager-next has no equivalent: its server cannot read `~/journal`.

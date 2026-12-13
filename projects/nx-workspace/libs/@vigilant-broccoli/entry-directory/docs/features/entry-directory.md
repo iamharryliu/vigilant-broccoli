@@ -11,6 +11,6 @@
 - Every view renders the group heading as `<Text size="3" weight="medium">`. Rows use rounded bordered groups with compact, divided rows. Labels and destination values truncate on narrow screens; full values remain available through copy and hover titles. Shared theme tokens style surfaces, dividers and interaction states in light and dark themes.
 - An entry's optional `menuActions` (`EllipsisAction[]`) adds an ellipsis menu after the copy button in rows and replaces the open button, since clicking the row already opens it.
 - `EntryDirectoryRow` is exported for custom listings; its optional `actions` prop replaces the default favorite, open and copy buttons.
-- An entry's primary action is `onOpen`, then opening `value` when it starts with `http`, then copying it.
+- An entry's primary action is `onOpen`, then opening `value` when it starts with `http`, then copying it. `onEntryCopy` is called with the value once such a copy reached the clipboard, so the app can confirm it.
 - Search fuzzy-matches the label and substring-matches the value. Results are ordered by score, and Enter in the search box runs the best match and clears the query.
 - Arrow keys move focus between items (`data-quick-link-item`) and back to the search box in every view. In `rows`, clicking the label/value area or pressing Enter or Space on its native button runs the primary action. Open and copy are sibling buttons; copy never opens a destination or closes the dialog.

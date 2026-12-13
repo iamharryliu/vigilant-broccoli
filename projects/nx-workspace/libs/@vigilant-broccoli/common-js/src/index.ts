@@ -26,6 +26,8 @@ export const OPEN_TYPE = {
   FILE_SYSTEM: 'file_system',
   VSCODE: 'vscode',
   INTERNAL: 'internal',
+  // Clicking copies the link's `target` (such as a phone number) instead of opening it.
+  COPY: 'copy',
 } as const;
 
 export type OpenType = (typeof OPEN_TYPE)[keyof typeof OPEN_TYPE];

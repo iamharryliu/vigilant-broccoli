@@ -3,6 +3,8 @@ export const API_ENDPOINTS = {
 
   NEWSPAPER: '/api/newspaper',
 
+  JOURNAL_CONTACTS: '/api/journal-contacts',
+
   LOCAL_SERVICES: '/api/local-services',
 
   API_KEYS: '/api/api-keys',

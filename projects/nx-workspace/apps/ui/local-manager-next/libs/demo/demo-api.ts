@@ -12,6 +12,7 @@ import {
   API_KEYS,
   CHAT_REPLY,
   CMS_FILES,
+  DEMO_JOURNAL_CONTACTS,
   DemoFile,
   KNOWLEDGE_BASE_FILES,
   NOTEPAD_CONTENT,
@@ -237,6 +238,9 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
       state().kanban = (await readJson(request)) as KanbanState;
       return Response.json({ success: true });
     },
+  },
+  [API_ENDPOINTS.JOURNAL_CONTACTS]: {
+    [HTTP_METHOD.GET]: json(() => ({ contacts: DEMO_JOURNAL_CONTACTS })),
   },
   '/api/notepad': {
     [HTTP_METHOD.GET]: json(() => ({
