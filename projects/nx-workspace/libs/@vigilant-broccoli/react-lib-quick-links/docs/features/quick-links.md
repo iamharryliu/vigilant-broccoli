@@ -4,7 +4,7 @@ Searchable, grouped link launcher. `QuickLinksDialog` wraps `QuickLinksPanel` in
 
 ## QuickLinksPanel
 
-- Sorts links by label and groups them by `subgroup` (ungrouped links first). `preserveOrder` keeps the input order of links and subgroups instead, for hand-ordered lists.
+- Sorts links by label and groups them by `subgroup` (ungrouped links first).
 - `enableFavorites` adds a keyboard-operable star toggle to each row link and moves favorites into a `Favorites` group at the top. Badge views have no toggle and prefix a favorite's label with a star; toggle favorites from the rows view. Toggling a star does not run or close the link action; identical links (same label, target, type, args, subgroup and embed flag) share favorite state.
 - Favorites are stored as `quick-links-favorites` in origin-scoped localStorage and shared by enabled panels on that origin. Storage failures leave favorites usable for the current session; disabling the option leaves the panel presentation unchanged.
 - Shell links (Mac app, VS Code, file system) call `onShellExecute`; embed links call `onEmbedOpen` when `canEmbed` allows; everything else opens in a new window. `onLinkOpen` runs after any open.

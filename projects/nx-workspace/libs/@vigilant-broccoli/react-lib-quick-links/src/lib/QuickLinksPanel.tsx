@@ -46,8 +46,6 @@ export type QuickLinksPanelProps = {
   onInternalOpen?: (path: string) => void;
   canEmbed?: () => boolean;
   defaultView?: EntryDirectoryView;
-  /** Keeps the input order of links and subgroups instead of sorting them alphabetically. */
-  preserveOrder?: boolean;
   /** Adds browser-local favorite controls and a Favorites group. */
   enableFavorites?: boolean;
   /** Rows get an ellipsis menu with these actions (e.g. edit, delete) in place of the open button. */
@@ -67,15 +65,15 @@ const isShellLink = (link: QuickLink) =>
 
 const toGroups = (
   entriesWithSubgroup: { link: QuickLink; entry: EntryDirectoryItem }[],
-  preserveOrder: boolean,
 ): EntryDirectoryGroup[] => {
   const bySubgroup = new Map<string, EntryDirectoryItem[]>();
   for (const { link, entry } of entriesWithSubgroup) {
     const name = link.subgroup ?? '';
     bySubgroup.set(name, [...(bySubgroup.get(name) ?? []), entry]);
   }
-  const subgroups = [...bySubgroup.entries()];
-  if (!preserveOrder) subgroups.sort(([a], [b]) => a.localeCompare(b));
+  const subgroups = [...bySubgroup.entries()].sort(([a], [b]) =>
+    a.localeCompare(b),
+  );
   return subgroups.map(([name, entries]) => ({ name, entries }));
 };
 
@@ -89,7 +87,6 @@ export function QuickLinksPanel({
   onInternalOpen,
   canEmbed,
   defaultView = ENTRY_DIRECTORY_VIEW.GROUPED,
-  preserveOrder = false,
   enableFavorites = false,
   getMenuActions,
   emptyState,
@@ -136,12 +133,11 @@ export function QuickLinksPanel({
     };
   };
 
-  const orderedLinks = preserveOrder
-    ? links
-    : [...links].sort((a, b) => a.label.localeCompare(b.label));
+  const orderedLinks = [...links].sort((a, b) =>
+    a.label.localeCompare(b.label),
+  );
   const groupedLinks = toGroups(
     orderedLinks.map(link => ({ link, entry: toEntry(link) })),
-    preserveOrder,
   );
   const favoriteEntries = groupedLinks.flatMap(group =>
     group.entries.filter(entry => entry.isFavorite),
