@@ -170,6 +170,30 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
+  name: journal-md
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: local-platform-redirect-https@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - journal.vigilant-broccoli.internal
+      secretName: local-tls
+  rules:
+    - host: journal.vigilant-broccoli.internal
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: journal-md
+                port:
+                  number: 4401
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
   name: netalertx
   annotations:
     traefik.ingress.kubernetes.io/router.middlewares: local-platform-redirect-https@kubernetescrd
