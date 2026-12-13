@@ -23,7 +23,6 @@ Shell aliases and functions from `setup/dotfiles/`, available in any shell. Brow
   newfile <path>              Create file (with parents) and open in VS Code
   zipDirs <dir...>            Zip each directory into <dir>.zip
   killport <port>             Kill whatever is listening on a port
-  runbackup [-n]              Pick a plugged-in drive under /Volumes (arrows or number) and rsync ~/resilio-sync/backup to <drive>/backup and backup-media to <drive>/backup-media (-n previews; never deletes)
 
 🔀 GIT
   gs                          git status
@@ -101,11 +100,14 @@ Shell aliases and functions from `setup/dotfiles/`, available in any shell. Brow
   dockercleanup               Run docker_cleanup.sh
   localcleanup                Remove all Claude worktrees instantly by renaming them to hidden `.trash-*` directories that are deleted in the background, uncommitted changes included (`--keep-dirty` skips dirty ones), and delete local branches except main and any still checked out, prune Docker images/build cache, clear npm/Yarn/Cypress/pip caches (plus the pnpm store on Linux), then print per-item reclaimed sizes and free disk before/after (confirms)
 
+💾 BACKUP
+  runbackup [-n]              Pick a plugged-in drive under /Volumes (arrows or number) and rsync ~/resilio-sync/backup to <drive>/backup and backup-media to <drive>/backup-media (-n previews; never deletes)
+  vbbackup                    Back up secrets, the repo, the Gitea repos and the Spotify library
+
 ☁️  VB INFRA
   sshocivm [cmd]              SSH into the OCI VM (IP from terraform output)
   vbvault                     Open the Vault UI
   cpvaulttoken                Copy the Vault root token to clipboard
-  vbbackup                    Back up secrets, the repo, the Gitea repos and the Spotify library
   awsprofiles                 Open ~/.aws/credentials
   vbactions / vbnpm           Open the repo's Actions / npm packages
 
