@@ -151,19 +151,24 @@ export const handleWordRequest = async (
   } satisfies WordResult);
 };
 
+const MAX_USED_REVIEW_WORDS = 3;
+
 const SENTENCE_SYSTEM_PROMPT = `You write example sentences for a beginner language learner.
 Write one short, natural, everyday sentence (at most 12 words) in the requested language that uses the given word, so the learner sees how it is used. Vary the situation each time; use simple vocabulary.
 A word can have several meanings (Swedish "ren" is both "clean" and "reindeer"). When an English meaning is given, use the word only in that sense, never another one.
-When review words are given, the sentence must also use at least two of them, as their equivalents in the requested language, alongside the given word. You may go up to 14 words to fit them; the given word and its sense still come first.
+When candidate review words are given, first pick up to ${MAX_USED_REVIEW_WORDS} of them that belong together with the given word in one realistic everyday situation, and list the chosen English candidates in "reviewWordsUsed". Use them in the sense of their listed part of speech, as their equivalents in the requested language. They are optional: pick fewer, or none (an empty list), rather than write a sentence a native speaker would not actually say. You may go up to 14 words to fit them; the given word and its sense still come first.
 Also give its English translation (for English, repeat the sentence). For Chinese only, fill "pinyin" with Hanyu Pinyin using tone marks; otherwise set "pinyin" to an empty string "".`;
 
+// `reviewWordsUsed` comes first so the model settles on words that fit before
+// writing the sentence, rather than forcing in words it already started with.
 const SENTENCE_SCHEMA = {
   name: 'example_sentence',
   schema: {
     type: 'object',
     additionalProperties: false,
-    required: ['sentence', 'english', 'pinyin'],
+    required: ['reviewWordsUsed', 'sentence', 'english', 'pinyin'],
     properties: {
+      reviewWordsUsed: { type: 'array', items: { type: 'string' } },
       sentence: { type: 'string' },
       english: { type: 'string' },
       pinyin: { type: 'string' },
@@ -184,7 +189,25 @@ type SentenceRequest = {
 
 const MAX_MEANING_LENGTH = 100;
 const MAX_LISTED_WORD_LENGTH = 40;
-const MAX_REVIEW_WORDS = 8;
+const MAX_REVIEW_WORDS = 12;
+
+// Seen words are stored without their part of speech; a word in several lists
+// (such as "close") gets every type, so the model can pick the sense that fits.
+const WORD_TYPES_BY_WORD = WORD_TYPE_ORDER.reduce<Record<string, WordType[]>>(
+  (lookup, type) => {
+    EVERYDAY_WORDS[type].forEach(word => {
+      const key = word.toLowerCase();
+      lookup[key] = [...(lookup[key] ?? []), type];
+    });
+    return lookup;
+  },
+  {},
+);
+
+const describeReviewWord = (word: string) => {
+  const types = WORD_TYPES_BY_WORD[word.toLowerCase()];
+  return types ? `${word} (${types.join(' or ')})` : word;
+};
 
 const toWordList = (words: unknown, limit: number) =>
   Array.isArray(words)
@@ -208,7 +231,7 @@ const buildSentencePrompt = (
   review: string[],
 ) => {
   const reviewNote = review.length
-    ? ` Also use at least two of these review words, as their ${language} equivalents: ${review.join(', ')}.`
+    ? ` Candidate review words (optional, up to ${MAX_USED_REVIEW_WORDS}, only those that fit naturally): ${review.map(describeReviewWord).join(', ')}.`
     : '';
   return `Language: ${language}. Word: ${word}.${describeMeaning(body)}${reviewNote}`;
 };
@@ -228,13 +251,14 @@ export const handleSentenceRequest = async (
   const res = await proxyToExpress(VB_EXPRESS_ENDPOINT.LLM, {
     userPrompt: buildSentencePrompt(body, language, word, review),
     systemPrompt: SENTENCE_SYSTEM_PROMPT,
-    // Weaving review words into a natural sentence needs the stronger model;
-    // plain sentences stay on the cheap one.
-    model: review.length ? LLM_MODEL.GPT_4O : LLM_MODEL.GPT_4O_MINI,
+    // Choosing review words that fit naturally needs the stronger model; plain
+    // sentences stay on the cheap one. Both are in OpenAI's free daily tiers.
+    model: review.length ? LLM_MODEL.GPT_5_4 : LLM_MODEL.GPT_4O_MINI,
     jsonSchema: SENTENCE_SCHEMA,
   });
   if (!res.ok) return res;
 
   const { outputs } = (await res.json()) as { outputs: SentenceResult[] };
-  return Response.json(outputs[0] satisfies SentenceResult);
+  const { sentence, english, pinyin } = outputs[0];
+  return Response.json({ sentence, english, pinyin } satisfies SentenceResult);
 };
