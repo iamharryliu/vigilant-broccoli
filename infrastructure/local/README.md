@@ -1,6 +1,6 @@
 # Local Infrastructure
 
-Local k3s cluster, run by k3d, for self-hosted services (photos, logs, dashboards) behind Traefik. See [k3s-cluster.md](./docs/features/k3s-cluster.md).
+Local k3s cluster, run by k3d, for self-hosted services (photos, logs, dashboards) behind Traefik. See [overview.md](./docs/features/overview.md) for a diagram and [k3s-cluster.md](./docs/features/k3s-cluster.md) for details.
 
 ## Table of Contents
 
