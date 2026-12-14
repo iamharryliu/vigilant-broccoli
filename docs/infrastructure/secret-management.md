@@ -88,7 +88,7 @@ Upptime configuration sync uses a separate `kv/upptime-sync` path containing onl
 | `CARTESIA_API_KEY` | Vault `kv/data/secrets` → Fly | Cartesia text-to-speech fallback for `vb-express` when ElevenLabs quota is exhausted; `test-smoke-api-keys` checks its validity. |
 | `ELEVENLABS_API_KEY` | Vault `kv/data/secrets` → Fly | ElevenLabs text-to-speech and speech-to-text for `vb-express`. |
 | `FLY_API_TOKEN` | Vault `kv/data/secrets` | Fly.io org token for deploys and `deploy-flyio-secrets.ts`. |
-| `FLY_LOG_SHIPPER_ACCESS_TOKEN` | Vault `kv/data/secrets` → Fly (`ACCESS_TOKEN`) | Read-only Fly org token; `vb-log-shipper` subscribes to the org NATS log stream. |
+| `FLY_LOG_SHIPPER_ACCESS_TOKEN` | Vault `kv/data/secrets` → Fly (`ACCESS_TOKEN`), Grafana (Fly Prometheus data source) | Read-only Fly org token; `vb-log-shipper` subscribes to the org NATS log stream, and `pnpm grafana:datasources:push` gives it to Grafana to query Fly's managed Prometheus. Rerun that push after rotating it. |
 | `GCP_SERVICE_ACCOUNT` / `GCP_WORKLOAD_IDENTITY_PROVIDER` | GitHub Actions repo secrets (Terraform-managed) | Workload Identity Federation bootstrap: how CI authenticates to GCP and then reaches Vault. |
 | `GEMINI_API_KEY` | Vault `kv/data/secrets` → Fly | Gemini API key for `llm-service`. |
 | `GITEA_CF_ACCESS_CLIENT_ID` / `GITEA_CF_ACCESS_CLIENT_SECRET` | Vault `kv/data/secrets` (synced by `tf:post-apply`) | Cloudflare Access service token that `ci-health-check` and `test-smoke-api-keys` present to reach the Gitea hostname. |
