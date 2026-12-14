@@ -3,6 +3,7 @@
 apiVersion: helm.cattle.io/v1
 kind: HelmChartConfig
 metadata:
+  namespace: kube-system
   name: traefik
 spec:
   valuesContent: |-

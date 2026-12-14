@@ -2,6 +2,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
+  namespace: local-platform
   name: manager
   annotations:
     traefik.ingress.kubernetes.io/router.middlewares: local-platform-redirect-https@kubernetescrd
@@ -26,6 +27,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
+  namespace: local-platform
   name: grafana
   annotations:
     traefik.ingress.kubernetes.io/router.middlewares: local-platform-redirect-https@kubernetescrd
@@ -50,6 +52,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
+  namespace: local-platform
   name: loki
   annotations:
     traefik.ingress.kubernetes.io/router.middlewares: local-platform-redirect-https@kubernetescrd
@@ -74,6 +77,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
+  namespace: local-platform
   name: images
   annotations:
     traefik.ingress.kubernetes.io/router.middlewares: local-platform-redirect-https@kubernetescrd
@@ -98,6 +102,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
+  namespace: local-platform
   name: headlamp
   annotations:
     traefik.ingress.kubernetes.io/router.middlewares: local-platform-redirect-https@kubernetescrd
@@ -122,6 +127,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
+  namespace: local-platform
   name: job-hunt
   annotations:
     traefik.ingress.kubernetes.io/router.middlewares: local-platform-redirect-https@kubernetescrd
@@ -146,6 +152,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
+  namespace: local-platform
   name: docs-md
   annotations:
     traefik.ingress.kubernetes.io/router.middlewares: local-platform-redirect-https@kubernetescrd
@@ -170,6 +177,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
+  namespace: local-platform
   name: journal-md
   annotations:
     traefik.ingress.kubernetes.io/router.middlewares: local-platform-redirect-https@kubernetescrd
@@ -194,6 +202,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
+  namespace: local-platform
   name: netalertx
   annotations:
     traefik.ingress.kubernetes.io/router.middlewares: local-platform-redirect-https@kubernetescrd
