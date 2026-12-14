@@ -1,5 +1,6 @@
 # Cooking Techniques
 
+- [Braising](./braising.md)
 - [Ingredient Prepping](./ingredient-prepping.md)
 - [Soup Building](./soup-building.md)
 - [Stir Fry Recipes](./stir-fry.md)
