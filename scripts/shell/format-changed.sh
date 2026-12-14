@@ -6,7 +6,14 @@ set -euo pipefail
 # have no node_modules, so the lint-staged hook cannot run there. Uses the
 # lockfile's Prettier version so output matches the hook's.
 #   $1 base ref (default HEAD)  $2 --check to fail when formatting changed anything
-# Run from the repo root.
+# Formats the checkout the script lives in, so calling another worktree's copy
+# never rewrites the current directory's files. A copy outside a checkout (the
+# sandbox update runners stash one in /tmp before switching to an older PR
+# branch) formats the current directory's checkout instead.
+SCRIPT_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+if [ "$SCRIPT_ROOT/scripts/shell/format-changed.sh" -ef "${BASH_SOURCE[0]}" ]; then
+  cd "$SCRIPT_ROOT"
+fi
 BASE=${1:-HEAD}
 CHECK=0
 [ "${2:-}" != --check ] || CHECK=1
@@ -26,9 +33,11 @@ done < <(
 )
 
 # Always checked, so a prettier-compact-tables regression fails every PR rather
-# than surfacing in whichever PR next edits a nested table.
+# than surfacing in whichever PR next edits a nested table. Older PR branches
+# checked out by the sandbox runners predate the fixture.
 NESTED_TABLE_FIXTURE=scripts/node/fixtures/prettier-nested-table.md
-if [ "$CHECK" = 1 ] && [[ " ${FILES[*]-} " != *" $NESTED_TABLE_FIXTURE "* ]]; then
+if [ "$CHECK" = 1 ] && [ -f "$NESTED_TABLE_FIXTURE" ] &&
+  [[ " ${FILES[*]-} " != *" $NESTED_TABLE_FIXTURE "* ]]; then
   FILES+=("$NESTED_TABLE_FIXTURE")
 fi
 
