@@ -27,7 +27,7 @@ Local k3s cluster, run by k3d, for self-hosted services (photos, logs, dashboard
 
 **Sources:**
 
-- PM2 apps (local-manager-next) → `~/.pm2/logs/`
+- PM2 apps (cloud-services-next, local-manager-next, local-services-next, music-next) → `~/.pm2/logs/`
 - Docker containers outside the cluster → Docker socket
 - Cluster pods → Kubernetes API
 - System logs → `/var/log/`
