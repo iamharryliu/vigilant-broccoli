@@ -25,6 +25,13 @@ done < <(
     grep -zE "$FORMAT_PATTERN" || true
 )
 
+# Always checked, so a prettier-compact-tables regression fails every PR rather
+# than surfacing in whichever PR next edits a nested table.
+NESTED_TABLE_FIXTURE=scripts/node/fixtures/prettier-nested-table.md
+if [ "$CHECK" = 1 ] && [[ " ${FILES[*]-} " != *" $NESTED_TABLE_FIXTURE "* ]]; then
+  FILES+=("$NESTED_TABLE_FIXTURE")
+fi
+
 [ "${#FILES[@]}" -gt 0 ] || exit 0
 
 ORIGINALS=
@@ -67,11 +74,19 @@ for file in "${FILES[@]}"; do
 done
 
 "$PRETTIER" --write "${FILES[@]}"
+# A second pass must be a no-op: output that keeps changing fails this check
+# whichever form is committed, while lint-staged reverts the fix.
+UNSTABLE=$("$PRETTIER" --list-different "${FILES[@]}" || true)
 for file in "${FILES[@]}"; do
   mkdir -p "$EXPECTED/$(dirname "$file")"
   cp "$file" "$EXPECTED/$file"
   cp "$ORIGINALS/$file" "$file"
 done
+if [ -n "$UNSTABLE" ]; then
+  echo "ERROR: formatting these files twice gives different results; fix the prettier-compact-tables plugin:" >&2
+  echo "$UNSTABLE" >&2
+  exit 1
+fi
 
 git --no-pager diff --no-index -- "$ORIGINALS" "$EXPECTED" || {
   echo "ERROR: changed files are not Prettier-formatted; run \`bash scripts/shell/format-changed.sh origin/main\` and commit the result." >&2
