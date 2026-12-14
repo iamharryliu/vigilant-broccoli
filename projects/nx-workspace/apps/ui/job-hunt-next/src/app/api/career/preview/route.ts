@@ -32,6 +32,7 @@ export async function POST(req: NextRequest) {
       headers: { [CONTENT_TYPE_HEADER]: PDF_CONTENT_TYPE },
     });
   } catch (error) {
+    console.error('[career] preview render failed', error);
     return NextResponse.json(
       {
         error:

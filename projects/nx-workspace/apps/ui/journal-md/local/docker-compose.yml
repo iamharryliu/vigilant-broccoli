@@ -1,0 +1,22 @@
+# Started by `nx run journal-md:docker:up`. Runs docs-md's editable server and
+# client over the local journal clone; the local k3s ingress serves it at
+# journal.vigilant-broccoli.internal. The deployed journal stays read-only.
+services:
+  journal-md:
+    build:
+      context: ../../../..
+      dockerfile: apps/ui/docs-md/local/Dockerfile
+    image: docs-md-local
+    container_name: journal-md-local
+    restart: unless-stopped
+    init: true
+    environment:
+      - SITE_NAME=Journal (editing)
+      - DOCS_MD_ALLOWED_HOSTNAMES=journal.vigilant-broccoli.internal
+      - DOCS_MD_FRAME_ANCESTORS=${JOURNAL_MD_FRAME_ANCESTORS:-'self' https://manager.vigilant-broccoli.internal}
+    ports:
+      - '127.0.0.1:${JOURNAL_MD_PORT:-4401}:3000'
+    volumes:
+      # Read-write: edits land in the clone's working tree; commit and push
+      # them to Gitea yourself, which is what journal-sync on the VM pulls.
+      - '${JOURNAL_DIR:-~/journal}:/notes'

@@ -8,6 +8,12 @@ import { useVisibleLanguages } from './use-visible-languages';
 import { formsOf, isMastered, useMasteredWords } from './use-mastered-words';
 import { needsReview, nextReviewWord, pickReviewWords } from './review-cycle';
 import {
+  REVIEW_FOCUS_ALL,
+  reviewLanguages,
+  useReviewFocus,
+  type ReviewFocus,
+} from './use-review-focus';
+import {
   SPEECH_LANGUAGE_ATTRIBUTE,
   useSpeakOnSelect,
 } from './use-speak-on-select';
@@ -20,6 +26,8 @@ import {
   SegmentedControl,
   Select,
   IconTabList,
+  SPINNER_SIZE,
+  Spinner,
   Tabs,
 } from '@vigilant-broccoli/react-lib';
 import { useTextToSpeech } from '@vigilant-broccoli/react-lib-speech';
@@ -121,6 +129,8 @@ const NOTHING_TO_REVIEW =
 
 const SPEED_LABEL = 'Speech speed';
 const LANGUAGES_LABEL = 'Languages shown';
+const REVIEW_FOCUS_LABEL = 'Focus';
+const REVIEW_FOCUS_SELECT_ID = 'review-focus-select';
 
 const TYPE_ALL = 'All';
 type WordTab = typeof TYPE_ALL | WordType;
@@ -185,6 +195,12 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     hydrate: hydrateLanguages,
     update: updateLanguages,
   } = useVisibleLanguages();
+  const {
+    focus: reviewFocus,
+    focusRef: reviewFocusRef,
+    hydrate: hydrateReviewFocus,
+    update: updateReviewFocus,
+  } = useReviewFocus();
   const {
     speed,
     hydrate: hydrateSpeed,
@@ -254,6 +270,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     hydrate();
     hydrateMastered();
     hydrateLanguages();
+    hydrateReviewFocus();
     hydrateAutoplay();
     hydrateSpeed();
     loadWord(TYPE_ALL, undefined, undefined, STUDY_MODE.LEARN);
@@ -261,6 +278,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     hydrate,
     hydrateMastered,
     hydrateLanguages,
+    hydrateReviewFocus,
     hydrateAutoplay,
     hydrateSpeed,
     loadWord,
@@ -268,13 +286,13 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
 
   const { view, changeView } = useListView();
 
-  // Shows the next seen word not yet mastered in every shown language, or the
-  // empty message when there is none.
+  // Shows the next seen word not yet mastered in the focus language (every shown
+  // one for All), or the empty message when there is none.
   const loadReviewWord = useCallback(() => {
     const next = nextReviewWord(
       seenRef.current,
       masteredRef.current,
-      visibleRef.current,
+      reviewLanguages(reviewFocusRef.current, visibleRef.current),
       reviewCurrent.current,
     );
     if (!next) {
@@ -283,7 +301,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     }
     reviewCurrent.current = next;
     loadWord(TYPE_ALL, next, undefined, STUDY_MODE.REVIEW);
-  }, [loadWord, masteredRef, seenRef, visibleRef]);
+  }, [loadWord, masteredRef, reviewFocusRef, seenRef, visibleRef]);
 
   const hasMissingLanguage = (shown: WordResult, languages: Language[]) =>
     languages.some(language => !shown.entry[language].word);
@@ -374,15 +392,27 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
   const reviewCount = seen.filter(word =>
     needsReview(word, mastered, visibleLanguages),
   ).length;
+  const focusedReviewCount = seen.filter(word =>
+    needsReview(word, mastered, reviewLanguages(reviewFocus, visibleLanguages)),
+  ).length;
 
-  // Mastery is per language. Once every shown language is mastered the word
-  // leaves the review cycle, so Review moves on to the next one.
+  const changeReviewFocus = (next: ReviewFocus) => {
+    updateReviewFocus(next);
+    loadReviewWord();
+  };
+
+  // Mastery is per language. Once the focus language (every shown one for All)
+  // is mastered the word leaves the review cycle, so Review moves on.
   const handleMasteredToggle = (language: Language) => {
     if (englishWord === undefined) return;
     toggleMastered(language, englishWord, [result?.entry[language].word ?? '']);
     if (
       mode === STUDY_MODE.REVIEW &&
-      !needsReview(englishWord, masteredRef.current, visibleRef.current)
+      !needsReview(
+        englishWord,
+        masteredRef.current,
+        reviewLanguages(reviewFocusRef.current, visibleRef.current),
+      )
     )
       loadReviewWord();
   };
@@ -587,9 +617,22 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
               />
             </div>
           ) : (
-            <span className="text-sm text-gray-500 dark:text-gray-400">
-              {reviewCount} to review
-            </span>
+            <div className="flex min-w-0 items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+              <label htmlFor={REVIEW_FOCUS_SELECT_ID} className="shrink-0">
+                {REVIEW_FOCUS_LABEL}
+              </label>
+              <Select
+                id={REVIEW_FOCUS_SELECT_ID}
+                value={
+                  visibleLanguages.includes(reviewFocus as Language)
+                    ? reviewFocus
+                    : REVIEW_FOCUS_ALL
+                }
+                onValueChange={changeReviewFocus}
+                options={[REVIEW_FOCUS_ALL, ...visibleLanguages]}
+              />
+              <span className="shrink-0">{focusedReviewCount} to review</span>
+            </div>
           )}
           <div className="flex shrink-0 items-center">
             <button
@@ -619,16 +662,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
         </p>
       )}
       {isStudyTab && isLoading && !result && (
-        <div
-          role="status"
-          aria-label={LOADING_LABEL}
-          className="flex min-h-0 flex-1 items-center justify-center"
-        >
-          <Loader2
-            size={28}
-            className="animate-spin text-gray-500 dark:text-gray-400"
-          />
-        </div>
+        <Spinner fill size={SPINNER_SIZE.XL} label={LOADING_LABEL} />
       )}
       {isStudyTab && result && (
         <ul

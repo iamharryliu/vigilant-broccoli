@@ -20,6 +20,7 @@ export async function GET(req: NextRequest) {
       headers: { [CONTENT_TYPE_HEADER]: contentTypeForPath(key) },
     });
   } catch (error) {
+    console.error('[cms] file read failed', error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Failed to read file' },
       { status: HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR },

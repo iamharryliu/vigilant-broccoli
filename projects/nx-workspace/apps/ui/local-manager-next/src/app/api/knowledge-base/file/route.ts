@@ -21,6 +21,7 @@ export async function GET(req: NextRequest) {
       headers: { [CONTENT_TYPE_HEADER]: contentTypeForPath(path) },
     });
   } catch (error) {
+    console.error('[knowledge-base] file read failed', error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Failed to read file' },
       { status: HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR },
