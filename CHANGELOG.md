@@ -65,7 +65,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### fastify
 
-- Fly service errors reach Loki at `level=error` as one line each: `console.error` calls (Better Auth included) become single-line JSON with `error` and `stack`, and a request that throws carries its `error` message on its request log line. (PR: pending)
+- Fly service errors reach Loki at `level=error` as one line each: `console.error` calls (Better Auth included) become single-line JSON with `error` and `stack`, and a request that throws carries its `error` message on its request log line. ([#1961](https://github.com/iamharryliu/vigilant-broccoli/pull/1961))
 
 ### file-explorer
 
