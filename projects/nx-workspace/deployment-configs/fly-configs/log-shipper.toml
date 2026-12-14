@@ -19,6 +19,14 @@ primary_region = 'yyz'
   LOKI_URL = 'https://loki.vigilant-broccoli.app'
   LOKI_USERNAME = 'fly-log-shipper'
 
+# The heartbeat line comes back through the org log stream as this app's own
+# log, so it reaches Loki only while the shipper is subscribed and pushing.
+# observability-health.sh on grafana-vm alerts when none arrive for 30 minutes.
+# `exec` keeps Vector as the main process, so the machine still stops when it
+# exits.
+[processes]
+  app = "bash -c 'while true; do echo log-shipper-heartbeat; sleep 300; done & exec bash /start-fly-log-transporter.sh'"
+
 # No [[services]] block at all. The shipper only dials out (NATS in from Fly's
 # log stream, HTTPS out to Loki), so it needs no ingress; declaring a service
 # with no ports both trips fly's deprecation check and makes it allocate a
