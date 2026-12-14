@@ -2,7 +2,7 @@
 
 One collapsible section per month, newest first. Agentic pull requests add their own bullet when they change behavior, and `cron-agentic-pr-create-changelog` folds each week's merged pull requests into the current month, tidying those bullets and covering the rest; review entries in its PR and never edit the markers. Months before 2026-07 were reconstructed from commit history, from before work landed through pull requests.
 
-<!-- changelog-through: 558f6725949b1f9ec9918a9390c3ed36c8177c4f -->
+<!-- changelog-through: e1ff059fd7f4f8891cac65d0edfb8e8e60f23c1e -->
 <!-- changelog-entries -->
 
 <details>
@@ -55,6 +55,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - `runbackup` copies the backup folders to a drive you pick from a list (with `-n` to preview), and `vbbackup` also saves a Gitea repo dump. ([#1875](https://github.com/iamharryliu/vigilant-broccoli/pull/1875))
 - New `/edit-file` skill edits a `.docx` working copy and shows a live LibreOffice PDF preview in macOS Preview, refreshed after every change. ([#1835](https://github.com/iamharryliu/vigilant-broccoli/pull/1835))
 - New `/suggest-context` command reads session history for repeated instructions and suggests where to add them as context, without changing any files. ([#1876](https://github.com/iamharryliu/vigilant-broccoli/pull/1876))
+- `/serve-local` serves against staging and confirms before applying a new migration to the shared database; the new `/serve-local-mock` serves an app's demo mode with in-memory fakes. ([#1907](https://github.com/iamharryliu/vigilant-broccoli/pull/1907))
 
 ### entry-directory
 
@@ -88,6 +89,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### infrastructure
 
 - `pnpm jellyfin:local:up` starts a local Jellyfin on port 8096 with the movies folder mounted read-only, with `down`, `logs` and `open` scripts beside it. ([#1886](https://github.com/iamharryliu/vigilant-broccoli/pull/1886))
+- A read-only journal viewer, reachable only by the owner through Cloudflare Access, rebuilds every 15 minutes from the journal repo, so it can be read from any device. ([#1916](https://github.com/iamharryliu/vigilant-broccoli/pull/1916))
 
 ### cloud-services-next
 
