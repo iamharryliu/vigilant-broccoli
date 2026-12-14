@@ -99,6 +99,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - `/` redirects to the Workflow page and Applications moves to `/applications`. The Workflow page now shows the application and interview process diagram with a stage table linking each stage to its Job Hunt page, and Settings shows theme and language as cards. The capture banners also say how many postings a scan stored for the first time and how many of them fit the current filters. ([#1904](https://github.com/iamharryliu/vigilant-broccoli/pull/1904))
 
+### journal-md
+
+- The local k3s cluster serves an editable journal at `journal.vigilant-broccoli.internal`: the Docs MD editor over your `~/journal` clone, started with `pnpm journal:docker:up` (also part of `deploy:local`, alongside Docs MD). Edits change the working tree only, so commit and push them to Gitea; the deployed journal stays read-only. ([#1944](https://github.com/iamharryliu/vigilant-broccoli/pull/1944))
+
 ### local-manager-next
 
 - The quick links include Google Takeout after Google Drive. ([#1856](https://github.com/iamharryliu/vigilant-broccoli/pull/1856))

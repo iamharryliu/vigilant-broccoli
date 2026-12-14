@@ -47,6 +47,17 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
+  name: journal-md
+spec:
+  type: ExternalName
+  externalName: host.k3d.internal
+  ports:
+    - name: http
+      port: 4401
+---
+apiVersion: v1
+kind: Service
+metadata:
   name: netalertx
 spec:
   type: ExternalName

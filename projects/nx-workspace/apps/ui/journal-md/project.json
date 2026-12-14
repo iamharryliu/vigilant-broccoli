@@ -28,6 +28,19 @@
         }
       }
     },
+    "docker:up": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["docs-md:build-editable"],
+      "options": {
+        "command": "docker compose -f apps/ui/journal-md/local/docker-compose.yml up -d --build"
+      }
+    },
+    "docker:down": {
+      "command": "docker compose -f apps/ui/journal-md/local/docker-compose.yml down"
+    },
+    "docker:logs": {
+      "command": "docker compose -f apps/ui/journal-md/local/docker-compose.yml logs -f"
+    },
     "serve": {
       "defaultConfiguration": "development",
       "configurations": {
