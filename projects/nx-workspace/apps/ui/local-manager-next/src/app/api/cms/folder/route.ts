@@ -18,6 +18,7 @@ export async function DELETE(req: NextRequest) {
   try {
     return NextResponse.json({ deleted: await deleteCmsFolder(folder) });
   } catch (error) {
+    console.error('[cms] folder delete failed', error);
     return NextResponse.json(
       {
         error:

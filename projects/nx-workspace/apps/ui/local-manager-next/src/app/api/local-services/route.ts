@@ -50,7 +50,8 @@ export async function GET() {
     services.sort((a, b) => a.port - b.port);
 
     return NextResponse.json(services);
-  } catch {
+  } catch (error) {
+    console.error('[local-services] service lookup failed', error);
     return NextResponse.json(
       { error: 'Failed to fetch local services' },
       { status: HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR },

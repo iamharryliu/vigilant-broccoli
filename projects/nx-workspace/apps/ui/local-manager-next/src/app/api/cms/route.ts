@@ -18,11 +18,13 @@ const invalidPath = () =>
     { status: HTTP_STATUS_CODES.BAD_REQUEST },
   );
 
-const failure = (error: unknown, fallback: string) =>
-  NextResponse.json(
+const failure = (error: unknown, fallback: string) => {
+  console.error(`[cms] ${fallback}`, error);
+  return NextResponse.json(
     { error: error instanceof Error ? error.message : fallback },
     { status: HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR },
   );
+};
 
 const readPath = (req: NextRequest) =>
   req.nextUrl.searchParams.get(PATH_PARAM) ?? '';

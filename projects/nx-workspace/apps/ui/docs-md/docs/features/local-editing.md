@@ -29,7 +29,7 @@ Compose and server settings: `DOCS_MD_PORT` (default `4400`), `DOCS_MD_NOTES_DIR
 
 | Endpoint | Purpose |
 | --- | --- |
-| `GET /api/capabilities` | `{ ai }`, true when `VB_EXPRESS_URL` and `VB_EXPRESS_API_KEY` are set |
+| `GET /api/capabilities` | `{ ai, siteName }`: `ai` is true when `VB_EXPRESS_URL` and `VB_EXPRESS_API_KEY` are set; `siteName` is the `SITE_NAME` env (the journal container sets it) |
 | `POST /api/ai` | `{ document, messages }` to `{ reply, updatedDocument }` |
 | `POST /api/convert` | `{ filename, dataBase64, targetPath }` to a new note |
 | `POST /api/delete` | `{ paths }` |
