@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { House, LayoutGrid, Settings } from 'lucide-react';
 import { APP_ROUTE, PAGE_TITLE } from '../app.const';
 
-const ICON_SIZE = 20;
+const ICON_SIZE = 22;
 
 const TABS = [
   { href: APP_ROUTE.HOME, label: PAGE_TITLE.HOME, icon: House },
@@ -29,7 +29,7 @@ export const BottomBar = () => {
             key={href}
             href={href}
             aria-current={isActive ? 'page' : undefined}
-            className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-xs transition-colors ${isActive ? 'text-blue-500' : 'text-gray-500 hover:text-black dark:text-gray-400 dark:hover:text-white'}`}
+            className={`flex flex-1 flex-col items-center justify-center gap-1 pt-1 text-xs transition-colors ${isActive ? 'text-blue-500' : 'text-gray-500 hover:text-black dark:text-gray-400 dark:hover:text-white'}`}
           >
             <Icon size={ICON_SIZE} />
             {label}
