@@ -1,6 +1,7 @@
 # Italian Seasoning
 
 ## Ingredients
+
 - 1 tbsp dried basil
 - 1 tbsp dried thyme
 - 1 tbsp dried parsley
