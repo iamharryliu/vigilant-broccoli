@@ -118,7 +118,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - Your phone numbers from the journal are quick links that copy the number, under a Phone numbers group in Home's Quick Links tab and the search dialog, and in the mobile manager's Quick Links tab. They are read from the journal repo on Gitea with a read-only token that sees only that repo (or from `~/journal` when it is not set), when the page asks, so they never enter the repo or a bundle, and the demo shows fictional ones. The `/pastebin` page is removed. ([#1937](https://github.com/iamharryliu/vigilant-broccoli/pull/1937))
 - The `/newspaper` page and Home's Newspaper tab show a large spinner a third of the way down while the newspaper first loads, instead of "Loading…" text. ([#1941](https://github.com/iamharryliu/vigilant-broccoli/pull/1941))
 - Home's Language tab gets the same Review sentence, review order and Seen search and sort changes as mobile-manager-next. ([#1962](https://github.com/iamharryliu/vigilant-broccoli/pull/1962))
-- The notifications panel closes when the mouse leaves it and the right sidebar, and a hovered notification highlights and grows slightly over its neighbours without shifting the list. (PR: pending)
+- The notifications panel closes when the mouse leaves it and the right sidebar, and a hovered notification highlights and grows slightly over its neighbours without shifting the list. ([#1963](https://github.com/iamharryliu/vigilant-broccoli/pull/1963))
 
 ### local-services-next
 
