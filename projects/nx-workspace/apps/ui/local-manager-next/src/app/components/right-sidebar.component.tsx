@@ -118,7 +118,10 @@ export const RightSidebar = ({
   ];
 
   return (
-    <div className="flex h-full">
+    <div
+      className="flex h-full"
+      onMouseLeave={() => notificationsOpen && setNotificationsOpen(false)}
+    >
       <div
         className={`${PANEL_BASE_CLASSES} ${notificationsOpen ? PANEL_OPEN_CLASSES : PANEL_CLOSED_CLASSES}`}
         aria-hidden={!notificationsOpen}
