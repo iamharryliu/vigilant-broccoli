@@ -1,5 +1,6 @@
 import {
   Activity,
+  AudioLines,
   Clapperboard,
   Mail,
   MapPin,
@@ -7,10 +8,12 @@ import {
   MessageSquare,
   MessagesSquare,
   Music,
+  Newspaper,
   FileText,
   FolderGit2,
   GitPullRequest,
   GitBranch,
+  Globe,
   Instagram,
   Play,
   Rocket,
@@ -45,6 +48,22 @@ const LEISURE_APPS: AppEntry[] = [
     icon: Clapperboard,
   },
   {
+    label: 'Reddit',
+    webUrl: 'https://www.reddit.com',
+    iosUrl: 'reddit://',
+    androidPackage: 'com.reddit.frontpage',
+    tileColor: 'bg-orange-600',
+    icon: Newspaper,
+  },
+  {
+    label: 'Shazam',
+    webUrl: 'https://www.shazam.com',
+    iosUrl: 'shazam://',
+    androidPackage: 'com.shazam.android',
+    tileColor: 'bg-sky-500',
+    icon: AudioLines,
+  },
+  {
     label: 'Spotify',
     webUrl: 'https://open.spotify.com',
     iosUrl: 'spotify:',
@@ -62,13 +81,15 @@ const LEISURE_APPS: AppEntry[] = [
   },
 ];
 
+// Ordered by use rather than alphabetically.
 const PRODUCTIVITY_APPS: AppEntry[] = [
   {
-    label: 'Ente Auth',
-    webUrl: 'https://auth.ente.com',
-    androidPackage: 'io.ente.auth',
-    tileColor: 'bg-emerald-600',
-    icon: ShieldCheck,
+    label: 'Chrome',
+    webUrl: 'https://www.google.com',
+    iosUrl: 'googlechrome://',
+    androidPackage: 'com.android.chrome',
+    tileColor: 'bg-yellow-500',
+    icon: Globe,
   },
   {
     label: 'Gmail',
@@ -85,6 +106,14 @@ const PRODUCTIVITY_APPS: AppEntry[] = [
     androidPackage: 'ch.protonmail.android',
     tileColor: 'bg-violet-600',
     icon: Mail,
+  },
+  {
+    label: 'Ente Auth',
+    webUrl: 'https://auth.ente.com',
+    iosUrl: 'enteauth://',
+    androidPackage: 'io.ente.auth',
+    tileColor: 'bg-emerald-600',
+    icon: ShieldCheck,
   },
 ];
 
