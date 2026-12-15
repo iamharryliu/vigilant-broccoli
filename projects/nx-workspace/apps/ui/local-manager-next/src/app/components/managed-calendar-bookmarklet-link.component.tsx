@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { BookmarkPlus } from 'lucide-react';
 import { ActionCard } from '@vigilant-broccoli/react-lib';
-import { CALENDAR_EVENT_BOOKMARKLET } from '@vigilant-broccoli/common-js';
+import { CALENDAR_EVENT_BOOKMARKLET } from '@vigilant-broccoli/calendar-event-bookmarklet';
 import { buildCalendarEventBookmarklet } from '@vigilant-broccoli/react-lib-calendar';
 
 const TITLE = 'Calendar - Subscribe';

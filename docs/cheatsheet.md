@@ -84,6 +84,9 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   journal:open                Open journal.harryliu.dev
   journal:deploy              Build journal-md, ship it and the snapshot script to the VM, then sync
   journal:sync                Pull the journal repo and rebuild its snapshot now
+  journal:docker:up           Build the editable viewer and start its container on 127.0.0.1:4401 (journal.vigilant-broccoli.internal) with ~/journal mounted read-write
+  journal:docker:down         Stop the editable journal container
+  journal:docker:logs         Tail the editable journal container logs
   journal:deploy-key          Print the read-only deploy key to add on the Gitea journal repo
 
 🖼️  IMMICH
@@ -192,7 +195,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   network-audit:down  Stop the NetAlertX container
   local-manager-next:start       Start local-manager-next via PM2 and save the process list
   event-calendars:sync        Sync every event calendar with sources from Facebook to Google Calendar (exits non-zero on failure, 3 when Facebook login is required; logs to ~/.vb-manager/event-calendars-sync.log)
-  deploy:local                Pull latest (ff-only), install nx-workspace deps, then reload cloud-services-next, local-services-next, music-next and local-manager-next via PM2 and save the process list, then rebuild the job-hunt-next container (starting Docker first if needed)
+  deploy:local                Pull latest (ff-only), install nx-workspace deps, then reload cloud-services-next, local-services-next, music-next and local-manager-next via PM2 and save the process list, then rebuild the job-hunt-next, docs-md and journal-md containers (starting Docker first if needed)
   deploy:job-hunt             Pull latest (ff-only), install nx-workspace deps, then rebuild the job-hunt-next container (starting Docker first if needed)
   deploy:local-manager        Pull latest (ff-only), install nx-workspace deps, then reload local-manager-next via PM2 and save the process list
   cloud-services-next:logs    Tail cloud-services-next PM2 logs

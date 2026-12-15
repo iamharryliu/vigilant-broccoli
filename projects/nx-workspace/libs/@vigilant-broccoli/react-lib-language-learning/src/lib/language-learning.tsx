@@ -2,11 +2,23 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSeenWords } from './use-seen-words';
+import { SEEN_SORT_OPTIONS, sortSeen, useSeenSort } from './use-seen-sort';
 import { useAutoplayLanguages } from './use-autoplay-languages';
 import { SPEECH_SPEEDS, useSpeechSpeed } from './use-speech-speed';
 import { useVisibleLanguages } from './use-visible-languages';
 import { formsOf, isMastered, useMasteredWords } from './use-mastered-words';
-import { needsReview, nextReviewWord, pickReviewWords } from './review-cycle';
+import {
+  needsReview,
+  nextReviewWord,
+  pickReviewWords,
+  syncReviewOrder,
+} from './review-cycle';
+import {
+  REVIEW_FOCUS_ALL,
+  reviewLanguages,
+  useReviewFocus,
+  type ReviewFocus,
+} from './use-review-focus';
 import {
   SPEECH_LANGUAGE_ATTRIBUTE,
   useSpeakOnSelect,
@@ -20,11 +32,16 @@ import {
   SegmentedControl,
   Select,
   IconTabList,
+  SEARCH_INPUT_SIZE,
+  SearchInput,
+  SPINNER_SIZE,
+  Spinner,
   Tabs,
 } from '@vigilant-broccoli/react-lib';
 import { useTextToSpeech } from '@vigilant-broccoli/react-lib-speech';
 import {
   ArrowLeftRight,
+  ArrowUpDown,
   CircleCheck,
   Eye,
   Loader2,
@@ -65,9 +82,14 @@ export type AuthFetch = (
 
 // Caps the prompt size; older seen words stay stored but are no longer sent.
 const EXCLUDE_LIMIT = 300;
-const REVIEW_PROMPT_COUNT = 8;
+// Candidates the model chooses from; it uses only the few that fit naturally.
+const REVIEW_PROMPT_COUNT = 12;
 const SEEN_LABEL = 'Seen words';
+const SEEN_SEARCH_PLACEHOLDER = 'Search seen words';
+const SEEN_NO_MATCH = 'No seen words match.';
+const SEEN_SORT_LABEL = 'Sort seen words';
 const CLEAR_ALL_LABEL = 'Clear all';
+const CLEAR_SEEN_TITLE = 'Clear seen words';
 const CLEAR_CONFIRM = 'Clear all seen words? They can come up again.';
 const CLEAR_DESCRIPTION = 'Removes every word from the Seen list.';
 const ANTONYM_LABEL = 'Opposite';
@@ -121,6 +143,8 @@ const NOTHING_TO_REVIEW =
 
 const SPEED_LABEL = 'Speech speed';
 const LANGUAGES_LABEL = 'Languages shown';
+const REVIEW_FOCUS_LABEL = 'Focus';
+const REVIEW_FOCUS_SELECT_ID = 'review-focus-select';
 
 const TYPE_ALL = 'All';
 type WordTab = typeof TYPE_ALL | WordType;
@@ -153,6 +177,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
   const [hasError, setHasError] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [isClearing, setIsClearing] = useState(false);
+  const [seenQuery, setSeenQuery] = useState('');
   const [pendingWord, setPendingWord] = useState<{
     language: Language;
     word: string;
@@ -179,12 +204,20 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
   } = useMasteredWords();
   // The English seen word Review last showed, so the next one follows it.
   const reviewCurrent = useRef<string | undefined>(undefined);
+  // Seen words shuffled once per page load, so each visit reviews in a new order.
+  const reviewOrder = useRef<string[]>([]);
   const {
     visible: visibleLanguages,
     visibleRef,
     hydrate: hydrateLanguages,
     update: updateLanguages,
   } = useVisibleLanguages();
+  const {
+    focus: reviewFocus,
+    focusRef: reviewFocusRef,
+    hydrate: hydrateReviewFocus,
+    update: updateReviewFocus,
+  } = useReviewFocus();
   const {
     speed,
     hydrate: hydrateSpeed,
@@ -254,6 +287,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     hydrate();
     hydrateMastered();
     hydrateLanguages();
+    hydrateReviewFocus();
     hydrateAutoplay();
     hydrateSpeed();
     loadWord(TYPE_ALL, undefined, undefined, STUDY_MODE.LEARN);
@@ -261,20 +295,23 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     hydrate,
     hydrateMastered,
     hydrateLanguages,
+    hydrateReviewFocus,
     hydrateAutoplay,
     hydrateSpeed,
     loadWord,
   ]);
 
   const { view, changeView } = useListView();
+  const { sort: seenSort, changeSort: changeSeenSort } = useSeenSort();
 
-  // Shows the next seen word not yet mastered in every shown language, or the
-  // empty message when there is none.
+  // Shows the next seen word not yet mastered in the focus language (every shown
+  // one for All), or the empty message when there is none.
   const loadReviewWord = useCallback(() => {
+    reviewOrder.current = syncReviewOrder(reviewOrder.current, seenRef.current);
     const next = nextReviewWord(
-      seenRef.current,
+      reviewOrder.current,
       masteredRef.current,
-      visibleRef.current,
+      reviewLanguages(reviewFocusRef.current, visibleRef.current),
       reviewCurrent.current,
     );
     if (!next) {
@@ -283,7 +320,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     }
     reviewCurrent.current = next;
     loadWord(TYPE_ALL, next, undefined, STUDY_MODE.REVIEW);
-  }, [loadWord, masteredRef, seenRef, visibleRef]);
+  }, [loadWord, masteredRef, reviewFocusRef, seenRef, visibleRef]);
 
   const hasMissingLanguage = (shown: WordResult, languages: Language[]) =>
     languages.some(language => !shown.entry[language].word);
@@ -374,15 +411,32 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
   const reviewCount = seen.filter(word =>
     needsReview(word, mastered, visibleLanguages),
   ).length;
+  const focusedReviewCount = seen.filter(word =>
+    needsReview(word, mastered, reviewLanguages(reviewFocus, visibleLanguages)),
+  ).length;
+  // In the chosen order, narrowed to the English headwords containing the query.
+  const normalizedSeenQuery = seenQuery.trim().toLowerCase();
+  const matchingSeen = sortSeen(seen, seenSort).filter(word =>
+    word.toLowerCase().includes(normalizedSeenQuery),
+  );
 
-  // Mastery is per language. Once every shown language is mastered the word
-  // leaves the review cycle, so Review moves on to the next one.
+  const changeReviewFocus = (next: ReviewFocus) => {
+    updateReviewFocus(next);
+    loadReviewWord();
+  };
+
+  // Mastery is per language. Once the focus language (every shown one for All)
+  // is mastered the word leaves the review cycle, so Review moves on.
   const handleMasteredToggle = (language: Language) => {
     if (englishWord === undefined) return;
     toggleMastered(language, englishWord, [result?.entry[language].word ?? '']);
     if (
       mode === STUDY_MODE.REVIEW &&
-      !needsReview(englishWord, masteredRef.current, visibleRef.current)
+      !needsReview(
+        englishWord,
+        masteredRef.current,
+        reviewLanguages(reviewFocusRef.current, visibleRef.current),
+      )
     )
       loadReviewWord();
   };
@@ -587,9 +641,22 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
               />
             </div>
           ) : (
-            <span className="text-sm text-gray-500 dark:text-gray-400">
-              {reviewCount} to review
-            </span>
+            <div className="flex min-w-0 items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+              <label htmlFor={REVIEW_FOCUS_SELECT_ID} className="shrink-0">
+                {REVIEW_FOCUS_LABEL}
+              </label>
+              <Select
+                id={REVIEW_FOCUS_SELECT_ID}
+                value={
+                  visibleLanguages.includes(reviewFocus as Language)
+                    ? reviewFocus
+                    : REVIEW_FOCUS_ALL
+                }
+                onValueChange={changeReviewFocus}
+                options={[REVIEW_FOCUS_ALL, ...visibleLanguages]}
+              />
+              <span className="shrink-0">{focusedReviewCount} to review</span>
+            </div>
           )}
           <div className="flex shrink-0 items-center">
             <button
@@ -619,16 +686,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
         </p>
       )}
       {isStudyTab && isLoading && !result && (
-        <div
-          role="status"
-          aria-label={LOADING_LABEL}
-          className="flex min-h-0 flex-1 items-center justify-center"
-        >
-          <Loader2
-            size={28}
-            className="animate-spin text-gray-500 dark:text-gray-400"
-          />
-        </div>
+        <Spinner fill size={SPINNER_SIZE.XL} label={LOADING_LABEL} />
       )}
       {isStudyTab && result && (
         <ul
@@ -811,7 +869,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
             onChange={next => updateSpeed(Number(next))}
           />
           <DangerCard
-            title={CLEAR_ALL_LABEL}
+            title={CLEAR_SEEN_TITLE}
             description={CLEAR_DESCRIPTION}
             actionLabel={CLEAR_ALL_LABEL}
             actionDisabled={seen.length === 0}
@@ -828,21 +886,32 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
                 `, ${seen.length - reviewCount} ${MASTERED_LABEL.toLowerCase()}`}
               )
             </span>
-            <div className="flex items-center gap-2">
-              <ListViewToggle view={view} onChange={changeView} />
-              {seen.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setIsClearing(true)}
-                  className="py-1 hover:text-gray-900 dark:hover:text-gray-100"
-                >
-                  {CLEAR_ALL_LABEL}
-                </button>
-              )}
-            </div>
+            <ListViewToggle view={view} onChange={changeView} />
           </div>
+          {seen.length > 0 && (
+            <div className="flex shrink-0 items-center gap-2">
+              <SearchInput
+                placeholder={SEEN_SEARCH_PLACEHOLDER}
+                value={seenQuery}
+                onChange={event => setSeenQuery(event.target.value)}
+                onClear={() => setSeenQuery('')}
+                inputSize={SEARCH_INPUT_SIZE.DEFAULT}
+                containerClassName="min-w-0 flex-1"
+              />
+              <Select
+                aria-label={SEEN_SORT_LABEL}
+                value={seenSort}
+                onValueChange={changeSeenSort}
+                options={SEEN_SORT_OPTIONS}
+                icon={<ArrowUpDown size={14} />}
+              />
+            </div>
+          )}
+          {seen.length > 0 && matchingSeen.length === 0 && (
+            <p>{SEEN_NO_MATCH}</p>
+          )}
           <EntryList
-            items={[...seen].reverse().map(word => ({
+            items={matchingSeen.map(word => ({
               key: word,
               label: word,
               prefix: masteredMark(word),
