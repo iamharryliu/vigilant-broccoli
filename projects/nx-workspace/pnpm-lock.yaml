@@ -844,6 +844,12 @@ importers:
 
   libs/@vigilant-broccoli/audio: {}
 
+  libs/@vigilant-broccoli/calendar-event-bookmarklet:
+    dependencies:
+      tslib:
+        specifier: ^2.8.1
+        version: 2.8.1
+
   libs/@vigilant-broccoli/chatbot:
     dependencies:
       '@vigilant-broccoli/audio':
@@ -1037,6 +1043,12 @@ importers:
       '@harry/personal':
         specifier: workspace:*
         version: link:../../@harry/personal
+      tslib:
+        specifier: ^2.8.1
+        version: 2.8.1
+
+  libs/@vigilant-broccoli/job-application-bookmarklet:
+    dependencies:
       tslib:
         specifier: ^2.8.1
         version: 2.8.1
@@ -1259,6 +1271,9 @@ importers:
 
   libs/@vigilant-broccoli/react-lib-calendar:
     dependencies:
+      '@vigilant-broccoli/calendar-event-bookmarklet':
+        specifier: workspace:*
+        version: link:../calendar-event-bookmarklet
       '@vigilant-broccoli/common-js':
         specifier: workspace:*
         version: link:../common-js
@@ -1427,6 +1442,12 @@ importers:
       '@vigilant-broccoli/common-node':
         specifier: workspace:*
         version: link:../common-node
+
+  libs/@vigilant-broccoli/user-agent:
+    dependencies:
+      tslib:
+        specifier: ^2.8.1
+        version: 2.8.1
 
   libs/@vigilant-broccoli/vercel-workspace:
     dependencies:

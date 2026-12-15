@@ -16,8 +16,17 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
+      "@vigilant-broccoli/calendar-event-bookmarklet": [
+        "./libs/@vigilant-broccoli/calendar-event-bookmarklet/src/index.ts"
+      ],
       "@vigilant-broccoli/common-js": [
         "./libs/@vigilant-broccoli/common-js/src/index.ts"
+      ],
+      "@vigilant-broccoli/job-application-bookmarklet": [
+        "./libs/@vigilant-broccoli/job-application-bookmarklet/src/index.ts"
+      ],
+      "@vigilant-broccoli/user-agent": [
+        "./libs/@vigilant-broccoli/user-agent/src/index.ts"
       ],
       "@vigilant-broccoli/common-node": [
         "./libs/@vigilant-broccoli/common-node/src/index.ts"
