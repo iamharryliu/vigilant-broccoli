@@ -12,18 +12,35 @@ export const needsReview = (
   languages: Language[],
 ) => languages.some(language => !isMastered(mastered, language, word));
 
-// The next seen word after `after` (wrapping, oldest first) that is not yet
-// mastered in every shown language, or undefined when each one is. Starts from
-// the oldest when `after` is unset or no longer in the list.
+const shuffle = <T>(items: T[]) => {
+  const shuffled = [...items];
+  for (let index = shuffled.length - 1; index > 0; index--) {
+    const swap = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swap]] = [shuffled[swap], shuffled[index]];
+  }
+  return shuffled;
+};
+
+// The session's review order: `order` without words no longer seen, then seen
+// words it lacks (all of them on the first call, words learned since after
+// that) in random order. Kept in memory only, so a reload reshuffles.
+export const syncReviewOrder = (order: string[], seen: string[]) => {
+  const kept = order.filter(word => seen.includes(word));
+  return [...kept, ...shuffle(seen.filter(word => !kept.includes(word)))];
+};
+
+// The next word after `after` in `order` (wrapping) that is not yet mastered
+// in every shown language, or undefined when each one is. Starts from the
+// first when `after` is unset or no longer in the list.
 export const nextReviewWord = (
-  seen: string[],
+  order: string[],
   mastered: MasteredByLanguage,
   languages: Language[],
   after?: string,
 ) => {
-  const start = after ? seen.indexOf(after) : -1;
-  for (let step = 1; step <= seen.length; step++) {
-    const candidate = seen[(start + step) % seen.length];
+  const start = after ? order.indexOf(after) : -1;
+  for (let step = 1; step <= order.length; step++) {
+    const candidate = order[(start + step) % order.length];
     if (needsReview(candidate, mastered, languages)) return candidate;
   }
   return undefined;
@@ -43,9 +60,5 @@ export const pickReviewWords = (
       !mastered.includes(normalizeWord(word)) &&
       normalizeWord(word) !== normalizeWord(current),
   );
-  for (let index = pool.length - 1; index > 0; index--) {
-    const swap = Math.floor(Math.random() * (index + 1));
-    [pool[index], pool[swap]] = [pool[swap], pool[index]];
-  }
-  return pool.slice(0, count);
+  return shuffle(pool).slice(0, count);
 };

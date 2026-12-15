@@ -39,6 +39,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The chat history search has an × that clears it. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 
+### common-js
+
+- The job application bookmarklet, calendar event bookmarklet and mobile user-agent helpers moved out of `common-js` into the new `@vigilant-broccoli/job-application-bookmarklet`, `@vigilant-broccoli/calendar-event-bookmarklet` and `@vigilant-broccoli/user-agent` libs, so editing one redeploys only the one to three apps that use it instead of 35; `common-js` no longer exports `JOB_APPLICATION_BOOKMARKLET`, `CALENDAR_EVENT_BOOKMARKLET`, `isMobileUserAgent`, `isPhoneUserAgent` or their related types and guards. ([#1965](https://github.com/iamharryliu/vigilant-broccoli/pull/1965))
+
 ### context-md
 
 - The Agent Context site no longer offers the Checklist view; notes open as Markdown. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
@@ -90,10 +94,12 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### infrastructure
 
 - `pnpm jellyfin:local:up` starts a local Jellyfin on port 8096 with the movies folder mounted read-only, with `down`, `logs` and `open` scripts beside it. ([#1886](https://github.com/iamharryliu/vigilant-broccoli/pull/1886))
+- Terraform state for both roots moves from HCP Terraform to the versioned GCS bucket `vigilant-broccoli-tf-state`, created by the new `pnpm tf:state:bootstrap` with access limited to the operator and the two CI service accounts; the HCP token, its rotation script and `secret-rotation:tf-cloud` are gone, and `pnpm tf:unlock` now takes the lock ID. ([#1921](https://github.com/iamharryliu/vigilant-broccoli/pull/1921))
 - A read-only journal viewer, reachable only by the owner through Cloudflare Access, rebuilds every 15 minutes from the journal repo, so it can be read from any device. ([#1916](https://github.com/iamharryliu/vigilant-broccoli/pull/1916))
 
 ### cloud-services-next
 
+- The Terraform card shows whether Application Default Credentials can reach the GCS state bucket and links to it, instead of the HCP Terraform login. ([#1921](https://github.com/iamharryliu/vigilant-broccoli/pull/1921))
 - A new Cloud Credentials card on the Cloud Services tab copies the Vault root token (moved out of GCP Management) and the RabbitMQ admin password, each fetched when you click copy, and every Cloud Services API route now answers only to the owner's account (other signed-in users get 403). ([#1900](https://github.com/iamharryliu/vigilant-broccoli/pull/1900))
 
 ### job-hunt-next
@@ -118,6 +124,8 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - Home has a Language tab (graduation-cap icon, `/?tab=Language`) like mobile-manager-next's: a word in each chosen language with synonyms, opposite, example sentences, speakers and autoplay, plus Review, Seen and Settings tabs, with a spinner while the first word loads; the demo shows a "not available" notice. The Newspaper cards now fill their column without padding. ([#1932](https://github.com/iamharryliu/vigilant-broccoli/pull/1932))
 - Your phone numbers from the journal are quick links that copy the number, under a Phone numbers group in Home's Quick Links tab and the search dialog, and in the mobile manager's Quick Links tab. They are read from the journal repo on Gitea with a read-only token that sees only that repo (or from `~/journal` when it is not set), when the page asks, so they never enter the repo or a bundle, and the demo shows fictional ones. The `/pastebin` page is removed. ([#1937](https://github.com/iamharryliu/vigilant-broccoli/pull/1937))
 - The `/newspaper` page and Home's Newspaper tab show a large spinner a third of the way down while the newspaper first loads, instead of "Loading…" text. ([#1941](https://github.com/iamharryliu/vigilant-broccoli/pull/1941))
+- Home's Language tab gets the same Review sentence, review order and Seen search and sort changes as mobile-manager-next. ([#1962](https://github.com/iamharryliu/vigilant-broccoli/pull/1962))
+- The notifications panel closes when the mouse leaves it and the right sidebar, and a hovered notification highlights and grows slightly over its neighbours without shifting the list. ([#1963](https://github.com/iamharryliu/vigilant-broccoli/pull/1963))
 
 ### local-services-next
 
@@ -126,6 +134,8 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### mobile-manager-next
 
+- `/apps` opens the Ente Auth and Jellyfin (Swiftfin) iOS apps instead of their web apps, adds Reddit and Shazam under Leisure, and starts Productivity with a Chrome tile, ordered Chrome, Gmail, Proton Mail, Ente Auth. ([#1964](https://github.com/iamharryliu/vigilant-broccoli/pull/1964))
+- Language Review sentences work in up to 3 of your review words only when they fit naturally (via `gpt-5.4`), instead of forcing in random ones, and Review goes through your words in a new random order on each visit. The Seen tab has a search box and a Newest / Oldest / A–Z sort, its Clear all button lives only in Settings, and the bottom bar is taller. ([#1962](https://github.com/iamharryliu/vigilant-broccoli/pull/1962))
 - The Newspaper tab shows a large spinner a third of the way down the panel while it loads, like the Language tab, instead of "Loading…" text. ([#1940](https://github.com/iamharryliu/vigilant-broccoli/pull/1940))
 - `/apps` has an Ente Auth tile under Productivity that opens the Android app or, on iOS and desktop, `auth.ente.com`. ([#1933](https://github.com/iamharryliu/vigilant-broccoli/pull/1933))
 - The `/apps` search and the language picker have an × that clears them. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))

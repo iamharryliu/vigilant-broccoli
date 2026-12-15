@@ -294,8 +294,9 @@ jobs:
           /usr/lib/postgresql/18/bin/pg_dump "$DATABASE_URL" --no-owner --no-privileges | gzip > "neon.sql.gz"
           .github/scripts/backup-storage.sh upload neon.sql.gz neon-backup- .sql.gz
 
-  # Off-provider copy of both Terraform roots' state, so losing the state
-  # backend (HCP Terraform today, GCS later) never loses state with it.
+  # Copy of both Terraform roots' state outside the state bucket, so losing
+  # gs://vigilant-broccoli-tf-state (or GCP itself, through the R2 copy) never
+  # loses state with it.
   backup-terraform-state:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -303,21 +304,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      # Reads state as cron-terraform-drift does: the read-only
+      # Authenticates as cron-terraform-drift does, as the read-only
       # github-actions-tf-drift SA (its WIF provider also accepts this workflow
-      # on main) and the backend token. It leaves that SA's credentials in the
-      # job for the pull; Vault stays on github-actions-role, since pulling
-      # state needs nothing from the drift role's policy and role reads.
-      - name: Import Terraform backend credentials from Vault
-        uses: ./.github/actions/vault-secrets
-        with:
-          gcp_workload_identity_provider: ${{ vars.TF_DRIFT_WIF_PROVIDER }}
-          gcp_service_account: ${{ vars.TF_DRIFT_SERVICE_ACCOUNT }}
-          secrets: |
-            kv/data/secrets TF_CLOUD_TOKEN | TF_TOKEN_app_terraform_io ;
-
-      # Separate and non-fatal so a missing key reaches the explicit check in
-      # the next step instead of vault-action's generic lookup error.
+      # on main), whose objectViewer grant on the state bucket the pull uses;
+      # Vault stays on github-actions-role. Non-fatal so a missing key reaches
+      # the explicit check in the next step instead of vault-action's generic
+      # lookup error.
       - name: Import age recipient from Vault
         continue-on-error: true
         uses: ./.github/actions/vault-secrets
