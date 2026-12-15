@@ -1,11 +1,13 @@
 import {
-  type JobPostingsBookmarkletPosting,
-  type JobPostingsBookmarkletSkip,
-  type StoredBookmarkletPosting,
   CONTENT_TYPE_HEADER,
   HTTP_METHOD,
   JSON_CONTENT_TYPE,
 } from '@vigilant-broccoli/common-js';
+import type {
+  JobPostingsBookmarkletPosting,
+  JobPostingsBookmarkletSkip,
+  StoredBookmarkletPosting,
+} from '@vigilant-broccoli/job-application-bookmarklet';
 import { API_ENDPOINTS } from '../constants/api-endpoints';
 import { recordNewPostings } from './capture-progress.utils';
 import {

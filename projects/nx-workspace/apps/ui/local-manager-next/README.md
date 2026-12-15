@@ -25,6 +25,7 @@ Management dashboard with calendar, notepad and quick links home tabs.
   - `@harry/personal`
   - `@harry/private`
   - `audio`
+  - `calendar-event-bookmarklet`
   - `chatbot`
   - `common-js`
   - `common-node`
@@ -35,6 +36,7 @@ Management dashboard with calendar, notepad and quick links home tabs.
   - `github-workspace-js`
   - `google-workspace`
   - `infrastructure`
+  - `job-application-bookmarklet`
   - `llm-schemas`
   - `manager`
   - `money-movement`

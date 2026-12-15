@@ -142,8 +142,9 @@ Personal monorepo, supporting **34 applications**, **7 API services**, **15 Dock
 | [@harry/personal](./projects/nx-workspace/libs/@harry/personal) | Contact details, socials, contact-form contract and public calendar sources. | `type:util`, `visibility:public` |
 | [@harry/private](./projects/nx-workspace/libs/@harry/private) | Local paths, private calendar ids and base calendar config. | `type:util`, `visibility:private` |
 | [@vigilant-broccoli/audio](./projects/nx-workspace/libs/@vigilant-broccoli/audio) | Isomorphic ElevenLabs voice options and text-to-speech provider consts. | `type:util` |
+| [@vigilant-broccoli/calendar-event-bookmarklet](./projects/nx-workspace/libs/@vigilant-broccoli/calendar-event-bookmarklet) | Calendar event bookmarklet message consts, types and guard. | `type:util`, `visibility:public` |
 | [@vigilant-broccoli/chatbot](./projects/nx-workspace/libs/@vigilant-broccoli/chatbot) | Chatbot message list, input, history sidebar, settings and streaming hooks. | `type:domain` |
-| [@vigilant-broccoli/common-js](./projects/nx-workspace/libs/@vigilant-broccoli/common-js) | Isomorphic HTTP, honeypot, quick-link, Google Calendar, locale and user-agent consts, types and utilities. | `type:util` |
+| [@vigilant-broccoli/common-js](./projects/nx-workspace/libs/@vigilant-broccoli/common-js) | Isomorphic HTTP, honeypot, quick-link, Google Calendar and locale consts, types and utilities. | `type:util` |
 | [@vigilant-broccoli/common-node](./projects/nx-workspace/libs/@vigilant-broccoli/common-node) | Node environment variable, HTTP, date and encryption utilities. | `type:util` |
 | [@vigilant-broccoli/deployment](./projects/nx-workspace/libs/@vigilant-broccoli/deployment) | Deploy notification constants for local-manager-next. | `type:util` |
 | [@vigilant-broccoli/devops-cli](./projects/nx-workspace/libs/@vigilant-broccoli/devops-cli) | Typed wrappers for the aws, gcloud, docker, pm2, flyctl, vercel, wrangler and tailscale CLIs. | `type:util` |
@@ -155,6 +156,7 @@ Personal monorepo, supporting **34 applications**, **7 API services**, **15 Dock
 | [@vigilant-broccoli/github-workspace-js](./projects/nx-workspace/libs/@vigilant-broccoli/github-workspace-js) | GitHub constants and types for browser and Node. | `type:util` |
 | [@vigilant-broccoli/google-workspace](./projects/nx-workspace/libs/@vigilant-broccoli/google-workspace) | Google OAuth, Tasks, Calendar and GAM services. | `type:util` |
 | [@vigilant-broccoli/infrastructure](./projects/nx-workspace/libs/@vigilant-broccoli/infrastructure) | Repo app, GitHub and monitoring URLs, and the public Supabase URL and publishable key. | `type:util`, `visibility:public` |
+| [@vigilant-broccoli/job-application-bookmarklet](./projects/nx-workspace/libs/@vigilant-broccoli/job-application-bookmarklet) | Job Hunt bookmarklet message consts, types and guards. | `type:util`, `visibility:public` |
 | [@vigilant-broccoli/leaderboard](./projects/nx-workspace/libs/@vigilant-broccoli/leaderboard) | User and team leaderboards with sortable metrics and animated rank changes. | `type:domain` |
 | [@vigilant-broccoli/llm-schemas](./projects/nx-workspace/libs/@vigilant-broccoli/llm-schemas) | Zod schemas for structured LLM output. | `type:util` |
 | [@vigilant-broccoli/llm-tools](./projects/nx-workspace/libs/@vigilant-broccoli/llm-tools) | Multi-provider LLM service and utilities. | `type:util` |
@@ -182,6 +184,7 @@ Personal monorepo, supporting **34 applications**, **7 API services**, **15 Dock
 | [@vigilant-broccoli/resume](./projects/nx-workspace/libs/@vigilant-broccoli/resume) | Resume schema, experience data and PDF generation. | `type:util` |
 | [@vigilant-broccoli/sidebar](./projects/nx-workspace/libs/@vigilant-broccoli/sidebar) | Collapsible icon rail that becomes a drawer on narrow screens, with nested groups, search and an optional footer. | `type:higher-level` |
 | [@vigilant-broccoli/storage](./projects/nx-workspace/libs/@vigilant-broccoli/storage) | Multi-provider object storage bucket service. | `type:util` |
+| [@vigilant-broccoli/user-agent](./projects/nx-workspace/libs/@vigilant-broccoli/user-agent) | Mobile and phone user-agent checks. | `type:util`, `visibility:public` |
 | [@vigilant-broccoli/vercel-workspace](./projects/nx-workspace/libs/@vigilant-broccoli/vercel-workspace) | Vercel API types and utilities. | `type:util` |
 
 ## Development
