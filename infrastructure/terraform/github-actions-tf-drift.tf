@@ -10,8 +10,10 @@
 # Secret payloads are the one read beyond metadata: refreshing a
 # google_secret_manager_secret_version reads its value. Access is granted only
 # on the secrets whose versions Terraform itself writes (so those values
-# already sit in Terraform Cloud state, which this workflow reads anyway via
-# TF_CLOUD_TOKEN). Tier 0 secrets that Terraform only creates as empty
+# already sit in Terraform state, which this SA reads anyway through its
+# objectViewer grant on the state bucket; that grant, set by
+# scripts/bootstrap-tf-state-bucket.sh, is equivalent to reading every secret
+# in state). Tier 0 secrets that Terraform only creates as empty
 # containers (VB_VM_VAULT_ROOT_TOKEN, VB_VM_VAULT_UNSEAL_KEYS,
 # VB_VM_WG_SERVER_PRIVATE_KEY) are not granted.
 
