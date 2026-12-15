@@ -223,3 +223,28 @@ spec:
                 name: netalertx
                 port:
                   number: 20211
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  namespace: local-platform
+  name: chat
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: local-platform-redirect-https@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - chat.vigilant-broccoli.internal
+      secretName: local-tls
+  rules:
+    - host: chat.vigilant-broccoli.internal
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: chat
+                port:
+                  number: 1341
