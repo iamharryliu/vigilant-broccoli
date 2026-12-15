@@ -37,7 +37,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### chat
 
-- The local chat at `chat.vigilant-broccoli.internal` can add and remove items on request: your personal tasks (main list or a named list) and Hearth's grocery list, kitchen tasks and home tasks (default home `238 Galloway Rd`, or one you name). (PR: pending)
+- The local chat at `chat.vigilant-broccoli.internal` can add and remove items on request: your personal tasks (main list or a named list) and Hearth's grocery list, kitchen tasks and home tasks (default home `238 Galloway Rd`, or one you name). ([#1966](https://github.com/iamharryliu/vigilant-broccoli/pull/1966))
 
 ### chatbot
 
