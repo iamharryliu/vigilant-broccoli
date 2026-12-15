@@ -43,6 +43,7 @@ const LEISURE_APPS: AppEntry[] = [
   {
     label: 'Jellyfin',
     webUrl: 'http://jellyfin-pi.echidna-rohu.ts.net:8096',
+    iosUrl: 'jellyfin://',
     androidPackage: 'org.jellyfin.mobile',
     tileColor: 'bg-purple-600',
     icon: Clapperboard,
