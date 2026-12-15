@@ -8,6 +8,7 @@ Where infrastructure-as-code lives, how it is applied, where its state is stored
 - [State backend](#state-backend)
 - [Drift detection](#drift-detection)
 - [State recovery](#state-recovery)
+- [Restoring state from backup](#restoring-state-from-backup)
 - [Migration from HCP Terraform](#migration-from-hcp-terraform)
   - [Secrets to rotate after migration](#secrets-to-rotate-after-migration)
 
@@ -36,7 +37,7 @@ Where infrastructure-as-code lives, how it is applied, where its state is stored
 
 ## Drift detection
 
-- `cron-terraform-drift` runs `terraform plan -detailed-exitcode -lock=false` in both roots daily and fails when config, state, and the real infrastructure disagree — a dashboard edit, a merged-but-unapplied change, or a resource deleted out of band. Applies stay local (`pnpm tf:apply`); the workflow only reads. It authenticates to GCP as the read-only `github-actions-tf-drift` SA (`github-actions-tf-drift.tf`), whose WIF provider accepts only this workflow on `main`, and reads state through that SA's `objectViewer` grant. It plans the Vault root too, logging in as `github-actions-tf-drift-role`, which adds read-only access to the module's policies and roles to `github-actions-policy`.
+- `cron-terraform-drift` runs `terraform plan -detailed-exitcode -lock=false` in both roots daily and fails when config, state, and the real infrastructure disagree — a dashboard edit, a merged-but-unapplied change, or a resource deleted out of band. Applies stay local (`pnpm tf:apply`); the workflow only reads. It authenticates to GCP as the read-only `github-actions-tf-drift` SA (`github-actions-tf-drift.tf`), whose WIF provider accepts only this workflow and `cron-backup` on `main`, and reads state through that SA's `objectViewer` grant. It plans the Vault root too, logging in as `github-actions-tf-drift-role`, which adds read-only access to the module's policies and roles to `github-actions-policy`.
 - The repo is public, so the plan body is never printed — the job summary lists changed addresses and actions only. When it goes red, run `pnpm tf:plan` (or `pnpm tf:vault:plan`) locally for the full diff. A new Google resource type the SA can't read (a 403 during refresh) needs a read role added there, not a wider shared SA. A 403 on the state bucket itself means the bucket IAM policy drifted: rerun `pnpm tf:state:bootstrap`.
 
 ## State recovery
@@ -47,6 +48,25 @@ Every state write leaves the previous one as a noncurrent version for 90 days. T
 2. List versions with their generation numbers and update times: `gcloud storage ls --all-versions --long gs://vigilant-broccoli-tf-state/infrastructure/default.tfstate`.
 3. Restore one by copying it over the live object, which makes it the newest version: `gcloud storage cp 'gs://vigilant-broccoli-tf-state/infrastructure/default.tfstate#<generation>' gs://vigilant-broccoli-tf-state/infrastructure/default.tfstate`.
 4. Run `pnpm tf:plan` and review what the restored state would change before any apply. Delete the local copy from step 1 afterwards: it holds every secret in state.
+
+## Restoring state from backup
+
+Versioning only helps while the state bucket exists. `cron-backup`'s `backup-terraform-state` job keeps a copy outside it: it runs `terraform state pull` nightly for both roots as the read-only `github-actions-tf-drift` SA, through the same `objectViewer` grant `cron-terraform-drift` uses, so it never holds state write access. It fails when that file lists no key or on an empty or invalid pull, archives the two files as `infrastructure.tfstate` and `vault.tfstate`, encrypts the archive with [age](https://age-encryption.org) to every public key in the committed `infrastructure/terraform/tf-state-backup.recipients`, and uploads `terraform-state-backup-<YYYY-MM-DD>.tar.gz.age` to GCS and R2 through `backup-storage.sh` (last 7 in each); the R2 copy survives losing the GCP project. State holds every infrastructure secret in plaintext, so the job writes it only under the runner temp directory and never prints it. `test-smoke-backup-restore` checks each provider's newest copy is fresh and starts with the age header, which catches a plaintext or truncated upload; CI has no key to decrypt with.
+
+One-time key setup (repeat to rotate):
+
+1. On a trusted machine, run `age-keygen -o tf-state-backup.key` (`age` is in `mise.toml`). It prints the public key (`age1…`).
+2. Put the public key in `infrastructure/terraform/tf-state-backup.recipients` and merge it through a PR. A public key only encrypts, so it is safe in the public repo, and committing it means a swapped key needs a reviewed change rather than a quiet Vault write. A fork replaces it with its own ([fork identity inventory](../fork-identity-inventory.md)).
+3. Save the contents of `tf-state-backup.key` as a Bitwarden secure note, then delete the file. The private key never goes into the repo, Vault, CI, GCP Secret Manager or Terraform ([secret inventory](../infrastructure/secret-management.md#secret-inventory)). To rotate, add the new key on its own line, then remove the old one in a later PR; keep the old private key until every backup encrypted to it has been pruned or expired (7 copies, 90-day bucket expiry).
+
+To restore:
+
+1. Make a private working directory: `RESTORE_DIR=$(mktemp -d)`. Keep decrypted state there and nowhere else.
+2. Download the newest backup, from GCS (after `gcloud auth login`) or R2 (with the `BACKUP_R2_*` and `CLOUDFLARE_ACCOUNT_ID` values from Vault exported): `.github/scripts/backup-storage.sh download gcs terraform-state-backup- .tar.gz.age "$RESTORE_DIR/state.tar.gz.age"`.
+3. Copy the private key from Bitwarden into `"$RESTORE_DIR/key"`, then decrypt: `age -d -i "$RESTORE_DIR/key" "$RESTORE_DIR/state.tar.gz.age" | tar -xzf - -C "$RESTORE_DIR"`.
+4. If the bucket is gone, recreate it with `pnpm tf:state:bootstrap` and run `pnpm tf:init` and `pnpm tf:vault:init`. Compare each backup with the backend's current state: `jq '{serial, lineage}' "$RESTORE_DIR/infrastructure.tfstate"` against `terraform -chdir=infrastructure/terraform state pull | jq '{serial, lineage}'` (likewise `vault.tfstate` and `infrastructure/terraform/vault`). An empty pull, or serial 1 with no resources, means a fresh backend and is safe to push into. A higher backend serial with the same lineage means the backend is newer than the backup: pushing would roll back every change since, so stop unless that state is known corrupt; a bucket that still exists is usually better rolled back through [State recovery](#state-recovery). A different lineage on a backend with resources means the wrong bucket or prefix.
+5. Push: `terraform -chdir=infrastructure/terraform state push "$RESTORE_DIR/infrastructure.tfstate"` and `terraform -chdir=infrastructure/terraform/vault state push "$RESTORE_DIR/vault.tfstate"`. `state push` refuses a lower serial or a different lineage on a backend with resources; only add `-force` after step 4 has shown that is intended.
+6. Run `pnpm tf:plan` and `pnpm tf:vault:plan` and expect only drift made since the backup, then `rm -rf "$RESTORE_DIR"`.
 
 ## Migration from HCP Terraform
 
