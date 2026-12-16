@@ -19,10 +19,10 @@ Run only on explicit `ship-pr` invocation. Read `docs/git-workflow.md` for conve
    - If this session's `TODO.md` QA rows contain `PR: pending` ([QA rows](../../../../docs/todo-pattern.md#qa-rows)), replace it on those rows only with `PR: <PR URL>`, and on this session's `CHANGELOG.md` bullets ([changelog entries](../../../../docs/agent-support.md#task-contract)) with `[#N](<PR URL>)`. For an existing PR, do so before committing; for a new PR, after `gh pr create`, then commit `docs: Link the QA checks and changelog entry to their pull request.` and push it to the same branch.
    - If the helper is absent on an older branch, use `## Summary` / `## Next steps` instead.
 5. Restore the original branch only if this workflow switched it in an exclusive checkout. After publishing from a separate worktree, remove the shipped changes from the source only where they contain no mixed user/peer edits; leave mixed files dirty and report them. Verify unrelated changes remain intact.
-6. Once the PR is published, start the finished-PR worktree sweep detached from the root of the checkout you published from; it never removes the worktree it runs from, and that one's PR is still open. The script switches to the main checkout's root itself; run this checkout's copy because the main checkout may predate it. Removal takes minutes, so never wait on it, read its log or let its failure change the result:
+6. Once the PR is published, start the finished-PR worktree sweep detached from the root of the checkout you published from; it never removes the worktree it runs from, and that one's PR is still open. The script switches to the main checkout's root itself; run this checkout's copy because the main checkout may predate it. It detaches itself, so never read its log or let its failure change the result:
 
    ```sh
-   nohup scripts/shell/prune-merged-worktrees.sh >> /tmp/vb-prune-merged-worktrees.log 2>&1 &
+   scripts/shell/prune-merged-worktrees.sh --background
    ```
 
-7. Return the PR URL and any remaining work, plus one line that the sweep was started (log `/tmp/vb-prune-merged-worktrees.log`).
+7. Return the PR URL and any remaining work, plus the script's "sweep started" line.

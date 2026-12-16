@@ -2,7 +2,15 @@
 # Removes the worktrees, local and remote branches and tmux sessions that merged or closed PRs left under the main checkout's .claude/worktrees/, keeping anything open, dirty, unpushed or ambiguous, then kills orphaned vb-pr-* tmux sessions. Prints one line per candidate.
 # The worktree it runs from is never removed; a new or update-PR worktree has no PR or an open one, so callers need not exclude it.
 # Safe to run concurrently: removal never forces, so a tree another run already removed, or a dirty or locked one, is reported as kept.
+#   --background  detach, log to /tmp/vb-prune-merged-worktrees.log (overwritten per sweep) and return at once
 set -uo pipefail
+
+LOG=/tmp/vb-prune-merged-worktrees.log
+if [ "${1:-}" = --background ]; then
+  nohup "$(cd "$(dirname "$0")" && pwd -P)/$(basename "$0")" >"$LOG" 2>&1 &
+  echo "worktree sweep started (log $LOG)"
+  exit 0
+fi
 
 MAIN_ROOT=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)") || exit 1
 MAIN_ROOT=$(cd "$MAIN_ROOT" && pwd -P) || exit 1
@@ -14,6 +22,9 @@ cd "$MAIN_ROOT" || exit 1
 PR_STATE_JQ='if length == 0 then "NONE" elif any(.[]; .state == "OPEN") then (map(select(.state == "OPEN"))[0] | "OPEN \(.url)") else (.[0] | "\(.state) \(.url)") end'
 
 keep() { echo "kept $1: $2"; }
+
+# Removed trees are renamed within .claude/worktrees (never /tmp, where mv could become a slow copy) so removal is instant, then deleted in the background.
+TRASH=()
 
 prune_candidate() {
   local worktree=$1 branch=$2 locked=$3
@@ -57,11 +68,15 @@ prune_candidate() {
   if command -v tmux >/dev/null 2>&1 && tmux has-session -t "=vb-pr-$slug" 2>/dev/null; then
     tmux kill-session -t "=vb-pr-$slug" 2>/dev/null && notes="$notes, killed tmux vb-pr-$slug"
   fi
-  local remove_error
-  if ! remove_error=$(git worktree remove "$worktree" 2>&1); then
-    keep "$worktree ($branch)" "worktree remove failed${notes}: ${remove_error//$'\n'/ }"
+  # Dirty and locked trees were kept above, so the checks git worktree remove would add are already done.
+  local trash="${WORKTREES_DIR}.trash-$slug-$(date +%s)" remove_error
+  if ! remove_error=$(mv "$worktree" "$trash" 2>&1); then
+    keep "$worktree ($branch)" "worktree move failed${notes}: ${remove_error//$'\n'/ }"
     return
   fi
+  TRASH+=("$trash")
+  # The branch counts as checked out until the moved tree's admin entry is pruned.
+  git worktree prune
   git branch -D "$branch" >/dev/null 2>&1 || notes="$notes, local branch already gone"
   if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null 2>&1; then
     if git push --quiet origin --delete "$branch" 2>/dev/null; then
@@ -104,6 +119,11 @@ prune_orphan_sessions() {
 echo "prune-merged-worktrees $(date -u '+%Y-%m-%dT%H:%M:%SZ') in $MAIN_ROOT"
 git fetch --quiet origin main --prune || echo "warning: fetch failed; origin/main may be stale"
 
+# Trash a killed or interrupted earlier sweep left behind; a concurrent sweep deleting the same tree is harmless.
+for leftover in "$WORKTREES_DIR".trash-*; do
+  [ -d "$leftover" ] && TRASH+=("$leftover")
+done
+
 worktree="" branch="" locked=0
 while IFS= read -r line; do
   case $line in
@@ -118,4 +138,5 @@ while IFS= read -r line; do
 done < <(git worktree list --porcelain && echo)
 
 git worktree prune
+[ "${#TRASH[@]}" -gt 0 ] && ( rm -rf -- "${TRASH[@]}" >/dev/null 2>&1 & )
 prune_orphan_sessions
