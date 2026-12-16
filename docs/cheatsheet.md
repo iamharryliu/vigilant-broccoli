@@ -12,7 +12,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   cheatsheet:tmux-nvim        Print the tmux/nvim keybinding cheatsheet
   serve:demo <project>        Serve an app's demo mode from its .env.demo (bundled sample data, no Vault), the same flags its deploy:demo uses
   worktree:prep               Install dependencies and build generated files in a fresh git worktree
-  worktree:prune-merged [skip-path] Remove .claude/worktrees/ worktrees, branches and tmux sessions of merged or closed PRs, keeping open, dirty or unpushed ones (takes minutes)
+  worktree:prune-merged  Remove .claude/worktrees/ worktrees, branches and tmux sessions of merged or closed PRs and kill orphaned vb-pr-* sessions, keeping open, dirty or unpushed ones (takes minutes)
   cheatsheet:aliases          Print the shell alias cheatsheet
   dockerhub:descriptions      Push every Docker Hub repo's description and overview from the project-overview image registry (Vault DOCKERHUB_TOKEN)
   repo-stats                  Regenerate the managed repo-stats line in README.md and about.md
