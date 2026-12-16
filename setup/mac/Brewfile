@@ -142,7 +142,7 @@ cask "dropzone"
 # Desktop client for Ente Auth
 cask "ente-auth"
 # Tool to flash OS images to SD cards & USB drives
-cask "etcher"
+cask "balenaetcher"
 # Web browser
 cask "firefox"
 # Icon-only font providing Nerd Fonts symbols for terminal fallback
