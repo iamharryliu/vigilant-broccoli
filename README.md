@@ -31,6 +31,7 @@ Personal monorepo, supporting **34 applications**, **7 API services**, **15 Dock
   - [Agentic](#agentic)
   - [CI Actions](#ci-actions)
 - [Stack](#stack)
+- [Infrastructure](#infrastructure)
 
 ## Applications
 
@@ -383,3 +384,7 @@ _Command notation: `/name` for Claude; `$name` for Codex._
 | **UI** | [d3-force](https://d3js.org/d3-force), [dnd-kit](https://dndkit.com), [Font Awesome](https://fontawesome.com), [FullCalendar](https://fullcalendar.io), [Leaflet](https://leafletjs.com) / [react-leaflet](https://react-leaflet.js.org), [lucide-react](https://lucide.dev), [marked](https://marked.js.org), [Motion](https://motion.dev), [Radix UI](https://www.radix-ui.com/primitives), [react-markdown](https://github.com/remarkjs/react-markdown), [React Router](https://reactrouter.com), [recharts](https://recharts.org), [styled-components](https://styled-components.com), [Tailwind CSS](https://tailwindcss.com) |
 | **Utility Libraries** | [github-slugger](https://github.com/Flet/github-slugger), [isomorphic-dompurify](https://github.com/kkomelin/isomorphic-dompurify), [Zod](https://zod.dev) |
 | **Weather** | [Open-Meteo](https://open-meteo.com), [OpenWeatherMap](https://openweathermap.org) |
+
+## Infrastructure
+
+- [Local Infrastructure Overview](./docs/infrastructure/local-infrastructure-overview.md)
