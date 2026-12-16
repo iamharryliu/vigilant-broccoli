@@ -2,6 +2,7 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../../../.." && pwd)"
 source "${SCRIPT_DIR}/../../../config.sh"
 source "${SCRIPT_DIR}/../../../lib/ssh-secrets.sh"
 
@@ -53,3 +54,12 @@ for TOKEN_ID in $OLD_TOKEN_IDS; do
 done
 
 echo "✓ Fly.io token rotated successfully"
+
+# The shipper's read-only token is deliberately left out of the revoke above, so
+# rotating it here keeps `secret-rotation:flyio` alone from ever leaving the
+# shipper on a stale token. The deploy token is already in Vault at this point.
+echo "Rotating the log shipper's read-only token..."
+if ! (cd "$REPO_ROOT" && pnpm secret-rotation:fly-log-shipper); then
+  echo "ERROR: deploy token rotated, but the log shipper rotation failed; rerun pnpm secret-rotation:fly-log-shipper"
+  exit 1
+fi

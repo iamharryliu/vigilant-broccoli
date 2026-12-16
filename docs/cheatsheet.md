@@ -147,7 +147,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
 
 🔑 SECRETS
   secret-rotation:all         Run the local rotations (incl. the log shipper token), dispatch ci-rotate-secrets, rotate the OCI key, verify Loki health, then back up Vault to Bitwarden
-  secret-rotation:flyio       Rotate Fly.io deploy token (revokes only vb-deploy-token)
+  secret-rotation:flyio       Rotate Fly.io deploy token (revokes only vb-deploy-token), then the log shipper's
   secret-rotation:fly-log-shipper  Rotate the log shipper's read-only Fly token, redeploy vb-log-shipper
   secret-rotation:verify-observability  Fail unless loki.vigilant-broccoli.app/health is 200 (polls up to ~7 min)
   secret-rotation:gitea       Rotate Gitea CI token (scoped read:repository)
