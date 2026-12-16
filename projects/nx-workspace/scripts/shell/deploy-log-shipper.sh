@@ -14,6 +14,12 @@ if [ -z "${ACCESS_TOKEN:-}" ] || [ -z "${LOKI_PASSWORD:-}" ]; then
   exit 1
 fi
 
+# A rejected token otherwise surfaces only after the 60s crash-loop wait below.
+if ! flyctl apps list --access-token "$ACCESS_TOKEN" >/dev/null 2>&1; then
+  echo "deploy-log-shipper: ACCESS_TOKEN was rejected by Fly; run pnpm secret-rotation:fly-log-shipper" >&2
+  exit 1
+fi
+
 if ! flyctl status --app "$APP_NAME" >/dev/null 2>&1; then
   flyctl apps create "$APP_NAME" --org "$FLY_ORG"
 fi

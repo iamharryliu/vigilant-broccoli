@@ -35,15 +35,22 @@ BODY=$(jq -n --arg uid "$DATASOURCE_UID" --arg url "https://api.fly.io/prometheu
 "$REPO_ROOT/scripts/shell/oci-ssh.sh" aws_grafana_public_ip 'cloud-init status --wait >/dev/null || true'
 
 IP=$(cd "$TERRAFORM_DIR" && terraform output -raw aws_grafana_public_ip)
-# The body carries the token, so it travels on stdin rather than in argv. The
-# admin password already sits in the VM's docker-compose.yml.
-printf '%s' "$BODY" |
+# The body carries the token and the admin password is a credential too, so both
+# travel on stdin (password first line) rather than in any argv, local or remote.
+# curl reads the login from a temp config file mounted into the container; it is
+# world-readable because the image's curl user is not root, and is removed on exit.
+{ printf '%s\n' "$ADMIN_PASSWORD"; printf '%s' "$BODY"; } |
   ssh -T -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new "ubuntu@$IP" "
     set -e
-    grafana_api() {
-      sudo docker run --rm -i --network container:grafana $CURL_IMAGE -sS -u 'admin:$ADMIN_PASSWORD' -H 'Content-Type: application/json' \"\$@\"
-    }
+    IFS= read -r password
     body=\$(cat)
+    curl_config=\$(umask 077 && mktemp)
+    trap 'rm -f \"\$curl_config\"' EXIT
+    printf 'user = \"admin:%s\"\n' \"\$password\" > \"\$curl_config\"
+    sudo chmod 644 \"\$curl_config\"
+    grafana_api() {
+      sudo docker run --rm -i --network container:grafana -v \"\$curl_config\":/curl.conf:ro $CURL_IMAGE -sS -K /curl.conf -H 'Content-Type: application/json' \"\$@\"
+    }
     status=\$(grafana_api -o /dev/null -w '%{http_code}' http://localhost:3000/api/datasources/uid/$DATASOURCE_UID </dev/null)
     if [ \"\$status\" = 200 ]; then
       printf '%s' \"\$body\" | grafana_api -f -X PUT --data-binary @- http://localhost:3000/api/datasources/uid/$DATASOURCE_UID >/dev/null
