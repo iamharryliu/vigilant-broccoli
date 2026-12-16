@@ -8,9 +8,24 @@
 - [Security Classification Mapping](#security-classification-mapping)
 - [General Guidelines](#general-guidelines)
 - [Types of Authentication](#types-of-authentication)
+- [MFA Methods (Strongest to Weakest)](#mfa-methods-strongest-to-weakest)
+- [Recommended MFA by Audience](#recommended-mfa-by-audience)
+- [Account Recovery](#account-recovery)
+- [Account Hardening Checklist](#account-hardening-checklist)
+- [Wi-Fi Security Protocols](#wi-fi-security-protocols)
+- [Password Hashing and Encryption](#password-hashing-and-encryption)
+  - [Password Hashing](#password-hashing)
+  - [Encryption and General-Purpose Hashes](#encryption-and-general-purpose-hashes)
 - [Types of Vulnerabilities](#types-of-vulnerabilities)
 - [Types of Attacks](#types-of-attacks)
-- [Network Tools](./network-tools.md)
+- [Network Tools](#network-tools)
+  - [Network Analysis](#network-analysis)
+  - [Network Scanning](#network-scanning)
+  - [OSINT](#osint)
+  - [Password Cracking](#password-cracking)
+  - [Penetration Testing](#penetration-testing)
+  - [Secret Scanning](#secret-scanning)
+  - [Wireless Security](#wireless-security)
 - [Security Hardening](./security-hardening.md)
 - [References](#references)
 
@@ -46,6 +61,97 @@
 | OAuth | Client-side application redirects to a third-party authorization (Google, Facebook, Apple, etc.) and is granted an OAuth token. |
 | SSO | On successful sign-in the user is granted an authentication token used to remember they are verified. |
 | OTP | One-time password passed to the user, usually via email or SMS. |
+
+## MFA Methods (Strongest to Weakest)
+
+| Method | How it works | Phishing-resistant | Main weaknesses |
+| --- | --- | --- | --- |
+| Passkey (WebAuthn/FIDO2) | Device-held private key signs a challenge bound to the site's origin; unlocked by biometric or PIN. Synced passkeys live in the password manager or cloud account. | Yes: a fake domain gets no valid signature. | Account recovery path becomes the weak link; synced passkeys are only as safe as the cloud account; needs site support. |
+| Hardware security key | Passkey stored on a physical key (YubiKey, etc.) and used via USB/NFC. | Yes | Loss without a backup key; cost. |
+| TOTP (authenticator app) | Shared secret plus time yields a 6-digit code every 30s. | No: a phishing proxy can relay the code in real time. | Secret stolen from a backup or QR code; seed sits on the server so a breach leaks it; no server-side verification of the device. |
+| Push approval | App prompts "Approve sign-in?" on a trusted device. | No | MFA fatigue (prompt bombing); users approve blindly unless number matching is enforced. |
+| Email OTP | Code or magic link sent to the inbox. | No | Security equals the email account's; delivery delay; inbox compromise gives full access. |
+| SMS OTP | Code sent as a text message. | No | SIM swap, SS7 interception, number recycling, malware reading messages; NIST classes it as "restricted". |
+
+## Recommended MFA by Audience
+
+| Audience | Recommendation | Why | Setup notes |
+| --- | --- | --- | --- |
+| Everyday user | TOTP authenticator app (passkey where a site offers it); never SMS unless it is the only option. | Free, works offline, no SIM-swap exposure, easy to set up and move between phones. | Use an app with encrypted backup (Aegis, 2FAS, or the password manager's built-in TOTP); save the recovery codes offline; secure the email account first since it resets everything else. |
+| Security expert | Hardware security keys (YubiKey) as the primary factor, passkeys on the key, TOTP only as a fallback for sites without WebAuthn. | Phishing-resistant: the key refuses to sign for a lookalike domain, and the secret never leaves the hardware. | Register at least two keys (one kept in a safe place); disable SMS and email recovery where the site allows; keep the key PIN set; use a key on the email and password-manager accounts first. |
+
+## Account Recovery
+
+| Method | How it works | Risk | Practice |
+| --- | --- | --- | --- |
+| Backup second factor | A second hardware key or second TOTP device enrolled in advance. | Same exposure as the primary factor; a key stored with the first one fails together. | Keep the spare in a different physical location. |
+| Identity verification | Support reviews an ID or selfie after lockout. | Slow; social-engineering target; often unavailable for small services. | Treat as a last resort, not a plan. |
+| Legacy / emergency contact | Trusted person or password-manager emergency access can unlock the account after a delay. | Contact compromise; delay window an attacker can exploit. | Pick one contact, confirm the waiting period, and review yearly. |
+| Recovery codes | Single-use codes issued at MFA setup that bypass the second factor. | Whoever holds them bypasses MFA; they are shown once. | Print or store offline or in the password manager; regenerate after use; never keep them in the same place as the TOTP seed. |
+| Recovery email | Secondary address that receives reset links or codes. | Inherits the weaknesses of email OTP; an unprotected recovery inbox is a back door to the main account. | Use a separate address with its own strong MFA; check it is current. |
+| Recovery phone | Number that receives SMS reset codes. | SIM swap and number recycling. | Remove it where an alternative exists; add a carrier SIM PIN or port-out lock if kept. |
+| Security questions | Knowledge-based answers (mother's maiden name, first pet). | Answers are guessable or public. | Avoid; if forced, answer with random strings stored in the password manager. |
+
+## Account Hardening Checklist
+
+| Item | Why |
+| --- | --- |
+| App passwords and API tokens | Bypass MFA; revoke unused ones and scope the rest. |
+| Authenticator seed backup | Losing the phone otherwise locks out every TOTP account; use an encrypted backup or export. |
+| Breach monitoring | Alerts (Have I Been Pwned, password-manager reports) that a credential leaked so it can be rotated. |
+| Email as root of trust | Every reset flows through the email account, so it gets the strongest MFA and a hardware key first. |
+| Login and new-device alerts | Early notice of a takeover attempt. |
+| Password manager with a strong master password | Unique password per site defeats credential stuffing; protect it with a hardware key. |
+| Session and device review | Sign out unknown devices and revoke stale OAuth grants periodically. |
+| SIM PIN and port-out lock | Blocks SIM swap against SMS-dependent accounts. |
+| Updated OS and browser | Patches against malware that steals session cookies or reads codes. |
+
+## Wi-Fi Security Protocols
+
+| Protocol | Authentication | Encryption | Main weaknesses |
+| --- | --- | --- | --- |
+| WPA3-Personal | SAE (Dragonfly) handshake with a shared password; Protected Management Frames required. | AES-CCMP; forward secrecy per session. | Early implementations leaked via side channels and downgrade attacks (Dragonblood); transition mode lets WPA2 clients connect, so the network is only as strong as WPA2. |
+| WPA3-Enterprise | 802.1X/EAP against a RADIUS server with per-user credentials; optional 192-bit mode. | AES-GCMP-256 in 192-bit mode, otherwise AES-CCMP. | Needs RADIUS and certificate infrastructure; clients that skip server-certificate validation are open to evil twins. |
+| WPA2-Enterprise | 802.1X/EAP against a RADIUS server with per-user credentials. | AES-CCMP | Same certificate-validation risk; weak inner methods (MS-CHAPv2 without a validated certificate) are crackable. |
+| WPA2-Personal (PSK) | Shared password; 4-way handshake derives the keys. | AES-CCMP | A captured handshake or PMKID allows offline dictionary attacks, so a short password is the weak point; no forward secrecy; KRACK (2017) key reinstallation until patched; everyone shares one password. |
+| WPA | Shared password (PSK) or 802.1X. | TKIP (RC4-based) | Deprecated; TKIP is breakable and was only a stopgap for WEP hardware. |
+| WEP | Shared static key. | RC4 with a 24-bit IV | Broken: the key is recoverable in minutes from captured traffic. |
+| Open | None. | None (WPA3 OWE "Enhanced Open" encrypts without a password). | Anyone nearby can read unencrypted traffic and impersonate the network; captive-portal login does not encrypt anything. |
+
+- Disable WPS: its PIN can be brute-forced regardless of the protocol.
+- Use a long random passphrase for any PSK network; length matters more than complexity against offline attacks.
+- Disable TKIP and WPA2/WPA3 transition mode when every client supports WPA3.
+
+## Password Hashing and Encryption
+
+### Password Hashing
+
+| Algorithm | Type | How it works | Use for passwords? |
+| --- | --- | --- | --- |
+| Argon2id | Memory-hard KDF | Tunable memory, time and parallelism; winner of the 2015 Password Hashing Competition; resists GPU and ASIC cracking. | Yes: first choice. |
+| bcrypt | Adaptive hash (Blowfish) | Cost factor slows each guess; truncates input at 72 bytes. | Yes, when Argon2id is unavailable. |
+| MD5 | Fast hash | 128-bit digest; collisions are cheap to produce and billions of guesses per second run on a GPU. | No |
+| PBKDF2 | Key derivation function | Iterates HMAC many times; not memory-hard, so GPUs still scale well. | Only where FIPS compliance requires it, with a high iteration count. |
+| scrypt | Memory-hard KDF | Needs a large amount of RAM per guess, which limits parallel cracking. | Yes |
+| SHA-1 | Fast hash | 160-bit digest; practical collisions (SHAttered, 2017). | No |
+| SHA-2 (SHA-256, SHA-512) | Fast hash | Built for speed, so attackers test guesses at GPU rates. | No on its own; fine inside HMAC or PBKDF2. |
+
+- Salt every password with a unique random value so identical passwords hash differently and precomputed rainbow tables are useless.
+- A pepper is a secret key kept outside the database (HSM or secrets manager), so a stolen database alone is not enough to crack hashes.
+- Hashing is one-way; encryption is reversible. Never encrypt passwords you only need to verify.
+
+### Encryption and General-Purpose Hashes
+
+| Algorithm | Type | Used for | Notes |
+| --- | --- | --- | --- |
+| AES | Symmetric block cipher (128, 192 or 256-bit keys) | Disk, file, database and TLS encryption | Use an authenticated mode (GCM); ECB leaks patterns and CBC without a MAC allows padding-oracle attacks. |
+| ChaCha20-Poly1305 | Symmetric stream cipher with authentication | TLS and VPNs (WireGuard) | Fast in software on devices without AES hardware acceleration. |
+| DES / 3DES | Symmetric block cipher | Legacy systems | Deprecated: DES has a 56-bit key; NIST retired 3DES in 2023. |
+| ECC (ECDSA, Ed25519, X25519) | Asymmetric | Signatures and key exchange | Much smaller keys than RSA for the same strength; Ed25519 and X25519 avoid many implementation pitfalls. |
+| HMAC | Keyed hash | Message integrity and API request signing | Proves the sender knew the secret; prevents the length-extension attacks of a plain `hash(key + message)`. |
+| RSA | Asymmetric | Signatures, key exchange and certificates | Use 2048-bit keys or larger with OAEP or PSS padding; slow, and broken by a large quantum computer. |
+| SHA-2 | Cryptographic hash | Integrity checks, signatures, certificates | SHA-256 and SHA-512 are secure; susceptible to length extension unless wrapped in HMAC. |
+| SHA-3 | Cryptographic hash (Keccak sponge) | Integrity checks, alternative to SHA-2 | Not vulnerable to length extension; less hardware support than SHA-2. |
 
 ## Types of Vulnerabilities
 
@@ -87,6 +193,53 @@
 | Watering Hole | Social Engineering | Compromises a site the target group already visits and waits for them to come to it. | Patch management, browser isolation, endpoint protection, CSP and subresource integrity |
 | XML External Entity (XXE) | Injection | Abuses an XML parser's external entity support to read local files or reach internal services. | Disable external entities and DTDs, prefer JSON, use hardened parser configurations |
 | Zero-Day Exploit | Exploitation | Exploits a vulnerability before a patch exists, so signatures and advisories offer no cover. | Defense in depth, network segmentation, behavioural detection, rapid patch pipeline, minimal attack surface |
+
+## Network Tools
+
+### Network Analysis
+
+| Tool | Description | More |
+| --- | --- | --- |
+| Netcat | Often referred to as the “Swiss army knife” of networking, Netcat can be used for port scanning, transferring files, and network communication. | — |
+| Wireshark | Wireshark captures and analyzes network traffic, allowing security professionals to see what is happening on a network at a packet level. | [wireshark.org](https://www.wireshark.org/) |
+
+### Network Scanning
+
+| Tool | Description | More |
+| --- | --- | --- |
+| nmap | Port and host scanner for network discovery and security auditing. | [nmap](./nmap.md) |
+
+### OSINT
+
+| Tool | Description | More |
+| --- | --- | --- |
+| Sherlock | Hunts social media accounts by username across many sites. | [sherlock](./sherlock.md) |
+
+### Password Cracking
+
+| Tool | Description | More |
+| --- | --- | --- |
+| Hydra | Hydra is used to perform brute-force attacks on various protocols (SSH, FTP, HTTP, etc.) to crack login credentials. | — |
+| John the Ripper | A powerful tool for cracking passwords, often used in conjunction with password dumps or hash files from compromised systems. | — |
+
+### Penetration Testing
+
+| Tool | Description | More |
+| --- | --- | --- |
+| Burp Suite | Burp Suite is used to test the security of web applications by analyzing and attacking them, including cross-site scripting (XSS) and SQL injection vulnerabilities. | — |
+| Metasploit Framework | Used to develop, test, and execute exploit code. It helps security teams find and verify vulnerabilities. | — |
+
+### Secret Scanning
+
+| Tool | Description | More |
+| --- | --- | --- |
+| GitLeaks | Scans git repositories for hardcoded secrets and credentials. | [git](../../devops/git/git.md#commands) |
+
+### Wireless Security
+
+| Tool | Description | More |
+| --- | --- | --- |
+| Aircrack-ng | Aircrack-ng is a suite of tools to assess Wi-Fi network security. It includes tools for monitoring, attacking, testing, and cracking Wi-Fi networks. | — |
 
 ## References
 

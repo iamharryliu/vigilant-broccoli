@@ -3,6 +3,7 @@
 ## Table of Contents
 
 - [Electrical Components](#electrical-components)
+  - [Output Components](#output-components)
   - [Resistors](#resistors)
     - [Resistor Color Guide](#resistor-color-guide)
     - [Common Resistor Values](#common-resistor-values)
@@ -15,12 +16,32 @@
 
 ## Electrical Components
 
-| Component | Internals | How to drive | Use | Hobby module |
-| --- | --- | --- | --- | --- |
-| Active Buzzer | Transducer plus built-in oscillator | Apply DC voltage (`digitalWrite` HIGH); it makes one fixed-pitch tone | Simple on/off beeps, no pitch control | Black cylinder with a sealed bottom |
-| Jumper Wire | Insulated conductor with connector ends | Connects two points; no polarity, wire color is only a convention | Wires a breadboard to Arduino pins and parts | Dupont ends: male-male, male-female or female-female |
-| Passive Buzzer | Transducer only, no oscillator | Needs a square wave (`tone(pin, frequency)`); the frequency sets the pitch | Variable pitch, so it can play melodies | Black cylinder with an exposed green circuit board |
-| Resistor | Resistive element | In series with the load; no polarity | Limits current, e.g. for an LED | Small cylinder with color bands |
+| Component | Image | Internals | How to drive | Use | Hobby module |
+| --- | --- | --- | --- | --- | --- |
+| Breadboard |  | Plastic board with spring-clip sockets; rows of 5 holes are joined, and the long side rails are joined end to end | Push component legs and jumper wires into the holes; no soldering, no polarity | Prototypes circuits without soldering | White block with a grid of holes and red/blue rail lines |
+| Ceramic Capacitor |  | Two plates separated by a ceramic dielectric | Across a supply or signal; no polarity | Decoupling and noise filtering; `104` is 100 nF, `22` is 22 pF | Small yellow-brown disc or block with two legs |
+| Diode (1N4007) |  | PN junction that conducts one way | Anode to the positive side, the banded cathode end toward the load or ground | Rectifies AC and blocks reverse current, e.g. a flyback diode across a coil | Black cylinder with a silver band at the cathode end |
+| Electrolytic Capacitor |  | Foil plates with an electrolyte; much larger capacitance, but polarized | Longer leg to positive, striped side to ground; stay under the voltage rating (e.g. 50 V) | Smooths power rails and stores charge | Blue or black can with a stripe marking the negative leg |
+| Jumper Wire | ![Jumper Wire](https://commons.wikimedia.org/wiki/Special:FilePath/A_few_Jumper_Wires.jpg?width=150) | Insulated conductor with connector ends | Connects two points; no polarity, wire color is only a convention | Wires a breadboard to Arduino pins and parts | Dupont ends: male-male, male-female or female-female |
+| NPN Transistor (PN2222) |  | Three-layer semiconductor; a small base current switches a larger collector-emitter current | Pin through a resistor (about 1 kΩ) to the base, emitter to GND, load between the supply and collector | Switches loads the pin cannot power directly, e.g. a motor, relay or buzzer | Black half-cylinder with a flat face and three legs (E, B, C) |
+| Optocoupler (4N35) |  | LED and phototransistor in one chip, so the two sides share no electrical connection | Drive the input LED through a resistor; the output side switches like a transistor | Isolates a microcontroller from a higher-voltage or noisy circuit | Black 6-pin DIP chip with a notch or dot marking pin 1 |
+| Photoresistor (LDR) | ![Photoresistor](https://commons.wikimedia.org/wiki/Special:FilePath/25mm_light-dependent_resistor_%28LDR%29_%281%29.jpg?width=150) | Light-sensitive resistive element; resistance falls as light increases | In a voltage divider with a fixed resistor (e.g. 10 kΩ) and read with `analogRead`; no polarity | Light sensing, e.g. automatic night lights | Small disc with a wavy track under a clear window |
+| Pin Header |  | Row of metal pins in a plastic strip | Solder it to a board, or plug it into a breadboard or female wires; the strip snaps to length | Gives a board pins to plug into | Black strip of 40 pins (male) or sockets (female) |
+| Potentiometer |  | Resistive track with a sliding wiper contact | Outer legs to 5 V and GND, middle leg to an analog pin and read with `analogRead` | Variable knob input, e.g. volume or brightness | Small blue block with a trim screw, or a knob on a shaft |
+| Power Supply Module |  | Voltage regulator board that turns a barrel jack or USB input into 5 V and 3.3 V rails | Plug it into the breadboard rails and set each rail's jumper to 5 V or 3.3 V | Powers a breadboard separately from the Arduino | Small board that fits the end of a breadboard, with a barrel jack and power switch |
+| Push Button |  | Momentary switch; the contacts connect while it is pressed | Wire one leg to a pin and the other to GND, with `INPUT_PULLUP`, so it reads LOW when pressed; no polarity | Manual input | Small square with four legs and a round cap |
+| Resistor | ![Resistor](https://commons.wikimedia.org/wiki/Special:FilePath/Resistor.jpg?width=150) | Resistive element | In series with the load; no polarity | Limits current, e.g. for an LED | Small cylinder with color bands |
+| Shift Register (74HC595) |  | 8-bit serial-in, parallel-out register chip | Send bits with `shiftOut` on three pins (data, clock, latch); outputs Q0-Q7 hold the byte | Turns 3 pins into 8 outputs, e.g. for LEDs or a display | Black 16-pin DIP chip with a notch marking pin 1 |
+| Thermistor (NTC) | ![Thermistor](https://commons.wikimedia.org/wiki/Special:FilePath/NTC_bead.jpg?width=150) | Temperature-sensitive resistive element; resistance falls as temperature rises | In a voltage divider with a fixed resistor (match its 25 °C value, e.g. 10 kΩ) and read with `analogRead`; no polarity | Temperature sensing | Small black or dark epoxy bead on two legs |
+
+### Output Components
+
+| Component | Image | Internals | How to drive | Use | Hobby module |
+| --- | --- | --- | --- | --- | --- |
+| Active Buzzer |  | Transducer plus built-in oscillator | Apply DC voltage (`digitalWrite` HIGH); it makes one fixed-pitch tone | Simple on/off beeps, no pitch control | Black cylinder with a sealed bottom |
+| LED |  | Diode that emits light when forward-biased | Anode (longer leg) toward the pin, cathode to GND, always with a series resistor (about 220 Ω at 5 V) | Indicator light | Clear or colored dome with a flat edge on the cathode side |
+| Passive Buzzer |  | Transducer only, no oscillator | Needs a square wave (`tone(pin, frequency)`); the frequency sets the pitch | Variable pitch, so it can play melodies | Black cylinder with an exposed green circuit board |
+| RGB LED |  | Red, green and blue LEDs in one package, usually with a shared cathode | Common leg to GND, each color leg through its own resistor to a PWM pin; `analogWrite` mixes colors | Mixes any color | Clear dome with four legs; the longest is the common leg |
 
 ### Resistors
 
