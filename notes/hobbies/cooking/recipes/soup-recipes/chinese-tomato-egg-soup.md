@@ -1,3 +1,7 @@
+---
+serving-temp: hot
+---
+
 # Chinese Tomato Egg Soup
 
 ## Ingredients

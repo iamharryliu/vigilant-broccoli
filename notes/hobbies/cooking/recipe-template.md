@@ -1,3 +1,12 @@
+---
+serving-temp: [hot | warm | room | cold]
+textures: [[texture], [texture]]
+methods: [[first method], [next method]]
+prep-min: [active minutes]
+cook-min: [cooking minutes]
+total-min: [prep + cook, or longer with marinating or chilling time]
+---
+
 # [Recipe Name]
 
 ## Ingredients
