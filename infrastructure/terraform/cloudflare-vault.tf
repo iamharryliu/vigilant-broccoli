@@ -48,6 +48,12 @@ resource "cloudflare_dns_record" "vault_vigilant_broccoli_app" {
 resource "cloudflare_zero_trust_access_service_token" "vault_ci" {
   account_id = var.cloudflare_account_id
   name       = "vault-ci"
+
+  # Cloudflare refuses to delete a token a policy still references
+  # (service_token_in_use), so a -replace must repoint the policy first.
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "cloudflare_zero_trust_access_policy" "vault_ci" {

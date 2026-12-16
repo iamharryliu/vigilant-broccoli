@@ -170,6 +170,11 @@ resource "cloudflare_zero_trust_access_policy" "code_server" {
 resource "cloudflare_zero_trust_access_service_token" "code_server_ci" {
   account_id = var.cloudflare_account_id
   name       = "code-server-ci"
+
+  # Same service_token_in_use constraint as vault_ci (cloudflare-vault.tf).
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "cloudflare_zero_trust_access_policy" "code_server_ci" {
