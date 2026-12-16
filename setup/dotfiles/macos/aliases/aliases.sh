@@ -75,8 +75,13 @@ alias pushbrew="cdvb && git add $MAC_SETUP_DIR/Brewfile && gc feat brew 'Update 
 # is a live alias, so a shell predating that change cannot re-source this file without the unalias.
 unalias npmdump npmsync 2>/dev/null || true
 
+# Every npm global command goes through Homebrew's npm: a bare `npm` resolves to mise's Node inside
+# the repo (.nvmrc), whose per-version prefix holds none of the tracked globals, so npmdump would
+# overwrite npmfile with the wrong set.
+_npm_bin="${HOMEBREW_PREFIX:-/opt/homebrew}/bin/npm"
+
 _npmglobals() {
-  npm list -g --depth=0 --json \
+  "$_npm_bin" list -g --depth=0 --json \
     | python3 -c 'import json,sys; pkgs=json.load(sys.stdin).get("dependencies",{}); [print(k + "@" + v["version"]) for k, v in pkgs.items() if k not in ("npm","corepack")]'
 }
 
@@ -85,7 +90,7 @@ _npmnames() {
   sed -E 's/^(@?[^@]+)@.*$/\1/' | LC_ALL=C sort
 }
 
-alias npminit="xargs npm install -g < $MAC_SETUP_DIR/npmfile"
+alias npminit="xargs $_npm_bin install -g < $MAC_SETUP_DIR/npmfile"
 
 # Redirecting straight at npmfile would truncate it before npm runs, leaving it empty on failure.
 npmdump() {
@@ -110,7 +115,7 @@ npmsync() {
   fi
   echo "Uninstalling globals not in npmfile:"
   printf '%s\n' "$extras" | sed 's/^/  /'
-  printf '%s\n' "$extras" | xargs npm uninstall -g
+  printf '%s\n' "$extras" | xargs "$_npm_bin" uninstall -g
 }
 alias pushnpm="cdvb && git add $MAC_SETUP_DIR/npmfile && gc feat npm 'Update npmfile.' && gpush"
 alias depsdump="brewdump && npmdump"
