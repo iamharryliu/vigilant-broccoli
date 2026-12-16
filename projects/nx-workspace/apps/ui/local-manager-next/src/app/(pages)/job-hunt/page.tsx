@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   JOB_APPLICATION_BOOKMARKLET,
   isJobApplicationBookmarkletMessage,
-} from '@vigilant-broccoli/common-js';
+} from '@vigilant-broccoli/job-application-bookmarklet';
 import { LOCAL_HOST_URL } from '@vigilant-broccoli/private-infrastructure';
 import { SIDEBAR_ROUTE } from '../../app.const';
 import { usePageTitle } from '../../use-page-title';

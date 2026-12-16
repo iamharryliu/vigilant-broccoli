@@ -1,4 +1,4 @@
-import type { JobPostingsBookmarkletPosting } from '@vigilant-broccoli/common-js';
+import type { JobPostingsBookmarkletPosting } from '@vigilant-broccoli/job-application-bookmarklet';
 import {
   SWEDISH_REQUIREMENT,
   type PostingBrief,

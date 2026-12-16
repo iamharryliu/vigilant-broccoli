@@ -38,6 +38,7 @@ Mobile dashboard with calendar, tasks, notepad, weather, language learning and q
   - `react-lib-tasks`
   - `realtime`
   - `sidebar`
+  - `user-agent`
 - Cloud services
   - Google Workspace APIs
   - Nominatim / OpenStreetMap

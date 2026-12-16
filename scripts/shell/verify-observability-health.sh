@@ -1,11 +1,11 @@
 #!/bin/bash
-# Fails unless https://loki.harryliu.dev/health reports 200. The VM's health
+# Fails unless https://loki.vigilant-broccoli.app/health reports 200. The VM's health
 # marker refreshes every 5 minutes, so it polls for up to ~7 minutes. Run after
 # secret rotation: an expired Fly token stops vb-log-shipper silently and only
 # this endpoint (also polled by Upptime) shows it.
 set -u
 
-URL="https://loki.harryliu.dev/health"
+URL="https://loki.vigilant-broccoli.app/health"
 ATTEMPTS=14
 INTERVAL=30
 

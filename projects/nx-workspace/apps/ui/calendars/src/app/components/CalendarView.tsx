@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { isMobileUserAgent } from '@vigilant-broccoli/common-js';
+import { isMobileUserAgent } from '@vigilant-broccoli/user-agent';
 import {
   buildEventCalendarEmbedUrl,
   EmbedEventCalendar,

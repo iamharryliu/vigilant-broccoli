@@ -14,11 +14,8 @@ import {
   Newspaper,
   StickyNote,
 } from 'lucide-react';
-import {
-  EMBED_STORAGE,
-  isMobileUserAgent,
-  toEmbedRoute,
-} from '@vigilant-broccoli/common-js';
+import { EMBED_STORAGE, toEmbedRoute } from '@vigilant-broccoli/common-js';
+import { isMobileUserAgent } from '@vigilant-broccoli/user-agent';
 import {
   buildEventCalendarEmbedUrl,
   getEventCalendarColor,
@@ -114,6 +111,10 @@ const NOTEPAD_HEIGHT =
 // so panels that need the default scrolling and safe-area padding wrap in this.
 const SCROLL_PANEL =
   'min-h-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]';
+
+// Non-force-mounted panels are block boxes, so `flex-1` children (loading
+// spinners) only fill the remaining height inside this flex column.
+const FILL_PANEL = 'flex h-full min-h-0 flex-col';
 
 const canEmbed = () => true;
 
@@ -439,13 +440,21 @@ export const HomeView = () => {
       value: CALENDAR_TAB.NEWSPAPER,
       label: CALENDAR_TAB.NEWSPAPER,
       icon: <Newspaper size={TAB_ICON_SIZE} />,
-      content: <NewspaperView />,
+      content: (
+        <div className={FILL_PANEL}>
+          <NewspaperView />
+        </div>
+      ),
     },
     {
       value: CALENDAR_TAB.LANGUAGE_LEARNING,
       label: CALENDAR_TAB.LANGUAGE_LEARNING,
       icon: <GraduationCap size={TAB_ICON_SIZE} />,
-      content: <LanguageLearningView />,
+      content: (
+        <div className={FILL_PANEL}>
+          <LanguageLearningView />
+        </div>
+      ),
     },
   ];
 

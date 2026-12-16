@@ -10,6 +10,7 @@
   - [`fileReplacements` in a Vite app's `project.json` is ignored](#filereplacements-in-a-vite-apps-projectjson-is-ignored)
   - [Client fetches in a `basePath` zone app need the basePath prefix](#client-fetches-in-a-basepath-zone-app-need-the-basepath-prefix)
   - [Zone apps depend on `local-manager-next` for prefix, sign-in and deploy order](#zone-apps-depend-on-local-manager-next-for-prefix-sign-in-and-deploy-order)
+  - [Next.js `typecheck` fails with TS6053 when run beside its own `build`](#nextjs-typecheck-fails-with-ts6053-when-run-beside-its-own-build)
 
 ## Nuances
 
@@ -51,3 +52,7 @@ Next prepends `basePath` to links and assets but not to `fetch('/api/...')`. In 
 Each zone app's `basePath` is rewritten by `local-manager-next` to its local port and iframed there; it has no hostname of its own and nothing is registered as a public URL. Keep the prefix identical in the zone's `next.config.js`, the manager's `next.config.js` path constant and the embedding page, and deploy through `pnpm deploy:local`, which reloads the zone before the manager.
 
 Sign-in happens in `local-manager-next`. The zone's `libs/auth.ts` builds a Supabase client on the same project, so it reads the session the manager stored in this origin's `localStorage`; opening a zone standalone without a session returns 401 from the `/api` routes `src/proxy.ts` guards.
+
+### Next.js `typecheck` fails with TS6053 when run beside its own `build`
+
+A Next app whose `tsconfig.json` includes `dist/apps/<app>/.next/types/**/*.ts` (e.g. `mobile-manager-next`) has no `dependsOn` from `typecheck` to `build`, so `nx run-many -t build,typecheck` can run both at once: `next build` rewrites `.next/types` mid-check and `tsc` reports `TS6053: File '.../.next/types/app/.../route.ts' not found`. It is a race, not a type error; rerun the app's `typecheck` alone after the build finishes.

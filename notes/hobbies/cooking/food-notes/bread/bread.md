@@ -10,7 +10,8 @@
 - [Sourdough](#sourdough)
   - [Starter](#starter)
   - [Ideal Flour Weight](#ideal-flour-weight)
-  - [Recipes](#recipes)
+  - [Common Bake Times](#common-bake-times)
+- [Recipes](#recipes)
 - [Shaping](#shaping)
 - [Tips](#tips)
 
@@ -74,7 +75,23 @@
 | Sourdough Bread | 450-500 | One loaf (boule or batard) in a Dutch oven. |
 | Sourdough Pizza | 120-150 | One 10-12" pizza; scale per dough ball. |
 
-### Recipes
+### Common Bake Times
+
+| Bread | Oven Temp (°C) | Bake Time (min) | Notes |
+| --- | --- | --- | --- |
+| Boule or Batard | 230-250 | 40-45 | 20 min lidded in a Dutch oven, then 20-25 min uncovered. |
+| Baguette | 230-250 | 20-25 | Steam for the first 10-15 min. |
+| Bagel | 220-230 | 18-22 | Boil 1-2 min per side first. |
+| Ciabatta | 220-230 | 25-30 | Steam for the first 10 min. |
+| Focaccia | 220-230 | 20-25 | In an oiled pan. |
+| Pan Loaf (sandwich) | 200-220 | 35-45 | Tent with foil if the top browns too fast. |
+| Rolls | 220-230 | 15-20 | Bake closer together for softer sides. |
+| Rye Sourdough | 220-230 | 40-50 | Denser crumb; cool fully before slicing. |
+| Whole Wheat Sourdough | 230-240 | 40-45 | Bakes darker; watch the crust after the lid comes off. |
+
+Loaves are done at an internal temperature of 96-99°C (205-210°F).
+
+## Recipes
 
 - [Sourdough Bread](../../recipes/bread-recipes/sourdough-bread.md)
 - Scallion Pancakes
@@ -85,4 +102,9 @@
 
 ## Tips
 
-- Revive stale bread - Wrap around wet cloth and microwave.
+| Topic | Tip |
+| --- | --- |
+| Reviving stale bread | Wrap in a wet cloth and microwave. |
+| Rice flour | Use rice flour for dusting the banneton and work surface; it prevents sticking better than wheat flour. |
+| Scoring | Bake the loaf slightly first, then score it: the surface has set, so the blade makes a clean cut instead of dragging the raw dough. |
+| Starter amount | Keep a minimal amount of starter (whatever is left at the bottom of a tiny jar) and use it directly for the dough instead of feeding a large starter; it is more manageable and gives the same result. |

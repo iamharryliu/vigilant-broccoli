@@ -14,7 +14,6 @@ Hardcoded identity and account values a fork must change, plus values that must 
 - [Other Cloud and SaaS](#other-cloud-and-saas)
 - [Public Hostnames and Domains](#public-hostnames-and-domains)
 - [Render](#render)
-- [Terraform Cloud](#terraform-cloud)
 - [Vault](#vault)
 - [Vercel](#vercel)
 - [Literal Values and Personal Content](#literal-values-and-personal-content)
@@ -39,8 +38,7 @@ Hardcoded identity and account values a fork must change, plus values that must 
 | Second-level site domain | `cloud8skate.com` | [Public Hostnames and Domains](#public-hostnames-and-domains) |
 | Supabase project ref | `jrdosjjgmsoodpjmjqxx` | [Other Cloud and SaaS](#other-cloud-and-saas) |
 | Tailscale tailnet | `echidna-rohu.ts.net` | [Other Cloud and SaaS](#other-cloud-and-saas) |
-| Terraform Cloud organization | `vigilant-broccoli` | [Terraform Cloud](#terraform-cloud) |
-| Terraform Cloud workspace | `vigilant-broccoli-infrastructure` | [Terraform Cloud](#terraform-cloud) |
+| Terraform state bucket | `vigilant-broccoli-tf-state` | [GCP](#gcp) |
 | Vercel team id | `team_K8XGLgKfYA0WKlMX80jaVSvg` | [Vercel](#vercel) |
 
 ## Cloudflare
@@ -96,7 +94,8 @@ Hardcoded identity and account values a fork must change, plus values that must 
 | Project id | `vigilant-broccoli` | 14 files: `infrastructure/config.sh` (`GCP_PROJECT`), `infrastructure/terraform/main.tf` (`provider "google"`, `projects/vigilant-broccoli/serviceAccounts/…`), `.github/workflows/ci-health-check.yml`, `libs/@vigilant-broccoli/devops-cli/src/lib/gcloud/gcloud.consts.ts`, `setup/dotfiles/zsh/aliases/vigilant-broccoli_aliases.sh`, `deployment-configs/fly-configs/*-bucket-service.toml` | Terraform, workflow, code | Most shell scripts read `GCP_PROJECT` from `infrastructure/config.sh`. |
 | Project number | `88091895337` | 1 file: `infrastructure/terraform/supabase-auth.tf` (inside the Google OAuth client id) | Terraform | Terraform otherwise derives it from `data.google_project.project.number`; workflows get it through the WIF provider variables. |
 | Secret Manager secret names | `VB_VM_VAULT_ROOT_TOKEN`, `VB_VM_VAULT_UNSEAL_KEYS`, `VB_VM_CLOUDFLARED_TUNNEL_TOKEN`, `VB_VM_WG_*`, `VAULT_CF_ACCESS_CLIENT_ID/SECRET`, `GOOGLE_GCS_SA_CREDENTIALS`, `GOOGLE_CALENDAR_SA_CREDENTIALS` | 47 files: `infrastructure/terraform/main.tf` (`secret_id`), `infrastructure/terraform/packer/scripts/*.sh`, `.github/actions/vault-secrets/action.yml`, `.github/workflows/*.yml` (`vigilant-broccoli/VAULT_CF_ACCESS_*` in 7 files), `infrastructure/agent-sandbox/load-env-from-vault.sh` | Terraform, workflow, code | Names are project-scoped. Workflow references are prefixed with the project id. |
-| Service accounts | `github-actions-pr-check@vigilant-broccoli.iam.gserviceaccount.com`, `github-actions-tf-drift@…`, `github-actions-deploy-preview@…`; ids `github-actions`, `github-actions-prod-promotion`, `github-actions-upptime-sync`, `gcs-manager`, `google-calendar-manager` | 7 `account_id` declarations in `infrastructure/terraform/main.tf`, `github-actions-*.tf` | Terraform | Workflows read the emails from the `GCP_SERVICE_ACCOUNT` repo secret or Terraform-managed repo variables (`*_SERVICE_ACCOUNT`), so a fork's apply fills them. |
+| Service accounts | `github-actions-pr-check@vigilant-broccoli.iam.gserviceaccount.com`, `github-actions-tf-drift@…`, `github-actions-deploy-preview@…`; ids `github-actions`, `github-actions-prod-promotion`, `github-actions-upptime-sync`, `gcs-manager`, `google-calendar-manager` | 7 `account_id` declarations in `infrastructure/terraform/main.tf`, `github-actions-*.tf` | Terraform | Workflows read the emails from the `GCP_SERVICE_ACCOUNT` repo secret or Terraform-managed repo variables (`*_SERVICE_ACCOUNT`), so a fork's apply fills them. `infrastructure/terraform/scripts/bootstrap-tf-state-bucket.sh` also derives the `github-actions` and `github-actions-tf-drift` emails from `GCP_PROJECT`. |
+| Terraform state bucket | `vigilant-broccoli-tf-state` | 4 files: `infrastructure/config.sh` (`TF_STATE_BUCKET`), `infrastructure/terraform/main.tf` and `infrastructure/terraform/vault/main.tf` (`backend "gcs"`), `libs/@vigilant-broccoli/private-infrastructure/src/lib/account.consts.ts` (`TERRAFORM_STATE_BUCKET`, read by the `cloud-services-next` Terraform card); also `docs/ci/terraform.md` | Terraform, code, docs | Bucket names are global, so a fork must pick a new one; create it with `pnpm tf:state:bootstrap` before `pnpm tf:init`. |
 | Workload identity pool / providers | `projects/88091895337/locations/global/workloadIdentityPools/github-actions/providers/github-pr-check` (also `github`, `github-tf-drift`, `github-deploy-preview`, `github-upptime-sync`) | Pool and providers in `infrastructure/terraform/main.tf`, `github-actions-*.tf` | Terraform | Workflows read the paths from the `GCP_WORKLOAD_IDENTITY_PROVIDER` repo secret or Terraform-managed repo variables (`*_WIF_PROVIDER`). Provider attribute conditions come from `var.github_owner`/`var.github_repo`. |
 
 ## GitHub
@@ -124,8 +123,8 @@ Hardcoded identity and account values a fork must change, plus values that must 
 | OCI region / tenancy | `ca-toronto-1`; tenancy read from `~/.oci/config` | `infrastructure/terraform/main.tf` (`provider "oci"`), `infrastructure/lib/oci-local-config.sh`, `infrastructure/terraform/scripts/sync-oci-config-local.sh` | Terraform, code | No OCIDs are hardcoded. The tenancy is parsed at plan time. |
 | Personal Google Calendar ids | `f61b08e9…@group.calendar.google.com`, `539abad7…@group.calendar.google.com` | `libs/@harry/private/src/private-calendar.const.ts` | code | Public holiday/moon calendars in `common-js` are not personal. |
 | Sanity project id | `akt6kw0u` | 6 files: `apps/cms/cloud8skate-sanity/sanity.{cli,config}.ts`, `apps/ui/cloud-8-skate-react/src/app/core/services/sanity.service.ts`, `scripts/generate-sitemap.mjs`, `.github/workflows/test-smoke-api-keys.yml` | code, workflow | This belongs to the `cloud8skate.com` CMS. |
-| Supabase project ref | `jrdosjjgmsoodpjmjqxx` (`jrdosjjgmsoodpjmjqxx.supabase.co`) | 9 files: `infrastructure/terraform/supabase-auth.tf`, `libs/@vigilant-broccoli/infrastructure/src/lib/supabase-public.json`, `apps/ui/employee-handler-ui/project.json`, `deployment-configs/fly-configs/*-{vb-express,email-subscription-service}.toml`, `projects/nx-workspace/scripts/migrate.ts`, `.github/workflows/cron-backup.yml` | Terraform, code, workflow | `supabase-public.json` also holds the public publishable key, which is omitted here. |
-| Tailscale tailnet | `echidna-rohu.ts.net` (`jellyfin-pi.echidna-rohu.ts.net`) | 6 files: `infrastructure/jellyfin-pi/group_vars/jellyfin_pi.yml`, `infrastructure/jellyfin-pi/README.md`, `local-services-next/src/app/api/tailscale/machines/route.ts`, `docs/infrastructure/{jellyfin-pi,network-management}.md`, `README.md` | code (Ansible), docs | The tailnet name is account-specific. |
+| Supabase project ref | `jrdosjjgmsoodpjmjqxx` (`jrdosjjgmsoodpjmjqxx.supabase.co`) | 11 files: `infrastructure/terraform/supabase-auth.tf`, `libs/@vigilant-broccoli/infrastructure/src/lib/supabase-public.json`, `libs/@vigilant-broccoli/private-infrastructure/src/lib/account.consts.ts` (dashboard quick links), `docs/app-development/ui/auth/supabase-auth-pattern.md`, `apps/ui/employee-handler-ui/project.json`, `deployment-configs/fly-configs/*-{vb-express,email-subscription-service}.toml`, `projects/nx-workspace/scripts/migrate.ts`, `.github/workflows/cron-backup.yml` | Terraform, code, workflow | `supabase-public.json` also holds the public publishable key, which is omitted here. |
+| Tailscale tailnet | `echidna-rohu.ts.net` (`jellyfin-pi.echidna-rohu.ts.net`) | 8 files: `infrastructure/jellyfin-pi/group_vars/jellyfin_pi.yml`, `infrastructure/jellyfin-pi/README.md`, `local-services-next/src/app/api/tailscale/machines/route.ts`, `mobile-manager-next/src/app/constants/apps.ts`, `docs/infrastructure/{jellyfin-pi,network-management}.md`, `README.md`, `TODO.md` | code (Ansible), docs | The tailnet name is account-specific. |
 
 ## Public Hostnames and Domains
 
@@ -150,14 +149,6 @@ Hardcoded identity and account values a fork must change, plus values that must 
 | Service name | `staging-llm-service` | 1 file: `projects/nx-workspace/scripts/render-services.config.ts` | code | Resolved by name and workspace; service IDs are discovered at runtime. The API key comes from Vault; optional `RENDER_OWNER_ID` selects a workspace. |
 | Workspace ID | `tea-d98nviecjfls73evpnmg` | 1 file: `projects/nx-workspace/libs/@vigilant-broccoli/private-infrastructure/src/lib/account.consts.ts` | code | Render workspace billing quick link; replace with the fork’s workspace ID. |
 
-## Terraform Cloud
-
-| Value kind | Example value found | Files/locations (count + representative paths) | Consumed by | Notes |
-| --- | --- | --- | --- | --- |
-| Organization | `vigilant-broccoli` | 6 files: `infrastructure/terraform/main.tf` and `infrastructure/terraform/vault/main.tf` (`cloud { organization }`), `package.json`, `cloud-services-next/src/app/api/terraform/status/route.ts`, `libs/@vigilant-broccoli/private-infrastructure/src/lib/account.consts.ts`, `docs/infrastructure/free-tier-infrastructure.md` | Terraform, code, docs | Organization names are global. |
-| Workspace | `vigilant-broccoli-infrastructure` | The same files except `account.consts.ts` (4) | Terraform, code | `tf:unlock` in `package.json` references `vigilant-broccoli/vigilant-broccoli-infrastructure`. |
-| Workspace | `vigilant-broccoli-vault` | `infrastructure/terraform/vault/main.tf`, `docs/ci/terraform.md`, `docs/infrastructure/free-tier-infrastructure.md` | Terraform | Create it with local execution before `pnpm tf:vault:init`: the organization's default is remote, which cannot use the locally exported provider credentials. |
-
 ## Vault
 
 | Value kind | Example value found | Files/locations (count + representative paths) | Consumed by | Notes |
@@ -173,7 +164,7 @@ Hardcoded identity and account values a fork must change, plus values that must 
 | --- | --- | --- | --- | --- |
 | Deployment hostnames | `production-hearth.vercel.app`, `demo-employee-handler-ui.vercel.app`, `demo-hearth.vercel.app`, `demo-job-hunt-next.vercel.app`, `staging-gravity-guy.vercel.app`, `production-gravity-guy.vercel.app` | 19 tracked files outside `history/` and this inventory: `.upptimerc.yml`, `infrastructure/terraform/{main,supabase-auth}.tf`, `projects/nx-workspace/scripts/deploy-vercel.ts`, `libs/@vigilant-broccoli/infrastructure/src/lib/app.consts.ts`, `docs/app-development/*` | Terraform, code, monitoring, docs | `*.vercel.app` names are global and derived from the project names. |
 | Project names | `<env>-<app>`: `staging-`/`production-` + `hearth`, `weather-next`, `tasks-next`, `balloono`, `gravity-guy`, `vb-manager-next-mobile`, `chat`; `demo-employee-handler-ui`, `demo-hearth`, `demo-job-hunt-next` | 10 files: `apps/{hearth,mobile-manager-next}/project.json`, `apps/ui/{balloono,chat,gravity-guy,weather-next,tasks-next,employee-handler-ui,job-hunt-next}/project.json` (`VERCEL_PROJECT_ID`), `projects/nx-workspace/scripts/deploy-vercel.ts` | code (Nx targets) | Vercel projects are created on first deploy. `mobile-manager-next` retains the `staging-vb-manager-next-mobile` / `production-vb-manager-next-mobile` provider names for compatibility. Findme and Whiteboard use Cloudflare Pages. |
-| Team id | `team_K8XGLgKfYA0WKlMX80jaVSvg` | 10 files: 8 app `project.json` files (`VERCEL_ORG_ID`), `projects/nx-workspace/scripts/{vercel-domains,prune-orphaned-services}.ts` | code, workflow | The deploy token comes from Vault. |
+| Team id | `team_K8XGLgKfYA0WKlMX80jaVSvg` | 11 files: 9 app `project.json` files (`VERCEL_ORG_ID`), `projects/nx-workspace/scripts/{vercel-domains,prune-orphaned-services}.ts` | code, workflow | The deploy token comes from Vault. |
 
 ## Literal Values and Personal Content
 
@@ -187,3 +178,4 @@ Hardcoded identity and account values a fork must change, plus values that must 
 | Personal assets (personal) | Email signatures, wallpapers, about page, link tree | `personal/email-signatures/*`, `personal/wallpapers/*`, `snippets/email-template/template.html`, `apps/ui/personal-website-react/src/app/content/about.md`, `apps/ui/personal-website-react/public/assets/email-signature/index.html` | code, docs | This is personal content, not config. |
 | Resume (personal) | `resume.json` contact block and experience | `notes/personal/career/resume.json` | code | Personal content, not config. It feeds job-hunt-next and the personal website's resume PDF. |
 | Supabase RLS owner checks (keep literal) | `lower(auth.email()) = 'harryliu1995@gmail.com'` | `apps/ui/local-manager-next/supabase/migrations/20260818000000_restrict_notepad_and_event_calendars_read_access.sql`, `20260908000000_authorize_notepad_realtime_channel.sql` | database migrations | `migrate.ts` tracks migrations by filename in `schema_migrations`, so on an existing database a fork adds a new migration instead of editing these. |
+| Terraform state backup recipient (replace) | `age1dhrx93hehygcrs704stjtq54gt90dypvspat3w2d7pjq9v35ncgqvrv6me` | `infrastructure/terraform/tf-state-backup.recipients` | workflow (`cron-backup`) | The owner's age public key. A fork that keeps it would back up its state encrypted to a key it cannot decrypt; generate its own per [Restoring state from backup](./ci/terraform.md#restoring-state-from-backup) and replace the line. |
