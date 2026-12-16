@@ -86,9 +86,11 @@ resource "aws_instance" "grafana" {
   user_data_replace_on_change = true
 
   # base64gzip + user_data_base64, unlike the plain base64encode + user_data
-  # the other VMs use: this cloud-init is ~13KB, close to EC2's 16KB user_data
-  # ceiling (dashboards already moved out to grafana-dashboards/ for that
-  # reason; keep them out). cloud-init detects the gzip magic
+  # the other VMs use: this cloud-init renders to ~19KB, past EC2's 16KB
+  # user_data ceiling, which applies to the decoded bytes, here ~6KB of gzip.
+  # Keep bulky or often-edited files out anyway (dashboards live in
+  # grafana-dashboards/, probe targets come from push-grafana-probes.sh) so
+  # their edits don't replace the VM. cloud-init detects the gzip magic
   # bytes and decompresses, and `user_data_base64` is the documented attribute
   # for already-encoded binary payloads. base64gzip is deterministic (it zeroes
   # the gzip mtime), so this does not churn the VM on every apply.

@@ -1,6 +1,6 @@
 # Loki + Grafana
 
-Self-hosted log aggregation: Loki stores and indexes log streams by label, Grafana queries them with LogQL and draws dashboards, and an agent (Alloy, or a platform-specific shipper) pushes lines in.
+Self-hosted log and metric aggregation: Loki stores and indexes log streams by label, Prometheus stores metric time series, Grafana queries both (LogQL, PromQL) and draws dashboards, and an agent (Alloy, or a platform-specific shipper) pushes lines and metrics in.
 
 ## Table of Contents
 
@@ -18,11 +18,12 @@ Self-hosted log aggregation: Loki stores and indexes log streams by label, Grafa
 | Alloy | Collector: tails files/containers, relabels, pushes to Loki | Successor to Promtail (EOL March 2026); config is River syntax (`discovery.docker`, `loki.source.docker`, `loki.write`) |
 | Grafana | UI: Explore, dashboards, alerting | Provision datasources and dashboards from files under `/etc/grafana/provisioning` so a fresh container comes up configured |
 | Loki | Log store: index on labels only, chunks on disk or object storage | Single-binary mode with filesystem storage is fine for one VM; `auth_enabled: false` means no tenant header is needed |
+| Prometheus | Metric store: time series from Alloy's exporters via remote write | `--web.enable-remote-write-receiver` lets Alloy push instead of Prometheus scraping; bound disk with `--storage.tsdb.retention.time` plus `--storage.tsdb.retention.size` |
 | nginx | Optional auth shim in front of Loki's push API | Loki has no built-in auth — put basic auth (or mTLS) in front before exposing `/loki/api/v1/push` to remote clients |
 
 ## Free Tier
 
-- All four components are open source and free to self-host; the only cost is the VM and disk they run on (see [EC2](./aws/ec2.md#free-tier), [Fly.io](./flyio.md#free-tier)).
+- All five components are open source and free to self-host; the only cost is the VM and disk they run on (see [EC2](./aws/ec2.md#free-tier), [Fly.io](./flyio.md#free-tier)).
 - Grafana Cloud's hosted free tier (50 GB logs/month, 14-day retention, 3 users) is the alternative when a VM is more trouble than it is worth.
 
 ## Shipping Logs
@@ -55,6 +56,8 @@ quantile_over_time(0.95, {app="api"} |= "latency_ms" | json | unwrap latency_ms 
 - `unwrap` fails the whole query on any line missing the field (a plain-text error log, a platform line). Pre-filter with a substring the structured lines carry (`|= "latency_ms"`) and drop leftovers with `| __error__=""` after `unwrap`.
 - Group by a route template, never the raw URL: ids and query strings in the path turn one endpoint into thousands of series.
 - Keep large dashboard JSON out of VM user data (cloud-init): it counts against the provider's size cap, and on hosts that replace the VM when user data changes every dashboard edit rebuilds the box. Point the file provider at a directory on the persistent data disk and sync the JSON there; with `updateIntervalSeconds` set, Grafana picks up edits and removals without a restart.
+- Alloy's built-in exporters cover host metrics and uptime probes without extra containers: `prometheus.exporter.unix` reads the host through `/proc`, `/sys` and `/` bind-mounted into the container (set `procfs_path`, `sysfs_path`, `rootfs_path`; mount `/` with `rslave` so later mounts such as a data volume appear), and `prometheus.exporter.blackbox` takes `targets` from `discovery.file`, so a synced JSON file changes probes without a config reload. Its module `timeout` is capped at 10s.
+- Probing a scale-to-zero service (Fly `auto_stop_machines`) every few minutes keeps it awake and billed; give those targets a slower scrape interval, and query sparse series with `last_over_time(metric[interval + margin])` so stat panels don't go blank between scrapes past Prometheus's 5m lookback.
 - Provisioned dashboards are read-only in the UI unless `allowUiUpdates: true`; edit the JSON at the source instead.
 - A full disk takes Loki and Grafana down together, so an alert that queries Loki to report low disk space goes silent exactly when it fires. Check disk from outside the stack — a timer writing a marker file that a web server turns into a health status works, and any external uptime monitor can then poll it.
 - Bound the inflow as well as watching the outflow: `limits_config.ingestion_rate_mb`, `ingestion_burst_size_mb` and `max_global_streams_per_user` stop one looping producer filling the volume. Container logs land on the host's root disk, not Loki's, so set `log-opts.max-size`/`max-file` in `/etc/docker/daemon.json` too.
@@ -63,6 +66,7 @@ quantile_over_time(0.95, {app="api"} |= "latency_ms" | json | unwrap latency_ms 
 ## References
 
 - [Loki configuration](https://grafana.com/docs/loki/latest/configure/)
+- [Prometheus storage](https://prometheus.io/docs/prometheus/latest/storage/)
 - [Alloy components](https://grafana.com/docs/alloy/latest/reference/components/)
 - [LogQL](https://grafana.com/docs/loki/latest/query/)
 - [Grafana provisioning](https://grafana.com/docs/grafana/latest/administration/provisioning/)
