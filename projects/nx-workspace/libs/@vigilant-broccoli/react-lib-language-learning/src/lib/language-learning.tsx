@@ -2,11 +2,17 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSeenWords } from './use-seen-words';
+import { SEEN_SORT_OPTIONS, sortSeen, useSeenSort } from './use-seen-sort';
 import { useAutoplayLanguages } from './use-autoplay-languages';
 import { SPEECH_SPEEDS, useSpeechSpeed } from './use-speech-speed';
 import { useVisibleLanguages } from './use-visible-languages';
 import { formsOf, isMastered, useMasteredWords } from './use-mastered-words';
-import { needsReview, nextReviewWord, pickReviewWords } from './review-cycle';
+import {
+  needsReview,
+  nextReviewWord,
+  pickReviewWords,
+  syncReviewOrder,
+} from './review-cycle';
 import {
   REVIEW_FOCUS_ALL,
   reviewLanguages,
@@ -26,6 +32,8 @@ import {
   SegmentedControl,
   Select,
   IconTabList,
+  SEARCH_INPUT_SIZE,
+  SearchInput,
   SPINNER_SIZE,
   Spinner,
   Tabs,
@@ -33,6 +41,7 @@ import {
 import { useTextToSpeech } from '@vigilant-broccoli/react-lib-speech';
 import {
   ArrowLeftRight,
+  ArrowUpDown,
   CircleCheck,
   Eye,
   Loader2,
@@ -73,9 +82,14 @@ export type AuthFetch = (
 
 // Caps the prompt size; older seen words stay stored but are no longer sent.
 const EXCLUDE_LIMIT = 300;
-const REVIEW_PROMPT_COUNT = 8;
+// Candidates the model chooses from; it uses only the few that fit naturally.
+const REVIEW_PROMPT_COUNT = 12;
 const SEEN_LABEL = 'Seen words';
+const SEEN_SEARCH_PLACEHOLDER = 'Search seen words';
+const SEEN_NO_MATCH = 'No seen words match.';
+const SEEN_SORT_LABEL = 'Sort seen words';
 const CLEAR_ALL_LABEL = 'Clear all';
+const CLEAR_SEEN_TITLE = 'Clear seen words';
 const CLEAR_CONFIRM = 'Clear all seen words? They can come up again.';
 const CLEAR_DESCRIPTION = 'Removes every word from the Seen list.';
 const ANTONYM_LABEL = 'Opposite';
@@ -163,6 +177,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
   const [hasError, setHasError] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [isClearing, setIsClearing] = useState(false);
+  const [seenQuery, setSeenQuery] = useState('');
   const [pendingWord, setPendingWord] = useState<{
     language: Language;
     word: string;
@@ -189,6 +204,8 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
   } = useMasteredWords();
   // The English seen word Review last showed, so the next one follows it.
   const reviewCurrent = useRef<string | undefined>(undefined);
+  // Seen words shuffled once per page load, so each visit reviews in a new order.
+  const reviewOrder = useRef<string[]>([]);
   const {
     visible: visibleLanguages,
     visibleRef,
@@ -285,12 +302,14 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
   ]);
 
   const { view, changeView } = useListView();
+  const { sort: seenSort, changeSort: changeSeenSort } = useSeenSort();
 
   // Shows the next seen word not yet mastered in the focus language (every shown
   // one for All), or the empty message when there is none.
   const loadReviewWord = useCallback(() => {
+    reviewOrder.current = syncReviewOrder(reviewOrder.current, seenRef.current);
     const next = nextReviewWord(
-      seenRef.current,
+      reviewOrder.current,
       masteredRef.current,
       reviewLanguages(reviewFocusRef.current, visibleRef.current),
       reviewCurrent.current,
@@ -395,6 +414,11 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
   const focusedReviewCount = seen.filter(word =>
     needsReview(word, mastered, reviewLanguages(reviewFocus, visibleLanguages)),
   ).length;
+  // In the chosen order, narrowed to the English headwords containing the query.
+  const normalizedSeenQuery = seenQuery.trim().toLowerCase();
+  const matchingSeen = sortSeen(seen, seenSort).filter(word =>
+    word.toLowerCase().includes(normalizedSeenQuery),
+  );
 
   const changeReviewFocus = (next: ReviewFocus) => {
     updateReviewFocus(next);
@@ -845,7 +869,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
             onChange={next => updateSpeed(Number(next))}
           />
           <DangerCard
-            title={CLEAR_ALL_LABEL}
+            title={CLEAR_SEEN_TITLE}
             description={CLEAR_DESCRIPTION}
             actionLabel={CLEAR_ALL_LABEL}
             actionDisabled={seen.length === 0}
@@ -862,21 +886,32 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
                 `, ${seen.length - reviewCount} ${MASTERED_LABEL.toLowerCase()}`}
               )
             </span>
-            <div className="flex items-center gap-2">
-              <ListViewToggle view={view} onChange={changeView} />
-              {seen.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setIsClearing(true)}
-                  className="py-1 hover:text-gray-900 dark:hover:text-gray-100"
-                >
-                  {CLEAR_ALL_LABEL}
-                </button>
-              )}
-            </div>
+            <ListViewToggle view={view} onChange={changeView} />
           </div>
+          {seen.length > 0 && (
+            <div className="flex shrink-0 items-center gap-2">
+              <SearchInput
+                placeholder={SEEN_SEARCH_PLACEHOLDER}
+                value={seenQuery}
+                onChange={event => setSeenQuery(event.target.value)}
+                onClear={() => setSeenQuery('')}
+                inputSize={SEARCH_INPUT_SIZE.DEFAULT}
+                containerClassName="min-w-0 flex-1"
+              />
+              <Select
+                aria-label={SEEN_SORT_LABEL}
+                value={seenSort}
+                onValueChange={changeSeenSort}
+                options={SEEN_SORT_OPTIONS}
+                icon={<ArrowUpDown size={14} />}
+              />
+            </div>
+          )}
+          {seen.length > 0 && matchingSeen.length === 0 && (
+            <p>{SEEN_NO_MATCH}</p>
+          )}
           <EntryList
-            items={[...seen].reverse().map(word => ({
+            items={matchingSeen.map(word => ({
               key: word,
               label: word,
               prefix: masteredMark(word),

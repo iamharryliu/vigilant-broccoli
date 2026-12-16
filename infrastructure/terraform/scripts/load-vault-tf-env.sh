@@ -7,12 +7,10 @@ source "${SCRIPT_DIR}/../../config.sh"
 BW_FOLDER="vb-vault-secrets"
 BW_LOGIN_EMAIL="harryliu1995@gmail.com"
 
-TF_HOST="app.terraform.io"
-TF_CREDENTIALS_FILE="${HOME}/.terraform.d/credentials.tfrc.json"
-
-TF_TOKEN=$(jq -r --arg host "$TF_HOST" '.credentials[$host].token // empty' "$TF_CREDENTIALS_FILE" 2>/dev/null)
-if [ -z "${TF_TOKEN_app_terraform_io:-}" ] && [ -z "$TF_TOKEN" ]; then
-  echo "Terraform CLI is not logged in. Run: terraform login" >&2
+# The gcs backend reads state with Application Default Credentials, not the
+# gcloud user login that gcp_secret below uses.
+if ! gcloud auth application-default print-access-token > /dev/null 2>&1; then
+  echo "No Application Default Credentials for the Terraform state bucket. Run: pnpm gcp:login" >&2
   exit 1
 fi
 

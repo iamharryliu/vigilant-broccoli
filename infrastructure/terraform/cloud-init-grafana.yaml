@@ -16,7 +16,7 @@ write_files:
     content: |
       services:
         grafana:
-          image: grafana/grafana:latest
+          image: grafana/grafana:13.3.1
           container_name: grafana
           restart: unless-stopped
           environment:
@@ -32,7 +32,7 @@ write_files:
           depends_on:
             - loki
         loki:
-          image: grafana/loki:latest
+          image: grafana/loki:3.7.10
           container_name: loki
           restart: unless-stopped
           command: -config.file=/etc/loki/loki.yml
@@ -40,7 +40,7 @@ write_files:
             - /opt/observability/loki/loki.yml:/etc/loki/loki.yml:ro
             - /mnt/observability/loki:/loki
         loki-gateway:
-          image: nginx:alpine
+          image: nginx:1.31.9-alpine
           container_name: loki-gateway
           restart: unless-stopped
           volumes:
@@ -50,7 +50,7 @@ write_files:
           depends_on:
             - loki
         alloy:
-          image: grafana/alloy:latest
+          image: grafana/alloy:v1.22.0
           container_name: alloy
           restart: unless-stopped
           user: root
@@ -63,7 +63,7 @@ write_files:
           depends_on:
             - loki
         cloudflared:
-          image: cloudflare/cloudflared:latest
+          image: cloudflare/cloudflared:2026.11.1
           container_name: cloudflared
           restart: unless-stopped
           command: tunnel run
@@ -93,6 +93,9 @@ write_files:
 
       server:
         http_listen_port: 3100
+        # Info-level index and table housekeeping was ~89% of all stored lines,
+        # since Alloy ships Loki's own container logs back into Loki.
+        log_level: warn
 
       analytics:
         reporting_enabled: false
@@ -269,12 +272,14 @@ write_files:
       CONTAINERS="grafana loki loki-gateway alloy cloudflared"
       # Fly app logs arrive only through the vb-log-shipper Fly app, whose
       # failure is otherwise silent: a rejected token once stopped it for weeks
-      # unnoticed. Healthy traffic still has ~4.5h stretches with no Fly line
-      # at all, hence the 6h window. URL-encoded by hand because busybox wget
+      # unnoticed. The shipper prints a heartbeat every 5 minutes that rides the
+      # Fly log stream back through itself, so missing heartbeats mean the whole
+      # path is broken; app traffic alone has ~4.5h silent stretches. The 30m
+      # window tolerates a redeploy. URL-encoded by hand because busybox wget
       # in loki-gateway (the only container with a client and a route to Loki)
       # has no --data-urlencode:
-      # sum(count_over_time({fly_app_name=~".+"}[6h]))
-      FLY_LOGS_QUERY="sum%28count_over_time%28%7Bfly_app_name%3D~%22.%2B%22%7D%5B6h%5D%29%29"
+      # sum(count_over_time({fly_app_name="vb-log-shipper"} |= "log-shipper-heartbeat" [30m]))
+      FLY_LOGS_QUERY="sum%28count_over_time%28%7Bfly_app_name%3D%22vb-log-shipper%22%7D%20%7C%3D%20%22log-shipper-heartbeat%22%20%5B30m%5D%29%29"
 
       # df -P + awk rather than GNU-only --output=pcent, so the same script
       # can be exercised outside Ubuntu.
@@ -324,7 +329,7 @@ write_files:
         status=degraded
       fi
 
-      echo "ts=$(date -u +%Y-%m-%dT%H:%M:%SZ) status=$status root_used_pct=$root_pct data_used_pct=$data_pct fly_log_lines_6h=$${fly_lines:-0} problems=\"$problems\"" >> "$LOG_FILE"
+      echo "ts=$(date -u +%Y-%m-%dT%H:%M:%SZ) status=$status root_used_pct=$root_pct data_used_pct=$data_pct shipper_heartbeats_30m=$${fly_lines:-0} problems=\"$problems\"" >> "$LOG_FILE"
 
   - path: /etc/systemd/system/observability-health.service
     permissions: '0644'

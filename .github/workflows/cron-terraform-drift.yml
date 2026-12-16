@@ -25,7 +25,9 @@ jobs:
       # secrets.GCP_SERVICE_ACCOUNT: refreshing the Google resources needs
       # project-wide read that the shared SA deliberately lacks. The provider
       # only accepts this workflow on main, so these variables grant nothing
-      # elsewhere. github-actions-tf-drift-role adds read-only access to Vault's
+      # elsewhere. The same credentials read both roots' state from the GCS
+      # bucket (objectViewer only, granted by bootstrap-tf-state-bucket.sh).
+      # github-actions-tf-drift-role adds read-only access to Vault's
       # policies and JWT roles, and its exported token plans infrastructure/terraform/vault.
       - name: Import Secrets from Vault
         uses: ./.github/actions/vault-secrets
@@ -35,7 +37,6 @@ jobs:
           role: github-actions-tf-drift-role
           export_token: 'true'
           secrets: |
-            kv/data/secrets TF_CLOUD_TOKEN | TF_TOKEN_app_terraform_io ;
             kv/data/secrets CLOUDFLARE_API_TOKEN | CLOUDFLARE_API_TOKEN ;
             kv/data/secrets TF_GITHUB_TOKEN | GITHUB_TOKEN ;
             kv/data/secrets SUPABASE_ACCESS_TOKEN | SUPABASE_ACCESS_TOKEN ;
@@ -73,7 +74,8 @@ jobs:
       # The repo is public, so the plan body (attribute values, IPs, rendered
       # cloud-init) never reaches the log: stdout goes to /dev/null and only
       # resource addresses and actions are summarized below. -lock=false keeps
-      # a read-only plan from blocking a local `pnpm tf:apply`. Both root modules
+      # a read-only plan from blocking a local `pnpm tf:apply`, and the SA cannot
+      # write the state bucket's lock object anyway. Both root modules
       # are planned; drifted lists the ones whose plan has changes.
       - name: Terraform plan
         id: plan

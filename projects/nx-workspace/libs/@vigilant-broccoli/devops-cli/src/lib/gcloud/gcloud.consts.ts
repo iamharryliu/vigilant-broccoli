@@ -10,6 +10,7 @@ export const GcloudCommand = {
     '--format=value(projectId,name,projectNumber)',
   ],
   probeProjects: ['projects', 'list', '--limit=1'],
+  printAdcToken: ['auth', 'application-default', 'print-access-token'],
   setAccount: (account: string) => ['config', 'set', 'account', account],
   setProject: (projectId: string) => ['config', 'set', 'project', projectId],
   accessSecret: (secret: string, project: string) => [

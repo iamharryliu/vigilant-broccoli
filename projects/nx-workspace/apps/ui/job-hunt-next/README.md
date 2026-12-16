@@ -21,6 +21,7 @@ Tailors a resume and cover letter to each job posting with Claude Code, from car
 - Internal libs
   - `common-js`
   - `docs-explorer`
+  - `job-application-bookmarklet`
   - `react-lib`
   - `react-lib-checklist`
   - `react-lib-crud-list`

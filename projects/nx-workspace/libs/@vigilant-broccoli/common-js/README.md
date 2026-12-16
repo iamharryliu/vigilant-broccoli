@@ -1,6 +1,6 @@
 # Common JS
 
-Isomorphic HTTP, honeypot, quick-link, Google Calendar, locale and user-agent consts, types and utilities.
+Isomorphic HTTP, honeypot, quick-link, Google Calendar and locale consts, types and utilities.
 
 ## Table of Contents
 
