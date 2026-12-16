@@ -53,6 +53,11 @@ vault kv patch '"${VAULT_KV_PATH}"'/secrets FLY_LOG_SHIPPER_ACCESS_TOKEN="$NEW_T
 echo "Redeploying vb-log-shipper with the new token..."
 (cd "$REPO_ROOT" && pnpm logs:shipper:deploy)
 
+# Grafana's Fly Prometheus data source holds this token too; revoking the old one
+# without repointing it would leave the data source unauthorised.
+echo "Updating Grafana's Fly Prometheus data source..."
+(cd "$REPO_ROOT" && pnpm grafana:datasources:push)
+
 echo "Revoking previous ${TOKEN_NAME} tokens..."
 for TOKEN_ID in $OLD_TOKEN_IDS; do
   echo "Revoking token (ID: $TOKEN_ID)..."
