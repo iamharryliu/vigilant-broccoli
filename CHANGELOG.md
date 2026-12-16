@@ -27,7 +27,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### agent-skills
 
-- `local-session-cleanup` also stops whatever listens on port 3000, the shared local dev and demo port, unless a PM2 app or a published Docker port owns it. (PR: pending)
+- `local-session-cleanup` also stops whatever listens on port 3000, the shared local dev and demo port, unless a PM2 app or a published Docker port owns it. ([#1970](https://github.com/iamharryliu/vigilant-broccoli/pull/1970))
 
 ### test-smoke-backup-restore
 
