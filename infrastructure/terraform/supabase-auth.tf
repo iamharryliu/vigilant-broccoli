@@ -18,9 +18,10 @@ variable "supabase_project_ref" {
 }
 
 # Must match the client already configured on the Supabase dashboard's Google
-# provider; kept out of state as a secret so it's never written to a plan
-# file or the repo. Set via TF_VAR_supabase_google_client_secret in the
-# Terraform Cloud workspace.
+# provider. A variable so it never lands in the repo, though the
+# supabase_settings value below still stores it in state. load-vault-tf-env.sh
+# exports TF_VAR_supabase_google_client_secret from Vault's
+# GOOGLE_AUTH_PROVIDER_CLIENT_SECRET.
 variable "supabase_google_client_secret" {
   description = "Google OAuth client secret for the Supabase Google provider"
   type        = string

@@ -6,6 +6,7 @@
 
 - [How content reaches the page](#how-content-reaches-the-page)
 - [Deploying](#deploying)
+- [Local editing](#local-editing)
 
 ## How content reaches the page
 
@@ -18,3 +19,7 @@
 - `pnpm journal:deploy` builds the bundle, ships it and the snapshot script to the VM and runs a sync. Re-run it only when the app or the snapshot script changes; journal edits arrive through the timer, or `pnpm journal:sync` on demand.
 - The first sync fails until the public key from `pnpm journal:deploy-key` is added as a read-only deploy key on the Gitea repo.
 - The app has no Pages project, so `deploy.yml` never ships it.
+
+## Local editing
+
+The deployed viewer never writes. `pnpm journal:docker:up` runs [Docs MD's editable server and client](../../../docs-md/docs/features/local-editing.md) as `journal-md-local` on `127.0.0.1:4401` over `~/journal` (`JOURNAL_DIR` overrides), mounted read-write and served by the local k3s ingress at `https://journal.vigilant-broccoli.internal` (needs the `hosts` entry and the cluster manifests). Edits change the clone's working tree only; commit and push them to Gitea and the VM's sync timer picks them up. `journal:docker:down` and `journal:docker:logs` stop and tail it.

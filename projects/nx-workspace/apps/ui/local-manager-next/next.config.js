@@ -35,8 +35,8 @@ const LOCAL_SERVICES_ORIGIN =
 const MUSIC_PATH = '/music/app';
 const MUSIC_ORIGIN = process.env.MUSIC_ORIGIN || 'http://127.0.0.1:1340';
 // Mirrors IS_DEMO in libs/demo/demo-mode.ts, which this CommonJS config cannot
-// import. A rewrite rather than a proxy.ts keeps the normal app free of a
-// proxy, which would buffer every real request body (uploads) through it.
+// import. A rewrite rather than proxy.ts logic keeps real requests out of the
+// proxy, which would buffer every request body (uploads) through it.
 const IS_DEMO = process.env.NEXT_PUBLIC_LOCAL_MANAGER_DEMO === 'true';
 // beforeFiles wins over the real route handlers; the zone rewrites are
 // dropped too, since the demo never frames the zone apps.

@@ -14,11 +14,8 @@ import {
   Newspaper,
   StickyNote,
 } from 'lucide-react';
-import {
-  EMBED_STORAGE,
-  isMobileUserAgent,
-  toEmbedRoute,
-} from '@vigilant-broccoli/common-js';
+import { EMBED_STORAGE, toEmbedRoute } from '@vigilant-broccoli/common-js';
+import { isMobileUserAgent } from '@vigilant-broccoli/user-agent';
 import {
   buildEventCalendarEmbedUrl,
   getEventCalendarColor,

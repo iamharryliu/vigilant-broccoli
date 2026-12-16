@@ -16,7 +16,7 @@ write_files:
     content: |
       services:
         grafana:
-          image: grafana/grafana:latest
+          image: grafana/grafana:13.3.1
           container_name: grafana
           restart: unless-stopped
           environment:
@@ -32,7 +32,7 @@ write_files:
           depends_on:
             - loki
         loki:
-          image: grafana/loki:latest
+          image: grafana/loki:3.7.10
           container_name: loki
           restart: unless-stopped
           command: -config.file=/etc/loki/loki.yml
@@ -40,7 +40,7 @@ write_files:
             - /opt/observability/loki/loki.yml:/etc/loki/loki.yml:ro
             - /mnt/observability/loki:/loki
         loki-gateway:
-          image: nginx:alpine
+          image: nginx:1.31.9-alpine
           container_name: loki-gateway
           restart: unless-stopped
           volumes:
@@ -50,7 +50,7 @@ write_files:
           depends_on:
             - loki
         alloy:
-          image: grafana/alloy:latest
+          image: grafana/alloy:v1.22.0
           container_name: alloy
           restart: unless-stopped
           user: root
@@ -63,7 +63,7 @@ write_files:
           depends_on:
             - loki
         cloudflared:
-          image: cloudflare/cloudflared:latest
+          image: cloudflare/cloudflared:2026.11.1
           container_name: cloudflared
           restart: unless-stopped
           command: tunnel run
@@ -93,6 +93,9 @@ write_files:
 
       server:
         http_listen_port: 3100
+        # Info-level index and table housekeeping was ~89% of all stored lines,
+        # since Alloy ships Loki's own container logs back into Loki.
+        log_level: warn
 
       analytics:
         reporting_enabled: false

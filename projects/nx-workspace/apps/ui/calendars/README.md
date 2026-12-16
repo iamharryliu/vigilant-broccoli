@@ -18,6 +18,7 @@ Public, login-free calendar page for personal and public event calendars.
   - `common-js`
   - `@harry/personal`
   - `react-lib`
+  - `user-agent`
 - Cloud services
   - Google Calendar
 

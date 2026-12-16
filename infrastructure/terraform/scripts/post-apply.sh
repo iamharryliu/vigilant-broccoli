@@ -90,13 +90,15 @@ sync_secrets_to_vault() {
   # this apply) — otherwise patching would overwrite the rotation password with
   # one the broker never received, causing 401s. On first-run seed we always
   # set it (fresh install, Terraform password is authoritative).
-  local rmq_ssh_opts="-i $HOME/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10"
+  # Keepalives plus a remote `timeout` on each rabbitmqctl call: a probe once hung
+  # for over ten minutes, and a timed-out probe falls through to the safe branch.
+  local rmq_ssh_opts="-i $HOME/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=10 -o ServerAliveCountMax=3"
   # Wait for the broker to be up before probing — on a VM rebuild the container
   # may still be starting, and a premature probe would falsely conclude the
   # Terraform password is stale and skip the (needed) Vault sync.
   local rmq_ready=false
   for i in $(seq 1 30); do
-    if ssh $rmq_ssh_opts "ubuntu@${rabbitmq_ip}" "sudo docker exec rabbitmq rabbitmqctl status" >/dev/null 2>&1; then
+    if ssh $rmq_ssh_opts "ubuntu@${rabbitmq_ip}" "sudo timeout 30 docker exec rabbitmq rabbitmqctl status" >/dev/null 2>&1; then
       rmq_ready=true
       break
     fi
@@ -107,7 +109,7 @@ sync_secrets_to_vault() {
   if [ "$rmq_ready" != true ]; then
     echo "Warning: RabbitMQ broker not reachable — leaving RABBITMQ_CONNECTION_STRING untouched (rerun pnpm tf:post-apply once the broker is up)."
   elif ssh_secrets "$rmq_ssh_opts" "ubuntu@${rabbitmq_ip}" \
-    'sudo docker exec rabbitmq rabbitmqctl authenticate_user '"${rabbitmq_user}"' "$RABBITMQ_PASSWORD"' \
+    'sudo timeout 30 docker exec rabbitmq rabbitmqctl authenticate_user '"${rabbitmq_user}"' "$RABBITMQ_PASSWORD"' \
     RABBITMQ_PASSWORD "$rabbitmq_password" >/dev/null 2>&1; then
     echo "Broker accepts the Terraform password — will sync RABBITMQ_CONNECTION_STRING to Vault."
     rmq_conn_patch_needed=true

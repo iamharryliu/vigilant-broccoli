@@ -5,7 +5,7 @@ import {
   CALENDAR_EVENT_BOOKMARKLET,
   CalendarEventBookmarkletMessage,
   isCalendarEventBookmarkletMessage,
-} from '@vigilant-broccoli/common-js';
+} from '@vigilant-broccoli/calendar-event-bookmarklet';
 import { composeCalendarEventText } from './calendar-event-bookmarklet.utils';
 
 // Receives a page posted by the calendar-event bookmarklet on the home page.

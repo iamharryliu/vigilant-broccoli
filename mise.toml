@@ -4,6 +4,7 @@ idiomatic_version_file_enable_tools = ["node"]
 [tools]
 python = "3.13"
 terraform = "1.14.8"
+age = "1.4.0"
 packer = "1.15.1"
 k3d = "5.9.0"
 kubectl = "1.37.1"

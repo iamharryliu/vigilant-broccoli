@@ -5,7 +5,7 @@
 @layer base {
   :root {
     --topbar-h: calc(3.5rem + env(safe-area-inset-top, 0px));
-    --bottombar-h: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    --bottombar-h: calc(4.25rem + env(safe-area-inset-bottom, 0px));
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
     --card: 0 0% 100%;

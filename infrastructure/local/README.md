@@ -1,6 +1,6 @@
 # Local Infrastructure
 
-Local k3s cluster, run by k3d, for self-hosted services (photos, logs, dashboards) behind Traefik. See [k3s-cluster.md](./docs/features/k3s-cluster.md).
+Local k3s cluster, run by k3d, for self-hosted services (photos, logs, dashboards) behind Traefik. See [overview.md](./docs/features/overview.md) for a diagram and [k3s-cluster.md](./docs/features/k3s-cluster.md) for details.
 
 ## Table of Contents
 
@@ -16,6 +16,7 @@ Local k3s cluster, run by k3d, for self-hosted services (photos, logs, dashboard
 - [headlamp.vigilant-broccoli.internal](https://headlamp.vigilant-broccoli.internal) - Kubernetes dashboard
 - [argocd.vigilant-broccoli.internal](https://argocd.vigilant-broccoli.internal) - GitOps sync of the cluster manifests
 - [job-hunt.vigilant-broccoli.internal](https://job-hunt.vigilant-broccoli.internal) - Job Hunt app (proxied to the [job-hunt-next](../../projects/nx-workspace/apps/ui/job-hunt-next/) container via `host.k3d.internal:4300`)
+- [journal.vigilant-broccoli.internal](https://journal.vigilant-broccoli.internal) - Editable journal viewer over `~/journal` (proxied to the [journal-md](../../projects/nx-workspace/apps/ui/journal-md/) container via `host.k3d.internal:4401`)
 - [docs.vigilant-broccoli.internal](https://docs.vigilant-broccoli.internal) - Editable Docs MD (proxied to the [docs-md](../../projects/nx-workspace/apps/ui/docs-md/) container via `host.k3d.internal:4400`)
 - [netalertx.vigilant-broccoli.internal](https://netalertx.vigilant-broccoli.internal) - NetAlertX network audit (proxied to the [netalertx](./netalertx/) container via `host.k3d.internal:20211`)
 - [images.vigilant-broccoli.internal](https://images.vigilant-broccoli.internal) - Immich photo management (proxied to the standalone [immich stack](../immich/) via `host.k3d.internal:2283`)
@@ -26,7 +27,7 @@ Local k3s cluster, run by k3d, for self-hosted services (photos, logs, dashboard
 
 **Sources:**
 
-- PM2 apps (local-manager-next) → `~/.pm2/logs/`
+- PM2 apps (cloud-services-next, local-manager-next, local-services-next, music-next) → `~/.pm2/logs/`
 - Docker containers outside the cluster → Docker socket
 - Cluster pods → Kubernetes API
 - System logs → `/var/log/`
