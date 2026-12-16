@@ -21,7 +21,7 @@ Run only on explicit `local-update-pr-claude` invocation; it authorizes one tmux
 4. Write the instruction to `/tmp/vb-local-pr-<slug>.prompt` and, once no questions were asked or after the user confirms it, start the finished-PR worktree sweep detached (it takes minutes; never wait on it) and then the session, with the contract's chosen Claude model as `<model>`:
 
    ```sh
-   nohup scripts/shell/prune-merged-worktrees.sh "$PWD/.claude/worktrees/<slug>" >> /tmp/vb-prune-merged-worktrees.log 2>&1 &
+   nohup scripts/shell/prune-merged-worktrees.sh >> /tmp/vb-prune-merged-worktrees.log 2>&1 &
    tmux new-session -d -s vb-pr-<slug> -c "$PWD/.claude/worktrees/<slug>" \
      'claude --model <model> --permission-mode auto "$(cat /tmp/vb-local-pr-<slug>.prompt)"'
    ```

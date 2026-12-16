@@ -52,9 +52,9 @@ Fix or document here a step that keeps failing for an unlisted reason, per the [
 
 ## Finished Worktree Cleanup
 
-Each tmux-dispatched or `ship-pr` PR leaves a worktree under `.claude/worktrees/`, its branch and a `vb-pr-<slug>` tmux session. `pnpm worktree:prune-merged [skip-path]` ([`prune-merged-worktrees.sh`](../scripts/shell/prune-merged-worktrees.sh)) removes those whose PR is merged or closed, keeping anything open, dirty, locked, unpushed or with a failed PR lookup, and prints one `removed`/`kept` line per candidate.
+Each tmux-dispatched or `ship-pr` PR leaves a worktree under `.claude/worktrees/`, its branch and a `vb-pr-<slug>` tmux session. `pnpm worktree:prune-merged` ([`prune-merged-worktrees.sh`](../scripts/shell/prune-merged-worktrees.sh)) removes those whose PR is merged or closed, keeping anything open, dirty, locked, unpushed or with a failed PR lookup, then kills `vb-pr-<slug>` sessions left with no worktree (never `vb`, and never one with a `claude` or `codex` process in its pane tree). It prints one `removed`/`kept` line per candidate.
 
-- `ship-pr` starts it detached after publishing, and `local-create-pr-claude`, `local-create-pr-codex` and `local-update-pr-claude` before starting their session, each skipping its own still-open worktree; `/local-session-cleanup` runs it in the foreground. Output goes to `/tmp/vb-prune-merged-worktrees.log`.
+- `ship-pr` starts it detached after publishing, and `local-create-pr-claude`, `local-create-pr-codex` and `local-update-pr-claude` before starting their session, none needing to exclude their own worktree, which the script keeps because its PR is open or missing; `/local-session-cleanup` runs it in the foreground. Output goes to `/tmp/vb-prune-merged-worktrees.log`.
 - Removal is slow (minutes for about 16 worktrees, mostly deleting `node_modules`), which is why the skills start it with `nohup … &` and never wait on it: a PR report must not block or fail on the sweep.
 - Concurrent sweeps are safe because nothing is forced: a tree a peer already removed, or a dirty or locked one, makes `git worktree remove` fail, and the script reports it as kept instead of retrying with `--force`.
 - Skills run the copy in the checkout they publish or dispatch from, since the main checkout may lag `origin/main`; the script switches to the main checkout's root itself.
