@@ -68,6 +68,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The directory search shows a search icon beside its ×. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - A consumer can show a "Copied" message after an entry copies its value, through `onEntryCopy`. ([#1937](https://github.com/iamharryliu/vigilant-broccoli/pull/1937))
 
+### fastify
+
+- Fly service errors reach Loki at `level=error` as one line each: `console.error` calls (Better Auth included) become single-line JSON with `error` and `stack`, and a request that throws carries its `error` message on its request log line. ([#1961](https://github.com/iamharryliu/vigilant-broccoli/pull/1961))
+
 ### file-explorer
 
 - The toolbar search has an × that clears it. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
