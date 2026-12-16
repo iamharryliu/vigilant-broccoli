@@ -155,6 +155,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   secret-rotation:rabbitmq    Rotate RabbitMQ password, push connection string to fly consumers
   secret-rotation:twilio      Rotate Twilio auth token (two-phase secondary-token promotion)
   secret-rotation:oci         Rotate the OCI API key (local-only); refreshes ~/.oci, ~5min propagation wait
+  secret-rotation:tf          Replace the Terraform-made credentials no VM reads (Access tokens, SA keys, nx cache, backup R2), sync Vault, reload local-manager-next, then deploy staging and production
   secret-rotation:calendar-sa  Replace the Google Calendar service-account key, sync it to Vault, reload local-manager-next
   rabbitmq:password           Copy RabbitMQ admin password to clipboard (login user: admin)
 

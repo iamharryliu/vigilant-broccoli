@@ -35,6 +35,11 @@ resource "cloudflare_origin_ca_certificate" "gitea" {
 resource "cloudflare_zero_trust_access_service_token" "gitea_ci" {
   account_id = var.cloudflare_account_id
   name       = "gitea-ci"
+
+  # Same service_token_in_use constraint as vault_ci (cloudflare-vault.tf).
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "cloudflare_zero_trust_access_policy" "gitea_owner" {
