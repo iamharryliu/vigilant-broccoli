@@ -27,7 +27,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### agent-skills
 
-- Worktrees, branches and tmux sessions of merged or closed PRs are now swept automatically: `ship-pr`, `local-create-pr-claude` and `local-create-pr-codex` start the new `scripts/shell/prune-merged-worktrees.sh` in the background, and `/local-session-cleanup` runs the same script. (PR: pending)
+- Worktrees, branches and tmux sessions of merged or closed PRs are now swept automatically: `ship-pr`, `local-create-pr-claude` and `local-create-pr-codex` start the new `scripts/shell/prune-merged-worktrees.sh` in the background, and `/local-session-cleanup` runs the same script. ([#1975](https://github.com/iamharryliu/vigilant-broccoli/pull/1975))
 - `local-session-cleanup` also stops whatever listens on port 3000, the shared local dev and demo port, unless a PM2 app or a published Docker port owns it. ([#1970](https://github.com/iamharryliu/vigilant-broccoli/pull/1970))
 
 ### test-smoke-backup-restore
