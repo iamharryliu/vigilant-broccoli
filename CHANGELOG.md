@@ -281,6 +281,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - Sign-in data moves from the shared Supabase project to Neon Postgres (set by `DATABASE_URL`), and the nightly Neon backup and weekly restore check cover it. ([#1636](https://github.com/iamharryliu/vigilant-broccoli/pull/1636))
 
+### observability
+
+- The Grafana VM now runs Prometheus (15-day retention) and a Cloud overview dashboard showing up/down, latency and certificate expiry for every URL in `.upptimerc.yml` plus the VM's CPU, memory and disk; run `pnpm grafana:probes:push` after changing the monitored sites. ([#1979](https://github.com/iamharryliu/vigilant-broccoli/pull/1979))
+
 </details>
 
 <details>
