@@ -309,10 +309,11 @@ const buildEventRequestBody = (
   location: event.location,
   start: range.allDay
     ? { date: range.start }
-    : { dateTime: range.start, timeZone: CALENDAR_TIME_ZONE },
+    : { dateTime: range.start, timeZone: event.timeZone ?? CALENDAR_TIME_ZONE },
   end: range.allDay
     ? { date: range.end }
-    : { dateTime: range.end, timeZone: CALENDAR_TIME_ZONE },
+    : { dateTime: range.end, timeZone: event.timeZone ?? CALENDAR_TIME_ZONE },
+  recurrence: event.recurrence,
 });
 
 const upsertEvent = async (

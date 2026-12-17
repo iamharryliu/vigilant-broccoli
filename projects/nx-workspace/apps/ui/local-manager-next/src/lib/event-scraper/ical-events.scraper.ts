@@ -141,10 +141,15 @@ const toScrapedEvent = (
     end && !end.allDay
       ? end.value
       : addHours(start.value, DEFAULT_EVENT_DURATION_HOURS);
+  // Kept in the feed's own zone so the event shows the venue's time zone in
+  // Google Calendar, as page-extracted events do.
+  const tzid = event.DTSTART.params.TZID;
+  const timeZone = tzid && isValidTimeZone(tzid) ? tzid : undefined;
   return {
     ...common,
-    start: formatLocalDateTime(start.value),
-    end: formatLocalDateTime(endInstant),
+    start: formatLocalDateTime(start.value, timeZone),
+    end: formatLocalDateTime(endInstant, timeZone),
+    timeZone,
   };
 };
 

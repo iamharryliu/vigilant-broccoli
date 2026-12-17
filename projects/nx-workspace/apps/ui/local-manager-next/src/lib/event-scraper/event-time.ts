@@ -33,10 +33,13 @@ const zonedParts = (instant: number, timeZone: string) => {
   };
 };
 
-export const formatLocalDateTime = (instant: number) => {
+export const formatLocalDateTime = (
+  instant: number,
+  timeZone = CALENDAR_TIME_ZONE,
+) => {
   const { year, month, day, hour, minute, second } = zonedParts(
     instant,
-    CALENDAR_TIME_ZONE,
+    timeZone,
   );
   return `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}:${pad(second)}`;
 };
