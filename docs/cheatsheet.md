@@ -104,6 +104,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   grafana:ssh                 SSH into Grafana/Loki VM
   grafana:dashboards:push     Sync grafana-dashboards/*.json to the VM
   grafana:datasources:push    Upsert the Fly Prometheus data source
+  grafana:probes:push         Sync .upptimerc.yml URLs to Alloy's blackbox probes
   grafana:logs                Follow Grafana container logs
   grafana:logs:loki           Follow Loki container logs
   grafana:logs:cloud-init     Follow VM provisioning log

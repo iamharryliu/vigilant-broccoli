@@ -67,6 +67,7 @@
     "rabbitmq:password": "eval $(./infrastructure/terraform/scripts/load-vault-tf-env.sh) && cd infrastructure/terraform && terraform state pull | jq -r '.resources[] | select(.type == \"random_password\" and .name == \"rabbitmq_password\") | .instances[0].attributes.result' | pbcopy && echo 'RabbitMQ admin password copied to clipboard (login user: admin).'",
     "grafana:dashboards:push": "./infrastructure/terraform/scripts/push-grafana-dashboards.sh",
     "grafana:datasources:push": "cd projects/nx-workspace && NODE_EXTRA_CA_CERTS=./scripts/vault-ca.crt npx tsx scripts/fetch-secrets.ts --env-file ../../infrastructure/terraform/grafana-datasources.env.example --map FLY_LOG_SHIPPER_ACCESS_TOKEN:FLY_METRICS_TOKEN '../../infrastructure/terraform/scripts/push-grafana-datasources.sh'",
+    "grafana:probes:push": "./infrastructure/terraform/scripts/push-grafana-probes.sh",
     "grafana:logs": "./scripts/shell/oci-ssh.sh aws_grafana_public_ip 'sudo docker logs -f grafana'",
     "grafana:logs:loki": "./scripts/shell/oci-ssh.sh aws_grafana_public_ip 'sudo docker logs -f loki'",
     "grafana:logs:cloud-init": "./scripts/shell/oci-ssh.sh aws_grafana_public_ip 'tail -f /var/log/cloud-init-output.log'",
