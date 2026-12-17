@@ -8,7 +8,7 @@ Source of truth for where every credential lives, how CI and local tooling reach
 - [Secret Hierarchy](#secret-hierarchy)
 - [Top-Level Secrets](#top-level-secrets)
 - [Secret Inventory](#secret-inventory)
-- [Secret Rotation](#secret-rotation)
+- [Secret Rotation](#secret-rotation
   - [Automated](#automated)
   - [Manual](#manual)
   - [Nx cache](#nx-cache)
@@ -147,6 +147,47 @@ The web terminal at `shell.vigilant-broccoli.app` adds no secret: Terraform pass
 Rotate credentials semi-annually. Everything below Tier 0 lives in Vault at `kv/data/secrets`.
 
 ### Automated
+
+`pnpm secret-rotation:all` end to end. Solid arrows are the local `&&` chain, so a failure stops everything after it and rerunning rotates the earlier steps again; the dotted branch runs in GitHub Actions alongside steps 7 and 8, and its deploys are what move the apps onto the new credentials.
+
+```mermaid
+flowchart TD
+  START([pnpm secret-rotation:all]) --> TF
+
+  subgraph TF["1. secret-rotation:tf (SKIP_APP_REDEPLOY=1)"]
+    direction TB
+    TF1[load-vault-tf-env.sh<br/>read Vault via Cloudflare Access] --> TF2
+    TF2{{terraform apply -replace x7<br/>review the plan, type yes}} --> TF3
+    TF3["Backup R2 token, vault_ci + gitea_ci Access tokens (create first),<br/>gcs_manager + calendar SA keys, Nx cache tokens,<br/>new VAULT_CF_ACCESS_* Secret Manager versions"] --> TF4
+    TF4[post-apply.sh<br/>sync Vault over IAP SSH, authorize CI SSH key,<br/>socket-server health check] --> TF5
+    TF5[pnpm deploy:local-manager<br/>reload local-manager-next under PM2]
+  end
+
+  TF --> FLY[2. secret-rotation:flyio<br/>mint Fly org token, verify, Vault, revoke old]
+  FLY --> GITEA[3. secret-rotation:gitea<br/>mint vb-ci token over SSH, verify, Vault, delete old]
+  GITEA --> JOURNAL[4. secret-rotation:gitea-journal<br/>mint vb-journal token, verify, Vault, delete old]
+  JOURNAL --> PROFILE[5. secret-rotation:profile-deploy-key<br/>new keypair, GitHub deploy key, verify, Vault, delete old]
+  PROFILE --> DISPATCH[6. gh workflow run ci-rotate-secrets<br/>returns immediately]
+
+  DISPATCH --> OCI[7. secret-rotation:oci<br/>upload successor API key, wait ~5 min,<br/>Vault, refresh ~/.oci, delete old]
+  OCI --> BACKUP[8. backup-secrets.sh<br/>snapshot Vault into Bitwarden]
+  BACKUP --> DONE([Local chain done])
+
+  DISPATCH -. GitHub Actions .-> CI
+
+  subgraph CI["ci-rotate-secrets workflow"]
+    direction TB
+    CI1[notify-start: post 'started' to the socket server] --> CI2
+    CI2[verify FLY_API_TOKEN from Vault] --> CI3
+    CI3[regenerate SHARED_APP_TOKEN, VB_EXPRESS_API_KEY] --> CI4
+    CI4[sync SENDER_TOKEN to the socket-server VM] --> CI5
+    CI5[rotate RabbitMQ password, Resend key, Twilio token] --> CI6
+    CI6[deploy.yml staging<br/>every app rereads Vault] --> CI7
+    CI7[deploy.yml production<br/>every app rereads Vault]
+  end
+
+  CI7 -. apps on every new credential .-> LIVE([All rotated values live])
+```
 
 Entry points:
 
