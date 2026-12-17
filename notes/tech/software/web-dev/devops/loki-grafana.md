@@ -31,7 +31,8 @@ Self-hosted log and metric aggregation: Loki stores and indexes log streams by l
 - **Containers on the same host** — Alloy with `discovery.docker` + `loki.source.docker` over the Docker socket; relabel `__meta_docker_container_name` to a `container` label.
 - **Fly.io apps** — [fly-log-shipper](https://github.com/superfly/fly-log-shipper) is a Vector image that subscribes to the org's NATS log stream and pushes to a Loki sink with basic auth (`LOKI_URL`, `LOKI_USERNAME`, `LOKI_PASSWORD`; `ACCESS_TOKEN` is a read-only org token). One app covers every app in the org; labels arrive as `fly_app_name`, `fly_region`, `fly_app_instance`, `host`, `level`. JSON log lines are flattened into fields, so `| json` works in LogQL.
 - **Vercel / Cloudflare** — log drains to an HTTP endpoint; put a small receiver in front of Loki, since neither speaks the Loki push format natively.
-- Keep label cardinality low: app, region, level, container. Request ids and user ids belong in the line, not in labels.
+- Keep label cardinality low: app, region, level, container. Request ids, user ids and client IPs belong in the line, not in labels.
+- In this repo, the `@vigilant-broccoli/fastify` request log and `honeypot_triggered` lines carry the client IP (Fly-Client-IP). That is personal data, held only as long as Loki keeps logs: 30 days (`retention_period: 720h` in `infrastructure/terraform/cloud-init-grafana.yaml`).
 
 ## LogQL Cheatsheet
 
@@ -41,6 +42,7 @@ Self-hosted log and metric aggregation: Loki stores and indexes log streams by l
 sum(count_over_time({app="api"} |= "honeypot_triggered" [$__range]))            # single number for a stat panel
 sum by (fly_app_name) (count_over_time({app=~".+"} |= "x" [$__auto]))           # per-app bar chart
 sum by (status) (count_over_time({app="api"} | json | path="/contact" [1h]))    # status breakdown
+topk(10, sum by (ip) (count_over_time({app="api"} | json | status=~"4.." [$__range])))  # top sources of 4xx
 rate({container="nginx"} |= "error" [5m])                                       # errors per second
 quantile_over_time(0.95, {app="api"} |= "latency_ms" | json | unwrap latency_ms | __error__="" [$__auto]) by (route)  # p95 per route
 ```

@@ -2,6 +2,7 @@ import { FastifyPluginAsync } from 'fastify';
 import fp from 'fastify-plugin';
 import { randomUUID } from 'crypto';
 import { formatWithOptions, stripVTControlCharacters } from 'util';
+import { getClientIp } from '../client-ip';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -66,6 +67,9 @@ const plugin: FastifyPluginAsync = async app => {
             ? LOG_LEVEL.WARN
             : LOG_LEVEL.INFO,
       requestId: req._loggerRequestId,
+      // A JSON field, never a Loki label: per-IP streams would explode
+      // cardinality. Read it with `| json` and `sum by (ip)`.
+      ip: getClientIp(req),
       method: req.method,
       path: req.url,
       // Route template (`/api/tasks/:id`): dashboards group by it, since
