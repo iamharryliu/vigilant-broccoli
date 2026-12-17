@@ -76,6 +76,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### fastify
 
 - Fly service errors reach Loki at `level=error` as one line each: `console.error` calls (Better Auth included) become single-line JSON with `error` and `stack`, and a request that throws carries its `error` message on its request log line. ([#1961](https://github.com/iamharryliu/vigilant-broccoli/pull/1961))
+- Every Fly service request log line and `honeypot_triggered` warning now carries the client `ip` (Fly-Client-IP, shared with the rate limiter), so scanner probes and honeypot hits can be traced to a source; the Honeypot dashboard gains a Top client IPs table and Fastify services a Top client IPs by 4xx table. ([#1980](https://github.com/iamharryliu/vigilant-broccoli/pull/1980))
 
 ### file-explorer
 

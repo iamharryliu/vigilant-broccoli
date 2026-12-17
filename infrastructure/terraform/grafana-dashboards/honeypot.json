@@ -183,10 +183,55 @@
       }
     },
     {
+      "id": 7,
+      "type": "table",
+      "title": "Top client IPs",
+      "description": "Honeypot hits parsed from the honeypot_triggered line, and /contact/send-message 403s from the request log's `ip` field.",
+      "gridPos": { "x": 0, "y": 21, "w": 24, "h": 10 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "instant",
+          "format": "table",
+          "expr": "topk(10, sum by (ip) (count_over_time({fly_app_name=~\"$app\"} |= \"honeypot_triggered\" | regexp \"from ip (?P<ip>[^,]+),\" [$__range])))"
+        },
+        {
+          "refId": "B",
+          "queryType": "instant",
+          "format": "table",
+          "expr": "topk(10, sum by (ip) (count_over_time({fly_app_name=~\"$app\"} | json | path=\"/contact/send-message\" | status=\"403\" [$__range])))"
+        }
+      ],
+      "transformations": [
+        { "id": "merge", "options": {} },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": { "Time": true },
+            "renameByName": {
+              "ip": "Client IP",
+              "Value #A": "Honeypot hits",
+              "Value #B": "Contact 403s"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": { "sort": [{ "field": "Honeypot hits", "desc": true }] }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "noValue": "0" },
+        "overrides": []
+      },
+      "options": { "showHeader": true }
+    },
+    {
       "id": 6,
       "type": "logs",
       "title": "Honeypot log lines",
-      "gridPos": { "x": 0, "y": 21, "w": 24, "h": 12 },
+      "gridPos": { "x": 0, "y": 31, "w": 24, "h": 12 },
       "datasource": { "type": "loki", "uid": "loki" },
       "targets": [
         {
