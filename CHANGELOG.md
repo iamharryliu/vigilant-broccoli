@@ -136,6 +136,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The `/newspaper` page and Home's Newspaper tab show a large spinner a third of the way down while the newspaper first loads, instead of "Loading…" text. ([#1941](https://github.com/iamharryliu/vigilant-broccoli/pull/1941))
 - Home's Language tab gets the same Review sentence, review order and Seen search and sort changes as mobile-manager-next. ([#1962](https://github.com/iamharryliu/vigilant-broccoli/pull/1962))
 - The notifications panel closes when the mouse leaves it and the right sidebar, and a hovered notification highlights and grows slightly over its neighbours without shifting the list. ([#1963](https://github.com/iamharryliu/vigilant-broccoli/pull/1963))
+- Web pages on other sites can no longer call the dashboard's API on 127.0.0.1 from your browser, so a malicious page cannot open apps, send texts or emails, or create API keys through it; those calls now return 403. ([#1983](https://github.com/iamharryliu/vigilant-broccoli/pull/1983))
 
 ### local-services-next
 
