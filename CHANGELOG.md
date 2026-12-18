@@ -193,7 +193,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib
 
-- `AnimatedHeight` no longer clips the bottom of its content when given padding, so the calendar create dialog's bookmarklet card and Gallery, Camera and Voice buttons show in full. (PR: pending)
+- `AnimatedHeight` no longer clips the bottom of its content when given padding, so the calendar create dialog's bookmarklet card and Gallery, Camera and Voice buttons show in full. ([#1987](https://github.com/iamharryliu/vigilant-broccoli/pull/1987))
 - `Spinner` takes `fill` to take a flex column's remaining height with the spinner a third of the way down, and a new `SPINNER_SIZE.XL` (48px). ([#1940](https://github.com/iamharryliu/vigilant-broccoli/pull/1940))
 - New `Spinner` is a rotating loading icon with a screen-reader label, sizes and a `centered` option, and `SettingsGroup` with `SettingsRow` is a bordered list of label and control rows for account and app settings; both have Component Library demos. ([#1910](https://github.com/iamharryliu/vigilant-broccoli/pull/1910))
 - New `ThemeSettingCard` is the settings row for the System, Light and Dark theme choice, with icon-only options on mobile; Job Hunt and Bookmarks use it. ([#1905](https://github.com/iamharryliu/vigilant-broccoli/pull/1905))
