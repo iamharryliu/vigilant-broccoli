@@ -223,6 +223,13 @@ variable "loki_domain" {
   default = "loki.vigilant-broccoli.app"
 }
 
+# SSH to grafana-vm through its tunnel (`cloudflared access ssh`); port 22 is
+# closed on the security group.
+variable "grafana_ssh_domain" {
+  type    = string
+  default = "ssh-grafana.vigilant-broccoli.app"
+}
+
 variable "loki_push_user" {
   type    = string
   default = "fly-log-shipper"

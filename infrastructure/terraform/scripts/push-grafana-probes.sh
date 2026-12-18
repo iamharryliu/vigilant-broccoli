@@ -11,7 +11,6 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
-TERRAFORM_DIR="$REPO_ROOT/infrastructure/terraform"
 CONFIG="$REPO_ROOT/.upptimerc.yml"
 REMOTE_DIR=/mnt/observability/alloy/probes
 # Fly machines auto-suspend when idle, so these hosts get the slow probe
@@ -51,13 +50,13 @@ if [ "${1:-}" = "--dry-run" ]; then
   exit 0
 fi
 
-"$REPO_ROOT/scripts/shell/oci-ssh.sh" aws_grafana_public_ip 'cloud-init status --wait >/dev/null || true'
+SSH="$REPO_ROOT/scripts/shell/oci-ssh.sh"
+"$SSH" aws_grafana_ssh_host 'cloud-init status --wait >/dev/null || true'
 
-IP=$(cd "$TERRAFORM_DIR" && terraform output -raw aws_grafana_public_ip)
 # Write beside the live file and rename, so discovery.file never reads a
 # half-written list and drops every probe for a cycle.
 printf '%s\n' "$TARGETS" |
-  ssh -T -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new "ubuntu@$IP" "
+  "$SSH" aws_grafana_ssh_host "
     set -e
     findmnt -M /mnt/observability >/dev/null || { echo 'Data volume not mounted on grafana-vm' >&2; exit 1; }
     sudo mkdir -p $REMOTE_DIR

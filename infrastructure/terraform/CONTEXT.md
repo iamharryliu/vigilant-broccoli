@@ -10,6 +10,7 @@ Read [terraform.md](../../docs/ci/terraform.md) (no dashboard or GitHub UI edits
   - [A new OCI API key returns 401 for ~5 minutes while reporting `ACTIVE`](#a-new-oci-api-key-returns-401-for-5-minutes-while-reporting-active)
   - [Pinning a Supabase-advanced key in a `supabase_settings` JSON attribute fails with `inconsistent result after apply`](#pinning-a-supabase-advanced-key-in-a-supabase_settings-json-attribute-fails-with-inconsistent-result-after-apply)
   - [Replacing a Cloudflare Access service token fails with `service_token_in_use`](#replacing-a-cloudflare-access-service-token-fails-with-service_token_in_use)
+  - [A tunnel-only SSH VM is unreachable when its cloudflared is down](#a-tunnel-only-ssh-vm-is-unreachable-when-its-cloudflared-is-down)
 
 ## Nuances
 
@@ -34,3 +35,9 @@ The provider refreshes only keys present in the configured JSON (`storage`, `aut
 ### Replacing a Cloudflare Access service token fails with `service_token_in_use`
 
 Cloudflare refuses to delete a service token that an Access policy still includes (error `12139`), while Terraform's default replace deletes first. So every `cloudflare_zero_trust_access_service_token` carries `lifecycle { create_before_destroy = true }`: the new token is created, the policy and any `google_secret_manager_secret_version` holding it are updated, and only then is the old one deleted. Without it, a `-replace` fails after the dependent Secret Manager versions have already been destroyed (seen on 2026-12-16 with `vault_ci`, which left `VAULT_CF_ACCESS_*` with no usable version and cut CI and `load-vault-tf-env.sh` off from Vault). To recover, add the still-valid old token from state back as a new Secret Manager version, then rerun the replace with the lifecycle in place.
+
+### A tunnel-only SSH VM is unreachable when its cloudflared is down
+
+grafana-vm has no inbound security-group rules: SSH rides its Cloudflare tunnel (`ssh://` ingress on `var.grafana_ssh_domain`, `pnpm grafana:ssh` via `cloudflared access ssh`). cloudflared runs as a Compose container, so the ingress targets `host.docker.internal:22`, which `extra_hosts: host.docker.internal:host-gateway` in `cloud-init-grafana.yaml` maps to the Docker host; `localhost:22` would hit the container itself, and `network_mode: host` would break the Compose DNS names (`grafana`, `loki-gateway`) the HTTP ingresses use. sshd's default `ListenAddress 0.0.0.0` covers the bridge gateway.
+
+If the tunnel or container is down (failed cloud-init, bad token), SSH is gone too. Recover either by temporarily re-adding a tcp/22 `ingress` block to `aws_security_group.grafana` (ideally scoped to your IP), `pnpm tf:apply`, SSH to `terraform output -raw aws_grafana_public_ip`, then remove the block and apply again; or with the EC2 serial console (needs a password-enabled user, none by default). A replaced VM presents a new host key under the same hostname, and `ssh-keyscan` cannot reach it through the tunnel, so `pnpm grafana:replace` runs `ssh-keygen -R` on the SSH hostname; after a replace by `pnpm tf:apply` run `ssh-keygen -R ssh-grafana.vigilant-broccoli.app` yourself.
