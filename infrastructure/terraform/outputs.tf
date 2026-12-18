@@ -65,6 +65,12 @@ output "aws_grafana_public_ip" {
   value = aws_eip.grafana.public_ip
 }
 
+# Outputs ending in `_ssh_host` make oci-ssh.sh connect through the VM's
+# Cloudflare tunnel instead of its public IP.
+output "aws_grafana_ssh_host" {
+  value = var.grafana_ssh_domain
+}
+
 output "aws_grafana_url" {
   value = "https://${var.grafana_domain}"
 }

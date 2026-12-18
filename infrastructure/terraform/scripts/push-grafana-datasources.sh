@@ -32,15 +32,15 @@ BODY=$(jq -n --arg uid "$DATASOURCE_UID" --arg url "https://api.fly.io/prometheu
   secureJsonData: { httpHeaderValue1: $token }
 }')
 
-"$REPO_ROOT/scripts/shell/oci-ssh.sh" aws_grafana_public_ip 'cloud-init status --wait >/dev/null || true'
+SSH="$REPO_ROOT/scripts/shell/oci-ssh.sh"
+"$SSH" aws_grafana_ssh_host 'cloud-init status --wait >/dev/null || true'
 
-IP=$(cd "$TERRAFORM_DIR" && terraform output -raw aws_grafana_public_ip)
 # The body carries the token and the admin password is a credential too, so both
 # travel on stdin (password first line) rather than in any argv, local or remote.
 # curl reads the login from a temp config file mounted into the container; it is
 # world-readable because the image's curl user is not root, and is removed on exit.
 { printf '%s\n' "$ADMIN_PASSWORD"; printf '%s' "$BODY"; } |
-  ssh -T -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new "ubuntu@$IP" "
+  "$SSH" aws_grafana_ssh_host "
     set -e
     IFS= read -r password
     body=\$(cat)
