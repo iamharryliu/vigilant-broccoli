@@ -94,6 +94,12 @@
       "@vigilant-broccoli/react-lib-crud-list": [
         "./libs/@vigilant-broccoli/react-lib-crud-list/src/index.ts"
       ],
+      "@vigilant-broccoli/react-lib-email-signature": [
+        "./libs/@vigilant-broccoli/react-lib-email-signature/src/index.ts"
+      ],
+      "@vigilant-broccoli/react-lib-email-signature/render": [
+        "./libs/@vigilant-broccoli/react-lib-email-signature/src/render.ts"
+      ],
       "@vigilant-broccoli/react-lib-quick-links": [
         "./libs/@vigilant-broccoli/react-lib-quick-links/src/index.ts"
       ],

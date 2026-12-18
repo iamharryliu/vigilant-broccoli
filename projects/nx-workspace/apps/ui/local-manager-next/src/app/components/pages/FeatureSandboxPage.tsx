@@ -8,6 +8,7 @@ import { StorageDemo } from '../demos/StorageDemo';
 import { StripeDemo } from '../demos/StripeDemo';
 import { TextMessageForm } from './TextMessageForm';
 import { EmailMessageForm } from '../EmailMessageForm';
+import { EmailSignatureDemo } from '../demos/EmailSignatureDemo';
 import { SpeechToText } from '../llm/SpeechToText';
 import { VoiceListGenerator } from '../llm/VoiceListGenerator';
 import { TextToSpeechVoices } from '../llm/TextToSpeechVoices';
@@ -91,6 +92,11 @@ const FEATURE_SECTIONS: CollapsibleListItemConfig[] = [
     id: 'stripe-demo',
     title: 'Stripe Demo',
     content: <StripeDemo />,
+  },
+  {
+    id: 'email-signatures',
+    title: 'Email Signature Manager (Gmail)',
+    content: <EmailSignatureDemo />,
   },
   {
     id: 'send-email-message',

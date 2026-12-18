@@ -20,7 +20,7 @@ These show a "not available in the demo" notice (`src/app/components/demo-unavai
 | Page or tab | Why |
 | --- | --- |
 | Dev Dashboard → Cloud Services | Frames the cloud-services-next zone under PM2. |
-| Dev Dashboard → Feature Sandbox | Exercises live storage, Stripe, the socket server, LLMs and speech. |
+| Dev Dashboard → Feature Sandbox | Exercises live storage, Stripe, the socket server, LLMs, speech and the Gmail signature push ([email-signatures.md](./email-signatures.md)). |
 | Dev Dashboard → Local | Frames the local-services-next zone under PM2, which reads this computer's services, LAN and live connections. |
 | Dev Dashboard → Team Management | Changes real GitHub organization teams. |
 | Docs | Frames the docs-md container on the local k3s cluster. |

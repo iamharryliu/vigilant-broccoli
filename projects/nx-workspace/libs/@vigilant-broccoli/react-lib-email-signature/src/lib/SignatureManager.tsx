@@ -1,0 +1,314 @@
+'use client';
+
+import {
+  createContext,
+  Dispatch,
+  SetStateAction,
+  useContext,
+  useMemo,
+  useState,
+} from 'react';
+import { Code, LayoutTemplate } from 'lucide-react';
+import {
+  Badge,
+  Button,
+  Input,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  Textarea,
+  Text,
+} from '@vigilant-broccoli/react-lib';
+import {
+  CRUDFormProps,
+  CRUDItemList,
+} from '@vigilant-broccoli/react-lib-crud-list';
+import { FORM_TYPE } from '@vigilant-broccoli/common-js';
+import {
+  DEMO_RECIPIENT,
+  PRESET_TEMPLATES,
+  SignatureRecipient,
+  SignatureTemplate,
+} from './signature-template';
+import {
+  DEFAULT_SIGNATURE_MANAGER_COPY,
+  SignatureManagerCopy,
+} from './signature-copy';
+import { SignaturePreview } from './SignaturePreview';
+
+const FORM_TAB_PRESET = 'preset';
+const FORM_TAB_CUSTOM = 'custom';
+const TAB_ICON_SIZE = 16;
+const PENDING_ID_PREFIX = 'pending-';
+
+const DEFAULT_FORM: SignatureTemplate = { id: '', label: '', template: '' };
+
+// CRUDItemList renders FormComponent and ListItemComponent itself, so copy and
+// the preview recipient reach them through context instead of props.
+const SignatureManagerContext = createContext<{
+  copy: SignatureManagerCopy;
+  recipient: SignatureRecipient;
+  selectedId: string;
+}>({
+  copy: DEFAULT_SIGNATURE_MANAGER_COPY,
+  recipient: DEMO_RECIPIENT,
+  selectedId: '',
+});
+
+const findPresetByTemplate = (template: string) =>
+  PRESET_TEMPLATES.find(preset => preset.template === template);
+
+const isPresetLabel = (label: string) =>
+  PRESET_TEMPLATES.some(preset => preset.label === label);
+
+const SignatureForm = ({
+  formType,
+  initialFormValues,
+  submitHandler,
+}: CRUDFormProps<SignatureTemplate>) => {
+  const { copy, recipient } = useContext(SignatureManagerContext);
+  const [label, setLabel] = useState(initialFormValues.label);
+  const [template, setTemplate] = useState(initialFormValues.template);
+  const [submitting, setSubmitting] = useState(false);
+  const [formTab, setFormTab] = useState(
+    initialFormValues.template &&
+      !findPresetByTemplate(initialFormValues.template)
+      ? FORM_TAB_CUSTOM
+      : FORM_TAB_PRESET,
+  );
+
+  const selectedPresetId = findPresetByTemplate(template)?.id;
+
+  const selectPreset = (preset: SignatureTemplate) => {
+    setTemplate(preset.template);
+    if (!label.trim() || isPresetLabel(label)) setLabel(preset.label);
+  };
+
+  // The owner reports failures (e.g. a toast); keeping the dialog open lets
+  // the user retry without retyping.
+  const submit = async () => {
+    setSubmitting(true);
+    try {
+      await submitHandler({ ...initialFormValues, label, template }, formType);
+    } catch {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-3 mt-3">
+      <div>
+        <Text size="1" weight="medium" as="p" mb="1">
+          {copy.labelField}
+        </Text>
+        <Input
+          placeholder={copy.labelField}
+          value={label}
+          onChange={e => setLabel(e.target.value)}
+        />
+      </div>
+      <Tabs value={formTab} onValueChange={setFormTab}>
+        <TabsList className="w-full">
+          <TabsTrigger className="flex-1 gap-2" value={FORM_TAB_PRESET}>
+            <LayoutTemplate size={TAB_ICON_SIZE} />
+            {copy.presetTab}
+          </TabsTrigger>
+          <TabsTrigger className="flex-1 gap-2" value={FORM_TAB_CUSTOM}>
+            <Code size={TAB_ICON_SIZE} />
+            {copy.customTab}
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value={FORM_TAB_PRESET}>
+          <div className="flex flex-col gap-2 max-h-64 overflow-y-auto pr-1">
+            {PRESET_TEMPLATES.map(preset => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => selectPreset(preset)}
+                className={`flex items-center justify-between gap-3 text-left border rounded-md p-3 transition-colors cursor-pointer ${
+                  preset.id === selectedPresetId
+                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-950'
+                    : 'border-gray-200 hover:border-gray-400 dark:border-gray-700'
+                }`}
+              >
+                <Text size="1" weight="medium">
+                  {preset.label}
+                </Text>
+                <SignaturePreview
+                  template={preset.template}
+                  recipient={recipient}
+                />
+              </button>
+            ))}
+          </div>
+        </TabsContent>
+        <TabsContent value={FORM_TAB_CUSTOM}>
+          <Textarea
+            placeholder={copy.templatePlaceholder}
+            value={template}
+            onChange={e => setTemplate(e.target.value)}
+            rows={8}
+          />
+        </TabsContent>
+      </Tabs>
+      <div>
+        <Text size="1" weight="medium" as="p" mb="1">
+          {copy.preview}
+        </Text>
+        <div className="border border-gray-200 rounded-md p-4 min-h-16 dark:border-gray-700">
+          {template.trim() ? (
+            <SignaturePreview template={template} recipient={recipient} />
+          ) : (
+            <Text size="1" color="gray">
+              {copy.previewEmpty}
+            </Text>
+          )}
+        </div>
+      </div>
+      <Button
+        loading={submitting}
+        disabled={!label.trim() || !template.trim()}
+        onClick={submit}
+      >
+        {formType === FORM_TYPE.UPDATE ? copy.save : copy.add}
+      </Button>
+    </div>
+  );
+};
+
+const SignatureListItem = ({ item }: { item: SignatureTemplate }) => {
+  const { copy, recipient, selectedId } = useContext(SignatureManagerContext);
+  return (
+    <div className="flex-1 min-w-0">
+      <div className="flex items-center gap-2 mb-2">
+        <Text weight="bold" size="2">
+          {item.label}
+        </Text>
+        {item.id === selectedId && (
+          <Badge color="green" size="1">
+            {copy.selectedBadge}
+          </Badge>
+        )}
+      </div>
+      <SignaturePreview template={item.template} recipient={recipient} />
+    </div>
+  );
+};
+
+export type SignatureManagerProps = {
+  templates: SignatureTemplate[];
+  setTemplates: Dispatch<SetStateAction<SignatureTemplate[]>>;
+  selectedId: string;
+  // Clicking a card selects it; the owner applies the selection (e.g. pushes
+  // it to the mail provider) and reports success or failure itself.
+  selectTemplate: (template: SignatureTemplate) => Promise<void>;
+  createTemplate: (form: SignatureTemplate) => Promise<SignatureTemplate>;
+  updateTemplate: (
+    item: SignatureTemplate,
+  ) => Promise<SignatureTemplate | void>;
+  deleteTemplate: (id: string) => Promise<void>;
+  // Fills `{{name}}` and `{{email}}` in previews.
+  recipient?: SignatureRecipient;
+  copy?: Partial<SignatureManagerCopy>;
+};
+
+export const SignatureManager = ({
+  templates,
+  setTemplates,
+  selectedId,
+  selectTemplate,
+  createTemplate,
+  updateTemplate,
+  deleteTemplate,
+  recipient = DEMO_RECIPIENT,
+  copy,
+}: SignatureManagerProps) => {
+  const mergedCopy = useMemo(
+    () => ({ ...DEFAULT_SIGNATURE_MANAGER_COPY, ...copy }),
+    [copy],
+  );
+  const context = useMemo(
+    () => ({ copy: mergedCopy, recipient, selectedId }),
+    [mergedCopy, recipient, selectedId],
+  );
+  const listCopy = {
+    LIST: {
+      TITLE: mergedCopy.listTitle,
+      EMPTY_MESSAGE: mergedCopy.emptyMessage,
+    },
+    [FORM_TYPE.CREATE]: {
+      TITLE: mergedCopy.createTitle,
+      DESCRIPTION: mergedCopy.createDescription,
+    },
+    [FORM_TYPE.UPDATE]: {
+      TITLE: mergedCopy.updateTitle,
+      DESCRIPTION: mergedCopy.updateDescription,
+    },
+  };
+
+  // CRUDItemList appends the resolved item, so the placeholder row is always
+  // removed here, on success and on failure alike.
+  const optimisticCreate = async (form: SignatureTemplate) => {
+    const pendingId = `${PENDING_ID_PREFIX}${Date.now()}`;
+    setTemplates(prev => [...prev, { ...form, id: pendingId }]);
+    try {
+      return await createTemplate(form);
+    } finally {
+      setTemplates(prev => prev.filter(item => item.id !== pendingId));
+    }
+  };
+
+  const optimisticUpdate = async (next: SignatureTemplate) => {
+    const previous = templates.find(item => item.id === next.id);
+    setTemplates(prev => prev.map(item => (item.id === next.id ? next : item)));
+    try {
+      return await updateTemplate(next);
+    } catch (error) {
+      if (previous)
+        setTemplates(prev =>
+          prev.map(item => (item.id === next.id ? previous : item)),
+        );
+      throw error;
+    }
+  };
+
+  const optimisticDelete = async (id: string | number) => {
+    const index = templates.findIndex(item => item.id === id);
+    const previous = templates[index];
+    setTemplates(prev => prev.filter(item => item.id !== id));
+    try {
+      await deleteTemplate(String(id));
+    } catch (error) {
+      if (previous)
+        setTemplates(prev =>
+          prev.some(item => item.id === id)
+            ? prev
+            : [...prev.slice(0, index), previous, ...prev.slice(index)],
+        );
+      throw error;
+    }
+  };
+
+  return (
+    <SignatureManagerContext.Provider value={context}>
+      <CRUDItemList<SignatureTemplate>
+        items={templates}
+        setItems={setTemplates}
+        createItem={optimisticCreate}
+        createItemFormDefaultValues={DEFAULT_FORM}
+        updateItem={optimisticUpdate}
+        deleteItem={optimisticDelete}
+        FormComponent={SignatureForm}
+        ListItemComponent={SignatureListItem}
+        copy={listCopy}
+        isCards
+        canShowEllipsis={item => !item.id.startsWith(PENDING_ID_PREFIX)}
+        onItemClick={item => {
+          if (item.id !== selectedId && !item.id.startsWith(PENDING_ID_PREFIX))
+            void selectTemplate(item);
+        }}
+      />
+    </SignatureManagerContext.Provider>
+  );
+};
