@@ -291,7 +291,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### web-terminal
 
-- The Dev menu has a `/ship-pr` button that runs on tap, so a session's changes can be published from a phone without typing the command. (PR: pending)
+- The Dev menu has a `/ship-pr` button that runs on tap, so a session's changes can be published from a phone without typing the command. ([#1988](https://github.com/iamharryliu/vigilant-broccoli/pull/1988))
 
 </details>
 
