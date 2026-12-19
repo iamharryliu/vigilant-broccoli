@@ -17,6 +17,8 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   dockerhub:descriptions      Push every Docker Hub repo's description and overview from the project-overview image registry (Vault DOCKERHUB_TOKEN)
   repo-stats                  Regenerate the managed repo-stats line in README.md and about.md
   repo-stats:check            Fail if a managed repo-stats copy (README, about, resume) is stale
+  recipes:lint                Validate recipe frontmatter tags and fail if the recipes by-tag index is stale
+  recipes:index               Validate recipe frontmatter tags and regenerate the recipes by-tag index
   deps:align-pins             Align app/lib dependency ranges with the nx-workspace root (40-edit cap); run `pnpm -C projects/nx-workspace install --lockfile-only` after
   deps:align-pins:check       Report app/lib dependency pin drift without editing
   screenshot:setup            Install workspace Chromium and OS dependencies (Linux requires sudo)
