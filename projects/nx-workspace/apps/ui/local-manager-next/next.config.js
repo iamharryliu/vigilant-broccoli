@@ -79,7 +79,9 @@ const nextConfig = {
   env: SUPABASE_NEXT_ENV,
   distDir: '../../../dist/apps/ui/local-manager-next/.next',
   agentRules: false,
-  serverExternalPackages: ['better-sqlite3'],
+  // jsdom (under isomorphic-dompurify) reads its default stylesheet from its
+  // own package directory, so bundling it fails with ENOENT at build time.
+  serverExternalPackages: ['better-sqlite3', 'isomorphic-dompurify'],
   // Rewrites proxy with a 30s default that resets the socket; music-next's
   // /api/spotify/graph walks every playlist and can run longer.
   experimental: { proxyTimeout: 120_000 },

@@ -1,0 +1,22 @@
+-- Per-user email signatures for the Feature Sandbox signature manager. Read
+-- and written only through the service-role key (supabaseAdmin), scoped by the
+-- signed-in user's email. RLS is enabled with NO policies so the publishable
+-- key can never read another user's signatures from the browser.
+create table email_signatures (
+  id uuid primary key default gen_random_uuid(),
+  user_email text not null,
+  label text not null,
+  template text not null,
+  is_selected boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index idx_email_signatures_user_email on email_signatures(user_email);
+
+-- At most one selected (live in Gmail) signature per user.
+create unique index idx_email_signatures_one_selected
+  on email_signatures(user_email)
+  where is_selected;
+
+alter table email_signatures enable row level security;
