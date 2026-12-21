@@ -16,7 +16,11 @@ write_files:
     content: |
       services:
         immich-server:
-          image: ghcr.io/immich-app/immich-server:release
+          # Pinned, not :release: a VM replacement pulls fresh images, and an
+          # unpinned major bump (4.0.0 on 2026-12-21) crash-looped against the
+          # vectorchord0.3.0 database below. Bump server, machine-learning and
+          # the database image together, per Immich's release notes.
+          image: ghcr.io/immich-app/immich-server:v3.1.0
           container_name: immich-server
           restart: unless-stopped
           environment:
@@ -34,7 +38,7 @@ write_files:
             - redis
             - database
         immich-machine-learning:
-          image: ghcr.io/immich-app/immich-machine-learning:release
+          image: ghcr.io/immich-app/immich-machine-learning:v3.1.0
           container_name: immich-machine-learning
           restart: unless-stopped
           volumes:
