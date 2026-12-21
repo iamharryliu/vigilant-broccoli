@@ -14,6 +14,7 @@ Shell aliases and functions from `setup/dotfiles/`, available in any shell. Brow
   codexauto [args...]         Run Codex with workspace-write sandbox and automatic approval review
   codexotp                   Open the Codex device authentication page
   codexyolo [args...]         Run Codex with approvals and sandbox disabled
+  qwencode [model] [args...]  Run Claude Code on a local Ollama model (default qwen3-coder:30b)
 
 📁 FILES & DIRS
   la / lt / ltr               List all / by newest / by oldest
