@@ -176,6 +176,13 @@ variable "seafile_domain" {
   default = "drive.harryliu.dev"
 }
 
+# SSH to seafile-vm through its tunnel (`cloudflared access ssh`); port 22 is
+# closed on the security group.
+variable "seafile_ssh_domain" {
+  type    = string
+  default = "ssh-seafile.vigilant-broccoli.app"
+}
+
 variable "seafile_allowed_emails" {
   type    = list(string)
   default = ["harryliu1995@gmail.com"]

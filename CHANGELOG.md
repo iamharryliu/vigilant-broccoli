@@ -304,6 +304,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The Immich VM no longer accepts SSH from the internet: `pnpm immich:ssh` and the other `immich:*` scripts connect through its Cloudflare tunnel at `ssh-immich.vigilant-broccoli.app` behind an owner-only Access login, and its cloudflared image is pinned to `2026.11.1` instead of `latest`. ([#1996](https://github.com/iamharryliu/vigilant-broccoli/pull/1996))
 
+### seafile
+
+- The Seafile VM no longer accepts SSH from the internet: `pnpm seafile:ssh`, the other `seafile:*` scripts, `journal:sync` and `journal:deploy` connect through a new Cloudflare tunnel at `ssh-seafile.vigilant-broccoli.app` behind an owner-only Access login, while drive and journal keep their existing web path; Caddy is pinned to `2.11.9-alpine` and the new cloudflared to `2026.11.1`. (PR: pending)
+
 </details>
 
 <details>
