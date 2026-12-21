@@ -2,7 +2,7 @@
 
 One collapsible section per month, newest first. Agentic pull requests add their own bullet when they change behavior, and `cron-agentic-pr-create-changelog` folds each week's merged pull requests into the current month, tidying those bullets and covering the rest; review entries in its PR and never edit the markers. Months before 2026-07 were reconstructed from commit history, from before work landed through pull requests.
 
-<!-- changelog-through: e1ff059fd7f4f8891cac65d0edfb8e8e60f23c1e -->
+<!-- changelog-through: 8aae5867f21a0e4218dcfc2e72444c6d75baeac4 -->
 <!-- changelog-entries -->
 
 <details>
@@ -27,7 +27,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### agent-skills
 
-- Worktrees, branches and tmux sessions of merged or closed PRs are now swept automatically: `ship-pr`, `local-create-pr-claude` and `local-create-pr-codex` start the new `scripts/shell/prune-merged-worktrees.sh` in the background, and `/local-session-cleanup` runs the same script. ([#1975](https://github.com/iamharryliu/vigilant-broccoli/pull/1975))
+- Worktrees, branches and tmux sessions of merged or closed PRs are now swept automatically, and orphaned `vb-pr-*` tmux sessions whose worktree is gone are killed too: `ship-pr`, `local-create-pr-claude`, `local-create-pr-codex` and `local-update-pr-claude` start the new `scripts/shell/prune-merged-worktrees.sh` detached, and `/local-session-cleanup` runs the same script. ([#1975](https://github.com/iamharryliu/vigilant-broccoli/pull/1975), [#1974](https://github.com/iamharryliu/vigilant-broccoli/pull/1974), [#1976](https://github.com/iamharryliu/vigilant-broccoli/pull/1976))
 - `local-session-cleanup` also stops whatever listens on port 3000, the shared local dev and demo port, unless a PM2 app or a published Docker port owns it. ([#1970](https://github.com/iamharryliu/vigilant-broccoli/pull/1970))
 
 ### test-smoke-backup-restore
@@ -65,6 +65,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - `runbackup` copies the backup folders to a drive you pick from a list (with `-n` to preview), and `vbbackup` also saves a Gitea repo dump. ([#1875](https://github.com/iamharryliu/vigilant-broccoli/pull/1875))
 - New `/edit-file` skill edits a `.docx` working copy and shows a live LibreOffice PDF preview in macOS Preview, refreshed after every change. ([#1835](https://github.com/iamharryliu/vigilant-broccoli/pull/1835))
 - New `/suggest-context` command reads session history for repeated instructions and suggests where to add them as context, without changing any files. ([#1876](https://github.com/iamharryliu/vigilant-broccoli/pull/1876))
+- `npmdump`, `npminit` and `npmsync` call Homebrew's npm, so running them inside the repo can no longer overwrite the global npm list with mise's empty one. ([#1968](https://github.com/iamharryliu/vigilant-broccoli/pull/1968))
 - `/serve-local` serves against staging and confirms before applying a new migration to the shared database; the new `/serve-local-mock` serves an app's demo mode with in-memory fakes. ([#1907](https://github.com/iamharryliu/vigilant-broccoli/pull/1907))
 
 ### entry-directory
@@ -106,6 +107,8 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - `pnpm jellyfin:local:up` starts a local Jellyfin on port 8096 with the movies folder mounted read-only, with `down`, `logs` and `open` scripts beside it. ([#1886](https://github.com/iamharryliu/vigilant-broccoli/pull/1886))
 - Terraform state for both roots moves from HCP Terraform to the versioned GCS bucket `vigilant-broccoli-tf-state`, created by the new `pnpm tf:state:bootstrap` with access limited to the operator and the two CI service accounts; the HCP token, its rotation script and `secret-rotation:tf-cloud` are gone, and `pnpm tf:unlock` now takes the lock ID. ([#1921](https://github.com/iamharryliu/vigilant-broccoli/pull/1921))
 - A read-only journal viewer, reachable only by the owner through Cloudflare Access, rebuilds every 15 minutes from the journal repo, so it can be read from any device. ([#1916](https://github.com/iamharryliu/vigilant-broccoli/pull/1916))
+- `pnpm secret-rotation:tf` replaces the Terraform credentials that HCP Terraform exposed, and `secret-rotation:all` runs it first. ([#1967](https://github.com/iamharryliu/vigilant-broccoli/pull/1967))
+- `secret-rotation:flyio` no longer revokes the log shipper's Fly token: `secret-rotation:fly-log-shipper` rotates that token on its own, and `secret-rotation:verify-observability` checks Loki health afterwards. ([#1675](https://github.com/iamharryliu/vigilant-broccoli/pull/1675))
 
 ### cloud-services-next
 
@@ -136,8 +139,9 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The `/newspaper` page and Home's Newspaper tab show a large spinner a third of the way down while the newspaper first loads, instead of "Loading…" text. ([#1941](https://github.com/iamharryliu/vigilant-broccoli/pull/1941))
 - Home's Language tab gets the same Review sentence, review order and Seen search and sort changes as mobile-manager-next. ([#1962](https://github.com/iamharryliu/vigilant-broccoli/pull/1962))
 - The notifications panel closes when the mouse leaves it and the right sidebar, and a hovered notification highlights and grows slightly over its neighbours without shifting the list. ([#1963](https://github.com/iamharryliu/vigilant-broccoli/pull/1963))
-- Web pages on other sites can no longer call the dashboard's API on 127.0.0.1 from your browser, so a malicious page cannot open apps, send texts or emails, or create API keys through it; those calls now return 403. ([#1983](https://github.com/iamharryliu/vigilant-broccoli/pull/1983))
+- Web pages on other sites, and requests under a Host name the dashboard does not serve, can no longer call the dashboard's API on 127.0.0.1 from your browser, so a malicious page cannot open apps, send texts or emails, or create API keys through it; those calls now return 403. ([#1983](https://github.com/iamharryliu/vigilant-broccoli/pull/1983), [#1960](https://github.com/iamharryliu/vigilant-broccoli/pull/1960))
 - Event calendars synced from web pages and feeds keep each event at its venue's local time, so a Toronto event no longer lands six hours early. Feed links without `.ics` (like `?ical=1`) are read as feeds, and a page describing a repeating night ("every Saturday") becomes one weekly event. A calendar's menu has Clear events to empty it without deleting it, a finished sync shows a toast instead of a line that shifts the card, and syncs no longer fail with "fetch failed" on slow networks. ([#1984](https://github.com/iamharryliu/vigilant-broccoli/pull/1984))
+- API route failures are logged, so 500s reach the local PM2 error log and Loki, and the background-task poll that runs every 10 seconds per tab is faster. ([#1959](https://github.com/iamharryliu/vigilant-broccoli/pull/1959))
 
 ### local-services-next
 
@@ -289,6 +293,8 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The Grafana VM now runs Prometheus (15-day retention) and a Cloud overview dashboard showing up/down, latency and certificate expiry for every URL in `.upptimerc.yml` plus the VM's CPU, memory and disk; run `pnpm grafana:probes:push` after changing the monitored sites. ([#1979](https://github.com/iamharryliu/vigilant-broccoli/pull/1979))
 - The Grafana VM no longer accepts SSH from the internet: `pnpm grafana:ssh` and the other `grafana:*` scripts connect through its Cloudflare tunnel at `ssh-grafana.vigilant-broccoli.app` behind an owner-only Access login, using the `cloudflared` that `mise install` now provides. ([#1986](https://github.com/iamharryliu/vigilant-broccoli/pull/1986))
+- Logs from all four local PM2 apps (`cloud-services-next`, `local-services-next`, `local-manager-next` and `music-next`) reach the local Grafana's Loki, labelled by app. ([#1956](https://github.com/iamharryliu/vigilant-broccoli/pull/1956))
+- Grafana has a Fly Prometheus data source for machine and proxy metrics, and the health check flags a stopped Fly log shipper within 30 minutes through a heartbeat the shipper sends itself, instead of after six hours. ([#1953](https://github.com/iamharryliu/vigilant-broccoli/pull/1953), [#1954](https://github.com/iamharryliu/vigilant-broccoli/pull/1954))
 
 ### web-terminal
 
