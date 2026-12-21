@@ -34,8 +34,10 @@ jobs:
             origin_ip_var: GRAFANA_VM_IP
             ssh_closed: true
           - name: immich
-            hostname: images.harryliu.dev
+            hostname: images.harryliu.dev,ssh-immich.vigilant-broccoli.app
             origin_ip_secret: ''
+            origin_ip_var: IMMICH_VM_IP
+            ssh_closed: true
           - name: journal
             hostname: journal.harryliu.dev
             origin_ip_secret: ''
