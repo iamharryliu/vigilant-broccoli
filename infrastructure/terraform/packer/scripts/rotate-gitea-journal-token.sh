@@ -4,8 +4,8 @@ set -e
 # Mints a read-only Gitea token for the journal-reader user, which can see only
 # the journal repo, and stores it in Vault as GITEA_JOURNAL_TOKEN. Creates the
 # user and grants it read on the repo when missing. Never calls terraform: the
-# Gitea VM IP comes from Vault's GITEA_VM_IP, so this works while Terraform is
-# down.
+# Gitea VM's tunnel SSH hostname comes from Vault's GITEA_SSH_HOST, so this
+# works while Terraform is down.
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "${SCRIPT_DIR}/../../../config.sh"
@@ -17,7 +17,8 @@ GITEA_REPO="journal"
 READER_USER="journal-reader"
 READER_EMAIL="${READER_USER}@${GITEA_HOST}"
 GITEA_DB="/data/gitea/gitea.db"
-SSH_OPTS="-i $HOME/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10"
+# Port 22 is closed: SSH rides the VM's tunnel behind Access (browser login on first use).
+SSH_OPTS=(-i "$HOME/.ssh/id_ed25519" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o "ProxyCommand=cloudflared access ssh --hostname %h")
 TOKEN_PREFIX="vb-journal-"
 TOKEN_NAME="${TOKEN_PREFIX}$(date +%Y%m%d%H%M%S)"
 TOKEN_SCOPES="read:repository"
@@ -41,15 +42,15 @@ VAULT_TOKEN=$(gcloud secrets versions access latest \
 echo "Reading Gitea connection details from Vault..."
 CF_ID=$(vault_get GITEA_CF_ACCESS_CLIENT_ID)
 CF_SECRET=$(vault_get GITEA_CF_ACCESS_CLIENT_SECRET)
-GITEA_IP=$(vault_get GITEA_VM_IP)
-if [ -z "$CF_ID" ] || [ -z "$CF_SECRET" ] || [ -z "$GITEA_IP" ]; then
-  echo "ERROR: GITEA_CF_ACCESS_CLIENT_ID, GITEA_CF_ACCESS_CLIENT_SECRET or GITEA_VM_IP missing from Vault"
+GITEA_SSH_HOST=$(vault_get GITEA_SSH_HOST)
+if [ -z "$CF_ID" ] || [ -z "$CF_SECRET" ] || [ -z "$GITEA_SSH_HOST" ]; then
+  echo "ERROR: GITEA_CF_ACCESS_CLIENT_ID, GITEA_CF_ACCESS_CLIENT_SECRET or GITEA_SSH_HOST missing from Vault"
   exit 1
 fi
-GITEA_SSH="ubuntu@${GITEA_IP}"
+GITEA_SSH="ubuntu@${GITEA_SSH_HOST}"
 
 gitea_ssh() {
-  ssh $SSH_OPTS "$GITEA_SSH" "$@"
+  ssh "${SSH_OPTS[@]}" "$GITEA_SSH" "$@"
 }
 
 gitea_sql() {

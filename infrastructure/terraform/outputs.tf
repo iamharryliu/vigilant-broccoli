@@ -20,6 +20,10 @@ output "oci_gitea_public_ip" {
   value = oci_core_instance.gitea.public_ip
 }
 
+output "oci_gitea_ssh_host" {
+  value = var.gitea_host_ssh_domain
+}
+
 output "oci_gitea_url" {
   value = "https://${var.gitea_domain}"
 }
