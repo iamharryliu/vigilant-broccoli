@@ -206,6 +206,13 @@ variable "immich_domain" {
   default = "images.harryliu.dev"
 }
 
+# SSH to immich-vm through its tunnel (`cloudflared access ssh`); port 22 is
+# closed on the security group.
+variable "immich_ssh_domain" {
+  type    = string
+  default = "ssh-immich.vigilant-broccoli.app"
+}
+
 variable "immich_allowed_emails" {
   type    = list(string)
   default = ["harryliu1995@gmail.com"]
