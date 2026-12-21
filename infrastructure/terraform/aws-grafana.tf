@@ -115,6 +115,14 @@ resource "aws_eip" "grafana" {
   }
 }
 
+# Lets test-security-cloudflare-access probe the origin directly (HTTPS and
+# port 22 must both be unreachable) without a Vault round trip.
+resource "github_actions_variable" "grafana_vm_ip" {
+  repository    = github_repository.vigilant_broccoli.name
+  variable_name = "GRAFANA_VM_IP"
+  value         = aws_eip.grafana.public_ip
+}
+
 resource "cloudflare_zero_trust_tunnel_cloudflared" "grafana" {
   account_id = var.cloudflare_account_id
   name       = "grafana"
