@@ -488,6 +488,13 @@ variable "rabbitmq_management_domain" {
   default = "queue.vigilant-broccoli.app"
 }
 
+# SSH to rabbitmq-vm through its tunnel (`cloudflared access ssh`); port 22 is
+# closed on the security list.
+variable "rabbitmq_ssh_domain" {
+  type    = string
+  default = "ssh-queue.vigilant-broccoli.app"
+}
+
 variable "rabbitmq_allowed_emails" {
   type    = list(string)
   default = ["harryliu1995@gmail.com"]
