@@ -304,6 +304,14 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The Immich VM no longer accepts SSH from the internet: `pnpm immich:ssh` and the other `immich:*` scripts connect through its Cloudflare tunnel at `ssh-immich.vigilant-broccoli.app` behind an owner-only Access login, and its cloudflared image is pinned to `2026.11.1` instead of `latest`. ([#1996](https://github.com/iamharryliu/vigilant-broccoli/pull/1996))
 
+### rabbitmq
+
+- The RabbitMQ and socket-server VM no longer accepts SSH from the internet: `pnpm oci:vm:ssh`, `sshocivm`, `tf:post-apply` and the rotation scripts connect through its Cloudflare tunnel at `ssh-queue.vigilant-broccoli.app` behind Access, and its RabbitMQ, Caddy and cloudflared images are pinned instead of floating. ([#1999](https://github.com/iamharryliu/vigilant-broccoli/pull/1999))
+
+### ci-rotate-secrets
+
+- The socket-server token sync and RabbitMQ password rotation reach the VM through its Cloudflare tunnel with an Access service token, since its port 22 is closed. ([#1999](https://github.com/iamharryliu/vigilant-broccoli/pull/1999))
+
 </details>
 
 <details>
