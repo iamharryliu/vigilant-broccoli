@@ -56,9 +56,9 @@ sync_secrets_to_vault() {
   gitea_cf_access_client_id=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_zero_trust_access_service_token" and .name == "gitea_ci") | .instances[0].attributes.client_id' 2>/dev/null || echo "")
   gitea_cf_access_client_secret=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_zero_trust_access_service_token" and .name == "gitea_ci") | .instances[0].attributes.client_secret' 2>/dev/null || echo "")
   gitea_ip=$(echo "$state_json" | jq -r '.resources[] | select(.type == "oci_core_instance" and .name == "gitea") | .instances[0].attributes.public_ip' 2>/dev/null || echo "")
-  gitea_ssh_cf_access_client_id=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_zero_trust_access_service_token" and .name == "gitea_ssh_ci") | .instances[0].attributes.client_id // empty' 2>/dev/null || echo "")
-  gitea_ssh_cf_access_client_secret=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_zero_trust_access_service_token" and .name == "gitea_ssh_ci") | .instances[0].attributes.client_secret // empty' 2>/dev/null || echo "")
-  gitea_ssh_host=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_zero_trust_access_application" and .name == "gitea_ssh") | .instances[0].attributes.domain // empty' 2>/dev/null || echo "")
+  gitea_ssh_cf_access_client_id=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_zero_trust_access_service_token" and .name == "gitea_ssh_ci") | .instances[0].attributes.client_id' 2>/dev/null || echo "")
+  gitea_ssh_cf_access_client_secret=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_zero_trust_access_service_token" and .name == "gitea_ssh_ci") | .instances[0].attributes.client_secret' 2>/dev/null || echo "")
+  gitea_ssh_host=$(echo "$state_json" | jq -r '.outputs.oci_gitea_ssh_host.value // empty' 2>/dev/null || echo "")
   code_server_cf_access_client_id=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_zero_trust_access_service_token" and .name == "code_server_ci") | .instances[0].attributes.client_id' 2>/dev/null || echo "")
   code_server_cf_access_client_secret=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_zero_trust_access_service_token" and .name == "code_server_ci") | .instances[0].attributes.client_secret' 2>/dev/null || echo "")
   code_server_ip=$(echo "$state_json" | jq -r '.resources[] | select(.type == "oci_core_instance" and .name == "code_server") | .instances[0].attributes.public_ip' 2>/dev/null || echo "")
@@ -68,7 +68,7 @@ sync_secrets_to_vault() {
   backup_r2_token_id=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_account_token" and .name == "backup_r2") | .instances[0].attributes.id // empty' 2>/dev/null || echo "")
   backup_r2_token_value=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_account_token" and .name == "backup_r2") | .instances[0].attributes.value // empty' 2>/dev/null || echo "")
 
-  if [ -z "$ca_cert" ] || [ -z "$rabbitmq_ip" ] || [ -z "$rabbitmq_user" ] || [ -z "$rabbitmq_password" ] || [ -z "$gcs_sa_credentials" ] || [ -z "$google_calendar_sa_credentials" ] || [ -z "$code_server_password" ] || [ -z "$ci_ssh_private_key" ] || [ -z "$gitea_cf_access_client_id" ] || [ -z "$gitea_cf_access_client_secret" ] || [ -z "$gitea_ip" ] || [ -z "$code_server_cf_access_client_id" ] || [ -z "$code_server_cf_access_client_secret" ] || [ -z "$code_server_ip" ]; then
+  if [ -z "$ca_cert" ] || [ -z "$rabbitmq_ip" ] || [ -z "$rabbitmq_user" ] || [ -z "$rabbitmq_password" ] || [ -z "$gcs_sa_credentials" ] || [ -z "$google_calendar_sa_credentials" ] || [ -z "$code_server_password" ] || [ -z "$ci_ssh_private_key" ] || [ -z "$gitea_cf_access_client_id" ] || [ -z "$gitea_cf_access_client_secret" ] || [ -z "$gitea_ip" ] || [ -z "$gitea_ssh_cf_access_client_id" ] || [ -z "$gitea_ssh_cf_access_client_secret" ] || [ -z "$gitea_ssh_host" ] || [ -z "$code_server_cf_access_client_id" ] || [ -z "$code_server_cf_access_client_secret" ] || [ -z "$code_server_ip" ]; then
     echo "Warning: Some secrets not found in Terraform state. Skipping Vault sync."
     return
   fi
@@ -161,14 +161,6 @@ sync_secrets_to_vault() {
     backup_r2_patch_arg='BACKUP_R2_ACCESS_KEY_ID="$BACKUP_R2_ACCESS_KEY_ID" BACKUP_R2_SECRET_ACCESS_KEY="$BACKUP_R2_SECRET_ACCESS_KEY"'
   fi
 
-  # Optional like the nx-cache tokens: absent until the gitea tunnel and its
-  # SSH Access application (oci-gitea.tf, cloudflare-gitea.tf) are applied.
-  # Consumed by cron-backup's Gitea dump and rotate-gitea-journal-token.sh.
-  local gitea_ssh_patch_arg=""
-  if [ -n "$gitea_ssh_cf_access_client_id" ] && [ -n "$gitea_ssh_cf_access_client_secret" ] && [ -n "$gitea_ssh_host" ]; then
-    gitea_ssh_patch_arg='GITEA_SSH_CF_ACCESS_CLIENT_ID="$GITEA_SSH_CF_ACCESS_CLIENT_ID" GITEA_SSH_CF_ACCESS_CLIENT_SECRET="$GITEA_SSH_CF_ACCESS_CLIENT_SECRET" GITEA_SSH_HOST="$GITEA_SSH_HOST"'
-  fi
-
   local nx_cache_read_put_cmd=""
   if [ -n "$nx_cache_read_token" ]; then
     nx_cache_read_put_cmd='vault kv put kv/ci-pr-check NX_CACHE_READ_TOKEN="$NX_CACHE_READ_TOKEN"'
@@ -199,13 +191,15 @@ if vault kv get kv/secrets >/dev/null 2>&1; then
     GITEA_CF_ACCESS_CLIENT_ID="$GITEA_CF_ACCESS_CLIENT_ID" \
     GITEA_CF_ACCESS_CLIENT_SECRET="$GITEA_CF_ACCESS_CLIENT_SECRET" \
     GITEA_VM_IP="$GITEA_IP" \
+    GITEA_SSH_CF_ACCESS_CLIENT_ID="$GITEA_SSH_CF_ACCESS_CLIENT_ID" \
+    GITEA_SSH_CF_ACCESS_CLIENT_SECRET="$GITEA_SSH_CF_ACCESS_CLIENT_SECRET" \
+    GITEA_SSH_HOST="$GITEA_SSH_HOST" \
     CODE_SERVER_CF_ACCESS_CLIENT_ID="$CODE_SERVER_CF_ACCESS_CLIENT_ID" \
     CODE_SERVER_CF_ACCESS_CLIENT_SECRET="$CODE_SERVER_CF_ACCESS_CLIENT_SECRET" \
     CODE_SERVER_VM_IP="$CODE_SERVER_IP" \
     '"${nx_cache_write_patch_arg}"' \
     '"${loki_push_patch_arg}"' \
-    '"${backup_r2_patch_arg}"' \
-    '"${gitea_ssh_patch_arg}"'
+    '"${backup_r2_patch_arg}"'
 else
   vault kv put kv/secrets \
     RABBITMQ_CA_CERT="$CA_CERT_B64" \
@@ -218,13 +212,15 @@ else
     GITEA_CF_ACCESS_CLIENT_ID="$GITEA_CF_ACCESS_CLIENT_ID" \
     GITEA_CF_ACCESS_CLIENT_SECRET="$GITEA_CF_ACCESS_CLIENT_SECRET" \
     GITEA_VM_IP="$GITEA_IP" \
+    GITEA_SSH_CF_ACCESS_CLIENT_ID="$GITEA_SSH_CF_ACCESS_CLIENT_ID" \
+    GITEA_SSH_CF_ACCESS_CLIENT_SECRET="$GITEA_SSH_CF_ACCESS_CLIENT_SECRET" \
+    GITEA_SSH_HOST="$GITEA_SSH_HOST" \
     CODE_SERVER_CF_ACCESS_CLIENT_ID="$CODE_SERVER_CF_ACCESS_CLIENT_ID" \
     CODE_SERVER_CF_ACCESS_CLIENT_SECRET="$CODE_SERVER_CF_ACCESS_CLIENT_SECRET" \
     CODE_SERVER_VM_IP="$CODE_SERVER_IP" \
     '"${nx_cache_write_patch_arg}"' \
     '"${loki_push_patch_arg}"' \
-    '"${backup_r2_patch_arg}"' \
-    '"${gitea_ssh_patch_arg}"'
+    '"${backup_r2_patch_arg}"'
 fi
 
 '"${nx_cache_read_put_cmd}"'
@@ -269,11 +265,6 @@ echo "Secrets synced to Vault"
     backup_r2_secret_args+=(BACKUP_R2_ACCESS_KEY_ID "$backup_r2_token_id" BACKUP_R2_SECRET_ACCESS_KEY "$backup_r2_secret_access_key")
   fi
 
-  local gitea_ssh_secret_args=()
-  if [ -n "$gitea_ssh_patch_arg" ]; then
-    gitea_ssh_secret_args+=(GITEA_SSH_CF_ACCESS_CLIENT_ID "$gitea_ssh_cf_access_client_id" GITEA_SSH_CF_ACCESS_CLIENT_SECRET "$gitea_ssh_cf_access_client_secret" GITEA_SSH_HOST "$gitea_ssh_host")
-  fi
-
   gcloud_ssh_secrets "${vm_name}" "${vm_zone}" "$vault_script" \
     VAULT_TOKEN "$vault_token" \
     CA_CERT_B64 "$ca_cert_b64" \
@@ -286,14 +277,16 @@ echo "Secrets synced to Vault"
     GITEA_CF_ACCESS_CLIENT_ID "$gitea_cf_access_client_id" \
     GITEA_CF_ACCESS_CLIENT_SECRET "$gitea_cf_access_client_secret" \
     GITEA_IP "$gitea_ip" \
+    GITEA_SSH_CF_ACCESS_CLIENT_ID "$gitea_ssh_cf_access_client_id" \
+    GITEA_SSH_CF_ACCESS_CLIENT_SECRET "$gitea_ssh_cf_access_client_secret" \
+    GITEA_SSH_HOST "$gitea_ssh_host" \
     CODE_SERVER_CF_ACCESS_CLIENT_ID "$code_server_cf_access_client_id" \
     CODE_SERVER_CF_ACCESS_CLIENT_SECRET "$code_server_cf_access_client_secret" \
     CODE_SERVER_IP "$code_server_ip" \
     "${nx_cache_secret_args[@]}" \
     "${loki_push_secret_args[@]}" \
-    "${backup_r2_secret_args[@]}" \
-    "${gitea_ssh_secret_args[@]}"
-  echo "✓ Synced RABBITMQ_CA_CERT, GOOGLE_GCS_SA_CREDENTIALS, GOOGLE_CALENDAR_SA_CREDENTIALS, CODE_SERVER_PASSWORD, SOCKET_SERVER_URL, OCI_VM_SSH_KEY, GITEA_CF_ACCESS_CLIENT_ID, GITEA_CF_ACCESS_CLIENT_SECRET, GITEA_VM_IP, CODE_SERVER_CF_ACCESS_CLIENT_ID, CODE_SERVER_CF_ACCESS_CLIENT_SECRET, CODE_SERVER_VM_IP to kv/data/secrets (RABBITMQ_CONNECTION_STRING synced only when broker holds the Terraform password — see above; SHARED_APP_TOKEN is Vault-owned via rotate-secrets)"
+    "${backup_r2_secret_args[@]}"
+  echo "✓ Synced RABBITMQ_CA_CERT, GOOGLE_GCS_SA_CREDENTIALS, GOOGLE_CALENDAR_SA_CREDENTIALS, CODE_SERVER_PASSWORD, SOCKET_SERVER_URL, OCI_VM_SSH_KEY, GITEA_CF_ACCESS_CLIENT_ID, GITEA_CF_ACCESS_CLIENT_SECRET, GITEA_VM_IP, GITEA_SSH_CF_ACCESS_CLIENT_ID, GITEA_SSH_CF_ACCESS_CLIENT_SECRET, GITEA_SSH_HOST, CODE_SERVER_CF_ACCESS_CLIENT_ID, CODE_SERVER_CF_ACCESS_CLIENT_SECRET, CODE_SERVER_VM_IP to kv/data/secrets (RABBITMQ_CONNECTION_STRING synced only when broker holds the Terraform password — see above; SHARED_APP_TOKEN is Vault-owned via rotate-secrets)"
   if [ -n "$nx_cache_write_token" ]; then
     echo "✓ Synced NX_CACHE_WRITE_TOKEN to kv/data/secrets"
   else
@@ -308,11 +301,6 @@ echo "Secrets synced to Vault"
     echo "✓ Synced BACKUP_R2_ACCESS_KEY_ID, BACKUP_R2_SECRET_ACCESS_KEY to kv/data/secrets"
   else
     echo "Warning: cloudflare_account_token.backup_r2 not found in Terraform state — apply main.tf's backup R2 token, then rerun pnpm tf:post-apply. cron-backup's R2 copy fails until then."
-  fi
-  if [ -n "$gitea_ssh_patch_arg" ]; then
-    echo "✓ Synced GITEA_SSH_CF_ACCESS_CLIENT_ID, GITEA_SSH_CF_ACCESS_CLIENT_SECRET, GITEA_SSH_HOST to kv/data/secrets"
-  else
-    echo "Warning: gitea_ssh_ci token or gitea_ssh Access application not found in Terraform state — apply oci-gitea.tf and cloudflare-gitea.tf, then rerun pnpm tf:post-apply. cron-backup's Gitea dump fails until then."
   fi
   if [ -n "$nx_cache_read_token" ]; then
     echo "✓ Synced NX_CACHE_READ_TOKEN to kv/data/ci-pr-check (isolated path for github-actions-pr-check-role)"
@@ -330,14 +318,12 @@ echo "Secrets synced to Vault"
   # Port 22 is closed: through the VM's tunnel behind Access (browser login on
   # first use). A replaced VM keeps the hostname but not the host key, and
   # ssh-keyscan cannot reach it through the tunnel, so the entry is dropped.
-  if [ -n "$gitea_ssh_host" ]; then
-    echo "Ensuring CI SSH key on gitea VM (${gitea_ssh_host})..."
-    ssh-keygen -R "$gitea_ssh_host" >/dev/null 2>&1 || true
-    ssh $rmq_ssh_opts -o "ProxyCommand=cloudflared access ssh --hostname %h" "ubuntu@${gitea_ssh_host}" \
-      "grep -qF '${ci_ssh_public_key}' ~/.ssh/authorized_keys 2>/dev/null || echo '${ci_ssh_public_key}' >> ~/.ssh/authorized_keys" \
-      && echo "✓ CI SSH key authorized on gitea VM" \
-      || echo "Warning: could not install CI SSH key on ${gitea_ssh_host} — rerun pnpm tf:post-apply"
-  fi
+  echo "Ensuring CI SSH key on gitea VM (${gitea_ssh_host})..."
+  ssh-keygen -R "$gitea_ssh_host" >/dev/null 2>&1 || true
+  ssh $rmq_ssh_opts -o "ProxyCommand=cloudflared access ssh --hostname %h" "ubuntu@${gitea_ssh_host}" \
+    "grep -qF '${ci_ssh_public_key}' ~/.ssh/authorized_keys 2>/dev/null || echo '${ci_ssh_public_key}' >> ~/.ssh/authorized_keys" \
+    && echo "✓ CI SSH key authorized on gitea VM" \
+    || echo "Warning: could not install CI SSH key on ${gitea_ssh_host} — rerun pnpm tf:post-apply"
 }
 
 sync_socket_server() {

@@ -85,6 +85,7 @@ resource "cloudflare_zero_trust_access_service_token" "gitea_ssh_ci" {
   account_id = var.cloudflare_account_id
   name       = "gitea-ssh-ci"
 
+  # Same service_token_in_use constraint as vault_ci (cloudflare-vault.tf).
   lifecycle {
     create_before_destroy = true
   }

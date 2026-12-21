@@ -1,25 +1,25 @@
 name: Cloudflared SSH
-description: Install cloudflared and write an SSH key plus a ~/.ssh/config Host block that reaches a VM through its Cloudflare tunnel behind Access with a service token, so later steps run `ssh <hostname> ...` and `scp <hostname>:...`.
+description: Install cloudflared and configure ~/.ssh so later steps can run `ssh <hostname>` / `scp <hostname>:...` against a VM whose SSH rides its Cloudflare tunnel behind Access, authenticated by a non-identity service token.
 
 inputs:
   hostname:
-    description: The VM's tunnel SSH hostname (e.g. ssh-gitea.vigilant-broccoli.app)
+    description: The VM's tunnel SSH hostname (its `<VM>_SSH_HOST` in Vault)
     required: true
   service_token_id:
-    description: Cloudflare Access service token client id included by the SSH application's non_identity policy
+    description: Cloudflare Access service token client id allowed by the hostname's SSH Access application
     required: true
   service_token_secret:
     description: Cloudflare Access service token client secret
     required: true
   ssh_key_b64:
-    description: Base64-encoded private key for the ubuntu user
+    description: Base64-encoded private key authorized as user ubuntu on the VM
     required: true
 
 runs:
   using: composite
   steps:
-    - name: Setup cloudflared
-      uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+    # Version comes from root mise.toml, the same pin oci-ssh.sh uses locally.
+    - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
       with:
         version: 2026.9.10
         install_args: cloudflared
@@ -27,25 +27,26 @@ runs:
     - name: Configure SSH for ${{ inputs.hostname }}
       shell: bash
       env:
-        SSH_HOSTNAME: ${{ inputs.hostname }}
+        SSH_HOST: ${{ inputs.hostname }}
         SERVICE_TOKEN_ID: ${{ inputs.service_token_id }}
         SERVICE_TOKEN_SECRET: ${{ inputs.service_token_secret }}
         SSH_KEY_B64: ${{ inputs.ssh_key_b64 }}
       run: |
         set -euo pipefail
-        echo "::add-mask::${SERVICE_TOKEN_SECRET}"
-        mkdir -p ~/.ssh
-        chmod 700 ~/.ssh
-        key_path="${HOME}/.ssh/${SSH_HOSTNAME}"
-        # The stored key lacks a trailing newline, which OpenSSH/libcrypto reject.
-        { printf '%s' "$SSH_KEY_B64" | base64 -d; echo; } > "$key_path"
-        chmod 600 "$key_path"
-        cat >> ~/.ssh/config <<EOF
-        Host ${SSH_HOSTNAME}
+        echo "::add-mask::$SERVICE_TOKEN_SECRET"
+        install -d -m 0700 ~/.ssh
+        KEY_FILE="$HOME/.ssh/$SSH_HOST"
+        # Trailing newline: the stored key lacks one and OpenSSL/libcrypto rejects it.
+        ( umask 077; { printf '%s' "$SSH_KEY_B64" | base64 -d; echo; } > "$KEY_FILE" )
+        # Token values go into the config itself: later steps run ssh without
+        # this step's env. cloudflared stays on PATH via mise-action.
+        cat >> ~/.ssh/config <<CONFIG
+        Host $SSH_HOST
           User ubuntu
-          IdentityFile ${key_path}
+          IdentityFile $KEY_FILE
+          IdentitiesOnly yes
           StrictHostKeyChecking accept-new
           ConnectTimeout 15
-          ProxyCommand cloudflared access ssh --hostname %h --service-token-id ${SERVICE_TOKEN_ID} --service-token-secret ${SERVICE_TOKEN_SECRET}
-        EOF
+          ProxyCommand cloudflared access ssh --hostname %h --service-token-id $SERVICE_TOKEN_ID --service-token-secret $SERVICE_TOKEN_SECRET
+        CONFIG
         chmod 600 ~/.ssh/config
