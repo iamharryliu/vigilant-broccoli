@@ -1,18 +1,12 @@
 # Immich on AWS, exposed via an outbound-only Cloudflare Tunnel (like
 # cloudflare-vault.tf) rather than Seafile's direct-A-record + Origin CA
-# pattern (aws-seafile.tf) — no inbound 80/443 rule is needed at all, so the
-# security group only opens SSH.
+# pattern (aws-seafile.tf). SSH rides the same tunnel behind Access
+# (`cloudflared access ssh`, as in aws-grafana.tf), so the VM has no inbound
+# ports at all.
 
 resource "aws_security_group" "immich" {
   name        = "immich-sg"
-  description = "Immich VM: SSH only, the app is reachable solely through the outbound cloudflared tunnel, no inbound 80/443"
-
-  ingress {
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+  description = "Immich VM: egress only, the app and SSH are reachable solely through the outbound cloudflared tunnel"
 
   egress {
     from_port   = 0
@@ -89,9 +83,9 @@ resource "aws_instance" "immich" {
   }
 }
 
-# Kept for stable SSH access; the box also needs outbound internet (apt,
-# docker pulls, the cloudflared connection to Cloudflare's edge) regardless
-# of the tunnel, so a public IP stays required even with no inbound app ports.
+# The box needs outbound internet (apt, docker pulls, the cloudflared
+# connection to Cloudflare's edge) regardless of the tunnel, so a public IP
+# stays required even with no inbound ports.
 resource "aws_eip" "immich" {
   instance = aws_instance.immich.id
   domain   = "vpc"
@@ -127,6 +121,12 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "immich" {
         service = "http://immich-server:2283"
       },
       {
+        hostname = var.immich_ssh_domain
+        # The host's sshd via `extra_hosts` host-gateway in
+        # cloud-init-immich.yaml, as for grafana's SSH ingress.
+        service = "ssh://host.docker.internal:22"
+      },
+      {
         service = "http_status:404"
       }
     ]
@@ -136,6 +136,15 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "immich" {
 resource "cloudflare_dns_record" "immich" {
   zone_id = var.cloudflare_zone_id
   name    = var.immich_domain
+  content = "${cloudflare_zero_trust_tunnel_cloudflared.immich.id}.cfargotunnel.com"
+  type    = "CNAME"
+  ttl     = 1
+  proxied = true
+}
+
+resource "cloudflare_dns_record" "immich_ssh" {
+  zone_id = data.cloudflare_zones.vigilant_broccoli.result[0].id
+  name    = var.immich_ssh_domain
   content = "${cloudflare_zero_trust_tunnel_cloudflared.immich.id}.cfargotunnel.com"
   type    = "CNAME"
   ttl     = 1
@@ -153,6 +162,22 @@ resource "cloudflare_zero_trust_access_application" "immich" {
   account_id       = var.cloudflare_account_id
   name             = "immich"
   domain           = var.immich_domain
+  type             = "self_hosted"
+  session_duration = "24h"
+
+  policies = [
+    {
+      id         = cloudflare_zero_trust_access_policy.immich.id
+      precedence = 1
+    },
+  ]
+}
+
+# Owner-email only, no service token: nothing in CI SSHes into this VM.
+resource "cloudflare_zero_trust_access_application" "immich_ssh" {
+  account_id       = var.cloudflare_account_id
+  name             = "immich-ssh"
+  domain           = var.immich_ssh_domain
   type             = "self_hosted"
   session_duration = "24h"
 

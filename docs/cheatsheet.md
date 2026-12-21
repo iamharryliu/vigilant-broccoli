@@ -92,7 +92,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
 
 🖼️  IMMICH
   immich:open                 Open images.harryliu.dev
-  immich:ssh                  SSH into Immich VM
+  immich:ssh                  SSH into Immich VM via its tunnel (Access login)
   immich:logs                 Follow Immich server container logs
   immich:logs:cloud-init      Follow VM provisioning log
   immich:reset                Rebuild containers + volumes (fresh environment)
