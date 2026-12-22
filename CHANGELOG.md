@@ -112,6 +112,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### cloud-services-next
 
+- The Cloud Credentials card also copies the code-server password (the web login and the VM's sudo password), read from Vault when you click copy. ([#2002](https://github.com/iamharryliu/vigilant-broccoli/pull/2002))
 - The Terraform card shows whether Application Default Credentials can reach the GCS state bucket and links to it, instead of the HCP Terraform login. ([#1921](https://github.com/iamharryliu/vigilant-broccoli/pull/1921))
 - A new Cloud Credentials card on the Cloud Services tab copies the Vault root token (moved out of GCP Management) and the RabbitMQ admin password, each fetched when you click copy, and every Cloud Services API route now answers only to the owner's account (other signed-in users get 403). ([#1900](https://github.com/iamharryliu/vigilant-broccoli/pull/1900))
 
@@ -304,6 +305,14 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The Immich VM no longer accepts SSH from the internet: `pnpm immich:ssh` and the other `immich:*` scripts connect through its Cloudflare tunnel at `ssh-immich.vigilant-broccoli.app` behind an owner-only Access login, and its cloudflared image is pinned to `2026.11.1` instead of `latest`. ([#1996](https://github.com/iamharryliu/vigilant-broccoli/pull/1996))
 - Immich stays on v3.1.0 when its VM is rebuilt, instead of pulling whatever `release` points to; a rebuild had pulled 4.0.0, which crash-looped against the existing database and took the site down. ([#1997](https://github.com/iamharryliu/vigilant-broccoli/pull/1997))
+
+### rabbitmq
+
+- The RabbitMQ and socket-server VM no longer accepts SSH from the internet: `pnpm oci:vm:ssh`, `sshocivm`, `tf:post-apply` and the rotation scripts connect through its Cloudflare tunnel at `ssh-queue.vigilant-broccoli.app` behind Access, and its RabbitMQ, Caddy and cloudflared images are pinned instead of floating. ([#1999](https://github.com/iamharryliu/vigilant-broccoli/pull/1999))
+
+### ci-rotate-secrets
+
+- The socket-server token sync and RabbitMQ password rotation reach the VM through its Cloudflare tunnel with an Access service token, since its port 22 is closed. ([#1999](https://github.com/iamharryliu/vigilant-broccoli/pull/1999))
 
 ### code-server
 

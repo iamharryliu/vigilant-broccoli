@@ -106,7 +106,7 @@ Shell aliases and functions from `setup/dotfiles/`, available in any shell. Brow
   vbbackup                    Back up secrets, the repo, the Gitea repos and the Spotify library
 
 ☁️  VB INFRA
-  sshocivm [cmd]              SSH into the OCI VM (IP from terraform output)
+  sshocivm [cmd]              SSH into the OCI VM (RabbitMQ) via its tunnel (Access login)
   vbvault                     Open the Vault UI
   cpvaulttoken                Copy the Vault root token to clipboard
   awsprofiles                 Open ~/.aws/credentials
