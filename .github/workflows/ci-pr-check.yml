@@ -145,7 +145,7 @@ jobs:
       - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         with:
           version: 2026.9.10
-          install_args: python
+          install_args: python terraform
 
       # pre-commit/action@v3.0.1 (its latest release) pins actions/cache@v4 by
       # a mutable tag, which resolves to a Node 20 action and triggers the
@@ -183,6 +183,76 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 origin "$BASE_SHA"
           bash scripts/shell/format-changed.sh "$BASE_SHA" --check
+
+  # Credential-free on purpose: pull_request runs this YAML from the PR branch.
+  terraform-validate:
+    if: github.event.action != 'edited'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [infrastructure/terraform, infrastructure/terraform/vault]
+    env:
+      # Cached plugins are only reused when the lock holds their platform's h1: hashes, so
+      # the locks carry linux_amd64 and darwin_arm64 (`terraform providers lock -platform=...`).
+      TF_PLUGIN_CACHE_DIR: ${{ github.workspace }}/.terraform-plugin-cache
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Check for Terraform changes
+        id: check
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          if git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -qE '^(infrastructure/terraform/|\.github/workflows/ci-pr-check\.yml$)'; then
+            echo "terraform-changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "terraform-changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        if: steps.check.outputs.terraform-changed == 'true'
+        with:
+          version: 2026.9.10
+          install_args: terraform
+
+      - name: Cache Terraform providers
+        if: steps.check.outputs.terraform-changed == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.TF_PLUGIN_CACHE_DIR }}
+          key: terraform-providers-${{ runner.os }}-${{ matrix.module }}-${{ hashFiles(format('{0}/.terraform.lock.hcl', matrix.module)) }}
+
+      - name: Check formatting
+        if: steps.check.outputs.terraform-changed == 'true'
+        working-directory: ${{ matrix.module }}
+        run: terraform fmt -check -recursive -diff
+
+      - name: Init without backend
+        if: steps.check.outputs.terraform-changed == 'true'
+        working-directory: ${{ matrix.module }}
+        run: |
+          mkdir -p "$TF_PLUGIN_CACHE_DIR"
+          terraform init -backend=false -input=false
+
+      # main.tf reads the tenancy from file("~/.oci/config") in locals, which
+      # validate evaluates, so a missing file fails it. Placeholder only.
+      - name: Stub OCI config
+        if: steps.check.outputs.terraform-changed == 'true' && matrix.module == 'infrastructure/terraform'
+        run: |
+          mkdir -p ~/.oci
+          printf '[DEFAULT]\ntenancy=ocid1.tenancy.oc1..validate-placeholder\n' > ~/.oci/config
+
+      - name: Validate
+        if: steps.check.outputs.terraform-changed == 'true'
+        working-directory: ${{ matrix.module }}
+        run: terraform validate
 
   commitlint:
     if: ${{ !contains(fromJSON('["dependabot[bot]","renovate[bot]"]'), github.event.pull_request.user.login) }}

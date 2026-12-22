@@ -8,6 +8,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 <details>
 <summary>December 2026</summary>
 
+### ci-pr-check
+
+- Pull requests that change Terraform are now checked before merge: a credential-free `terraform-validate` job formats, initializes and validates both Terraform roots, and a `terraform fmt` pre-commit hook rewrites unformatted `.tf`/`.tfvars` files. ([#2003](https://github.com/iamharryliu/vigilant-broccoli/pull/2003))
+
 ### cron-backup
 
 - A nightly age-encrypted copy of both Terraform roots' state now goes to GCS and R2, so losing the state backend no longer loses state; the decryption key stays offline. ([#1923](https://github.com/iamharryliu/vigilant-broccoli/pull/1923))
@@ -24,6 +28,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### deploy
 
 - Each push to `main` now gets one Claude security review before anything deploys: a high or critical verdict stops every staging deploy (so it never reaches production) and emails the findings, while any other outcome deploys as before with a note in the run summary. It replaces the advisory per-PR `ci-pr-security-review`, and `gh workflow run deploy -f skip_security_gate=true` deploys a blocked commit after review. The review starts from the last commit the gate cleared, so a push whose run was cancelled or failed open, or a flagged commit under a later clean push, is still reviewed, and pushes touching only workflows, scripts, infrastructure or dependency manifests now run `deploy` too. ([#1864](https://github.com/iamharryliu/vigilant-broccoli/pull/1864))
+
+### agent-sandbox
+
+- Every sandbox agent prompt now says Terraform providers, Vault, live VMs and Cloudflare Access are unreachable, so agents run only `terraform fmt` and leave validation to CI instead of discovering the limit by failing and flagging it in the PR. ([#2003](https://github.com/iamharryliu/vigilant-broccoli/pull/2003))
 
 ### agent-skills
 

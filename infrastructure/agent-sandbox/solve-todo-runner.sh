@@ -63,6 +63,8 @@ SKILL_INSTRUCTIONS=$(cat "$REPO_DIR/setup/dotfiles/agent-skills/local-create-pr/
 . "$(dirname "${BASH_SOURCE[0]}")/publish-pr.sh"
 # shellcheck source=no-changes.sh
 . "$(dirname "${BASH_SOURCE[0]}")/no-changes.sh"
+# shellcheck source=sandbox-rules.sh
+. "$(dirname "${BASH_SOURCE[0]}")/sandbox-rules.sh"
 
 QA_RULE="
 - The PR does not exist yet: write the literal \"${PR_QA_PLACEHOLDER}\" wherever a QA row or CHANGELOG.md bullet needs this PR's link; the calling script replaces it with the PR link after opening the PR.
@@ -181,6 +183,7 @@ $SKILL_INSTRUCTIONS
 
 Sandbox execution rules:
 - You are already inside the unattended sandbox mentioned in the skill; complete the task here without launching another sandbox.
+$SANDBOX_NETWORK_RULE
 $SCOPE_RULE
 $PREVIEW_RULE
 - Produce exactly one pull request. If the task is too large or bundles independent changes that cannot be reviewed as one diff, make no changes and record the reason in no_changes_reason; a human re-scopes it.
