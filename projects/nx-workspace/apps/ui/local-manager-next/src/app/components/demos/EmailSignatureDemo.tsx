@@ -10,8 +10,10 @@ import {
 } from '@vigilant-broccoli/react-lib';
 import { toast } from '@vigilant-broccoli/react-lib/toaster';
 import {
+  EMPTY_SIGNATURE_PROFILE,
   recipientFromFullName,
   SignatureManager,
+  SignatureProfile,
   SignatureRecipient,
   SignatureTemplate,
 } from '@vigilant-broccoli/react-lib-email-signature';
@@ -25,6 +27,7 @@ import { API_ENDPOINTS } from '../../constants/api-endpoints';
 import type { EmailSignature } from '../../constants/email-signatures';
 
 const LOAD_ERROR = 'Failed to load signatures';
+const PROFILE_SAVED = 'Signature details saved';
 const REQUEST_ERROR = 'Request failed';
 const PUSHED_TO_GMAIL = 'Signature is live in Gmail';
 const PUSH_FAILED = 'Gmail signature not updated';
@@ -35,7 +38,7 @@ const RECONNECT_LABEL = 'Reconnect Google';
 const RECONNECT_DESCRIPTION =
   'Updating your Gmail signature needs Google access with the Gmail settings permission. Reconnect to grant it; you stay signed in.';
 const INTRO =
-  'Click a signature to make it your Gmail signature. Editing the selected one updates Gmail straight away. {{name}} and {{email}} are filled from your Google account.';
+  'Click a signature to make it your Gmail signature. Editing the selected one updates Gmail straight away. Your name comes from your Google account; the other details come from the form below.';
 
 const RECONNECT_STATUSES: number[] = [
   HTTP_STATUS_CODES.UNAUTHORIZED,
@@ -77,6 +80,9 @@ export function EmailSignatureDemo() {
   const session = useAuth();
   const [templates, setTemplates] = useState<SignatureTemplate[]>([]);
   const [selectedId, setSelectedId] = useState('');
+  const [profile, setProfile] = useState<SignatureProfile>(
+    EMPTY_SIGNATURE_PROFILE,
+  );
   const [loaded, setLoaded] = useState(false);
   const [needsReconnect, setNeedsReconnect] = useState(false);
 
@@ -88,6 +94,10 @@ export function EmailSignatureDemo() {
   }, [session]);
 
   useEffect(() => {
+    request(API_ENDPOINTS.EMAIL_SIGNATURE_PROFILE)
+      .then(response => response.json())
+      .then(({ profile }: { profile: SignatureProfile }) => setProfile(profile))
+      .catch(() => toast.error(LOAD_ERROR));
     request(API_ENDPOINTS.EMAIL_SIGNATURES)
       .then(response => response.json())
       .then(({ signatures }: { signatures: EmailSignature[] }) => {
@@ -160,6 +170,25 @@ export function EmailSignatureDemo() {
     }
   };
 
+  const saveProfile = async (next: SignatureProfile) => {
+    try {
+      const response = await request(
+        API_ENDPOINTS.EMAIL_SIGNATURE_PROFILE,
+        jsonInit(HTTP_METHOD.PUT, next),
+      );
+      const { profile: saved, pushed } = (await response.json()) as {
+        profile: SignatureProfile;
+        pushed: boolean;
+      };
+      setProfile(saved);
+      if (pushed) setNeedsReconnect(false);
+      toast.success(pushed ? PUSHED_TO_GMAIL : PROFILE_SAVED);
+    } catch (error) {
+      reportGmailError(error);
+      throw error;
+    }
+  };
+
   const deleteTemplate = (id: string) =>
     withErrorToast(async () => {
       await request(API_ENDPOINTS.emailSignature(id), {
@@ -197,6 +226,8 @@ export function EmailSignatureDemo() {
         updateTemplate={updateTemplate}
         deleteTemplate={deleteTemplate}
         recipient={recipient}
+        profile={profile}
+        onProfileChange={saveProfile}
       />
     </div>
   );

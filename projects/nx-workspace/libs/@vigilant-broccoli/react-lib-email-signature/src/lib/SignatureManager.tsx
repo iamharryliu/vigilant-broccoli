@@ -1,13 +1,6 @@
 'use client';
 
-import {
-  createContext,
-  Dispatch,
-  SetStateAction,
-  useContext,
-  useMemo,
-  useState,
-} from 'react';
+import { Dispatch, SetStateAction, useContext, useMemo, useState } from 'react';
 import { Code, LayoutTemplate } from 'lucide-react';
 import {
   Badge,
@@ -36,25 +29,19 @@ import {
   SignatureManagerCopy,
 } from './signature-copy';
 import { SignaturePreview } from './SignaturePreview';
+import { SignatureProfileForm } from './SignatureProfileForm';
+import { SignatureManagerContext } from './signature-manager-context';
+import { SignatureProfile } from './signature-profile';
 
 const FORM_TAB_PRESET = 'preset';
 const FORM_TAB_CUSTOM = 'custom';
 const TAB_ICON_SIZE = 16;
 const PENDING_ID_PREFIX = 'pending-';
+// The form holds a preset list beside a live preview, which is cramped at the
+// shared 600px dialog width on desktop.
+const DIALOG_DESKTOP_CLASS = 'md:max-w-4xl';
 
 const DEFAULT_FORM: SignatureTemplate = { id: '', label: '', template: '' };
-
-// CRUDItemList renders FormComponent and ListItemComponent itself, so copy and
-// the preview recipient reach them through context instead of props.
-const SignatureManagerContext = createContext<{
-  copy: SignatureManagerCopy;
-  recipient: SignatureRecipient;
-  selectedId: string;
-}>({
-  copy: DEFAULT_SIGNATURE_MANAGER_COPY,
-  recipient: DEMO_RECIPIENT,
-  selectedId: '',
-});
 
 const findPresetByTemplate = (template: string) =>
   PRESET_TEMPLATES.find(preset => preset.template === template);
@@ -67,7 +54,7 @@ const SignatureForm = ({
   initialFormValues,
   submitHandler,
 }: CRUDFormProps<SignatureTemplate>) => {
-  const { copy, recipient } = useContext(SignatureManagerContext);
+  const { copy, recipient, profile } = useContext(SignatureManagerContext);
   const [label, setLabel] = useState(initialFormValues.label);
   const [template, setTemplate] = useState(initialFormValues.template);
   const [submitting, setSubmitting] = useState(false);
@@ -132,13 +119,15 @@ const SignatureForm = ({
                     : 'border-gray-200 hover:border-gray-400 dark:border-gray-700'
                 }`}
               >
-                <Text size="1" weight="medium">
-                  {preset.label}
-                </Text>
                 <SignaturePreview
+                  className="min-w-0 flex-1 overflow-hidden"
                   template={preset.template}
                   recipient={recipient}
+                  profile={profile}
                 />
+                <Text size="1" weight="medium" className="shrink-0">
+                  {preset.label}
+                </Text>
               </button>
             ))}
           </div>
@@ -158,7 +147,11 @@ const SignatureForm = ({
         </Text>
         <div className="border border-gray-200 rounded-md p-4 min-h-16 dark:border-gray-700">
           {template.trim() ? (
-            <SignaturePreview template={template} recipient={recipient} />
+            <SignaturePreview
+              template={template}
+              recipient={recipient}
+              profile={profile}
+            />
           ) : (
             <Text size="1" color="gray">
               {copy.previewEmpty}
@@ -178,7 +171,9 @@ const SignatureForm = ({
 };
 
 const SignatureListItem = ({ item }: { item: SignatureTemplate }) => {
-  const { copy, recipient, selectedId } = useContext(SignatureManagerContext);
+  const { copy, recipient, profile, selectedId } = useContext(
+    SignatureManagerContext,
+  );
   return (
     <div className="flex-1 min-w-0">
       <div className="flex items-center gap-2 mb-2">
@@ -191,7 +186,11 @@ const SignatureListItem = ({ item }: { item: SignatureTemplate }) => {
           </Badge>
         )}
       </div>
-      <SignaturePreview template={item.template} recipient={recipient} />
+      <SignaturePreview
+        template={item.template}
+        recipient={recipient}
+        profile={profile}
+      />
     </div>
   );
 };
@@ -210,6 +209,10 @@ export type SignatureManagerProps = {
   deleteTemplate: (id: string) => Promise<void>;
   // Fills `{{name}}` and `{{email}}` in previews.
   recipient?: SignatureRecipient;
+  // Contact details that fill `{{phone}}`, `{{website}}` and the other profile
+  // placeholders. With `onProfileChange`, a form above the list edits them.
+  profile?: SignatureProfile;
+  onProfileChange?: (profile: SignatureProfile) => Promise<void>;
   copy?: Partial<SignatureManagerCopy>;
 };
 
@@ -222,6 +225,8 @@ export const SignatureManager = ({
   updateTemplate,
   deleteTemplate,
   recipient = DEMO_RECIPIENT,
+  profile,
+  onProfileChange,
   copy,
 }: SignatureManagerProps) => {
   const mergedCopy = useMemo(
@@ -229,8 +234,8 @@ export const SignatureManager = ({
     [copy],
   );
   const context = useMemo(
-    () => ({ copy: mergedCopy, recipient, selectedId }),
-    [mergedCopy, recipient, selectedId],
+    () => ({ copy: mergedCopy, recipient, profile, selectedId }),
+    [mergedCopy, recipient, profile, selectedId],
   );
   const listCopy = {
     LIST: {
@@ -292,6 +297,14 @@ export const SignatureManager = ({
 
   return (
     <SignatureManagerContext.Provider value={context}>
+      {profile && onProfileChange && (
+        <div className="mb-4">
+          <SignatureProfileForm
+            profile={profile}
+            onProfileChange={onProfileChange}
+          />
+        </div>
+      )}
       <CRUDItemList<SignatureTemplate>
         items={templates}
         setItems={setTemplates}
@@ -303,6 +316,7 @@ export const SignatureManager = ({
         ListItemComponent={SignatureListItem}
         copy={listCopy}
         isCards
+        dialogClassName={DIALOG_DESKTOP_CLASS}
         canShowEllipsis={item => !item.id.startsWith(PENDING_ID_PREFIX)}
         onItemClick={item => {
           if (item.id !== selectedId && !item.id.startsWith(PENDING_ID_PREFIX))

@@ -1,15 +1,21 @@
 import { google } from 'googleapis';
 import { HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
 import {
+  EMPTY_SIGNATURE_PROFILE,
   recipientFromFullName,
   renderSignatureHtml,
+  SignatureProfile,
 } from '@vigilant-broccoli/react-lib-email-signature/render';
 import { getGoogleAccessTokenForRequest } from '../../../../libs/google-token';
 import { RequestUser } from '../../../../libs/server-auth';
 import { supabaseAdmin } from '../../../lib/supabase-admin';
-import type { EmailSignature } from '../../constants/email-signatures';
+import {
+  DEFAULT_SIGNATURE_PROFILE,
+  type EmailSignature,
+} from '../../constants/email-signatures';
 
 export const EMAIL_SIGNATURES_TABLE = 'email_signatures';
+export const EMAIL_SIGNATURE_PROFILES_TABLE = 'email_signature_profiles';
 export const EMAIL_SIGNATURE_COLUMNS =
   'id, label, template, is_selected, created_at';
 
@@ -59,10 +65,42 @@ export const gmailErrorResponse = (error: unknown) => {
   return jsonError(message, HTTP_STATUS_CODES.BAD_GATEWAY);
 };
 
+// Stored values over the defaults, so a user who never saved still gets a
+// filled-in signature, and only known string fields reach the template.
+export const pickProfile = (
+  input: unknown,
+  base: SignatureProfile,
+): SignatureProfile => {
+  const source = (input ?? {}) as Record<string, unknown>;
+  return Object.fromEntries(
+    Object.entries(base).map(([field, fallback]) => [
+      field,
+      typeof source[field] === 'string'
+        ? (source[field] as string).trim()
+        : fallback,
+    ]),
+  ) as SignatureProfile;
+};
+
+export const findUserProfile = async (
+  userEmail: string,
+): Promise<SignatureProfile> => {
+  const { data, error } = await supabaseAdmin
+    .from(EMAIL_SIGNATURE_PROFILES_TABLE)
+    .select('profile')
+    .eq('user_email', userEmail)
+    .maybeSingle();
+  if (error) throw error;
+  return data
+    ? pickProfile(data.profile, EMPTY_SIGNATURE_PROFILE)
+    : DEFAULT_SIGNATURE_PROFILE;
+};
+
 export const pushSignatureToGmail = async (
   request: Request,
   user: RequestUser,
   template: string,
+  profile?: SignatureProfile,
 ) => {
   const accessToken = await getGoogleAccessTokenForRequest(request);
   const auth = new google.auth.OAuth2();
@@ -70,6 +108,7 @@ export const pushSignatureToGmail = async (
   const signature = renderSignatureHtml(
     template,
     recipientFromFullName(user.email, user.name),
+    profile ?? (await findUserProfile(user.email)),
   );
   await google.gmail({ version: 'v1', auth }).users.settings.sendAs.patch({
     userId: 'me',

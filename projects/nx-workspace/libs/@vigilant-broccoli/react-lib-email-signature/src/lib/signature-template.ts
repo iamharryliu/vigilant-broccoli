@@ -1,3 +1,12 @@
+import {
+  EMPTY_SIGNATURE_PROFILE,
+  fillTemplate,
+  initialsOf,
+  phoneLink,
+  SignatureProfile,
+  websiteLabel,
+} from './signature-profile';
+
 export type SignatureTemplate = {
   id: string;
   label: string;
@@ -24,9 +33,6 @@ export const recipientFromFullName = (
   return { email, firstName: firstName || undefined, lastName: rest.join(' ') };
 };
 
-const PLACEHOLDER_NAME = '{{name}}';
-const PLACEHOLDER_EMAIL = '{{email}}';
-
 const recipientName = (recipient: SignatureRecipient) =>
   [recipient.firstName, recipient.lastName].filter(Boolean).join(' ').trim() ||
   recipient.email;
@@ -34,17 +40,74 @@ const recipientName = (recipient: SignatureRecipient) =>
 export const renderTemplate = (
   template: string,
   recipient: SignatureRecipient,
-) =>
-  template
-    .split(PLACEHOLDER_NAME)
-    .join(recipientName(recipient))
-    .split(PLACEHOLDER_EMAIL)
-    .join(recipient.email);
+  profile: Partial<SignatureProfile> = {},
+) => {
+  const fields = { ...EMPTY_SIGNATURE_PROFILE, ...profile };
+  return fillTemplate(template, {
+    ...fields,
+    name: recipientName(recipient),
+    initials: initialsOf(recipientName(recipient)),
+    email: fields.email || recipient.email,
+    phoneLink: phoneLink(fields.phone),
+    websiteLabel: websiteLabel(fields.website),
+  });
+};
 
 const COMPANY_NAME = 'Company Name';
 const COMPANY_WEBSITE = 'https://www.company.com';
+// Icons for the Profile Card preset, hosted with the personal website.
+const PROFILE_ICON_BASE = 'https://harryliu.dev/assets/email-signature';
 
 export const PRESET_TEMPLATES: SignatureTemplate[] = [
+  {
+    id: 'profile-card',
+    label: 'Profile Card',
+    template: `<table cellpadding="0" cellspacing="0" style="background-color: #f3f4f6; border-radius: 12px;">
+  <tr>
+    <td style="padding: 14px 16px;">
+      <table cellpadding="0" cellspacing="0" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #1f2937;">
+        <tr>
+          {{#avatar}}<td width="90" height="90" valign="top"><img src="{{avatar}}" width="90" height="90" alt="{{name}}" style="display: block; border-radius: 12px;" /></td>{{/avatar}}{{^avatar}}<td width="90" height="90" valign="middle" style="width: 90px; height: 90px; background-color: #16a34a; border-radius: 12px; color: #ffffff; font-size: 30px; font-weight: bold; text-align: center;">{{initials}}</td>{{/avatar}}
+          <td width="16">&nbsp;</td>
+          <td valign="middle">
+            <table cellpadding="0" cellspacing="0">
+              <tr>
+                <td style="padding-bottom: 4px; line-height: 18px;">
+                  <strong style="font-size: 15px; color: #111827;">{{name}}</strong>{{#title}}
+                  <span style="font-size: 13px; color: #9ca3af; margin: 0 6px;">|</span>
+                  <span style="font-size: 13px; color: #4b5563;">{{title}}</span>{{/title}}
+                </td>
+              </tr>
+              {{#phone}}<tr>
+                <td style="font-size: 13px; line-height: 18px; color: #4b5563;">
+                  <a href="tel:{{phoneLink}}" style="color: #4b5563; text-decoration: none;">{{phone}}</a>
+                </td>
+              </tr>{{/phone}}
+              <tr>
+                <td style="padding-bottom: 4px; font-size: 13px; line-height: 18px; color: #4b5563;">
+                  <a href="mailto:{{email}}" style="color: #4b5563; text-decoration: none;">{{email}}</a>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <table cellpadding="0" cellspacing="0">
+                    <tr>
+                      {{#website}}<td style="padding-right: 10px; font-size: 13px;"><a href="{{website}}" style="color: #4b5563; text-decoration: none;">{{websiteLabel}}</a></td>{{/website}}
+                      {{#calendar}}<td style="padding-right: 8px;"><a href="{{calendar}}"><img src="${PROFILE_ICON_BASE}/calendar.png" width="16" height="16" alt="Schedule" style="vertical-align: middle; display: block;" /></a></td>{{/calendar}}
+                      {{#linkedin}}<td style="padding-right: 8px;"><a href="{{linkedin}}"><img src="${PROFILE_ICON_BASE}/linkedin.png" width="16" height="16" alt="LinkedIn" style="vertical-align: middle; display: block;" /></a></td>{{/linkedin}}
+                      {{#github}}<td style="padding-right: 8px;"><a href="{{github}}"><img src="${PROFILE_ICON_BASE}/github.png" width="16" height="16" alt="GitHub" style="vertical-align: middle; display: block;" /></a></td>{{/github}}
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>`,
+  },
   {
     id: 'standard',
     label: 'Standard',

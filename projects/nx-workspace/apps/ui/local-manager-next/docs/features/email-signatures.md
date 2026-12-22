@@ -19,8 +19,10 @@ Dev Dashboard → Feature Sandbox → Email Signature Manager (Gmail) keeps the 
 | Route | Behavior |
 | --- | --- |
 | `DELETE /api/email-signatures/[id]` | Deletes the row (204). Gmail keeps the last pushed signature. |
+| `GET /api/email-signature-profile` | `{ profile }`: the saved contact details, or `DEFAULT_SIGNATURE_PROFILE` until the user saves. |
 | `GET /api/email-signatures` | `{ signatures: [{ id, label, template, isSelected }] }`, oldest first. |
 | `PATCH /api/email-signatures/[id]` | Body `{ label, template }`. When the row is selected, pushes the new template to Gmail first and saves only if that succeeds. Returns `{ signature, pushed }`. |
+| `PUT /api/email-signature-profile` | Body: the profile fields. Pushes the selected signature to Gmail first, then upserts the row in `email_signature_profiles`. Returns `{ profile, pushed }`. |
 | `POST /api/email-signatures` | Body `{ label, template }`; creates an unselected row (201). |
 | `POST /api/email-signatures/[id]/select` | Pushes the row to Gmail, then unselects the user's other rows and marks this one selected in one transaction (`select_email_signature`). |
 
@@ -28,7 +30,7 @@ Missing session: 401. Unknown or non-uuid id: 404.
 
 ## Gmail Push
 
-- `pushSignatureToGmail` (`src/app/api/email-signatures/email-signatures.server.ts`) fills `{{name}}` (Google `full_name`, else the email) and `{{email}}`, sanitizes with `renderSignatureHtml` from `@vigilant-broccoli/react-lib-email-signature/render`, then calls `users.settings.sendAs.patch` with `sendAsEmail` = the signed-in email, using the stored Google token from `getGoogleAccessTokenForRequest`.
+- `pushSignatureToGmail` (`src/app/api/email-signatures/email-signatures.server.ts`) fills `{{name}}` (Google `full_name`, else the email) and the user's saved profile (`findUserProfile`), sanitizes with `renderSignatureHtml` from `@vigilant-broccoli/react-lib-email-signature/render`, then calls `users.settings.sendAs.patch` with `sendAsEmail` = the signed-in email, using the stored Google token from `getGoogleAccessTokenForRequest`.
 - Personal `@gmail.com` accounts work; no Workspace domain-wide delegation. The signature goes on the primary send-as address only.
 - No stored token or an expired one returns 401; a token without the Gmail scope returns 403. The UI shows a toast and a Reconnect Google callout for both and rolls back the selection or edit. Other Google failures return 502.
 

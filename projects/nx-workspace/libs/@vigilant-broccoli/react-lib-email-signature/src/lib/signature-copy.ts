@@ -1,3 +1,5 @@
+import { SignatureProfileField } from './signature-profile';
+
 export type SignatureManagerCopy = {
   listTitle: string;
   emptyMessage: string;
@@ -14,6 +16,9 @@ export type SignatureManagerCopy = {
   customTab: string;
   preview: string;
   previewEmpty: string;
+  profileTitle: string;
+  profileSave: string;
+  profileFields: Record<SignatureProfileField, string>;
 };
 
 export const DEFAULT_SIGNATURE_MANAGER_COPY: SignatureManagerCopy = {
@@ -32,4 +37,16 @@ export const DEFAULT_SIGNATURE_MANAGER_COPY: SignatureManagerCopy = {
   customTab: 'Custom HTML',
   preview: 'Preview',
   previewEmpty: 'Choose a preset or enter HTML to see a preview.',
+  profileTitle: 'Signature details',
+  profileSave: 'Save details',
+  profileFields: {
+    title: 'Job title',
+    email: 'Email',
+    phone: 'Phone number',
+    website: 'Personal website',
+    linkedin: 'LinkedIn URL',
+    github: 'GitHub URL',
+    calendar: 'Calendar URL',
+    avatar: 'Photo URL',
+  },
 };

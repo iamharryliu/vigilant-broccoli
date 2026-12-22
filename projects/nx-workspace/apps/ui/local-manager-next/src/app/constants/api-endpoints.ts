@@ -22,6 +22,7 @@ export const API_ENDPOINTS = {
   EVENT_CALENDARS: '/api/event-calendars',
 
   EMAIL_SIGNATURES: '/api/email-signatures',
+  EMAIL_SIGNATURE_PROFILE: '/api/email-signature-profile',
   emailSignature: (id: string) => `/api/email-signatures/${id}`,
   emailSignatureSelect: (id: string) => `/api/email-signatures/${id}/select`,
 
