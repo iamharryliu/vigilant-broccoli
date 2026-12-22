@@ -22,8 +22,9 @@ jobs:
       matrix:
         include:
           - name: gitea
-            hostname: git.vigilant-broccoli.app
+            hostname: git.vigilant-broccoli.app,ssh-gitea.vigilant-broccoli.app
             origin_ip_secret: GITEA_VM_IP
+            ssh_closed: true
           - name: code-server
             hostname: code.vigilant-broccoli.app,ssh-code-server.vigilant-broccoli.app
             origin_ip_secret: CODE_SERVER_VM_IP

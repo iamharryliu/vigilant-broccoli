@@ -114,6 +114,14 @@ variable "gitea_ssh_domain" {
   default = "ssh.git.vigilant-broccoli.app"
 }
 
+# Host SSH (port 22, the ubuntu user) to gitea-vm through its tunnel
+# (`cloudflared access ssh`); port 22 is closed on the security list. Not
+# `gitea_ssh_domain`, which is git-over-SSH on :2222.
+variable "gitea_host_ssh_domain" {
+  type    = string
+  default = "ssh-gitea.vigilant-broccoli.app"
+}
+
 variable "gitea_allowed_emails" {
   type    = list(string)
   default = ["harryliu1995@gmail.com"]

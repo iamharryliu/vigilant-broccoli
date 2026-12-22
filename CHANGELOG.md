@@ -330,6 +330,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The code-server VM no longer accepts SSH from the internet: `pnpm code-server:ssh`, the other `code-server:*` scripts and `agentic-pr-create --vm` connect through a new Cloudflare tunnel at `ssh-code-server.vigilant-broccoli.app` behind an owner-only Access login, the 10-minute GitHub token refresh reaches it with its own Access service token, and its Caddy image is pinned to `2.11.9-alpine`. ([#1998](https://github.com/iamharryliu/vigilant-broccoli/pull/1998))
 
+### gitea
+
+- The Gitea VM no longer accepts host SSH from the internet: `pnpm gitea:ssh`, the backup, restore and token rotation scripts, and the nightly `cron-backup` dump connect through a new Cloudflare tunnel at `ssh-gitea.vigilant-broccoli.app` behind Access, CI with its own service token. Gitea and Caddy are pinned to the versions running today so the VM replacement cannot jump a major version. ([#2001](https://github.com/iamharryliu/vigilant-broccoli/pull/2001))
+
 ### seafile
 
 - The Seafile VM no longer accepts SSH from the internet: `pnpm seafile:ssh`, the other `seafile:*` scripts, `journal:sync` and `journal:deploy` connect through a new Cloudflare tunnel at `ssh-seafile.vigilant-broccoli.app` behind an owner-only Access login, while drive and journal keep their existing web path; Caddy is pinned to `2.11.9-alpine` and the new cloudflared to `2026.11.1`. ([#2000](https://github.com/iamharryliu/vigilant-broccoli/pull/2000))

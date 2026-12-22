@@ -16,9 +16,7 @@ SSH_PORT = 22
 PUBLIC_SOURCES = {"0.0.0.0/0", "::/0"}
 ALL_PROTOCOLS = {"-1", "all"}
 
-PENDING_TUNNEL_SSH = {
-    "oci_core_security_list.gitea_sl",
-}
+PENDING_TUNNEL_SSH: set[str] = set()
 
 
 def in_range(low, high):

@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/cron-backup.yml
       - .github/scripts/backup-storage.sh
+      - .github/actions/cloudflared-ssh/**
   schedule:
     - cron: '40 1 * * *'
   workflow_dispatch:
@@ -69,7 +70,18 @@ jobs:
           gcp_service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
           secrets: |
             kv/data/secrets OCI_VM_SSH_KEY | OCI_VM_SSH_KEY ;
-            kv/data/secrets GITEA_VM_IP | GITEA_VM_IP ;
+            kv/data/secrets GITEA_SSH_HOST | GITEA_SSH_HOST ;
+            kv/data/secrets GITEA_SSH_CF_ACCESS_CLIENT_ID | GITEA_SSH_CF_ACCESS_CLIENT_ID ;
+            kv/data/secrets GITEA_SSH_CF_ACCESS_CLIENT_SECRET | GITEA_SSH_CF_ACCESS_CLIENT_SECRET ;
+
+      # Port 22 is closed on the VM: SSH and the dump transfer ride its tunnel.
+      - name: Configure SSH through the Gitea tunnel
+        uses: ./.github/actions/cloudflared-ssh
+        with:
+          hostname: ${{ env.GITEA_SSH_HOST }}
+          service_token_id: ${{ env.GITEA_SSH_CF_ACCESS_CLIENT_ID }}
+          service_token_secret: ${{ env.GITEA_SSH_CF_ACCESS_CLIENT_SECRET }}
+          ssh_key_b64: ${{ env.OCI_VM_SSH_KEY }}
 
       # Non-fatal like backup-vb-repo's, so the GCS copy still runs without R2.
       - name: Import R2 backup credentials from Vault
@@ -94,24 +106,18 @@ jobs:
 
       - name: Dump Gitea and upload to GCS and R2
         env:
-          OCI_VM_SSH_KEY: ${{ env.OCI_VM_SSH_KEY }}
-          GITEA_VM_IP: ${{ env.GITEA_VM_IP }}
+          GITEA_SSH_HOST: ${{ env.GITEA_SSH_HOST }}
         run: |
           set -euo pipefail
-          # Ensure a trailing newline — the stored key lacks one and OpenSSL/libcrypto rejects it.
-          { printf '%s' "$OCI_VM_SSH_KEY" | base64 -d; echo; } > ssh_key
-          chmod 600 ssh_key
-          SSH="ssh -i ssh_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 ubuntu@${GITEA_VM_IP}"
           # gitea dump writes the archive inside the container; copy it out to the host, then pull it.
           # $(id -u) must expand on the VM, so the command stays single-quoted.
           # shellcheck disable=SC2016
-          $SSH 'sudo docker exec -u git -w /tmp gitea gitea dump -t /tmp -c /data/gitea/conf/app.ini --file gitea-dump.zip \
+          ssh "$GITEA_SSH_HOST" 'sudo docker exec -u git -w /tmp gitea gitea dump -t /tmp -c /data/gitea/conf/app.ini --file gitea-dump.zip \
             && sudo docker cp gitea:/tmp/gitea-dump.zip /tmp/gitea-dump.zip \
             && sudo chown "$(id -u):$(id -g)" /tmp/gitea-dump.zip \
             && sudo docker exec -u git gitea rm -f /tmp/gitea-dump.zip'
-          scp -i ssh_key -o StrictHostKeyChecking=accept-new "ubuntu@${GITEA_VM_IP}:/tmp/gitea-dump.zip" gitea-dump.zip
-          $SSH 'sudo rm -f /tmp/gitea-dump.zip'
-          rm -f ssh_key
+          scp "${GITEA_SSH_HOST}:/tmp/gitea-dump.zip" gitea-dump.zip
+          ssh "$GITEA_SSH_HOST" 'sudo rm -f /tmp/gitea-dump.zip'
           .github/scripts/backup-storage.sh upload gitea-dump.zip gitea-backup- .zip
           rm -f gitea-dump.zip
 

@@ -31,19 +31,19 @@ if [ -z "$DUMP_ZIP" ] || [ ! -f "$DUMP_ZIP" ]; then
   exit 1
 fi
 
-# Hostname is Cloudflare-proxied, so SSH targets the VM's real IP.
-GITEA_IP=$(cd "${SCRIPT_DIR}/../../" && terraform output -raw oci_gitea_public_ip)
-GITEA_SSH="ubuntu@${GITEA_IP}"
-SSH_OPTS="-i $HOME/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15"
+# Port 22 is closed: SSH rides the VM's tunnel behind Access (browser login on first use).
+GITEA_HOST=$(cd "${SCRIPT_DIR}/../../" && terraform output -raw oci_gitea_ssh_host)
+GITEA_SSH="ubuntu@${GITEA_HOST}"
+SSH_OPTS=(-i "$HOME/.ssh/id_ed25519" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 -o "ProxyCommand=cloudflared access ssh --hostname %h")
 
-echo "Uploading dump to Gitea VM (${GITEA_IP})..."
-scp $SSH_OPTS "$DUMP_ZIP" "${GITEA_SSH}:/tmp/gitea-dump.zip"
+echo "Uploading dump to Gitea VM (${GITEA_HOST})..."
+scp "${SSH_OPTS[@]}" "$DUMP_ZIP" "${GITEA_SSH}:/tmp/gitea-dump.zip"
 
 echo "Restoring (stops Gitea, replaces data + repos + config, restarts)..."
 # gitea dump zip layout: app.ini (root), data/ (= APP_DATA_PATH, incl. gitea.db),
 # repos/<owner>/ (bare repos). data/ maps to /mnt/gitea-data/gitea, repos/ to
 # /mnt/gitea-data/git/repositories. The SQLite gitea.db in data/ is used as-is.
-ssh $SSH_OPTS "$GITEA_SSH" 'bash -s' <<'REMOTE'
+ssh "${SSH_OPTS[@]}" "$GITEA_SSH" 'bash -s' <<'REMOTE'
 set -e
 LIVE_REPOS=/mnt/gitea-data/git/repositories
 PRIOR_REPOS="${LIVE_REPOS}.prerestore.$(date -u +%Y%m%d%H%M%S)"
@@ -96,7 +96,7 @@ REMOTE
 
 echo "Waiting for Gitea to become healthy..."
 for i in $(seq 1 24); do
-  status=$(ssh $SSH_OPTS "$GITEA_SSH" 'sudo docker inspect --format "{{.State.Health.Status}}" gitea' 2>/dev/null || echo "")
+  status=$(ssh "${SSH_OPTS[@]}" "$GITEA_SSH" 'sudo docker inspect --format "{{.State.Health.Status}}" gitea' 2>/dev/null || echo "")
   [ "$status" = "healthy" ] && echo "✓ Gitea restored and healthy" && exit 0
   sleep 5
 done
