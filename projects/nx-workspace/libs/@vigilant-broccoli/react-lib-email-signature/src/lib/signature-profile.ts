@@ -1,4 +1,5 @@
 export type SignatureProfile = {
+  fullName: string;
   title: string;
   email: string;
   phone: string;
@@ -6,12 +7,12 @@ export type SignatureProfile = {
   linkedin: string;
   github: string;
   calendar: string;
-  avatar: string;
 };
 
 export type SignatureProfileField = keyof SignatureProfile;
 
 export const EMPTY_SIGNATURE_PROFILE: SignatureProfile = {
+  fullName: '',
   title: '',
   email: '',
   phone: '',
@@ -19,7 +20,6 @@ export const EMPTY_SIGNATURE_PROFILE: SignatureProfile = {
   linkedin: '',
   github: '',
   calendar: '',
-  avatar: '',
 };
 
 export const SIGNATURE_PROFILE_FIELDS = Object.keys(

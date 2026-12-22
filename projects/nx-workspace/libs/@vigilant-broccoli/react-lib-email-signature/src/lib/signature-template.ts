@@ -43,10 +43,11 @@ export const renderTemplate = (
   profile: Partial<SignatureProfile> = {},
 ) => {
   const fields = { ...EMPTY_SIGNATURE_PROFILE, ...profile };
+  const name = fields.fullName.trim() || recipientName(recipient);
   return fillTemplate(template, {
     ...fields,
-    name: recipientName(recipient),
-    initials: initialsOf(recipientName(recipient)),
+    name,
+    initials: initialsOf(name),
     email: fields.email || recipient.email,
     phoneLink: phoneLink(fields.phone),
     websiteLabel: websiteLabel(fields.website),
@@ -67,24 +68,24 @@ export const PRESET_TEMPLATES: SignatureTemplate[] = [
     <td style="padding: 14px 16px;">
       <table cellpadding="0" cellspacing="0" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #1f2937;">
         <tr>
-          {{#avatar}}<td width="90" height="90" valign="top"><img src="{{avatar}}" width="90" height="90" alt="{{name}}" style="display: block; border-radius: 12px;" /></td>{{/avatar}}{{^avatar}}<td width="90" height="90" valign="middle" style="width: 90px; height: 90px; background-color: #16a34a; border-radius: 12px; color: #ffffff; font-size: 30px; font-weight: bold; text-align: center;">{{initials}}</td>{{/avatar}}
+          <td width="90" height="90" valign="middle" style="width: 90px; height: 90px; background-color: #111827; border-radius: 12px; color: #ffffff; font-size: 46px; font-weight: bold; text-align: center;">{{initials}}</td>
           <td width="16">&nbsp;</td>
           <td valign="middle">
             <table cellpadding="0" cellspacing="0">
               <tr>
-                <td style="padding-bottom: 4px; line-height: 18px;">
+                <td style="padding-bottom: 4px;">
                   <strong style="font-size: 15px; color: #111827;">{{name}}</strong>{{#title}}
                   <span style="font-size: 13px; color: #9ca3af; margin: 0 6px;">|</span>
                   <span style="font-size: 13px; color: #4b5563;">{{title}}</span>{{/title}}
                 </td>
               </tr>
               {{#phone}}<tr>
-                <td style="font-size: 13px; line-height: 18px; color: #4b5563;">
+                <td style="font-size: 13px; color: #4b5563;">
                   <a href="tel:{{phoneLink}}" style="color: #4b5563; text-decoration: none;">{{phone}}</a>
                 </td>
               </tr>{{/phone}}
               <tr>
-                <td style="padding-bottom: 4px; font-size: 13px; line-height: 18px; color: #4b5563;">
+                <td style="padding-bottom: 4px; font-size: 13px; color: #4b5563;">
                   <a href="mailto:{{email}}" style="color: #4b5563; text-decoration: none;">{{email}}</a>
                 </td>
               </tr>
@@ -92,7 +93,7 @@ export const PRESET_TEMPLATES: SignatureTemplate[] = [
                 <td>
                   <table cellpadding="0" cellspacing="0">
                     <tr>
-                      {{#website}}<td style="padding-right: 10px; font-size: 13px;"><a href="{{website}}" style="color: #4b5563; text-decoration: none;">{{websiteLabel}}</a></td>{{/website}}
+                      {{#website}}<td style="padding-right: 10px;"><a href="{{website}}" style="color: #4b5563; text-decoration: none;">{{websiteLabel}}</a></td>{{/website}}
                       {{#calendar}}<td style="padding-right: 8px;"><a href="{{calendar}}"><img src="${PROFILE_ICON_BASE}/calendar.png" width="16" height="16" alt="Schedule" style="vertical-align: middle; display: block;" /></a></td>{{/calendar}}
                       {{#linkedin}}<td style="padding-right: 8px;"><a href="{{linkedin}}"><img src="${PROFILE_ICON_BASE}/linkedin.png" width="16" height="16" alt="LinkedIn" style="vertical-align: middle; display: block;" /></a></td>{{/linkedin}}
                       {{#github}}<td style="padding-right: 8px;"><a href="{{github}}"><img src="${PROFILE_ICON_BASE}/github.png" width="16" height="16" alt="GitHub" style="vertical-align: middle; display: block;" /></a></td>{{/github}}

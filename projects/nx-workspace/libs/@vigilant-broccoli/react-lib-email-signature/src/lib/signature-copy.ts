@@ -40,6 +40,7 @@ export const DEFAULT_SIGNATURE_MANAGER_COPY: SignatureManagerCopy = {
   profileTitle: 'Signature details',
   profileSave: 'Save details',
   profileFields: {
+    fullName: 'Full name',
     title: 'Job title',
     email: 'Email',
     phone: 'Phone number',
@@ -47,6 +48,5 @@ export const DEFAULT_SIGNATURE_MANAGER_COPY: SignatureManagerCopy = {
     linkedin: 'LinkedIn URL',
     github: 'GitHub URL',
     calendar: 'Calendar URL',
-    avatar: 'Photo URL',
   },
 };
