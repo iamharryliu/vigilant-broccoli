@@ -687,6 +687,33 @@ locals {
     for group in data.cloudflare_account_api_token_permission_groups_list.all.result : group.id
     if contains(["Workers R2 Storage Bucket Item Read", "Workers R2 Storage Bucket Item Write"], group.name)
   ]
+  tunnel_check_permission_group_ids = [
+    for group in data.cloudflare_account_api_token_permission_groups_list.all.result : group.id
+    if contains(["Cloudflare Tunnel Read", "Access: Service Tokens Read"], group.name)
+  ]
+}
+
+# Read-only token for cron-check-cloudflare-tunnels, which lists tunnel health
+# and Access service-token expiries. post-apply.sh syncs it to Vault as
+# CLOUDFLARE_TUNNEL_CHECK_API_TOKEN.
+resource "cloudflare_account_token" "tunnel_check" {
+  account_id = var.cloudflare_account_id
+  name       = "vigilant-broccoli tunnel and Access service token read"
+
+  policies = [{
+    effect            = "allow"
+    permission_groups = [for id in sort(local.tunnel_check_permission_group_ids) : { id = id }]
+    resources = jsonencode({
+      "com.cloudflare.api.account.${var.cloudflare_account_id}" = "*"
+    })
+  }]
+
+  lifecycle {
+    precondition {
+      condition     = length(local.tunnel_check_permission_group_ids) == 2
+      error_message = "Expected both Cloudflare Tunnel Read and Access: Service Tokens Read permission groups; Cloudflare may have renamed them."
+    }
+  }
 }
 
 # Scoped to the backup bucket alone rather than reusing bucket-service's

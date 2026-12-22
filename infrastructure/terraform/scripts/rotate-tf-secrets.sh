@@ -13,7 +13,12 @@ REPO_DIR="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 
 ADDRESSES=(
   cloudflare_account_token.backup_r2
+  cloudflare_account_token.tunnel_check
+  cloudflare_zero_trust_access_service_token.code_server_ci
+  cloudflare_zero_trust_access_service_token.code_server_ssh_ci
   cloudflare_zero_trust_access_service_token.gitea_ci
+  cloudflare_zero_trust_access_service_token.gitea_ssh_ci
+  cloudflare_zero_trust_access_service_token.rabbitmq_ssh_ci
   cloudflare_zero_trust_access_service_token.vault_ci
   google_service_account_key.gcs_manager
   google_service_account_key.google_calendar_manager
