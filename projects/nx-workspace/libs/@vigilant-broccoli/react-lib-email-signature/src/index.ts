@@ -5,3 +5,4 @@ export * from './lib/signature-profile';
 export * from './lib/signature-template';
 export * from './lib/SignatureManager';
 export * from './lib/SignaturePreview';
+export * from './lib/SignatureProfileForm';

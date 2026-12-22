@@ -1,7 +1,7 @@
 'use client';
 
 import { Dispatch, SetStateAction, useContext, useMemo, useState } from 'react';
-import { Code, LayoutTemplate } from 'lucide-react';
+import { Code, Eye, LayoutTemplate } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -29,17 +29,19 @@ import {
   SignatureManagerCopy,
 } from './signature-copy';
 import { SignaturePreview } from './SignaturePreview';
-import { SignatureProfileForm } from './SignatureProfileForm';
 import { SignatureManagerContext } from './signature-manager-context';
 import { SignatureProfile } from './signature-profile';
 
 const FORM_TAB_PRESET = 'preset';
 const FORM_TAB_CUSTOM = 'custom';
+const FORM_TAB_PREVIEW = 'preview';
 const TAB_ICON_SIZE = 16;
 const PENDING_ID_PREFIX = 'pending-';
-// The form holds a preset list beside a live preview, which is cramped at the
-// shared 600px dialog width on desktop.
-const DIALOG_DESKTOP_CLASS = 'md:max-w-4xl';
+// The form holds a preset list and a live preview, which is cramped at the
+// shared 600px dialog width, so it fills the viewport on desktop the way
+// FULL_SCREEN_ON_MOBILE_DIALOG_CLASS does on mobile.
+const DIALOG_DESKTOP_CLASS =
+  'md:!fixed md:!flex md:!flex-col md:!inset-2 md:!m-0 md:!h-[calc(100dvh-1rem)] md:!max-h-[calc(100dvh-1rem)] md:!w-[calc(100vw-1rem)] md:!max-w-none md:!translate-x-0 md:!translate-y-0 md:!rounded-lg md:!overflow-hidden';
 
 const DEFAULT_FORM: SignatureTemplate = { id: '', label: '', template: '' };
 
@@ -83,89 +85,115 @@ const SignatureForm = ({
     }
   };
 
+  const previewContent = template.trim() ? (
+    <SignaturePreview
+      template={template}
+      recipient={recipient}
+      profile={profile}
+    />
+  ) : (
+    <Text size="1" color="gray">
+      {copy.previewEmpty}
+    </Text>
+  );
+
+  // Desktop splits the dialog: the form on the left half and the live preview
+  // centered in the right half. On mobile the preview is a third tab instead.
   return (
-    <div className="flex flex-col gap-3 mt-3">
-      <div>
-        <Text size="1" weight="medium" as="p" mb="1">
-          {copy.labelField}
-        </Text>
-        <Input
-          placeholder={copy.labelField}
-          value={label}
-          onChange={e => setLabel(e.target.value)}
-        />
-      </div>
-      <Tabs value={formTab} onValueChange={setFormTab}>
-        <TabsList className="w-full">
-          <TabsTrigger className="flex-1 gap-2" value={FORM_TAB_PRESET}>
-            <LayoutTemplate size={TAB_ICON_SIZE} />
-            {copy.presetTab}
-          </TabsTrigger>
-          <TabsTrigger className="flex-1 gap-2" value={FORM_TAB_CUSTOM}>
-            <Code size={TAB_ICON_SIZE} />
-            {copy.customTab}
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value={FORM_TAB_PRESET}>
-          <div className="flex flex-col gap-2 max-h-64 overflow-y-auto pr-1">
-            {PRESET_TEMPLATES.map(preset => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => selectPreset(preset)}
-                className={`flex items-center justify-between gap-3 text-left border rounded-md p-3 transition-colors cursor-pointer ${
-                  preset.id === selectedPresetId
-                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-950'
-                    : 'border-gray-200 hover:border-gray-400 dark:border-gray-700'
-                }`}
-              >
-                <SignaturePreview
-                  className="min-w-0 flex-1 overflow-hidden"
-                  template={preset.template}
-                  recipient={recipient}
-                  profile={profile}
-                />
-                <Text size="1" weight="medium" className="shrink-0">
-                  {preset.label}
-                </Text>
-              </button>
-            ))}
-          </div>
-        </TabsContent>
-        <TabsContent value={FORM_TAB_CUSTOM}>
-          <Textarea
-            placeholder={copy.templatePlaceholder}
-            value={template}
-            onChange={e => setTemplate(e.target.value)}
-            rows={8}
-          />
-        </TabsContent>
-      </Tabs>
-      <div>
-        <Text size="1" weight="medium" as="p" mb="1">
-          {copy.preview}
-        </Text>
-        <div className="border border-gray-200 rounded-md p-4 min-h-16 dark:border-gray-700">
-          {template.trim() ? (
-            <SignaturePreview
-              template={template}
-              recipient={recipient}
-              profile={profile}
-            />
-          ) : (
-            <Text size="1" color="gray">
-              {copy.previewEmpty}
+    <div className="mt-3 flex flex-col gap-3 md:min-h-0 md:flex-1">
+      <div className="flex flex-col md:min-h-0 md:flex-1 md:flex-row md:gap-6">
+        <div className="flex flex-col gap-3 md:min-h-0 md:w-1/2">
+          <div>
+            <Text size="1" weight="medium" as="p" mb="1">
+              {copy.labelField}
             </Text>
-          )}
+            <Input
+              placeholder={copy.labelField}
+              value={label}
+              onChange={e => setLabel(e.target.value)}
+            />
+          </div>
+          <Tabs
+            value={formTab}
+            onValueChange={setFormTab}
+            className="flex flex-col gap-2 md:min-h-0 md:flex-1"
+          >
+            <TabsList className="w-full">
+              <TabsTrigger className="flex-1 gap-2" value={FORM_TAB_PRESET}>
+                <LayoutTemplate size={TAB_ICON_SIZE} />
+                {copy.presetTab}
+              </TabsTrigger>
+              <TabsTrigger className="flex-1 gap-2" value={FORM_TAB_CUSTOM}>
+                <Code size={TAB_ICON_SIZE} />
+                {copy.customTab}
+              </TabsTrigger>
+              <TabsTrigger
+                className="flex-1 gap-2 md:hidden"
+                value={FORM_TAB_PREVIEW}
+              >
+                <Eye size={TAB_ICON_SIZE} />
+                {copy.preview}
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent
+              value={FORM_TAB_PRESET}
+              className="md:min-h-0 md:flex-1 md:data-[state=active]:flex md:data-[state=active]:flex-col"
+            >
+              <div className="flex flex-col gap-2 max-h-64 overflow-y-auto pr-1 md:max-h-none md:min-h-0 md:flex-1">
+                {PRESET_TEMPLATES.map(preset => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => selectPreset(preset)}
+                    className={`flex items-center justify-between gap-3 text-left border rounded-md p-3 transition-colors cursor-pointer ${
+                      preset.id === selectedPresetId
+                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-950'
+                        : 'border-gray-200 hover:border-gray-400 dark:border-gray-700'
+                    }`}
+                  >
+                    <SignaturePreview
+                      className="min-w-0 flex-1 overflow-hidden"
+                      template={preset.template}
+                      recipient={recipient}
+                      profile={profile}
+                    />
+                    <Text size="1" weight="medium" className="shrink-0">
+                      {preset.label}
+                    </Text>
+                  </button>
+                ))}
+              </div>
+            </TabsContent>
+            <TabsContent
+              value={FORM_TAB_CUSTOM}
+              className="md:min-h-0 md:flex-1 md:data-[state=active]:flex md:data-[state=active]:flex-col"
+            >
+              <Textarea
+                placeholder={copy.templatePlaceholder}
+                value={template}
+                onChange={e => setTemplate(e.target.value)}
+                rows={8}
+                className="md:min-h-0 md:flex-1 md:resize-none"
+              />
+            </TabsContent>
+            <TabsContent value={FORM_TAB_PREVIEW} className="md:hidden">
+              <div className="min-h-16 py-4">{previewContent}</div>
+            </TabsContent>
+          </Tabs>
+        </div>
+        <div className="hidden min-w-0 items-center justify-center overflow-y-auto p-6 md:flex md:w-1/2">
+          {previewContent}
         </div>
       </div>
-      <Button
-        loading={submitting}
-        disabled={!label.trim() || !template.trim()}
-        onClick={submit}
-      >
-        {formType === FORM_TYPE.UPDATE ? copy.save : copy.add}
-      </Button>
+      <div className="flex justify-end">
+        <Button
+          loading={submitting}
+          disabled={!label.trim() || !template.trim()}
+          onClick={submit}
+        >
+          {formType === FORM_TYPE.UPDATE ? copy.save : copy.add}
+        </Button>
+      </div>
     </div>
   );
 };
@@ -210,9 +238,8 @@ export type SignatureManagerProps = {
   // Fills `{{name}}` and `{{email}}` in previews.
   recipient?: SignatureRecipient;
   // Contact details that fill `{{phone}}`, `{{website}}` and the other profile
-  // placeholders. With `onProfileChange`, a form above the list edits them.
+  // placeholders in previews; `SignatureProfileForm` edits them.
   profile?: SignatureProfile;
-  onProfileChange?: (profile: SignatureProfile) => Promise<void>;
   copy?: Partial<SignatureManagerCopy>;
 };
 
@@ -226,7 +253,6 @@ export const SignatureManager = ({
   deleteTemplate,
   recipient = DEMO_RECIPIENT,
   profile,
-  onProfileChange,
   copy,
 }: SignatureManagerProps) => {
   const mergedCopy = useMemo(
@@ -297,14 +323,6 @@ export const SignatureManager = ({
 
   return (
     <SignatureManagerContext.Provider value={context}>
-      {profile && onProfileChange && (
-        <div className="mb-4">
-          <SignatureProfileForm
-            profile={profile}
-            onProfileChange={onProfileChange}
-          />
-        </div>
-      )}
       <CRUDItemList<SignatureTemplate>
         items={templates}
         setItems={setTemplates}
@@ -317,6 +335,7 @@ export const SignatureManager = ({
         copy={listCopy}
         isCards
         dialogClassName={DIALOG_DESKTOP_CLASS}
+        showDialogCloseButton
         canShowEllipsis={item => !item.id.startsWith(PENDING_ID_PREFIX)}
         onItemClick={item => {
           if (item.id !== selectedId && !item.id.startsWith(PENDING_ID_PREFIX))

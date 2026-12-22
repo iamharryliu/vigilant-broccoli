@@ -1,6 +1,6 @@
 # Email Signatures
 
-Dev Dashboard → Feature Sandbox → Email Signature Manager (Gmail) keeps the signed-in user's signatures in Supabase and pushes the selected one to their Gmail account. The UI is `react-lib-email-signature`'s [`SignatureManager`](../../../../../libs/@vigilant-broccoli/react-lib-email-signature/docs/features/email-signature.md), mounted by `src/app/components/demos/EmailSignatureDemo.tsx`.
+Settings → Email Management keeps the signed-in user's signatures in Supabase and pushes the selected one to their Gmail account. The UI is `react-lib-email-signature`'s [`SignatureManager`](../../../../../libs/@vigilant-broccoli/react-lib-email-signature/docs/features/email-signature.md), mounted by `src/app/components/settings/EmailManagement.tsx`. Settings → Profile Settings (`ProfileSettings.tsx`, the lib's `SignatureProfileForm`) holds the contact details that fill the signatures' placeholders.
 
 ## Table of Contents
 
@@ -39,4 +39,4 @@ Missing session: 401. Unknown or non-uuid id: 404.
 - `libs/auth.ts` requests `https://www.googleapis.com/auth/gmail.settings.basic` with Tasks and Calendar. Users who signed in before it was added must sign in with Google again once (the callout's Reconnect Google, which lands on Home) before selecting works.
 - It is a sensitive scope: while the OAuth consent screen is unverified, Google shows an unverified-app warning, and in Testing mode only listed test users can sign in.
 - `mobile-manager-next` requests the same scope (with Tasks and Calendar) when signing in with Google, so the token it stores in the shared `google_oauth_tokens` row keeps Gmail access. Users who signed in there before it was added must sign in once more.
-- Demo mode needs no stub: Feature Sandbox is unavailable there and the `/api/*` rewrite answers these routes 403 ([demo.md](./demo.md)).
+- Demo mode needs no stub: the Email Management tab is hidden there (`IS_DEMO`) and the `/api/*` rewrite answers these routes 403 ([demo.md](./demo.md)).

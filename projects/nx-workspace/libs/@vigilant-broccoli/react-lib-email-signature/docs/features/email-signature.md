@@ -5,11 +5,11 @@ Create, edit, delete and select HTML email signatures. The lib owns the UI and r
 ## SignatureManager
 
 - Built on react-lib-crud-list's `CRUDItemList` with `isCards`: each card shows the label, a Selected badge for `selectedId` and a rendered preview. Clicking an unselected card calls `selectTemplate`; edit and delete live in the card's ellipsis menu, and delete asks through the in-app confirmation dialog.
-- The form has Preset and Custom HTML tabs, a label field and a live preview. Picking a preset fills the label when it is empty or still another preset's name.
+- The form has Preset and Custom HTML tabs and a label field. On desktop the dialog splits in half and the dialog itself never scrolls: the preset list and the Custom HTML textarea scroll inside their own area while the preview panel and the Save row keep the dialog height: the form on the left and the live preview centered in the right half. On mobile the preview is a third tab, beside Preset and Custom HTML. Picking a preset fills the label when it is empty or still another preset's name.
 - Create, update and delete are optimistic: the list changes at once and rolls back when the callback rejects. A pending create shows a placeholder card with no menu that cannot be selected. A rejected submit keeps the form open; the app reports the error (e.g. a toast).
 - `recipient` fills `{{name}}` (first and last name, else the email) and `{{email}}` in previews; it defaults to `DEMO_RECIPIENT`.
-- `profile` and `onProfileChange` add a details form above the list (full name, job title, email, phone, website, LinkedIn, GitHub and calendar URLs). Saving calls `onProfileChange`, and the values fill the profile placeholders in every preview. The form is hidden when either prop is missing.
-- The update and create dialog is `md:max-w-4xl` on desktop through `CRUDItemList`'s `dialogClassName`; it stays full screen on mobile.
+- `profile` fills the profile placeholders in every preview. `SignatureProfileForm` (props `profile`, `onProfileChange`, optional `copy`) is a separate form for editing the details (full name, job title, email, phone, website, LinkedIn, GitHub and calendar URLs). It saves by itself 0.8s after the last keystroke (and when it unmounts with unsaved edits), shows a Saving…/Saved line, and lists the website, LinkedIn, GitHub and calendar links on their own full-width rows; `profile` only seeds it. The owner places it, e.g. on its own settings tab.
+- The update and create dialog has a close button (`showDialogCloseButton`) and fills the viewport on desktop (`md:` variants of the mobile full-screen classes) through `CRUDItemList`'s `dialogClassName`; it is full screen on mobile too.
 - `copy` overrides any English default in `DEFAULT_SIGNATURE_MANAGER_COPY`, so apps can pass translated strings.
 
 ## Rendering

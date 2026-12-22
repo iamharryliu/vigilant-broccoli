@@ -16,8 +16,9 @@ export type SignatureManagerCopy = {
   customTab: string;
   preview: string;
   previewEmpty: string;
-  profileTitle: string;
-  profileSave: string;
+  profileSaving: string;
+  profileSaved: string;
+  profileSaveFailed: string;
   profileFields: Record<SignatureProfileField, string>;
 };
 
@@ -37,8 +38,9 @@ export const DEFAULT_SIGNATURE_MANAGER_COPY: SignatureManagerCopy = {
   customTab: 'Custom HTML',
   preview: 'Preview',
   previewEmpty: 'Choose a preset or enter HTML to see a preview.',
-  profileTitle: 'Signature details',
-  profileSave: 'Save details',
+  profileSaving: 'Saving…',
+  profileSaved: 'Saved',
+  profileSaveFailed: 'Not saved, edit a field to retry',
   profileFields: {
     fullName: 'Full name',
     title: 'Job title',

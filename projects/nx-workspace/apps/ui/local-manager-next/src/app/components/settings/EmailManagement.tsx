@@ -10,25 +10,24 @@ import {
 } from '@vigilant-broccoli/react-lib';
 import { toast } from '@vigilant-broccoli/react-lib/toaster';
 import {
-  EMPTY_SIGNATURE_PROFILE,
   recipientFromFullName,
   SignatureManager,
   SignatureProfile,
   SignatureRecipient,
   SignatureTemplate,
 } from '@vigilant-broccoli/react-lib-email-signature';
-import {
-  HTTP_HEADERS,
-  HTTP_METHOD,
-  HTTP_STATUS_CODES,
-} from '@vigilant-broccoli/common-js';
-import { authFetch, signInWithGoogle, useAuth } from '../../../../libs/auth';
+import { HTTP_METHOD } from '@vigilant-broccoli/common-js';
+import { signInWithGoogle, useAuth } from '../../../../libs/auth';
 import { API_ENDPOINTS } from '../../constants/api-endpoints';
 import type { EmailSignature } from '../../constants/email-signatures';
+import {
+  errorMessage,
+  isReconnectError,
+  jsonInit,
+  request,
+} from './email-signature-request';
 
 const LOAD_ERROR = 'Failed to load signatures';
-const PROFILE_SAVED = 'Signature details saved';
-const REQUEST_ERROR = 'Request failed';
 const PUSHED_TO_GMAIL = 'Signature is live in Gmail';
 const PUSH_FAILED = 'Gmail signature not updated';
 const CREATED = 'Signature created';
@@ -37,52 +36,21 @@ const DELETED = 'Signature deleted';
 const RECONNECT_LABEL = 'Reconnect Google';
 const RECONNECT_DESCRIPTION =
   'Updating your Gmail signature needs Google access with the Gmail settings permission. Reconnect to grant it; you stay signed in.';
-const INTRO =
-  'Click a signature to make it your Gmail signature. Editing the selected one updates Gmail straight away. Your name comes from your Google account; the other details come from the form below.';
-
-const RECONNECT_STATUSES: number[] = [
-  HTTP_STATUS_CODES.UNAUTHORIZED,
-  HTTP_STATUS_CODES.FORBIDDEN,
-];
-
-type RequestError = Error & { status: number };
-
-const isReconnectError = (error: unknown) =>
-  RECONNECT_STATUSES.includes((error as Partial<RequestError>)?.status ?? 0);
-
-const errorMessage = (error: unknown) =>
-  error instanceof Error ? error.message : REQUEST_ERROR;
-
-const request = async (url: string, init?: RequestInit) => {
-  const response = await authFetch(url, init);
-  if (!response.ok) {
-    const body = await response.json().catch(() => ({}));
-    throw Object.assign(new Error(body.error ?? REQUEST_ERROR), {
-      status: response.status,
-    });
-  }
-  return response;
-};
-
-const jsonInit = (method: string, body: unknown): RequestInit => ({
-  method,
-  headers: HTTP_HEADERS.CONTENT_TYPE.JSON,
-  body: JSON.stringify(body),
-});
-
 const toTemplate = ({ id, label, template }: EmailSignature) => ({
   id,
   label,
   template,
 });
 
-export function EmailSignatureDemo() {
+export function EmailManagement({
+  onOpenProfileSettings,
+}: {
+  onOpenProfileSettings: () => void;
+}) {
   const session = useAuth();
   const [templates, setTemplates] = useState<SignatureTemplate[]>([]);
   const [selectedId, setSelectedId] = useState('');
-  const [profile, setProfile] = useState<SignatureProfile>(
-    EMPTY_SIGNATURE_PROFILE,
-  );
+  const [profile, setProfile] = useState<SignatureProfile>();
   const [loaded, setLoaded] = useState(false);
   const [needsReconnect, setNeedsReconnect] = useState(false);
 
@@ -170,25 +138,6 @@ export function EmailSignatureDemo() {
     }
   };
 
-  const saveProfile = async (next: SignatureProfile) => {
-    try {
-      const response = await request(
-        API_ENDPOINTS.EMAIL_SIGNATURE_PROFILE,
-        jsonInit(HTTP_METHOD.PUT, next),
-      );
-      const { profile: saved, pushed } = (await response.json()) as {
-        profile: SignatureProfile;
-        pushed: boolean;
-      };
-      setProfile(saved);
-      if (pushed) setNeedsReconnect(false);
-      toast.success(pushed ? PUSHED_TO_GMAIL : PROFILE_SAVED);
-    } catch (error) {
-      reportGmailError(error);
-      throw error;
-    }
-  };
-
   const deleteTemplate = (id: string) =>
     withErrorToast(async () => {
       await request(API_ENDPOINTS.emailSignature(id), {
@@ -203,7 +152,17 @@ export function EmailSignatureDemo() {
   return (
     <div className="flex flex-col gap-4">
       <Text size="2" color="gray">
-        {INTRO}
+        Click a signature to make it your Gmail signature. Editing the selected
+        one updates Gmail straight away. Your name, title and contact details
+        come from your{' '}
+        <button
+          type="button"
+          onClick={onOpenProfileSettings}
+          className="cursor-pointer text-blue-600 underline hover:text-blue-700"
+        >
+          Profile Settings
+        </button>
+        .
       </Text>
       {needsReconnect && (
         <Callout color="orange">
@@ -227,7 +186,6 @@ export function EmailSignatureDemo() {
         deleteTemplate={deleteTemplate}
         recipient={recipient}
         profile={profile}
-        onProfileChange={saveProfile}
       />
     </div>
   );

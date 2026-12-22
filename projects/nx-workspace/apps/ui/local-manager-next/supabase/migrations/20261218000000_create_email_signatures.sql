@@ -1,4 +1,4 @@
--- Per-user email signatures for the Feature Sandbox signature manager. Read
+-- Per-user email signatures for the Settings → Email Management signature manager. Read
 -- and written only through the service-role key (supabaseAdmin), scoped by the
 -- signed-in user's email. RLS is enabled with NO policies so the publishable
 -- key can never read another user's signatures from the browser.
