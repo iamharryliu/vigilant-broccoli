@@ -5,10 +5,11 @@ set -e
 SERVICE_NAME="${1:-}"
 HOSTNAMES="${2:-}"
 ORIGIN_IP="${3:-}"
+SSH_CLOSED="${4:-false}"
 CERT_EXPIRY_WARN_DAYS=14
 
 if [ -z "${SERVICE_NAME}" ] || [ -z "${HOSTNAMES}" ]; then
-  echo "Usage: $0 <service-name> <hostname[,hostname...]> [origin-ip]"
+  echo "Usage: $0 <service-name> <hostname[,hostname...]> [origin-ip] [ssh-closed]"
   exit 2
 fi
 
@@ -107,6 +108,20 @@ else
     echo "✗ Failed: origin ${ORIGIN_IP} responded directly with HTTP ${ORIGIN_CODE} — bypasses Cloudflare Access"
     FAILED=1
   fi
+fi
+
+echo ""
+echo "Test 5: Origin SSH port closed (SSH goes through the tunnel)"
+if [ "${SSH_CLOSED}" != "true" ]; then
+  echo "⊘ Skipped: SSH not yet moved to the tunnel"
+elif [ -z "${ORIGIN_IP}" ]; then
+  echo "✗ Failed: ssh-closed is set but no origin IP was provided"
+  FAILED=1
+elif nc -z -w 5 "${ORIGIN_IP}" 22 2>/dev/null; then
+  echo "✗ Failed: origin ${ORIGIN_IP} accepts connections on port 22 — SSH is exposed outside the tunnel"
+  FAILED=1
+else
+  echo "✓ Passed: origin ${ORIGIN_IP} refuses or drops port 22"
 fi
 
 echo ""
