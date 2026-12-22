@@ -1,0 +1,114 @@
+name: cron-check-cloudflare-tunnels
+
+# Every VM's SSH (and most web apps) rides a cloudflared tunnel, and CI reaches
+# several of them with Access service tokens. Access answers 302 whether or not
+# the tunnel behind it is up, so this lists tunnel health and service-token
+# expiry through the Cloudflare API. A down/inactive tunnel or a token expiring
+# within 7 days fails the job; a degraded tunnel or a token expiring within 30
+# days warns. Each distinct problem set emails once, tracked by a cache entry
+# keyed on it.
+on:
+  schedule:
+    - cron: '50 2 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Send the email regardless of problems or earlier alerts
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: cron-check-cloudflare-tunnels
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Import Secrets from Vault
+        uses: ./.github/actions/vault-secrets
+        with:
+          gcp_workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          gcp_service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          secrets: |
+            kv/data/secrets CLOUDFLARE_TUNNEL_CHECK_API_TOKEN | CLOUDFLARE_TUNNEL_CHECK_API_TOKEN ;
+            kv/data/secrets CLOUDFLARE_ACCOUNT_ID | CLOUDFLARE_ACCOUNT_ID ;
+            kv/data/secrets SHARED_APP_TOKEN | SHARED_APP_TOKEN ;
+            kv/data/secrets FLY_API_TOKEN | FLY_API_TOKEN ;
+
+      - name: Check tunnels and service tokens
+        id: status
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ env.CLOUDFLARE_TUNNEL_CHECK_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
+        run: node .github/scripts/cloudflare-tunnels-check.mjs check
+
+      - name: Look up earlier alert
+        id: alerted
+        if: steps.status.outputs.level != 'ok'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .tunnel-alert
+          key: cloudflare-tunnels-${{ steps.status.outputs.alert_key }}
+          lookup-only: true
+
+      - name: Decide whether to alert
+        id: decide
+        env:
+          LEVEL: ${{ steps.status.outputs.level }}
+          ALERTED: ${{ steps.alerted.outputs.cache-hit }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          send=false
+          if [ "$FORCE" = "true" ]; then
+            send=true
+          elif [ "$LEVEL" != "ok" ] && [ "$ALERTED" != "true" ]; then
+            send=true
+          fi
+          echo "send=$send" >> "$GITHUB_OUTPUT"
+
+      - name: Tunnel to email service
+        if: steps.decide.outputs.send == 'true'
+        uses: ./.github/actions/fly-private-tunnel
+        with:
+          app: staging-vb-email-service
+
+      - name: Send alert email
+        if: steps.decide.outputs.send == 'true'
+        env:
+          SHARED_APP_TOKEN: ${{ env.SHARED_APP_TOKEN }}
+          LEVEL: ${{ steps.status.outputs.level }}
+          PROBLEMS: ${{ steps.status.outputs.problems }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node .github/scripts/cloudflare-tunnels-check.mjs email
+
+      - name: Record alert
+        if: steps.decide.outputs.send == 'true' && !inputs.force && steps.status.outputs.level != 'ok'
+        run: echo "${{ steps.status.outputs.alert_key }}" > .tunnel-alert
+
+      - name: Save alert
+        if: hashFiles('.tunnel-alert') != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .tunnel-alert
+          key: cloudflare-tunnels-${{ steps.status.outputs.alert_key }}
+
+      - name: Fail on down tunnel or expiring token
+        if: steps.status.outputs.level == 'failure'
+        run: |
+          echo "::error::A tunnel is down or inactive, or an Access service token expires within 7 days; see the job summary."
+          exit 1
+
+      - name: Summarize
+        if: always()
+        env:
+          SENT: ${{ steps.decide.outputs.send }}
+        run: |
+          if [ "$SENT" = "true" ]; then echo "Alert sent."; else echo "No alert."; fi >> "$GITHUB_STEP_SUMMARY"

@@ -17,6 +17,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - A nightly age-encrypted copy of both Terraform roots' state now goes to GCS and R2, so losing the state backend no longer loses state; the decryption key stays offline. ([#1923](https://github.com/iamharryliu/vigilant-broccoli/pull/1923))
 - The nightly Neon backup uses the Postgres 18 `pg_dump`, so it runs again now that Neon is on Postgres 18. ([#1853](https://github.com/iamharryliu/vigilant-broccoli/pull/1853))
 
+### cron-check-cloudflare-tunnels
+
+- A new daily check lists every Cloudflare tunnel's health and every Access service token's expiry through a read-only Terraform-minted token, failing on a down or inactive tunnel or a token within 7 days of expiry and warning on a degraded tunnel or a token within 30 days, so a dead tunnel (no web app or SSH) or an expiring CI token is caught before something breaks. (PR: pending)
+
 ### cron-refresh-code-server-github-token
 
 - The code-server GitHub token refresh runs every 10 minutes instead of every 30, so several delayed or dropped scheduled runs no longer let the 1-hour token expire on the VM. ([#1857](https://github.com/iamharryliu/vigilant-broccoli/pull/1857))

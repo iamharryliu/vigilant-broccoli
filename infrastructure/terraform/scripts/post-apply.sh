@@ -78,6 +78,7 @@ sync_secrets_to_vault() {
   loki_push_password=$(echo "$state_json" | jq -r '.resources[] | select(.type == "random_password" and .name == "loki_push_password") | .instances[0].attributes.result' 2>/dev/null || echo "")
   backup_r2_token_id=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_account_token" and .name == "backup_r2") | .instances[0].attributes.id // empty' 2>/dev/null || echo "")
   backup_r2_token_value=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_account_token" and .name == "backup_r2") | .instances[0].attributes.value // empty' 2>/dev/null || echo "")
+  tunnel_check_token=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_account_token" and .name == "tunnel_check") | .instances[0].attributes.value // empty' 2>/dev/null || echo "")
 
   if [ -z "$ca_cert" ] || [ -z "$rabbitmq_ssh_host" ] || [ -z "$rabbitmq_user" ] || [ -z "$rabbitmq_password" ] || [ -z "$gcs_sa_credentials" ] || [ -z "$google_calendar_sa_credentials" ] || [ -z "$code_server_password" ] || [ -z "$ci_ssh_private_key" ] || [ -z "$gitea_cf_access_client_id" ] || [ -z "$gitea_cf_access_client_secret" ] || [ -z "$gitea_ip" ] || [ -z "$gitea_ssh_cf_access_client_id" ] || [ -z "$gitea_ssh_cf_access_client_secret" ] || [ -z "$gitea_ssh_host" ] || [ -z "$code_server_cf_access_client_id" ] || [ -z "$code_server_cf_access_client_secret" ] || [ -z "$code_server_ip" ] || [ -z "$code_server_ssh_cf_access_client_id" ] || [ -z "$code_server_ssh_cf_access_client_secret" ] || [ -z "$code_server_ssh_host" ]; then
     echo "Warning: Some secrets not found in Terraform state. Skipping Vault sync."
@@ -190,6 +191,13 @@ sync_secrets_to_vault() {
     backup_r2_patch_arg='BACKUP_R2_ACCESS_KEY_ID="$BACKUP_R2_ACCESS_KEY_ID" BACKUP_R2_SECRET_ACCESS_KEY="$BACKUP_R2_SECRET_ACCESS_KEY"'
   fi
 
+  # Optional like the nx-cache tokens: absent until main.tf's tunnel_check
+  # token has been applied. Read by cron-check-cloudflare-tunnels.
+  local tunnel_check_patch_arg=""
+  if [ -n "$tunnel_check_token" ]; then
+    tunnel_check_patch_arg='CLOUDFLARE_TUNNEL_CHECK_API_TOKEN="$CLOUDFLARE_TUNNEL_CHECK_API_TOKEN"'
+  fi
+
   local nx_cache_read_put_cmd=""
   if [ -n "$nx_cache_read_token" ]; then
     nx_cache_read_put_cmd='vault kv put kv/ci-pr-check NX_CACHE_READ_TOKEN="$NX_CACHE_READ_TOKEN"'
@@ -232,7 +240,8 @@ if vault kv get kv/secrets >/dev/null 2>&1; then
     '"${nx_cache_write_patch_arg}"' \
     '"${loki_push_patch_arg}"' \
     '"${backup_r2_patch_arg}"' \
-    '"${rabbitmq_ssh_cf_patch_arg}"'
+    '"${rabbitmq_ssh_cf_patch_arg}"' \
+    '"${tunnel_check_patch_arg}"'
 else
   vault kv put kv/secrets \
     RABBITMQ_CA_CERT="$CA_CERT_B64" \
@@ -257,7 +266,8 @@ else
     '"${nx_cache_write_patch_arg}"' \
     '"${loki_push_patch_arg}"' \
     '"${backup_r2_patch_arg}"' \
-    '"${rabbitmq_ssh_cf_patch_arg}"'
+    '"${rabbitmq_ssh_cf_patch_arg}"' \
+    '"${tunnel_check_patch_arg}"'
 fi
 
 '"${nx_cache_read_put_cmd}"'
@@ -307,6 +317,11 @@ echo "Secrets synced to Vault"
     backup_r2_secret_args+=(BACKUP_R2_ACCESS_KEY_ID "$backup_r2_token_id" BACKUP_R2_SECRET_ACCESS_KEY "$backup_r2_secret_access_key")
   fi
 
+  local tunnel_check_secret_args=()
+  if [ -n "$tunnel_check_token" ]; then
+    tunnel_check_secret_args+=(CLOUDFLARE_TUNNEL_CHECK_API_TOKEN "$tunnel_check_token")
+  fi
+
   gcloud_ssh_secrets "${vm_name}" "${vm_zone}" "$vault_script" \
     VAULT_TOKEN "$vault_token" \
     CA_CERT_B64 "$ca_cert_b64" \
@@ -331,7 +346,8 @@ echo "Secrets synced to Vault"
     "${nx_cache_secret_args[@]}" \
     "${loki_push_secret_args[@]}" \
     "${backup_r2_secret_args[@]}" \
-    "${rabbitmq_ssh_cf_secret_args[@]}"
+    "${rabbitmq_ssh_cf_secret_args[@]}" \
+    "${tunnel_check_secret_args[@]}"
   echo "✓ Synced RABBITMQ_CA_CERT, GOOGLE_GCS_SA_CREDENTIALS, GOOGLE_CALENDAR_SA_CREDENTIALS, CODE_SERVER_PASSWORD, SOCKET_SERVER_URL, OCI_VM_SSH_KEY, GITEA_CF_ACCESS_CLIENT_ID, GITEA_CF_ACCESS_CLIENT_SECRET, GITEA_VM_IP, GITEA_SSH_CF_ACCESS_CLIENT_ID, GITEA_SSH_CF_ACCESS_CLIENT_SECRET, GITEA_SSH_HOST, CODE_SERVER_CF_ACCESS_CLIENT_ID, CODE_SERVER_CF_ACCESS_CLIENT_SECRET, CODE_SERVER_VM_IP, CODE_SERVER_SSH_CF_ACCESS_CLIENT_ID, CODE_SERVER_SSH_CF_ACCESS_CLIENT_SECRET, CODE_SERVER_SSH_HOST to kv/data/secrets (RABBITMQ_CONNECTION_STRING synced only when broker holds the Terraform password — see above; SHARED_APP_TOKEN is Vault-owned via rotate-secrets)"
   if [ -n "$nx_cache_write_token" ]; then
     echo "✓ Synced NX_CACHE_WRITE_TOKEN to kv/data/secrets"
@@ -352,6 +368,11 @@ echo "Secrets synced to Vault"
     echo "✓ Synced RABBITMQ_SSH_CF_ACCESS_CLIENT_ID, RABBITMQ_SSH_CF_ACCESS_CLIENT_SECRET to kv/data/secrets"
   else
     echo "Warning: cloudflare_zero_trust_access_service_token.rabbitmq_ssh_ci not found in Terraform state — apply oci.tf, then rerun pnpm tf:post-apply. ci-rotate-secrets cannot SSH to the socket-server VM until then."
+  fi
+  if [ -n "$tunnel_check_token" ]; then
+    echo "✓ Synced CLOUDFLARE_TUNNEL_CHECK_API_TOKEN to kv/data/secrets"
+  else
+    echo "Warning: cloudflare_account_token.tunnel_check not found in Terraform state — apply main.tf's tunnel check token, then rerun pnpm tf:post-apply. cron-check-cloudflare-tunnels fails until then."
   fi
   if [ -n "$nx_cache_read_token" ]; then
     echo "✓ Synced NX_CACHE_READ_TOKEN to kv/data/ci-pr-check (isolated path for github-actions-pr-check-role)"
