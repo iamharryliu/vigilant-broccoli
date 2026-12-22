@@ -215,6 +215,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - `IconTabList` shows every tab's label while they fit and only the selected tab's once they would overflow. ([#1843](https://github.com/iamharryliu/vigilant-broccoli/pull/1843))
 - `TeamAvatar` takes a `variant` prop (default bauhaus), and the neutral `ActionCard` is the counterpart of `DangerCard`: a heading and helper text with an outline action button. ([#1845](https://github.com/iamharryliu/vigilant-broccoli/pull/1845))
 
+### react-lib-calendar
+
+- The event details sheet closes with the standard X instead of a Close button, has no divider lines, and shows an "Open original link" button beside "Open in Google Calendar" when the description holds a link. ([#2004](https://github.com/iamharryliu/vigilant-broccoli/pull/2004))
+
 ### react-lib-checklist
 
 - Checking off a row finishes in about 330 ms instead of 800 ms: the row collapses, then fades in at its new place, and card rows no longer leave an 8 px gap that popped away. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
