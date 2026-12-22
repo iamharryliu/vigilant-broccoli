@@ -28,11 +28,16 @@ jobs:
             hostname: code.vigilant-broccoli.app
             origin_ip_secret: CODE_SERVER_VM_IP
           - name: grafana
-            hostname: grafana.vigilant-broccoli.app
+            hostname: grafana.vigilant-broccoli.app,ssh-grafana.vigilant-broccoli.app
             origin_ip_secret: ''
+            # Terraform-managed Actions variable (aws-grafana.tf), not a Vault secret.
+            origin_ip_var: GRAFANA_VM_IP
+            ssh_closed: true
           - name: immich
-            hostname: images.harryliu.dev
+            hostname: images.harryliu.dev,ssh-immich.vigilant-broccoli.app
             origin_ip_secret: ''
+            origin_ip_var: IMMICH_VM_IP
+            ssh_closed: true
           - name: journal
             hostname: journal.harryliu.dev
             origin_ip_secret: ''
@@ -71,10 +76,11 @@ jobs:
 
       - name: Run Cloudflare Access security check for ${{ matrix.name }}
         env:
-          ORIGIN_IP: ${{ env.ORIGIN_IP }}
+          ORIGIN_IP: ${{ env.ORIGIN_IP || (matrix.origin_ip_var && vars[matrix.origin_ip_var]) || '' }}
+          SSH_CLOSED: ${{ matrix.ssh_closed && 'true' || 'false' }}
         run: |
           chmod +x scripts/shell/check-cloudflare-access-security.sh
-          scripts/shell/check-cloudflare-access-security.sh "${{ matrix.name }}" "${{ matrix.hostname }}" "${ORIGIN_IP:-}"
+          scripts/shell/check-cloudflare-access-security.sh "${{ matrix.name }}" "${{ matrix.hostname }}" "${ORIGIN_IP:-}" "${SSH_CLOSED}"
 
       - name: Notify on failure
         if: failure()

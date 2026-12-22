@@ -95,6 +95,13 @@ resource "aws_eip" "immich" {
   }
 }
 
+# Same purpose as grafana_vm_ip in aws-grafana.tf.
+resource "github_actions_variable" "immich_vm_ip" {
+  repository    = github_repository.vigilant_broccoli.name
+  variable_name = "IMMICH_VM_IP"
+  value         = aws_eip.immich.public_ip
+}
+
 resource "cloudflare_zero_trust_tunnel_cloudflared" "immich" {
   account_id = var.cloudflare_account_id
   name       = "immich"
