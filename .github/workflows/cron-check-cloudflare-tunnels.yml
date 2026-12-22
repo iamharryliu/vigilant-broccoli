@@ -3,10 +3,14 @@ name: cron-check-cloudflare-tunnels
 # Every VM's SSH (and most web apps) rides a cloudflared tunnel, and CI reaches
 # several of them with Access service tokens. Access answers 302 whether or not
 # the tunnel behind it is up, so this lists tunnel health and service-token
-# expiry through the Cloudflare API. A down/inactive tunnel or a token expiring
-# within 7 days fails the job; a degraded tunnel or a token expiring within 30
-# days warns. Each distinct problem set emails once, tracked by a cache entry
-# keyed on it.
+# expiry through the Cloudflare API and keeps one Maintenance row in TODO.md
+# (fixed id `TODO_ROW_ID`, rewritten by `cloudflare-tunnels-check.mjs todo`) in step with
+# the result through a single bot PR on `bot/cloudflare-tunnel-health`: a
+# degraded tunnel or a token within 30 days of expiry adds or rewrites the row
+# at P2; a down/inactive tunnel or a token within 7 days raises it to P1,
+# emails once per failure set (cache entry keyed on it) and fails the job; a
+# clean run closes the PR when the row never reached main, or turns it into
+# the row's removal. A Cloudflare API error fails before TODO.md is touched.
 on:
   schedule:
     - cron: '50 2 * * *'
@@ -16,6 +20,10 @@ on:
         description: Send the email regardless of problems or earlier alerts
         type: boolean
         default: false
+      token_warning_days:
+        description: Warn on Access service tokens expiring within this many days (raise it to force a warning)
+        type: number
+        default: 30
 
 permissions:
   contents: read
@@ -25,12 +33,20 @@ concurrency:
   group: cron-check-cloudflare-tunnels
   cancel-in-progress: false
 
+env:
+  BOT_BRANCH: bot/cloudflare-tunnel-health
+  TODO_ROW_ID: 31c81f
+
 jobs:
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
+      # A persisted GITHUB_TOKEN extraheader overrides the App token in the
+      # remote URL, so the push would be denied to github-actions[bot].
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Import Secrets from Vault
         uses: ./.github/actions/vault-secrets
@@ -42,17 +58,94 @@ jobs:
             kv/data/secrets CLOUDFLARE_ACCOUNT_ID | CLOUDFLARE_ACCOUNT_ID ;
             kv/data/secrets SHARED_APP_TOKEN | SHARED_APP_TOKEN ;
             kv/data/secrets FLY_API_TOKEN | FLY_API_TOKEN ;
+            kv/data/secrets AGENT_GH_APP_ID | AGENT_GH_APP_ID ;
+            kv/data/secrets AGENT_GH_APP_PRIVATE_KEY | AGENT_GH_APP_PRIVATE_KEY ;
 
       - name: Check tunnels and service tokens
         id: status
         env:
           CLOUDFLARE_API_TOKEN: ${{ env.CLOUDFLARE_TUNNEL_CHECK_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
+          TOKEN_WARNING_DAYS: ${{ inputs.token_warning_days }}
+          REPORT_JSON_PATH: ${{ runner.temp }}/tunnels.json
+          REPORT_MD_PATH: ${{ runner.temp }}/tunnels.md
         run: node .github/scripts/cloudflare-tunnels-check.mjs check
 
+      # The App token, not GITHUB_TOKEN, so the PR triggers `ci-pr-check`
+      # (events from GITHUB_TOKEN never start workflows). Only main's TODO.md
+      # is the source of truth, so other refs report without touching the PR.
+      - name: Sync the TODO row and bot pull request
+        if: github.ref == 'refs/heads/main'
+        env:
+          AGENT_GH_APP_ID: ${{ env.AGENT_GH_APP_ID }}
+          AGENT_GH_APP_PRIVATE_KEY: ${{ env.AGENT_GH_APP_PRIVATE_KEY }}
+          LEVEL: ${{ steps.status.outputs.level }}
+          REPORT_JSON_PATH: ${{ runner.temp }}/tunnels.json
+          REPORT_MD_PATH: ${{ runner.temp }}/tunnels.md
+          PR_BODY_PATH: ${{ runner.temp }}/pr-body.md
+          TOKEN_WARNING_DAYS: ${{ inputs.token_warning_days }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          GH_TOKEN=$(bash infrastructure/agent-sandbox/mint-github-app-token.sh "$AGENT_GH_APP_ID" <(printf '%s\n' "$AGENT_GH_APP_PRIVATE_KEY"))
+          export GH_TOKEN
+          # The bot branch may predate this script, so run main's copy.
+          SCRIPT="$RUNNER_TEMP/cloudflare-tunnels-check.mjs"
+          cp .github/scripts/cloudflare-tunnels-check.mjs "$SCRIPT"
+          ROW_ON_MAIN=false
+          if grep -q "^| ${TODO_ROW_ID} |" TODO.md; then ROW_ON_MAIN=true; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          # One PR on one fixed branch: an open one is updated, never joined
+          # by a second.
+          PR=$(gh pr list --state open --head "$BOT_BRANCH" --json number --jq '.[0].number // empty')
+
+          if [ "$LEVEL" = "ok" ] && [ -n "$PR" ] && [ "$ROW_ON_MAIN" = "false" ]; then
+            gh pr close "$PR" --delete-branch --comment "Every Cloudflare tunnel is healthy and no Access service token is close to expiring ([run]($RUN_URL)); the TODO row never reached main, so this PR is no longer needed."
+            exit 0
+          fi
+
+          if [ -n "$PR" ]; then
+            git fetch --no-tags --unshallow origin \
+              "+refs/heads/main:refs/remotes/origin/main" \
+              "+refs/heads/${BOT_BRANCH}:refs/remotes/origin/${BOT_BRANCH}"
+            git checkout -B "$BOT_BRANCH" "origin/${BOT_BRANCH}"
+            # Keeps the PR mergeable without a force-push; a conflict leaves
+            # the branch as it was for a person to resolve.
+            if ! git merge --no-edit origin/main; then
+              git merge --abort
+              echo "::warning::Could not merge main into ${BOT_BRANCH}; resolve the PR's conflict by hand."
+            fi
+          else
+            git checkout -B "$BOT_BRANCH"
+          fi
+
+          TODO_RESULT_PATH="$RUNNER_TEMP/todo.json" node "$SCRIPT" todo
+          ACTION=$(jq -r .action "$RUNNER_TEMP/todo.json")
+          TITLE=$(jq -r .title "$RUNNER_TEMP/todo.json")
+          if [ "$ACTION" != "none" ]; then
+            git add TODO.md
+            git commit -m "$TITLE"
+          fi
+
+          if [ -n "$PR" ]; then
+            git push origin "HEAD:refs/heads/${BOT_BRANCH}"
+            gh pr edit "$PR" --title "$TITLE" --body-file "$PR_BODY_PATH"
+          elif [ "$ACTION" != "none" ]; then
+            # A branch left behind by a closed PR would reject the new history.
+            if git ls-remote --exit-code --heads origin "$BOT_BRANCH" > /dev/null; then
+              git push origin --delete "$BOT_BRANCH"
+            fi
+            git push -u origin HEAD
+            gh pr create --head "$BOT_BRANCH" --title "$TITLE" --body-file "$PR_BODY_PATH"
+          fi
+
+      # The open PR is the reminder for warnings, so only failures email, once
+      # per failure set.
       - name: Look up earlier alert
         id: alerted
-        if: steps.status.outputs.level != 'ok'
+        if: steps.status.outputs.level == 'failure'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .tunnel-alert
@@ -61,6 +154,7 @@ jobs:
 
       - name: Decide whether to alert
         id: decide
+        if: always() && steps.status.outcome == 'success'
         env:
           LEVEL: ${{ steps.status.outputs.level }}
           ALERTED: ${{ steps.alerted.outputs.cache-hit }}
@@ -69,19 +163,19 @@ jobs:
           send=false
           if [ "$FORCE" = "true" ]; then
             send=true
-          elif [ "$LEVEL" != "ok" ] && [ "$ALERTED" != "true" ]; then
+          elif [ "$LEVEL" = "failure" ] && [ "$ALERTED" != "true" ]; then
             send=true
           fi
           echo "send=$send" >> "$GITHUB_OUTPUT"
 
       - name: Tunnel to email service
-        if: steps.decide.outputs.send == 'true'
+        if: always() && steps.decide.outputs.send == 'true'
         uses: ./.github/actions/fly-private-tunnel
         with:
           app: staging-vb-email-service
 
       - name: Send alert email
-        if: steps.decide.outputs.send == 'true'
+        if: always() && steps.decide.outputs.send == 'true'
         env:
           SHARED_APP_TOKEN: ${{ env.SHARED_APP_TOKEN }}
           LEVEL: ${{ steps.status.outputs.level }}
@@ -90,18 +184,18 @@ jobs:
         run: node .github/scripts/cloudflare-tunnels-check.mjs email
 
       - name: Record alert
-        if: steps.decide.outputs.send == 'true' && !inputs.force && steps.status.outputs.level != 'ok'
+        if: always() && steps.decide.outputs.send == 'true' && !inputs.force && steps.status.outputs.level == 'failure'
         run: echo "${{ steps.status.outputs.alert_key }}" > .tunnel-alert
 
       - name: Save alert
-        if: hashFiles('.tunnel-alert') != ''
+        if: always() && hashFiles('.tunnel-alert') != ''
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .tunnel-alert
           key: cloudflare-tunnels-${{ steps.status.outputs.alert_key }}
 
       - name: Fail on down tunnel or expiring token
-        if: steps.status.outputs.level == 'failure'
+        if: always() && steps.status.outputs.level == 'failure'
         run: |
           echo "::error::A tunnel is down or inactive, or an Access service token expires within 7 days; see the job summary."
           exit 1

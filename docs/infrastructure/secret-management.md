@@ -70,7 +70,7 @@ Upptime configuration sync uses a separate `kv/upptime-sync` path containing onl
 | Secret | Location | Purpose |
 | --- | --- | --- |
 | `AGENT_CODEX_ACCESS_TOKEN` | Vault `kv/data/secrets` | ChatGPT/Codex access token for `agentic-pr-create --agent codex` (including `--vm`, delivered over SSH stdin per launch); kept separate from `OPENAI_API_KEY`. |
-| `AGENT_GH_APP_ID` / `AGENT_GH_APP_PRIVATE_KEY` | Vault `kv/data/secrets` | Agent sandbox GitHub App; mints 1-hour repo-scoped installation tokens (`GH_TOKEN`). Also used by code-server and the non-agent PR crons `cron-dependency-pin-drift` and `cron-prune-orphaned-services`. |
+| `AGENT_GH_APP_ID` / `AGENT_GH_APP_PRIVATE_KEY` | Vault `kv/data/secrets` | Agent sandbox GitHub App; mints 1-hour repo-scoped installation tokens (`GH_TOKEN`). Also used by code-server and the non-agent PR crons `cron-check-cloudflare-tunnels`, `cron-dependency-pin-drift` and `cron-prune-orphaned-services`. |
 | `ANTHROPIC_API_KEY` | Vault `kv/data/secrets` → Fly | Claude API key for `llm-service`. |
 | `BACKUP_R2_ACCESS_KEY_ID` / `BACKUP_R2_SECRET_ACCESS_KEY` | Vault `kv/data/secrets` | S3 credentials for the R2 `vigilant-broccoli-backup` bucket only (object read + write), used by `cron-backup` and `test-smoke-backup-restore`. Terraform-minted from `cloudflare_account_token.backup_r2` (`main.tf`; key id = token id, secret = SHA-256 of the token value) and synced by `pnpm tf:post-apply`; never a Terraform `output`. Rotate by tainting the token, then `pnpm tf:apply`. |
 | `BETTER_AUTH_SECRET` | Vault `kv/data/secrets` → Fly | Signs `vb-express` Better Auth sessions and encrypts its stored Google OAuth tokens; rotating it signs every user out and makes them sign in with Google again. |
