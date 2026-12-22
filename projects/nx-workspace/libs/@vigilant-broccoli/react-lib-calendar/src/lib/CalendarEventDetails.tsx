@@ -26,11 +26,13 @@ const ALL_DAY_LABEL = 'All day';
 const REPEATING_LABEL = 'Repeating event';
 const JOIN_LABEL = 'Join video call';
 const OPEN_IN_GOOGLE_CALENDAR_LABEL = 'Open in Google Calendar';
-const CLOSE_LABEL = 'Close';
+const OPEN_ORIGINAL_LINK_LABEL = 'Open original link';
 const ORGANIZER_LABEL = 'Organizer';
 const SELF_SUFFIX = ' (you)';
 const GOOGLE_MAPS_SEARCH_URL = 'https://www.google.com/maps/search/?api=1';
 const ICON_SIZE = 18;
+const FOOTER_BUTTON_CLASS =
+  'flex min-w-40 flex-1 items-center justify-center gap-2 rounded-lg border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 active:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:active:bg-gray-700';
 
 const RESPONSE_STATUS_LABEL: Record<string, string> = {
   accepted: 'Going',
@@ -107,6 +109,8 @@ const descriptionToText = (description: string) => {
     .replace(EXTRA_BLANK_LINES_PATTERN, '\n\n')
     .trim();
 };
+
+const firstUrl = (text: string) => text.match(URL_PATTERN)?.[0];
 
 const LinkifiedText = ({ text }: { text: string }) => (
   <>
@@ -198,50 +202,45 @@ const AttendeeList = ({
   );
 };
 
+// pr-12 keeps the title clear of DialogContent's absolute close button.
 const SheetHeader = ({
   event,
   calendarName,
   calendarColor,
-  onClose,
 }: {
   event: CalendarEvent;
   calendarName?: string;
   calendarColor: string;
-  onClose: () => void;
 }) => (
-  <div className="flex shrink-0 items-start gap-3 border-b border-gray-200 dark:border-gray-700 px-4 pb-3 pt-4 sm:px-6 sm:pt-6">
-    <div className="min-w-0 flex-1">
-      {calendarName && (
-        <p className="mb-1 flex items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400">
-          <span
-            className="h-2.5 w-2.5 shrink-0 rounded-full"
-            style={{ backgroundColor: calendarColor }}
-          />
-          <span className="truncate">{calendarName}</span>
-        </p>
-      )}
-      <DialogTitle className="break-words text-xl font-bold leading-7 tracking-normal">
-        {event.summary}
-      </DialogTitle>
-    </div>
-    <button
-      type="button"
-      onClick={onClose}
-      className="shrink-0 rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50 active:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:active:bg-gray-700"
-    >
-      {CLOSE_LABEL}
-    </button>
+  <div className="shrink-0 px-4 pb-3 pr-12 pt-4 sm:px-6 sm:pr-12 sm:pt-6">
+    {calendarName && (
+      <p className="mb-1 flex items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400">
+        <span
+          className="h-2.5 w-2.5 shrink-0 rounded-full"
+          style={{ backgroundColor: calendarColor }}
+        />
+        <span className="truncate">{calendarName}</span>
+      </p>
+    )}
+    <DialogTitle className="break-words text-xl font-bold leading-7 tracking-normal">
+      {event.summary}
+    </DialogTitle>
   </div>
 );
 
 // Without the footer, the body pads itself for the bottom safe-area inset.
-const SheetBody = ({ event }: { event: CalendarEvent }) => {
-  const description = event.description
-    ? descriptionToText(event.description)
-    : '';
+const SheetBody = ({
+  event,
+  description,
+  hasFooter,
+}: {
+  event: CalendarEvent;
+  description: string;
+  hasFooter: boolean;
+}) => {
   return (
     <div
-      className={`min-h-0 flex-1 overflow-y-auto overscroll-contain py-1 ${event.htmlLink ? '' : 'pb-[env(safe-area-inset-bottom)]'}`}
+      className={`min-h-0 flex-1 overflow-y-auto overscroll-contain py-1 ${hasFooter ? '' : 'pb-[env(safe-area-inset-bottom)]'}`}
     >
       <DetailRow icon={<Clock size={ICON_SIZE} />}>
         <p>{formatEventWhen(event)}</p>
@@ -299,17 +298,36 @@ const SheetBody = ({ event }: { event: CalendarEvent }) => {
   );
 };
 
-const SheetFooter = ({ htmlLink }: { htmlLink: string }) => (
-  <div className="shrink-0 border-t border-gray-200 dark:border-gray-700 px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3 sm:px-6 sm:pb-6">
-    <a
-      href={htmlLink}
-      target="_blank"
-      rel="noreferrer"
-      className="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 active:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:active:bg-gray-700"
-    >
-      <ExternalLink size={16} />
-      {OPEN_IN_GOOGLE_CALENDAR_LABEL}
-    </a>
+const SheetFooter = ({
+  htmlLink,
+  originalUrl,
+}: {
+  htmlLink?: string;
+  originalUrl?: string;
+}) => (
+  <div className="flex shrink-0 flex-wrap gap-2 px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3 sm:px-6 sm:pb-6">
+    {htmlLink && (
+      <a
+        href={htmlLink}
+        target="_blank"
+        rel="noreferrer"
+        className={FOOTER_BUTTON_CLASS}
+      >
+        <ExternalLink size={16} />
+        {OPEN_IN_GOOGLE_CALENDAR_LABEL}
+      </a>
+    )}
+    {originalUrl && (
+      <a
+        href={originalUrl}
+        target="_blank"
+        rel="noreferrer"
+        className={FOOTER_BUTTON_CLASS}
+      >
+        <ExternalLink size={16} />
+        {OPEN_ORIGINAL_LINK_LABEL}
+      </a>
+    )}
   </div>
 );
 
@@ -330,14 +348,15 @@ export const CalendarEventDetails = ({
   // Keeps the last event rendered while the sheet animates closed.
   const [shown, setShown] = useState(event);
   if (event && event !== shown) setShown(event);
+  const description = shown?.description
+    ? descriptionToText(shown.description)
+    : '';
+  const originalUrl = firstUrl(description);
+  const hasFooter = !!shown?.htmlLink || !!originalUrl;
 
   return (
     <Dialog open={event !== null} onOpenChange={open => !open && onClose()}>
-      <DialogContent
-        className={SHEET_CLASS}
-        aria-describedby={undefined}
-        showCloseButton={false}
-      >
+      <DialogContent className={SHEET_CLASS} aria-describedby={undefined}>
         {shown && (
           <>
             <SheetHeader
@@ -347,10 +366,18 @@ export const CalendarEventDetails = ({
                 colorByCalendarId.get(shown.calendarId) ??
                 CALENDAR_EVENT_FALLBACK_COLOR
               }
-              onClose={onClose}
             />
-            <SheetBody event={shown} />
-            {shown.htmlLink && <SheetFooter htmlLink={shown.htmlLink} />}
+            <SheetBody
+              event={shown}
+              description={description}
+              hasFooter={hasFooter}
+            />
+            {hasFooter && (
+              <SheetFooter
+                htmlLink={shown.htmlLink}
+                originalUrl={originalUrl}
+              />
+            )}
           </>
         )}
       </DialogContent>
