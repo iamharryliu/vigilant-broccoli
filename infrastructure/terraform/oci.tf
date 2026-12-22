@@ -131,6 +131,13 @@ resource "oci_core_instance" "rabbitmq" {
   }
 }
 
+# Same purpose as grafana_vm_ip in aws-grafana.tf.
+resource "github_actions_variable" "rabbitmq_vm_ip" {
+  repository    = github_repository.vigilant_broccoli.name
+  variable_name = "RABBITMQ_VM_IP"
+  value         = oci_core_instance.rabbitmq.public_ip
+}
+
 resource "cloudflare_dns_record" "socket_server" {
   zone_id = data.cloudflare_zones.vigilant_broccoli.result[0].id
   name    = var.socket_server_domain

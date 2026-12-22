@@ -42,8 +42,10 @@ jobs:
             hostname: journal.harryliu.dev
             origin_ip_secret: ''
           - name: rabbitmq
-            hostname: queue.vigilant-broccoli.app
+            hostname: queue.vigilant-broccoli.app,ssh-queue.vigilant-broccoli.app
             origin_ip_secret: ''
+            origin_ip_var: RABBITMQ_VM_IP
+            ssh_closed: true
           - name: sandbox
             hostname: sandbox.vigilant-broccoli.app,production-sandbox.pages.dev
             origin_ip_secret: ''
