@@ -16,9 +16,7 @@ SSH_PORT = 22
 PUBLIC_SOURCES = {"0.0.0.0/0", "::/0"}
 ALL_PROTOCOLS = {"-1", "all"}
 
-PENDING_TUNNEL_SSH = {
-    "aws_security_group.seafile",
-}
+PENDING_TUNNEL_SSH: set[str] = set()
 
 
 def in_range(low, high):
