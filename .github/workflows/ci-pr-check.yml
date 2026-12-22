@@ -196,9 +196,9 @@ jobs:
       matrix:
         module: [infrastructure/terraform, infrastructure/terraform/vault]
     env:
+      # Cached plugins are only reused when the lock holds their platform's h1: hashes, so
+      # the locks carry linux_amd64 and darwin_arm64 (`terraform providers lock -platform=...`).
       TF_PLUGIN_CACHE_DIR: ${{ github.workspace }}/.terraform-plugin-cache
-      # The committed locks hold only the owner's macOS h1: hashes, so Terraform would otherwise refuse cached linux plugins; safe because CI never commits the lock.
-      TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE: 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
