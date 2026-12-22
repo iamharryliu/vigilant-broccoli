@@ -65,10 +65,10 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
 💻 CODE SERVER
   code-server:open            Open code.vigilant-broccoli.app
   code-server:password        Copy code-server password to clipboard
-  code-server:ssh             SSH into code-server VM
+  code-server:ssh             SSH into code-server VM via its tunnel (Access login)
   code-server:logs            Follow code-server container logs
   code-server:logs:cloud-init  Follow VM provisioning log
-  code-server:reset           Rebuild containers + volumes (fresh environment)
+  code-server:reset           Rebuild containers + volumes (fresh environment), detached on the VM
   code-server:replace         Replace the VM via terraform (fresh host)
 
 📁 SEAFILE

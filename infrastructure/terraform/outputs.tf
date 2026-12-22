@@ -32,6 +32,12 @@ output "oci_code_server_public_ip" {
   value = oci_core_instance.code_server.public_ip
 }
 
+# Outputs ending in `_ssh_host` make oci-ssh.sh connect through the VM's
+# Cloudflare tunnel instead of its public IP.
+output "oci_code_server_ssh_host" {
+  value = var.code_server_ssh_domain
+}
+
 output "oci_code_server_url" {
   value = "https://${var.code_server_domain}"
 }
