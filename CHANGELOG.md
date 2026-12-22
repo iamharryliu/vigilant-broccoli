@@ -19,7 +19,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### cron-check-cloudflare-tunnels
 
-- A new daily check lists every Cloudflare tunnel's health and every Access service token's expiry through a read-only Terraform-minted token, failing on a down or inactive tunnel or a token within 7 days of expiry and warning on a degraded tunnel or a token within 30 days, so a dead tunnel (no web app or SSH) or an expiring CI token is caught before something breaks. (PR: pending)
+- A new daily check lists every Cloudflare tunnel's health and every Access service token's expiry through a read-only Terraform-minted token, failing on a down or inactive tunnel or a token within 7 days of expiry and warning on a degraded tunnel or a token within 30 days, so a dead tunnel (no web app or SSH) or an expiring CI token is caught before something breaks. ([#2007](https://github.com/iamharryliu/vigilant-broccoli/pull/2007))
 
 ### cron-refresh-code-server-github-token
 
