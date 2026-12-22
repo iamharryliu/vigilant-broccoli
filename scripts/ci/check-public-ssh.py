@@ -18,7 +18,6 @@ ALL_PROTOCOLS = {"-1", "all"}
 
 PENDING_TUNNEL_SSH = {
     "aws_security_group.seafile",
-    "oci_core_security_list.rabbitmq_sl",
 }
 
 

@@ -55,7 +55,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   tf:state:bootstrap          Create or reconcile the GCS Terraform state bucket and its IAM
 
 ☁️  OCI
-  oci:vm:ssh                  SSH into OCI VM (RabbitMQ)
+  oci:vm:ssh                  SSH into OCI VM (RabbitMQ) via its tunnel (Access login)
   oci:vm:sync-socket-token    Sync socket-server SENDER_TOKEN with Vault (run after rotation)
   gitea:ssh                   SSH into Gitea VM (through its tunnel)
   gitea:backup:local          Dump Gitea to a local zip

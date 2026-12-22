@@ -4,6 +4,7 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "${SCRIPT_DIR}/../../config.sh"
 source "${SCRIPT_DIR}/../../lib/ssh-secrets.sh"
+source "${SCRIPT_DIR}/../../lib/tunnel-ssh.sh"
 source "${SCRIPT_DIR}/../../lib/oci-local-config.sh"
 
 TERRAFORM_DIR="$SCRIPT_DIR/../"
@@ -23,7 +24,9 @@ sync_secrets_to_vault() {
   state_json=$(terraform state pull)
 
   local ca_cert
-  local rabbitmq_ip
+  local rabbitmq_ssh_host
+  local rabbitmq_ssh_cf_access_client_id
+  local rabbitmq_ssh_cf_access_client_secret
   local rabbitmq_user
   local rabbitmq_password
   local gcs_sa_credentials
@@ -48,7 +51,9 @@ sync_secrets_to_vault() {
   local loki_push_password
 
   ca_cert=$(echo "$state_json" | jq -r '.resources[] | select(.type == "tls_self_signed_cert" and .name == "rabbitmq_ca") | .instances[0].attributes.cert_pem' 2>/dev/null || echo "")
-  rabbitmq_ip=$(echo "$state_json" | jq -r '.resources[] | select(.type == "oci_core_instance" and .name == "rabbitmq") | .instances[0].attributes.public_ip' 2>/dev/null || echo "")
+  rabbitmq_ssh_host=$(terraform output -raw oci_vm_ssh_host 2>/dev/null || echo "")
+  rabbitmq_ssh_cf_access_client_id=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_zero_trust_access_service_token" and .name == "rabbitmq_ssh_ci") | .instances[0].attributes.client_id // empty' 2>/dev/null || echo "")
+  rabbitmq_ssh_cf_access_client_secret=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_zero_trust_access_service_token" and .name == "rabbitmq_ssh_ci") | .instances[0].attributes.client_secret // empty' 2>/dev/null || echo "")
   rabbitmq_user=$(echo "$state_json" | jq -r '.variables.rabbitmq_user.value // "admin"' 2>/dev/null)
   rabbitmq_password=$(echo "$state_json" | jq -r '.resources[] | select(.type == "random_password" and .name == "rabbitmq_password") | .instances[0].attributes.result' 2>/dev/null || echo "")
   gcs_sa_credentials=$(echo "$state_json" | jq -r '.resources[] | select(.type == "google_service_account_key" and .name == "gcs_manager") | .instances[0].attributes.private_key' 2>/dev/null || echo "")
@@ -74,7 +79,7 @@ sync_secrets_to_vault() {
   backup_r2_token_id=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_account_token" and .name == "backup_r2") | .instances[0].attributes.id // empty' 2>/dev/null || echo "")
   backup_r2_token_value=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_account_token" and .name == "backup_r2") | .instances[0].attributes.value // empty' 2>/dev/null || echo "")
 
-  if [ -z "$ca_cert" ] || [ -z "$rabbitmq_ip" ] || [ -z "$rabbitmq_user" ] || [ -z "$rabbitmq_password" ] || [ -z "$gcs_sa_credentials" ] || [ -z "$google_calendar_sa_credentials" ] || [ -z "$code_server_password" ] || [ -z "$ci_ssh_private_key" ] || [ -z "$gitea_cf_access_client_id" ] || [ -z "$gitea_cf_access_client_secret" ] || [ -z "$gitea_ip" ] || [ -z "$gitea_ssh_cf_access_client_id" ] || [ -z "$gitea_ssh_cf_access_client_secret" ] || [ -z "$gitea_ssh_host" ] || [ -z "$code_server_cf_access_client_id" ] || [ -z "$code_server_cf_access_client_secret" ] || [ -z "$code_server_ip" ] || [ -z "$code_server_ssh_cf_access_client_id" ] || [ -z "$code_server_ssh_cf_access_client_secret" ] || [ -z "$code_server_ssh_host" ]; then
+  if [ -z "$ca_cert" ] || [ -z "$rabbitmq_ssh_host" ] || [ -z "$rabbitmq_user" ] || [ -z "$rabbitmq_password" ] || [ -z "$gcs_sa_credentials" ] || [ -z "$google_calendar_sa_credentials" ] || [ -z "$code_server_password" ] || [ -z "$ci_ssh_private_key" ] || [ -z "$gitea_cf_access_client_id" ] || [ -z "$gitea_cf_access_client_secret" ] || [ -z "$gitea_ip" ] || [ -z "$gitea_ssh_cf_access_client_id" ] || [ -z "$gitea_ssh_cf_access_client_secret" ] || [ -z "$gitea_ssh_host" ] || [ -z "$code_server_cf_access_client_id" ] || [ -z "$code_server_cf_access_client_secret" ] || [ -z "$code_server_ip" ] || [ -z "$code_server_ssh_cf_access_client_id" ] || [ -z "$code_server_ssh_cf_access_client_secret" ] || [ -z "$code_server_ssh_host" ]; then
     echo "Warning: Some secrets not found in Terraform state. Skipping Vault sync."
     return
   fi
@@ -105,22 +110,32 @@ sync_secrets_to_vault() {
   # Keepalives plus a remote `timeout` on each rabbitmqctl call: a probe once hung
   # for over ten minutes, and a timed-out probe falls through to the safe branch.
   local rmq_ssh_opts="-i $HOME/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=10 -o ServerAliveCountMax=3"
+  # SSH rides the VM's Cloudflare tunnel (port 22 is closed). A replaced VM
+  # presents a new host key under the same hostname and ssh-keyscan cannot go
+  # through the tunnel, so drop the entry; the tunnel already authenticates
+  # the origin.
+  ssh-keygen -R "$rabbitmq_ssh_host" >/dev/null 2>&1 || true
+  tunnel_ssh_login "$rabbitmq_ssh_host" || echo "Warning: Cloudflare Access login for ${rabbitmq_ssh_host} failed — the socket-server VM steps below will fail."
   # Wait for the broker to be up before probing — on a VM rebuild the container
   # may still be starting, and a premature probe would falsely conclude the
-  # Terraform password is stale and skip the (needed) Vault sync.
+  # Terraform password is stale and skip the (needed) Vault sync. cloudflared
+  # starts with the broker, so the tunnel (and SSH) appears only once cloud-init
+  # reaches Compose, minutes after boot; until then attempts fail fast at the
+  # Cloudflare edge.
   local rmq_ready=false
-  for i in $(seq 1 30); do
-    if ssh $rmq_ssh_opts "ubuntu@${rabbitmq_ip}" "sudo timeout 30 docker exec rabbitmq rabbitmqctl status" >/dev/null 2>&1; then
+  echo "Waiting for the RabbitMQ broker through ${rabbitmq_ssh_host} (up to 10m on a fresh VM)..."
+  for i in $(seq 1 60); do
+    if tunnel_ssh $rmq_ssh_opts "ubuntu@${rabbitmq_ssh_host}" "sudo timeout 30 docker exec rabbitmq rabbitmqctl status" >/dev/null 2>&1; then
       rmq_ready=true
       break
     fi
-    sleep 2
+    sleep 10
   done
 
   local rmq_conn_patch_needed=false
   if [ "$rmq_ready" != true ]; then
     echo "Warning: RabbitMQ broker not reachable — leaving RABBITMQ_CONNECTION_STRING untouched (rerun pnpm tf:post-apply once the broker is up)."
-  elif ssh_secrets "$rmq_ssh_opts" "ubuntu@${rabbitmq_ip}" \
+  elif tunnel_ssh_secrets "$rmq_ssh_opts" "ubuntu@${rabbitmq_ssh_host}" \
     'sudo timeout 30 docker exec rabbitmq rabbitmqctl authenticate_user '"${rabbitmq_user}"' "$RABBITMQ_PASSWORD"' \
     RABBITMQ_PASSWORD "$rabbitmq_password" >/dev/null 2>&1; then
     echo "Broker accepts the Terraform password — will sync RABBITMQ_CONNECTION_STRING to Vault."
@@ -161,6 +176,14 @@ sync_secrets_to_vault() {
   # R2's S3 API takes the API token id as the access key id and the SHA-256
   # hex of the token value as the secret. Optional like the nx-cache tokens:
   # absent until the backup R2 token in main.tf has been applied.
+  # ci-rotate-secrets SSHes to the socket-server VM through its tunnel with
+  # this Access service token. Optional like the nx-cache tokens: absent
+  # until oci.tf's rabbitmq_ssh_ci has been applied.
+  local rabbitmq_ssh_cf_patch_arg=""
+  if [ -n "$rabbitmq_ssh_cf_access_client_id" ] && [ -n "$rabbitmq_ssh_cf_access_client_secret" ]; then
+    rabbitmq_ssh_cf_patch_arg='RABBITMQ_SSH_CF_ACCESS_CLIENT_ID="$RABBITMQ_SSH_CF_ACCESS_CLIENT_ID" RABBITMQ_SSH_CF_ACCESS_CLIENT_SECRET="$RABBITMQ_SSH_CF_ACCESS_CLIENT_SECRET"'
+  fi
+
   local backup_r2_patch_arg="" backup_r2_secret_access_key=""
   if [ -n "$backup_r2_token_id" ] && [ -n "$backup_r2_token_value" ]; then
     backup_r2_secret_access_key=$(printf '%s' "$backup_r2_token_value" | sha256sum | cut -d' ' -f1)
@@ -208,7 +231,8 @@ if vault kv get kv/secrets >/dev/null 2>&1; then
     CODE_SERVER_SSH_HOST="$CODE_SERVER_SSH_HOST" \
     '"${nx_cache_write_patch_arg}"' \
     '"${loki_push_patch_arg}"' \
-    '"${backup_r2_patch_arg}"'
+    '"${backup_r2_patch_arg}"' \
+    '"${rabbitmq_ssh_cf_patch_arg}"'
 else
   vault kv put kv/secrets \
     RABBITMQ_CA_CERT="$CA_CERT_B64" \
@@ -232,7 +256,8 @@ else
     CODE_SERVER_SSH_HOST="$CODE_SERVER_SSH_HOST" \
     '"${nx_cache_write_patch_arg}"' \
     '"${loki_push_patch_arg}"' \
-    '"${backup_r2_patch_arg}"'
+    '"${backup_r2_patch_arg}"' \
+    '"${rabbitmq_ssh_cf_patch_arg}"'
 fi
 
 '"${nx_cache_read_put_cmd}"'
@@ -272,6 +297,11 @@ echo "Secrets synced to Vault"
     loki_push_secret_args+=(LOKI_PUSH_PASSWORD "$loki_push_password")
   fi
 
+  local rabbitmq_ssh_cf_secret_args=()
+  if [ -n "$rabbitmq_ssh_cf_patch_arg" ]; then
+    rabbitmq_ssh_cf_secret_args+=(RABBITMQ_SSH_CF_ACCESS_CLIENT_ID "$rabbitmq_ssh_cf_access_client_id" RABBITMQ_SSH_CF_ACCESS_CLIENT_SECRET "$rabbitmq_ssh_cf_access_client_secret")
+  fi
+
   local backup_r2_secret_args=()
   if [ -n "$backup_r2_patch_arg" ]; then
     backup_r2_secret_args+=(BACKUP_R2_ACCESS_KEY_ID "$backup_r2_token_id" BACKUP_R2_SECRET_ACCESS_KEY "$backup_r2_secret_access_key")
@@ -300,7 +330,8 @@ echo "Secrets synced to Vault"
     CODE_SERVER_SSH_HOST "$code_server_ssh_host" \
     "${nx_cache_secret_args[@]}" \
     "${loki_push_secret_args[@]}" \
-    "${backup_r2_secret_args[@]}"
+    "${backup_r2_secret_args[@]}" \
+    "${rabbitmq_ssh_cf_secret_args[@]}"
   echo "✓ Synced RABBITMQ_CA_CERT, GOOGLE_GCS_SA_CREDENTIALS, GOOGLE_CALENDAR_SA_CREDENTIALS, CODE_SERVER_PASSWORD, SOCKET_SERVER_URL, OCI_VM_SSH_KEY, GITEA_CF_ACCESS_CLIENT_ID, GITEA_CF_ACCESS_CLIENT_SECRET, GITEA_VM_IP, GITEA_SSH_CF_ACCESS_CLIENT_ID, GITEA_SSH_CF_ACCESS_CLIENT_SECRET, GITEA_SSH_HOST, CODE_SERVER_CF_ACCESS_CLIENT_ID, CODE_SERVER_CF_ACCESS_CLIENT_SECRET, CODE_SERVER_VM_IP, CODE_SERVER_SSH_CF_ACCESS_CLIENT_ID, CODE_SERVER_SSH_CF_ACCESS_CLIENT_SECRET, CODE_SERVER_SSH_HOST to kv/data/secrets (RABBITMQ_CONNECTION_STRING synced only when broker holds the Terraform password — see above; SHARED_APP_TOKEN is Vault-owned via rotate-secrets)"
   if [ -n "$nx_cache_write_token" ]; then
     echo "✓ Synced NX_CACHE_WRITE_TOKEN to kv/data/secrets"
@@ -317,25 +348,30 @@ echo "Secrets synced to Vault"
   else
     echo "Warning: cloudflare_account_token.backup_r2 not found in Terraform state — apply main.tf's backup R2 token, then rerun pnpm tf:post-apply. cron-backup's R2 copy fails until then."
   fi
+  if [ -n "$rabbitmq_ssh_cf_patch_arg" ]; then
+    echo "✓ Synced RABBITMQ_SSH_CF_ACCESS_CLIENT_ID, RABBITMQ_SSH_CF_ACCESS_CLIENT_SECRET to kv/data/secrets"
+  else
+    echo "Warning: cloudflare_zero_trust_access_service_token.rabbitmq_ssh_ci not found in Terraform state — apply oci.tf, then rerun pnpm tf:post-apply. ci-rotate-secrets cannot SSH to the socket-server VM until then."
+  fi
   if [ -n "$nx_cache_read_token" ]; then
     echo "✓ Synced NX_CACHE_READ_TOKEN to kv/data/ci-pr-check (isolated path for github-actions-pr-check-role)"
   else
     echo "Warning: NX_CACHE_READ_TOKEN not found in Terraform state — apply cloudflare-nx-cache.tf, then rerun pnpm tf:post-apply."
   fi
 
-  echo "Ensuring CI SSH key on socket-server VM (${rabbitmq_ip})..."
-  ssh-keygen -R "$rabbitmq_ip" >/dev/null 2>&1 || true
-  ssh $rmq_ssh_opts "ubuntu@${rabbitmq_ip}" \
+  echo "Ensuring CI SSH key on socket-server VM (${rabbitmq_ssh_host})..."
+  tunnel_ssh $rmq_ssh_opts "ubuntu@${rabbitmq_ssh_host}" \
     "grep -qF '${ci_ssh_public_key}' ~/.ssh/authorized_keys 2>/dev/null || echo '${ci_ssh_public_key}' >> ~/.ssh/authorized_keys" \
     && echo "✓ CI SSH key authorized on socket-server VM" \
-    || echo "Warning: could not install CI SSH key on ${rabbitmq_ip} — rerun pnpm tf:post-apply"
+    || echo "Warning: could not install CI SSH key on ${rabbitmq_ssh_host} — rerun pnpm tf:post-apply"
 
   # Port 22 is closed: through the VM's tunnel behind Access (browser login on
   # first use). A replaced VM keeps the hostname but not the host key, and
   # ssh-keyscan cannot reach it through the tunnel, so the entry is dropped.
   echo "Ensuring CI SSH key on gitea VM (${gitea_ssh_host})..."
   ssh-keygen -R "$gitea_ssh_host" >/dev/null 2>&1 || true
-  ssh $rmq_ssh_opts -o "ProxyCommand=cloudflared access ssh --hostname %h" "ubuntu@${gitea_ssh_host}" \
+  tunnel_ssh_login "$gitea_ssh_host" || echo "Warning: Cloudflare Access login for ${gitea_ssh_host} failed — the gitea VM step below will fail."
+  tunnel_ssh $rmq_ssh_opts "ubuntu@${gitea_ssh_host}" \
     "grep -qF '${ci_ssh_public_key}' ~/.ssh/authorized_keys 2>/dev/null || echo '${ci_ssh_public_key}' >> ~/.ssh/authorized_keys" \
     && echo "✓ CI SSH key authorized on gitea VM" \
     || echo "Warning: could not install CI SSH key on ${gitea_ssh_host} — rerun pnpm tf:post-apply"

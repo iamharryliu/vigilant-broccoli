@@ -12,6 +12,12 @@ output "oci_vm_public_ip" {
   value = oci_core_instance.rabbitmq.public_ip
 }
 
+# Outputs ending in `_ssh_host` make oci-ssh.sh connect through the VM's
+# Cloudflare tunnel instead of its public IP.
+output "oci_vm_ssh_host" {
+  value = var.rabbitmq_ssh_domain
+}
+
 output "oci_vm_socket_server_url" {
   value = "https://${var.socket_server_domain}"
 }

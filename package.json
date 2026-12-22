@@ -27,7 +27,7 @@
     "tf:output": "cd infrastructure/terraform && terraform output",
     "tf:unlock": "cd infrastructure/terraform && terraform force-unlock",
     "tf:state:bootstrap": "./infrastructure/terraform/scripts/bootstrap-tf-state-bucket.sh",
-    "oci:vm:ssh": "./scripts/shell/oci-ssh.sh oci_vm_public_ip",
+    "oci:vm:ssh": "./scripts/shell/oci-ssh.sh oci_vm_ssh_host",
     "oci:vm:sync-socket-token": "./infrastructure/terraform/packer/scripts/sync-socket-server-token.sh",
     "gitea:ssh": "./scripts/shell/oci-ssh.sh oci_gitea_ssh_host",
     "gitea:backup:local": "./infrastructure/terraform/packer/scripts/backup-gitea.sh",
