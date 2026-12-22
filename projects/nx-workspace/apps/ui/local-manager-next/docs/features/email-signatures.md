@@ -22,7 +22,7 @@ Dev Dashboard → Feature Sandbox → Email Signature Manager (Gmail) keeps the 
 | `GET /api/email-signatures` | `{ signatures: [{ id, label, template, isSelected }] }`, oldest first. |
 | `PATCH /api/email-signatures/[id]` | Body `{ label, template }`. When the row is selected, pushes the new template to Gmail first and saves only if that succeeds. Returns `{ signature, pushed }`. |
 | `POST /api/email-signatures` | Body `{ label, template }`; creates an unselected row (201). |
-| `POST /api/email-signatures/[id]/select` | Pushes the row to Gmail, then unselects the user's other rows and marks this one selected. |
+| `POST /api/email-signatures/[id]/select` | Pushes the row to Gmail, then unselects the user's other rows and marks this one selected in one transaction (`select_email_signature`). |
 
 Missing session: 401. Unknown or non-uuid id: 404.
 

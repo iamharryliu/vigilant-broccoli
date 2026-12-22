@@ -244,6 +244,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The `search` field shows a search icon beside its ×. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - `CRUDItemList` can draw an outline around each row (`outlined`) and style its create button (`createButtonVariant`, `createButtonSize`, `createButtonClassName`), and `CRUDItemFormDialog` takes `triggerVariant`, `triggerSize` and `triggerClassName`. ([#1863](https://github.com/iamharryliu/vigilant-broccoli/pull/1863))
 
+### employee-handler-ui
+
+- The Signatures page uses the shared email signature manager, so creating, editing and deleting a signature updates the list immediately and rolls back on failure. ([#1989](https://github.com/iamharryliu/vigilant-broccoli/pull/1989))
+
 ### react-lib-email-signature
 
 - New lib with the email signature `SignatureManager` (preset or custom HTML form, live preview, selected badge, optimistic create, edit and delete with rollback), `SignaturePreview`, `{{name}}`/`{{email}}` rendering and DOMPurify sanitizing, plus a React-free `/render` entry for server routes. ([#1989](https://github.com/iamharryliu/vigilant-broccoli/pull/1989))

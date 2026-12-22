@@ -3,7 +3,6 @@ import { HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
 import { getRequestUser } from '../../../../../../libs/server-auth';
 import { supabaseAdmin } from '../../../../../lib/supabase-admin';
 import {
-  EMAIL_SIGNATURES_TABLE,
   findUserSignature,
   gmailErrorResponse,
   jsonError,
@@ -13,6 +12,8 @@ import {
 } from '../../email-signatures.server';
 
 export const runtime = 'nodejs';
+
+const SELECT_SIGNATURE_FUNCTION = 'select_email_signature';
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -30,25 +31,10 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
     return gmailErrorResponse(error);
   }
 
-  // Unselect first: a partial unique index allows one selected row per user.
-  const now = new Date().toISOString();
-  const { error: unselectError } = await supabaseAdmin
-    .from(EMAIL_SIGNATURES_TABLE)
-    .update({ is_selected: false, updated_at: now })
-    .eq('user_email', user.email)
-    .eq('is_selected', true)
-    .neq('id', id);
-  if (unselectError)
-    return jsonError(
-      unselectError.message,
-      HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR,
-    );
-
-  const { error } = await supabaseAdmin
-    .from(EMAIL_SIGNATURES_TABLE)
-    .update({ is_selected: true, updated_at: now })
-    .eq('user_email', user.email)
-    .eq('id', id);
+  const { error } = await supabaseAdmin.rpc(SELECT_SIGNATURE_FUNCTION, {
+    p_user_email: user.email,
+    p_id: id,
+  });
   if (error)
     return jsonError(error.message, HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR);
   return Response.json({ selectedId: id });

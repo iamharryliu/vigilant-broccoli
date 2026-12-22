@@ -20,3 +20,22 @@ create unique index idx_email_signatures_one_selected
   where is_selected;
 
 alter table email_signatures enable row level security;
+
+-- Unselect and select in one transaction so a failure between the two updates
+-- cannot leave a user with no selected signature. Unselect runs first because
+-- the partial unique index above is checked per row.
+create function select_email_signature(p_user_email text, p_id uuid)
+returns void
+language plpgsql
+as $$
+begin
+  update email_signatures
+    set is_selected = false, updated_at = now()
+    where user_email = p_user_email and is_selected and id <> p_id;
+  update email_signatures
+    set is_selected = true, updated_at = now()
+    where user_email = p_user_email and id = p_id;
+end;
+$$;
+
+revoke execute on function select_email_signature(text, uuid) from public, anon, authenticated;
