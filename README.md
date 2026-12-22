@@ -31,6 +31,7 @@ Personal monorepo, supporting **34 applications**, **7 API services**, **15 Dock
   - [Agentic](#agentic)
   - [CI Actions](#ci-actions)
 - [Stack](#stack)
+  - [Toolchain](#toolchain)
 - [Infrastructure](#infrastructure)
 - [License](#license)
 
@@ -386,6 +387,144 @@ _Command notation: `/name` for Claude; `$name` for Codex._
 | **UI** | [d3-force](https://d3js.org/d3-force), [dnd-kit](https://dndkit.com), [Font Awesome](https://fontawesome.com), [FullCalendar](https://fullcalendar.io), [Leaflet](https://leafletjs.com) / [react-leaflet](https://react-leaflet.js.org), [lucide-react](https://lucide.dev), [marked](https://marked.js.org), [Motion](https://motion.dev), [Radix UI](https://www.radix-ui.com/primitives), [react-markdown](https://github.com/remarkjs/react-markdown), [React Router](https://reactrouter.com), [recharts](https://recharts.org), [styled-components](https://styled-components.com), [Tailwind CSS](https://tailwindcss.com) |
 | **Utility Libraries** | [github-slugger](https://github.com/Flet/github-slugger), [isomorphic-dompurify](https://github.com/kkomelin/isomorphic-dompurify), [Zod](https://zod.dev) |
 | **Weather** | [Open-Meteo](https://open-meteo.com), [OpenWeatherMap](https://openweathermap.org) |
+
+### Toolchain
+
+Versions of CLI tools are pinned in root `mise.toml` (Node in `.nvmrc`).
+
+| Tool | What it is |
+| --- | --- |
+| age | Small file-encryption tool; encrypts Terraform state backups |
+| Alloy | Grafana's telemetry collector; ships logs to Loki |
+| Ansible | Agentless configuration management over SSH |
+| Anthropic | Claude model API |
+| Argo CD | GitOps controller that syncs Kubernetes manifests from Git |
+| AWS | Amazon's cloud platform |
+| AWS S3 | Amazon object storage |
+| Bash | Unix shell and scripting language |
+| Better Auth | TypeScript authentication library |
+| Bitwarden | Password manager |
+| Caddy | Web server and reverse proxy with automatic HTTPS |
+| Claude Code | Anthropic's agentic coding CLI |
+| Cloudflare | DNS, CDN, tunnels and edge platform |
+| Cloudflare R2 | S3-compatible object storage without egress fees |
+| Cloudflare Workers | Serverless functions at Cloudflare's edge |
+| cloudflared | Cloudflare Tunnel client for exposing local services |
+| code-server | VS Code running in a browser on a remote machine |
+| Codex | OpenAI's agentic coding CLI |
+| d3-force | Force-directed graph layout from D3 |
+| DeepSeek | LLM provider |
+| dnd-kit | Drag-and-drop toolkit for React |
+| Docker | Container runtime and image builder |
+| Docker Compose | Multi-container definitions in a YAML file |
+| Docker Hub | Public container image registry |
+| ElevenLabs | Text-to-speech and voice API |
+| esbuild | Fast JavaScript/TypeScript bundler |
+| ESLint | JavaScript/TypeScript linter |
+| Fastify | Node.js web framework for the API services |
+| Fly.io | Platform that runs containers as microVMs close to users |
+| Font Awesome | Icon set |
+| FullCalendar | Calendar UI component |
+| Gemini CLI | Google's agentic coding CLI |
+| Git | Distributed version control |
+| Gitea | Self-hosted Git service |
+| GitHub | Git hosting and pull requests |
+| GitHub Actions | GitHub's CI/CD workflows |
+| github-slugger | Generates heading anchors the way GitHub does |
+| Google Analytics | Web traffic analytics |
+| Google Cloud Platform | Google's cloud platform |
+| Google Cloud Storage | Google object storage |
+| Google Gemini | Google's LLM |
+| Google OAuth | Sign-in with Google accounts |
+| Google reCAPTCHA | Bot detection for forms |
+| Google Secret Manager | GCP's secret store |
+| Google Workspace APIs | Tasks and Calendar APIs |
+| Grafana | Dashboards and exploration over logs and metrics |
+| Hammerspoon | macOS automation scripted in Lua |
+| HashiCorp Vault | Secret store and credential broker |
+| HCL | HashiCorp Configuration Language used by Terraform |
+| Headlamp | Kubernetes web UI |
+| Helm | Kubernetes package manager |
+| Immich | Self-hosted photo library |
+| isomorphic-dompurify | HTML sanitizer that runs on server and client |
+| JavaScript | Language of the web and Node.js |
+| Jellyfin | Self-hosted media server |
+| Jest | JavaScript test runner |
+| k3d | Runs k3s clusters inside Docker |
+| k3s | Lightweight Kubernetes distribution |
+| k9s | Terminal UI for Kubernetes |
+| Karabiner-Elements | macOS keyboard remapper |
+| kubectl | Kubernetes command-line client |
+| Kubernetes | Container orchestrator |
+| Leaflet / react-leaflet | Interactive maps and their React bindings |
+| Loki | Log store queried from Grafana |
+| lucide-react | Icon set for React |
+| marked | Markdown to HTML parser |
+| mise | Installs and pins tool versions from `mise.toml` |
+| MongoDB | Document database |
+| Motion | Animation library for React |
+| Neovide | Graphical front end for Neovim |
+| Neovim | Modal text editor |
+| Next.js | React framework for the UI apps |
+| Nginx | Web server and reverse proxy |
+| Node.js | JavaScript runtime |
+| Nodemailer | Email sending library for Node.js |
+| npm | JavaScript package registry and publishing |
+| Nx | Monorepo build system with affected-project detection |
+| Ollama | Runs LLMs locally |
+| Open-Meteo | Free weather API |
+| OpenAI | GPT model API |
+| OpenWeatherMap | Weather API |
+| Oracle Cloud Infrastructure | Oracle's cloud platform |
+| Packer | Builds machine images from templates |
+| Playwright | Browser automation and end-to-end testing |
+| PM2 | Node.js process manager |
+| pnpm | Package manager for the workspace |
+| PostgreSQL | Relational database |
+| Prettier | Code formatter |
+| Prometheus | Metrics store and scraper |
+| Python | General-purpose scripting language |
+| RabbitMQ | Message broker |
+| Radix UI | Unstyled accessible UI primitives |
+| React | UI library |
+| React Router | Client-side routing for React |
+| react-markdown | Renders Markdown as React components |
+| recharts | Chart components for React |
+| Redis | In-memory key-value store and cache |
+| Resend | Transactional email API |
+| Rollup | JavaScript module bundler |
+| Sanity | Headless CMS |
+| Sanity CLI | Command line for Sanity projects |
+| Seafile | Self-hosted file sync and storage |
+| Slack | Team chat; apps built with its API |
+| Slack Bolt | Framework for Slack apps |
+| Socket.IO | Real-time websocket communication |
+| SQLite | Embedded file-based database |
+| Stripe | Payments API |
+| styled-components | CSS-in-JS for React |
+| Supabase | Hosted Postgres with auth and storage |
+| Supabase Auth | Supabase's authentication service |
+| Supabase DB | Supabase's hosted PostgreSQL |
+| SWC | Fast Rust-based JavaScript/TypeScript compiler |
+| Tailscale | WireGuard-based mesh VPN |
+| Tailwind CSS | Utility-first CSS framework |
+| Terraform | Infrastructure as code |
+| Traefik | Reverse proxy and ingress controller |
+| Twilio | SMS and voice API |
+| TypeScript | Typed superset of JavaScript |
+| Upptime | Uptime monitor and status page built on GitHub Actions |
+| Vercel | Frontend hosting platform |
+| Vim | Modal text editor |
+| Vite | Frontend dev server and bundler |
+| Vitest | Vite-native test runner |
+| VS Code | Code editor |
+| Watchtower | Auto-updates running Docker containers |
+| Webpack | JavaScript module bundler |
+| WireGuard | Fast VPN protocol |
+| xAI | Grok model API |
+| YAML | Human-readable configuration format |
+| Yjs | CRDT library for real-time collaboration |
+| Zod | TypeScript schema validation |
 
 ## Infrastructure
 
