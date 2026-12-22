@@ -164,6 +164,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### mobile-manager-next
 
+- Signing in with Google also asks for the Gmail settings permission, so it no longer replaces the token local-manager-next uses to set your Gmail signature with one that lacks it. ([#1989](https://github.com/iamharryliu/vigilant-broccoli/pull/1989))
 - `/apps` opens the Ente Auth and Jellyfin (Swiftfin) iOS apps instead of their web apps, adds Reddit and Shazam under Leisure, and starts Productivity with a Chrome tile, ordered Chrome, Gmail, Proton Mail, Ente Auth. ([#1964](https://github.com/iamharryliu/vigilant-broccoli/pull/1964))
 - Language Review sentences work in up to 3 of your review words only when they fit naturally (via `gpt-5.4`), instead of forcing in random ones, and Review goes through your words in a new random order on each visit. The Seen tab has a search box and a Newest / Oldest / A–Z sort, its Clear all button lives only in Settings, and the bottom bar is taller. ([#1962](https://github.com/iamharryliu/vigilant-broccoli/pull/1962))
 - The Newspaper tab shows a large spinner a third of the way down the panel while it loads, like the Language tab, instead of "Loading…" text. ([#1940](https://github.com/iamharryliu/vigilant-broccoli/pull/1940))

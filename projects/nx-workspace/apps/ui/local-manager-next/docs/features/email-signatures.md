@@ -38,5 +38,5 @@ Missing session: 401. Unknown or non-uuid id: 404.
 
 - `libs/auth.ts` requests `https://www.googleapis.com/auth/gmail.settings.basic` with Tasks and Calendar. Users who signed in before it was added must sign in with Google again once (the callout's Reconnect Google, which lands on Home) before selecting works.
 - It is a sensitive scope: while the OAuth consent screen is unverified, Google shows an unverified-app warning, and in Testing mode only listed test users can sign in.
-- `mobile-manager-next` stores its refresh token in the same `google_oauth_tokens` row without this scope, so signing in there can replace the token and bring back the 403 until the next reconnect here.
+- `mobile-manager-next` requests the same scope (with Tasks and Calendar) when signing in with Google, so the token it stores in the shared `google_oauth_tokens` row keeps Gmail access. Users who signed in there before it was added must sign in once more.
 - Demo mode needs no stub: Feature Sandbox is unavailable there and the `/api/*` rewrite answers these routes 403 ([demo.md](./demo.md)).
