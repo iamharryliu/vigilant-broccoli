@@ -40,6 +40,9 @@ sync_secrets_to_vault() {
   local code_server_cf_access_client_id
   local code_server_cf_access_client_secret
   local code_server_ip
+  local code_server_ssh_cf_access_client_id
+  local code_server_ssh_cf_access_client_secret
+  local code_server_ssh_host
   local nx_cache_write_token
   local nx_cache_read_token
   local loki_push_password
@@ -62,13 +65,16 @@ sync_secrets_to_vault() {
   code_server_cf_access_client_id=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_zero_trust_access_service_token" and .name == "code_server_ci") | .instances[0].attributes.client_id' 2>/dev/null || echo "")
   code_server_cf_access_client_secret=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_zero_trust_access_service_token" and .name == "code_server_ci") | .instances[0].attributes.client_secret' 2>/dev/null || echo "")
   code_server_ip=$(echo "$state_json" | jq -r '.resources[] | select(.type == "oci_core_instance" and .name == "code_server") | .instances[0].attributes.public_ip' 2>/dev/null || echo "")
+  code_server_ssh_cf_access_client_id=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_zero_trust_access_service_token" and .name == "code_server_ssh_ci") | .instances[0].attributes.client_id' 2>/dev/null || echo "")
+  code_server_ssh_cf_access_client_secret=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_zero_trust_access_service_token" and .name == "code_server_ssh_ci") | .instances[0].attributes.client_secret' 2>/dev/null || echo "")
+  code_server_ssh_host=$(echo "$state_json" | jq -r '.outputs.oci_code_server_ssh_host.value // empty' 2>/dev/null || echo "")
   nx_cache_write_token=$(echo "$state_json" | jq -r '.resources[] | select(.type == "random_password" and .name == "nx_cache_write_token") | .instances[0].attributes.result' 2>/dev/null || echo "")
   nx_cache_read_token=$(echo "$state_json" | jq -r '.resources[] | select(.type == "random_password" and .name == "nx_cache_read_token") | .instances[0].attributes.result' 2>/dev/null || echo "")
   loki_push_password=$(echo "$state_json" | jq -r '.resources[] | select(.type == "random_password" and .name == "loki_push_password") | .instances[0].attributes.result' 2>/dev/null || echo "")
   backup_r2_token_id=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_account_token" and .name == "backup_r2") | .instances[0].attributes.id // empty' 2>/dev/null || echo "")
   backup_r2_token_value=$(echo "$state_json" | jq -r '.resources[] | select(.type == "cloudflare_account_token" and .name == "backup_r2") | .instances[0].attributes.value // empty' 2>/dev/null || echo "")
 
-  if [ -z "$ca_cert" ] || [ -z "$rabbitmq_ip" ] || [ -z "$rabbitmq_user" ] || [ -z "$rabbitmq_password" ] || [ -z "$gcs_sa_credentials" ] || [ -z "$google_calendar_sa_credentials" ] || [ -z "$code_server_password" ] || [ -z "$ci_ssh_private_key" ] || [ -z "$gitea_cf_access_client_id" ] || [ -z "$gitea_cf_access_client_secret" ] || [ -z "$gitea_ip" ] || [ -z "$gitea_ssh_cf_access_client_id" ] || [ -z "$gitea_ssh_cf_access_client_secret" ] || [ -z "$gitea_ssh_host" ] || [ -z "$code_server_cf_access_client_id" ] || [ -z "$code_server_cf_access_client_secret" ] || [ -z "$code_server_ip" ]; then
+  if [ -z "$ca_cert" ] || [ -z "$rabbitmq_ip" ] || [ -z "$rabbitmq_user" ] || [ -z "$rabbitmq_password" ] || [ -z "$gcs_sa_credentials" ] || [ -z "$google_calendar_sa_credentials" ] || [ -z "$code_server_password" ] || [ -z "$ci_ssh_private_key" ] || [ -z "$gitea_cf_access_client_id" ] || [ -z "$gitea_cf_access_client_secret" ] || [ -z "$gitea_ip" ] || [ -z "$gitea_ssh_cf_access_client_id" ] || [ -z "$gitea_ssh_cf_access_client_secret" ] || [ -z "$gitea_ssh_host" ] || [ -z "$code_server_cf_access_client_id" ] || [ -z "$code_server_cf_access_client_secret" ] || [ -z "$code_server_ip" ] || [ -z "$code_server_ssh_cf_access_client_id" ] || [ -z "$code_server_ssh_cf_access_client_secret" ] || [ -z "$code_server_ssh_host" ]; then
     echo "Warning: Some secrets not found in Terraform state. Skipping Vault sync."
     return
   fi
@@ -197,6 +203,9 @@ if vault kv get kv/secrets >/dev/null 2>&1; then
     CODE_SERVER_CF_ACCESS_CLIENT_ID="$CODE_SERVER_CF_ACCESS_CLIENT_ID" \
     CODE_SERVER_CF_ACCESS_CLIENT_SECRET="$CODE_SERVER_CF_ACCESS_CLIENT_SECRET" \
     CODE_SERVER_VM_IP="$CODE_SERVER_IP" \
+    CODE_SERVER_SSH_CF_ACCESS_CLIENT_ID="$CODE_SERVER_SSH_CF_ACCESS_CLIENT_ID" \
+    CODE_SERVER_SSH_CF_ACCESS_CLIENT_SECRET="$CODE_SERVER_SSH_CF_ACCESS_CLIENT_SECRET" \
+    CODE_SERVER_SSH_HOST="$CODE_SERVER_SSH_HOST" \
     '"${nx_cache_write_patch_arg}"' \
     '"${loki_push_patch_arg}"' \
     '"${backup_r2_patch_arg}"'
@@ -218,6 +227,9 @@ else
     CODE_SERVER_CF_ACCESS_CLIENT_ID="$CODE_SERVER_CF_ACCESS_CLIENT_ID" \
     CODE_SERVER_CF_ACCESS_CLIENT_SECRET="$CODE_SERVER_CF_ACCESS_CLIENT_SECRET" \
     CODE_SERVER_VM_IP="$CODE_SERVER_IP" \
+    CODE_SERVER_SSH_CF_ACCESS_CLIENT_ID="$CODE_SERVER_SSH_CF_ACCESS_CLIENT_ID" \
+    CODE_SERVER_SSH_CF_ACCESS_CLIENT_SECRET="$CODE_SERVER_SSH_CF_ACCESS_CLIENT_SECRET" \
+    CODE_SERVER_SSH_HOST="$CODE_SERVER_SSH_HOST" \
     '"${nx_cache_write_patch_arg}"' \
     '"${loki_push_patch_arg}"' \
     '"${backup_r2_patch_arg}"'
@@ -283,10 +295,13 @@ echo "Secrets synced to Vault"
     CODE_SERVER_CF_ACCESS_CLIENT_ID "$code_server_cf_access_client_id" \
     CODE_SERVER_CF_ACCESS_CLIENT_SECRET "$code_server_cf_access_client_secret" \
     CODE_SERVER_IP "$code_server_ip" \
+    CODE_SERVER_SSH_CF_ACCESS_CLIENT_ID "$code_server_ssh_cf_access_client_id" \
+    CODE_SERVER_SSH_CF_ACCESS_CLIENT_SECRET "$code_server_ssh_cf_access_client_secret" \
+    CODE_SERVER_SSH_HOST "$code_server_ssh_host" \
     "${nx_cache_secret_args[@]}" \
     "${loki_push_secret_args[@]}" \
     "${backup_r2_secret_args[@]}"
-  echo "✓ Synced RABBITMQ_CA_CERT, GOOGLE_GCS_SA_CREDENTIALS, GOOGLE_CALENDAR_SA_CREDENTIALS, CODE_SERVER_PASSWORD, SOCKET_SERVER_URL, OCI_VM_SSH_KEY, GITEA_CF_ACCESS_CLIENT_ID, GITEA_CF_ACCESS_CLIENT_SECRET, GITEA_VM_IP, GITEA_SSH_CF_ACCESS_CLIENT_ID, GITEA_SSH_CF_ACCESS_CLIENT_SECRET, GITEA_SSH_HOST, CODE_SERVER_CF_ACCESS_CLIENT_ID, CODE_SERVER_CF_ACCESS_CLIENT_SECRET, CODE_SERVER_VM_IP to kv/data/secrets (RABBITMQ_CONNECTION_STRING synced only when broker holds the Terraform password — see above; SHARED_APP_TOKEN is Vault-owned via rotate-secrets)"
+  echo "✓ Synced RABBITMQ_CA_CERT, GOOGLE_GCS_SA_CREDENTIALS, GOOGLE_CALENDAR_SA_CREDENTIALS, CODE_SERVER_PASSWORD, SOCKET_SERVER_URL, OCI_VM_SSH_KEY, GITEA_CF_ACCESS_CLIENT_ID, GITEA_CF_ACCESS_CLIENT_SECRET, GITEA_VM_IP, GITEA_SSH_CF_ACCESS_CLIENT_ID, GITEA_SSH_CF_ACCESS_CLIENT_SECRET, GITEA_SSH_HOST, CODE_SERVER_CF_ACCESS_CLIENT_ID, CODE_SERVER_CF_ACCESS_CLIENT_SECRET, CODE_SERVER_VM_IP, CODE_SERVER_SSH_CF_ACCESS_CLIENT_ID, CODE_SERVER_SSH_CF_ACCESS_CLIENT_SECRET, CODE_SERVER_SSH_HOST to kv/data/secrets (RABBITMQ_CONNECTION_STRING synced only when broker holds the Terraform password — see above; SHARED_APP_TOKEN is Vault-owned via rotate-secrets)"
   if [ -n "$nx_cache_write_token" ]; then
     echo "✓ Synced NX_CACHE_WRITE_TOKEN to kv/data/secrets"
   else

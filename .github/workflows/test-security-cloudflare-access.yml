@@ -26,8 +26,9 @@ jobs:
             origin_ip_secret: GITEA_VM_IP
             ssh_closed: true
           - name: code-server
-            hostname: code.vigilant-broccoli.app
+            hostname: code.vigilant-broccoli.app,ssh-code-server.vigilant-broccoli.app
             origin_ip_secret: CODE_SERVER_VM_IP
+            ssh_closed: true
           - name: grafana
             hostname: grafana.vigilant-broccoli.app,ssh-grafana.vigilant-broccoli.app
             origin_ip_secret: ''
