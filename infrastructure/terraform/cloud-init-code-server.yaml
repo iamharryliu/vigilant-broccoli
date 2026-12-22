@@ -146,7 +146,9 @@ write_files:
             - /opt/code-server/custom-init:/custom-cont-init.d:ro
             - /opt/code-server/secrets:/run/secrets:ro
         caddy:
-          image: caddy:2-alpine
+          # Pinned: replacing the VM re-pulls every image, and a floating tag
+          # can jump a major version (immich-server:release, 2026-12-21).
+          image: caddy:2.11.9-alpine
           container_name: caddy
           restart: unless-stopped
           ports:
@@ -159,6 +161,18 @@ write_files:
             - caddy_config:/config
           depends_on:
             - code-server
+        # SSH only (port 22 is closed); the web path stays on Caddy above.
+        cloudflared:
+          image: cloudflare/cloudflared:2026.11.1
+          container_name: cloudflared
+          restart: unless-stopped
+          command: tunnel run
+          # The tunnel's ssh:// ingress targets host.docker.internal:22, the
+          # host's sshd; see the matching note in cloud-init-grafana.yaml.
+          extra_hosts:
+            - host.docker.internal:host-gateway
+          environment:
+            TUNNEL_TOKEN: ${code_server_tunnel_token}
       volumes:
         code_server_config:
         caddy_data:

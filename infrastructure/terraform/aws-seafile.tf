@@ -1,13 +1,10 @@
+# Web traffic (drive, journal) reaches Caddy through the proxied A record, so
+# 80/443 stay open to Cloudflare IPs only. SSH rides a separate outbound
+# cloudflared tunnel behind Access (`cloudflared access ssh`, as in
+# aws-grafana.tf), so port 22 is closed.
 resource "aws_security_group" "seafile" {
   name        = "seafile-sg"
-  description = "Seafile VM: SSH open, 80/443 restricted to Cloudflare so Access cannot be bypassed via direct IP"
-
-  ingress {
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+  description = "Seafile VM: 80/443 restricted to Cloudflare so Access cannot be bypassed via direct IP, SSH only through the cloudflared tunnel"
 
   ingress {
     from_port   = 80
@@ -113,19 +110,20 @@ resource "aws_instance" "seafile" {
   # gzipped: the rendered cloud-init (origin cert and keys inlined) is close to EC2's
   # 16 KB user_data cap, and cloud-init decompresses gzip itself.
   user_data_base64 = base64gzip(templatefile("${path.module}/cloud-init-seafile.yaml", {
-    seafile_ssh_keys         = split("\n", trimspace(var.ssh_public_key))
-    seafile_domain           = var.seafile_domain
-    seafile_origin_cert      = cloudflare_origin_ca_certificate.seafile.certificate
-    seafile_origin_key       = tls_private_key.seafile_origin.private_key_pem
-    seafile_db_root_password = random_password.seafile_db_root_password.result
-    seafile_db_password      = random_password.seafile_db_password.result
-    seafile_jwt_private_key  = random_password.seafile_jwt_private_key.result
-    seafile_redis_password   = random_password.seafile_redis_password.result
-    seafile_admin_email      = var.seafile_admin_email
-    seafile_admin_password   = random_password.seafile_admin_password.result
-    journal_domain           = var.journal_domain
-    journal_git_url          = var.journal_git_url
-    journal_deploy_key       = tls_private_key.journal_deploy.private_key_openssh
+    seafile_ssh_keys          = split("\n", trimspace(var.ssh_public_key))
+    seafile_domain            = var.seafile_domain
+    seafile_origin_cert       = cloudflare_origin_ca_certificate.seafile.certificate
+    seafile_origin_key        = tls_private_key.seafile_origin.private_key_pem
+    seafile_db_root_password  = random_password.seafile_db_root_password.result
+    seafile_db_password       = random_password.seafile_db_password.result
+    seafile_jwt_private_key   = random_password.seafile_jwt_private_key.result
+    seafile_redis_password    = random_password.seafile_redis_password.result
+    seafile_admin_email       = var.seafile_admin_email
+    seafile_admin_password    = random_password.seafile_admin_password.result
+    journal_domain            = var.journal_domain
+    journal_git_url           = var.journal_git_url
+    journal_deploy_key        = tls_private_key.journal_deploy.private_key_openssh
+    seafile_cloudflared_token = data.cloudflare_zero_trust_tunnel_cloudflared_token.seafile.token
   }))
 
   tags = {
@@ -142,6 +140,13 @@ resource "aws_eip" "seafile" {
   tags = {
     Name = "seafile-eip"
   }
+}
+
+# Same purpose as grafana_vm_ip in aws-grafana.tf.
+resource "github_actions_variable" "seafile_vm_ip" {
+  repository    = github_repository.vigilant_broccoli.name
+  variable_name = "SEAFILE_VM_IP"
+  value         = aws_eip.seafile.public_ip
 }
 
 resource "tls_private_key" "seafile_origin" {
@@ -185,6 +190,63 @@ resource "cloudflare_zero_trust_access_application" "seafile" {
   account_id       = var.cloudflare_account_id
   name             = "seafile"
   domain           = var.seafile_domain
+  type             = "self_hosted"
+  session_duration = "24h"
+
+  policies = [
+    {
+      id         = cloudflare_zero_trust_access_policy.seafile.id
+      precedence = 1
+    },
+  ]
+}
+
+# SSH-only tunnel: drive and journal stay on the A record + Origin CA + Caddy
+# path above, so the ingress carries no HTTP hostnames.
+resource "cloudflare_zero_trust_tunnel_cloudflared" "seafile" {
+  account_id = var.cloudflare_account_id
+  name       = "seafile"
+  config_src = "cloudflare"
+}
+
+data "cloudflare_zero_trust_tunnel_cloudflared_token" "seafile" {
+  account_id = var.cloudflare_account_id
+  tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.seafile.id
+}
+
+resource "cloudflare_zero_trust_tunnel_cloudflared_config" "seafile" {
+  account_id = var.cloudflare_account_id
+  tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.seafile.id
+
+  config = {
+    ingress = [
+      {
+        hostname = var.seafile_ssh_domain
+        # The host's sshd via `extra_hosts` host-gateway in
+        # cloud-init-seafile.yaml, as for grafana's SSH ingress.
+        service = "ssh://host.docker.internal:22"
+      },
+      {
+        service = "http_status:404"
+      }
+    ]
+  }
+}
+
+resource "cloudflare_dns_record" "seafile_ssh" {
+  zone_id = data.cloudflare_zones.vigilant_broccoli.result[0].id
+  name    = var.seafile_ssh_domain
+  content = "${cloudflare_zero_trust_tunnel_cloudflared.seafile.id}.cfargotunnel.com"
+  type    = "CNAME"
+  ttl     = 1
+  proxied = true
+}
+
+# Owner-email only, no service token: nothing in CI SSHes into this VM.
+resource "cloudflare_zero_trust_access_application" "seafile_ssh" {
+  account_id       = var.cloudflare_account_id
+  name             = "seafile-ssh"
+  domain           = var.seafile_ssh_domain
   type             = "self_hosted"
   session_duration = "24h"
 

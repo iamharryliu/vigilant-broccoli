@@ -55,9 +55,9 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   tf:state:bootstrap          Create or reconcile the GCS Terraform state bucket and its IAM
 
 ☁️  OCI
-  oci:vm:ssh                  SSH into OCI VM (RabbitMQ)
+  oci:vm:ssh                  SSH into OCI VM (RabbitMQ) via its tunnel (Access login)
   oci:vm:sync-socket-token    Sync socket-server SENDER_TOKEN with Vault (run after rotation)
-  gitea:ssh                   SSH into Gitea VM
+  gitea:ssh                   SSH into Gitea VM (through its tunnel)
   gitea:backup:local          Dump Gitea to a local zip
   gitea:backup:cloud          Dump Gitea straight to GCS (timestamped)
   gitea:restore [zip|gs://]   Restore Gitea from a local dump zip or GCS (default: latest GCS backup)
@@ -65,20 +65,20 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
 💻 CODE SERVER
   code-server:open            Open code.vigilant-broccoli.app
   code-server:password        Copy code-server password to clipboard
-  code-server:ssh             SSH into code-server VM
+  code-server:ssh             SSH into code-server VM via its tunnel (Access login)
   code-server:logs            Follow code-server container logs
   code-server:logs:cloud-init  Follow VM provisioning log
-  code-server:reset           Rebuild containers + volumes (fresh environment)
+  code-server:reset           Rebuild containers + volumes (fresh environment), keeping cloudflared up
   code-server:replace         Replace the VM via terraform (fresh host)
 
 📁 SEAFILE
   seafile:open                Open drive.harryliu.dev
   seafile:password            Copy Seafile admin password to clipboard
-  seafile:ssh                 SSH into Seafile VM
+  seafile:ssh                 SSH into Seafile VM via its tunnel (Access login)
   seafile:logs                Follow Seafile container logs
   seafile:logs:cloud-init     Follow VM provisioning log
   seafile:gc                  Run Seafile garbage collection now, then show its log and disk use
-  seafile:reset               Rebuild containers + volumes (fresh environment)
+  seafile:reset               Rebuild containers + volumes (fresh environment), keeping cloudflared up
   seafile:replace             Replace the VM via terraform (fresh host)
 
 📓 JOURNAL
@@ -92,10 +92,10 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
 
 🖼️  IMMICH
   immich:open                 Open images.harryliu.dev
-  immich:ssh                  SSH into Immich VM
+  immich:ssh                  SSH into Immich VM via its tunnel (Access login)
   immich:logs                 Follow Immich server container logs
   immich:logs:cloud-init      Follow VM provisioning log
-  immich:reset                Rebuild containers + volumes (fresh environment)
+  immich:reset                Rebuild containers + volumes (fresh environment), keeping cloudflared up
   immich:replace              Replace the VM via terraform (fresh host)
 
 📈 GRAFANA (observability VM)
@@ -108,7 +108,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   grafana:logs                Follow Grafana container logs
   grafana:logs:loki           Follow Loki container logs
   grafana:logs:cloud-init     Follow VM provisioning log
-  grafana:reset               Rebuild containers + volumes (fresh environment)
+  grafana:reset               Rebuild containers + volumes (fresh environment), keeping cloudflared up
   grafana:replace             Replace the VM via terraform (fresh host)
 
 🎬 JELLYFIN (homelab Pi)

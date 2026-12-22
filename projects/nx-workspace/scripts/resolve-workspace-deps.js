@@ -18,3 +18,6 @@ for (const [name, version] of Object.entries(pkg.dependencies || {})) {
 }
 
 fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2));
+
+// Runs from the dist package root in every publish-package target, so it is the one place the root LICENSE reaches the tarball.
+fs.copyFileSync(path.resolve(__dirname, '../../../LICENSE'), 'LICENSE');

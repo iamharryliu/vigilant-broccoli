@@ -2,16 +2,24 @@
 
 One collapsible section per month, newest first. Agentic pull requests add their own bullet when they change behavior, and `cron-agentic-pr-create-changelog` folds each week's merged pull requests into the current month, tidying those bullets and covering the rest; review entries in its PR and never edit the markers. Months before 2026-07 were reconstructed from commit history, from before work landed through pull requests.
 
-<!-- changelog-through: e1ff059fd7f4f8891cac65d0edfb8e8e60f23c1e -->
+<!-- changelog-through: 8aae5867f21a0e4218dcfc2e72444c6d75baeac4 -->
 <!-- changelog-entries -->
 
 <details>
 <summary>December 2026</summary>
 
+### ci-pr-check
+
+- Pull requests that change Terraform are now checked before merge: a credential-free `terraform-validate` job formats, initializes and validates both Terraform roots, and a `terraform fmt` pre-commit hook rewrites unformatted `.tf`/`.tfvars` files. ([#2003](https://github.com/iamharryliu/vigilant-broccoli/pull/2003))
+
 ### cron-backup
 
 - A nightly age-encrypted copy of both Terraform roots' state now goes to GCS and R2, so losing the state backend no longer loses state; the decryption key stays offline. ([#1923](https://github.com/iamharryliu/vigilant-broccoli/pull/1923))
 - The nightly Neon backup uses the Postgres 18 `pg_dump`, so it runs again now that Neon is on Postgres 18. ([#1853](https://github.com/iamharryliu/vigilant-broccoli/pull/1853))
+
+### cron-check-cloudflare-tunnels
+
+- A new daily check lists every Cloudflare tunnel's health and every Access service token's expiry through a read-only Terraform-minted token, keeping one Maintenance TODO row and a single bot PR in step with the result: a degraded tunnel or a token within 30 days of expiry adds the row at P2, a down or inactive tunnel or a token within 7 days raises it to P1, emails and fails the run, and a clean run closes the PR or removes the row, so a dead tunnel (no web app or SSH) or an expiring CI token is caught before something breaks. ([#2007](https://github.com/iamharryliu/vigilant-broccoli/pull/2007))
 
 ### cron-refresh-code-server-github-token
 
@@ -25,9 +33,13 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - Each push to `main` now gets one Claude security review before anything deploys: a high or critical verdict stops every staging deploy (so it never reaches production) and emails the findings, while any other outcome deploys as before with a note in the run summary. It replaces the advisory per-PR `ci-pr-security-review`, and `gh workflow run deploy -f skip_security_gate=true` deploys a blocked commit after review. The review starts from the last commit the gate cleared, so a push whose run was cancelled or failed open, or a flagged commit under a later clean push, is still reviewed, and pushes touching only workflows, scripts, infrastructure or dependency manifests now run `deploy` too. ([#1864](https://github.com/iamharryliu/vigilant-broccoli/pull/1864))
 
+### agent-sandbox
+
+- Every sandbox agent prompt now says Terraform providers, Vault, live VMs and Cloudflare Access are unreachable, so agents run only `terraform fmt` and leave validation to CI instead of discovering the limit by failing and flagging it in the PR. ([#2003](https://github.com/iamharryliu/vigilant-broccoli/pull/2003))
+
 ### agent-skills
 
-- Worktrees, branches and tmux sessions of merged or closed PRs are now swept automatically: `ship-pr`, `local-create-pr-claude` and `local-create-pr-codex` start the new `scripts/shell/prune-merged-worktrees.sh` in the background, and `/local-session-cleanup` runs the same script. ([#1975](https://github.com/iamharryliu/vigilant-broccoli/pull/1975))
+- Worktrees, branches and tmux sessions of merged or closed PRs are now swept automatically, and orphaned `vb-pr-*` tmux sessions whose worktree is gone are killed too: `ship-pr`, `local-create-pr-claude`, `local-create-pr-codex` and `local-update-pr-claude` start the new `scripts/shell/prune-merged-worktrees.sh` detached, and `/local-session-cleanup` runs the same script. ([#1975](https://github.com/iamharryliu/vigilant-broccoli/pull/1975), [#1974](https://github.com/iamharryliu/vigilant-broccoli/pull/1974), [#1976](https://github.com/iamharryliu/vigilant-broccoli/pull/1976))
 - `local-session-cleanup` also stops whatever listens on port 3000, the shared local dev and demo port, unless a PM2 app or a published Docker port owns it. ([#1970](https://github.com/iamharryliu/vigilant-broccoli/pull/1970))
 
 ### test-smoke-backup-restore
@@ -65,6 +77,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - `runbackup` copies the backup folders to a drive you pick from a list (with `-n` to preview), and `vbbackup` also saves a Gitea repo dump. ([#1875](https://github.com/iamharryliu/vigilant-broccoli/pull/1875))
 - New `/edit-file` skill edits a `.docx` working copy and shows a live LibreOffice PDF preview in macOS Preview, refreshed after every change. ([#1835](https://github.com/iamharryliu/vigilant-broccoli/pull/1835))
 - New `/suggest-context` command reads session history for repeated instructions and suggests where to add them as context, without changing any files. ([#1876](https://github.com/iamharryliu/vigilant-broccoli/pull/1876))
+- `npmdump`, `npminit` and `npmsync` call Homebrew's npm, so running them inside the repo can no longer overwrite the global npm list with mise's empty one. ([#1968](https://github.com/iamharryliu/vigilant-broccoli/pull/1968))
 - `/serve-local` serves against staging and confirms before applying a new migration to the shared database; the new `/serve-local-mock` serves an app's demo mode with in-memory fakes. ([#1907](https://github.com/iamharryliu/vigilant-broccoli/pull/1907))
 
 ### entry-directory
@@ -106,9 +119,12 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - `pnpm jellyfin:local:up` starts a local Jellyfin on port 8096 with the movies folder mounted read-only, with `down`, `logs` and `open` scripts beside it. ([#1886](https://github.com/iamharryliu/vigilant-broccoli/pull/1886))
 - Terraform state for both roots moves from HCP Terraform to the versioned GCS bucket `vigilant-broccoli-tf-state`, created by the new `pnpm tf:state:bootstrap` with access limited to the operator and the two CI service accounts; the HCP token, its rotation script and `secret-rotation:tf-cloud` are gone, and `pnpm tf:unlock` now takes the lock ID. ([#1921](https://github.com/iamharryliu/vigilant-broccoli/pull/1921))
 - A read-only journal viewer, reachable only by the owner through Cloudflare Access, rebuilds every 15 minutes from the journal repo, so it can be read from any device. ([#1916](https://github.com/iamharryliu/vigilant-broccoli/pull/1916))
+- `pnpm secret-rotation:tf` replaces the Terraform credentials that HCP Terraform exposed, and `secret-rotation:all` runs it first. ([#1967](https://github.com/iamharryliu/vigilant-broccoli/pull/1967))
+- `secret-rotation:flyio` no longer revokes the log shipper's Fly token: `secret-rotation:fly-log-shipper` rotates that token on its own, and `secret-rotation:verify-observability` checks Loki health afterwards. ([#1675](https://github.com/iamharryliu/vigilant-broccoli/pull/1675))
 
 ### cloud-services-next
 
+- The Cloud Credentials card also copies the code-server password (the web login and the VM's sudo password), read from Vault when you click copy. ([#2002](https://github.com/iamharryliu/vigilant-broccoli/pull/2002))
 - The Terraform card shows whether Application Default Credentials can reach the GCS state bucket and links to it, instead of the HCP Terraform login. ([#1921](https://github.com/iamharryliu/vigilant-broccoli/pull/1921))
 - A new Cloud Credentials card on the Cloud Services tab copies the Vault root token (moved out of GCP Management) and the RabbitMQ admin password, each fetched when you click copy, and every Cloud Services API route now answers only to the owner's account (other signed-in users get 403). ([#1900](https://github.com/iamharryliu/vigilant-broccoli/pull/1900))
 
@@ -136,9 +152,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The `/newspaper` page and Home's Newspaper tab show a large spinner a third of the way down while the newspaper first loads, instead of "Loading…" text. ([#1941](https://github.com/iamharryliu/vigilant-broccoli/pull/1941))
 - Home's Language tab gets the same Review sentence, review order and Seen search and sort changes as mobile-manager-next. ([#1962](https://github.com/iamharryliu/vigilant-broccoli/pull/1962))
 - The notifications panel closes when the mouse leaves it and the right sidebar, and a hovered notification highlights and grows slightly over its neighbours without shifting the list. ([#1963](https://github.com/iamharryliu/vigilant-broccoli/pull/1963))
-- Web pages on other sites can no longer call the dashboard's API on 127.0.0.1 from your browser, so a malicious page cannot open apps, send texts or emails, or create API keys through it; those calls now return 403. ([#1983](https://github.com/iamharryliu/vigilant-broccoli/pull/1983))
+- Web pages on other sites, and requests under a Host name the dashboard does not serve, can no longer call the dashboard's API on 127.0.0.1 from your browser, so a malicious page cannot open apps, send texts or emails, or create API keys through it; those calls now return 403. ([#1983](https://github.com/iamharryliu/vigilant-broccoli/pull/1983), [#1960](https://github.com/iamharryliu/vigilant-broccoli/pull/1960))
 - Event calendars synced from web pages and feeds keep each event at its venue's local time, so a Toronto event no longer lands six hours early. Feed links without `.ics` (like `?ical=1`) are read as feeds, and a page describing a repeating night ("every Saturday") becomes one weekly event. A calendar's menu has Clear events to empty it without deleting it, a finished sync shows a toast instead of a line that shifts the card, and syncs no longer fail with "fetch failed" on slow networks. ([#1984](https://github.com/iamharryliu/vigilant-broccoli/pull/1984))
 - Dev Dashboard → Feature Sandbox has an Email Signature Manager: create, edit and delete signatures from a preset or custom HTML, stored per user in Supabase, and click one to make it your Gmail signature, with edits to the selected one going live straight away. Sign in with Google again once to grant the new Gmail settings permission. ([#1989](https://github.com/iamharryliu/vigilant-broccoli/pull/1989))
+- API route failures are logged, so 500s reach the local PM2 error log and Loki, and the background-task poll that runs every 10 seconds per tab is faster. ([#1959](https://github.com/iamharryliu/vigilant-broccoli/pull/1959))
 
 ### local-services-next
 
@@ -210,6 +227,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - `IconTabList` takes an optional `wrapperClassName` so tabs in a row with a button measure the leftover space when deciding to hide their labels. ([#1863](https://github.com/iamharryliu/vigilant-broccoli/pull/1863))
 - `IconTabList` shows every tab's label while they fit and only the selected tab's once they would overflow. ([#1843](https://github.com/iamharryliu/vigilant-broccoli/pull/1843))
 - `TeamAvatar` takes a `variant` prop (default bauhaus), and the neutral `ActionCard` is the counterpart of `DangerCard`: a heading and helper text with an outline action button. ([#1845](https://github.com/iamharryliu/vigilant-broccoli/pull/1845))
+
+### react-lib-calendar
+
+- The event details sheet closes with the standard X instead of a Close button, has no divider lines, and shows an "Open original link" button beside "Open in Google Calendar" when the description holds a link. ([#2004](https://github.com/iamharryliu/vigilant-broccoli/pull/2004))
 
 ### react-lib-checklist
 
@@ -294,6 +315,38 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The Grafana VM now runs Prometheus (15-day retention) and a Cloud overview dashboard showing up/down, latency and certificate expiry for every URL in `.upptimerc.yml` plus the VM's CPU, memory and disk; run `pnpm grafana:probes:push` after changing the monitored sites. ([#1979](https://github.com/iamharryliu/vigilant-broccoli/pull/1979))
 - The Grafana VM no longer accepts SSH from the internet: `pnpm grafana:ssh` and the other `grafana:*` scripts connect through its Cloudflare tunnel at `ssh-grafana.vigilant-broccoli.app` behind an owner-only Access login, using the `cloudflared` that `mise install` now provides. ([#1986](https://github.com/iamharryliu/vigilant-broccoli/pull/1986))
+- Logs from all four local PM2 apps (`cloud-services-next`, `local-services-next`, `local-manager-next` and `music-next`) reach the local Grafana's Loki, labelled by app. ([#1956](https://github.com/iamharryliu/vigilant-broccoli/pull/1956))
+- Grafana has a Fly Prometheus data source for machine and proxy metrics, and the health check flags a stopped Fly log shipper within 30 minutes through a heartbeat the shipper sends itself, instead of after six hours. ([#1953](https://github.com/iamharryliu/vigilant-broccoli/pull/1953), [#1954](https://github.com/iamharryliu/vigilant-broccoli/pull/1954))
+
+### web-terminal
+
+- The Dev menu has a `/ship-pr` button that runs on tap, so a session's changes can be published from a phone without typing the command. ([#1988](https://github.com/iamharryliu/vigilant-broccoli/pull/1988))
+
+### immich
+
+- The Immich VM no longer accepts SSH from the internet: `pnpm immich:ssh` and the other `immich:*` scripts connect through its Cloudflare tunnel at `ssh-immich.vigilant-broccoli.app` behind an owner-only Access login, and its cloudflared image is pinned to `2026.11.1` instead of `latest`. ([#1996](https://github.com/iamharryliu/vigilant-broccoli/pull/1996))
+- Immich stays on v3.1.0 when its VM is rebuilt, instead of pulling whatever `release` points to; a rebuild had pulled 4.0.0, which crash-looped against the existing database and took the site down. ([#1997](https://github.com/iamharryliu/vigilant-broccoli/pull/1997))
+
+### rabbitmq
+
+- The RabbitMQ and socket-server VM no longer accepts SSH from the internet: `pnpm oci:vm:ssh`, `sshocivm`, `tf:post-apply` and the rotation scripts connect through its Cloudflare tunnel at `ssh-queue.vigilant-broccoli.app` behind Access, and its RabbitMQ, Caddy and cloudflared images are pinned instead of floating. ([#1999](https://github.com/iamharryliu/vigilant-broccoli/pull/1999))
+- A RabbitMQ password rotation now reaches the production email services as well as staging, and `tf:post-apply` rotates the password itself when a rebuilt broker no longer accepts the one in Vault, failing with the recovery command when it cannot check, so a rebuild no longer leaves the email services refused by the broker. ([#2006](https://github.com/iamharryliu/vigilant-broccoli/pull/2006))
+
+### ci-rotate-secrets
+
+- The socket-server token sync and RabbitMQ password rotation reach the VM through its Cloudflare tunnel with an Access service token, since its port 22 is closed. ([#1999](https://github.com/iamharryliu/vigilant-broccoli/pull/1999))
+
+### code-server
+
+- The code-server VM no longer accepts SSH from the internet: `pnpm code-server:ssh`, the other `code-server:*` scripts and `agentic-pr-create --vm` connect through a new Cloudflare tunnel at `ssh-code-server.vigilant-broccoli.app` behind an owner-only Access login, the 10-minute GitHub token refresh reaches it with its own Access service token, and its Caddy image is pinned to `2.11.9-alpine`. ([#1998](https://github.com/iamharryliu/vigilant-broccoli/pull/1998))
+
+### gitea
+
+- The Gitea VM no longer accepts host SSH from the internet: `pnpm gitea:ssh`, the backup, restore and token rotation scripts, and the nightly `cron-backup` dump connect through a new Cloudflare tunnel at `ssh-gitea.vigilant-broccoli.app` behind Access, CI with its own service token. Gitea and Caddy are pinned to the versions running today so the VM replacement cannot jump a major version. ([#2001](https://github.com/iamharryliu/vigilant-broccoli/pull/2001))
+
+### seafile
+
+- The Seafile VM no longer accepts SSH from the internet: `pnpm seafile:ssh`, the other `seafile:*` scripts, `journal:sync` and `journal:deploy` connect through a new Cloudflare tunnel at `ssh-seafile.vigilant-broccoli.app` behind an owner-only Access login, while drive and journal keep their existing web path; Caddy is pinned to `2.11.9-alpine` and the new cloudflared to `2026.11.1`. ([#2000](https://github.com/iamharryliu/vigilant-broccoli/pull/2000))
 
 </details>
 

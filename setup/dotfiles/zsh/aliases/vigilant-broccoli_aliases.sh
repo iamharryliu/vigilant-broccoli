@@ -48,8 +48,9 @@ alias testgrind75go="go test $GRIND75_DIR/..."
 alias testgrind75="testgrind75py && testgrind75ts && testgrind75go"
 
 # OCI VM
+# Port 22 is closed; oci-ssh.sh goes through the VM's tunnel (Access login).
 sshocivm() {
-  ssh -i ~/.ssh/id_ed25519 ubuntu@$(cd $REPO_DIR/infrastructure/terraform && terraform output -raw oci_vm_public_ip 2>/dev/null) "$@"
+  "$REPO_DIR/scripts/shell/oci-ssh.sh" oci_vm_ssh_host "$@"
 }
 
 # Tmux
