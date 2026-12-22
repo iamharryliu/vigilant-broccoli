@@ -25,7 +25,21 @@ const ALLOWED_TAGS = [
   'ul',
 ];
 
-const ALLOWED_ATTR = ['href', 'src', 'alt', 'title', 'style', 'target', 'rel'];
+const ALLOWED_ATTR = [
+  'href',
+  'src',
+  'alt',
+  'title',
+  'style',
+  'target',
+  'rel',
+  'width',
+  'height',
+  'valign',
+  'colspan',
+  'cellpadding',
+  'cellspacing',
+];
 
 export const sanitizeSignatureHtml = (html: string): string =>
   DOMPurify.sanitize(html, { ALLOWED_TAGS, ALLOWED_ATTR });

@@ -154,6 +154,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The notifications panel closes when the mouse leaves it and the right sidebar, and a hovered notification highlights and grows slightly over its neighbours without shifting the list. ([#1963](https://github.com/iamharryliu/vigilant-broccoli/pull/1963))
 - Web pages on other sites, and requests under a Host name the dashboard does not serve, can no longer call the dashboard's API on 127.0.0.1 from your browser, so a malicious page cannot open apps, send texts or emails, or create API keys through it; those calls now return 403. ([#1983](https://github.com/iamharryliu/vigilant-broccoli/pull/1983), [#1960](https://github.com/iamharryliu/vigilant-broccoli/pull/1960))
 - Event calendars synced from web pages and feeds keep each event at its venue's local time, so a Toronto event no longer lands six hours early. Feed links without `.ics` (like `?ical=1`) are read as feeds, and a page describing a repeating night ("every Saturday") becomes one weekly event. A calendar's menu has Clear events to empty it without deleting it, a finished sync shows a toast instead of a line that shifts the card, and syncs no longer fail with "fetch failed" on slow networks. ([#1984](https://github.com/iamharryliu/vigilant-broccoli/pull/1984))
+- Settings has an Email Management tab with a signature manager and a Profile Settings tab for your signature details: create, edit and delete signatures from a preset or custom HTML, stored per user in Supabase, and click one to make it your Gmail signature, with edits to the selected one going live straight away. Sign in with Google again once to grant the new Gmail settings permission. A details form (job title, email, phone, website, LinkedIn, GitHub, calendar, photo) fills a new Profile Card preset, and the edit dialog is wider on desktop. ([#1989](https://github.com/iamharryliu/vigilant-broccoli/pull/1989))
 - API route failures are logged, so 500s reach the local PM2 error log and Loki, and the background-task poll that runs every 10 seconds per tab is faster. ([#1959](https://github.com/iamharryliu/vigilant-broccoli/pull/1959))
 
 ### local-services-next
@@ -163,6 +164,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### mobile-manager-next
 
+- Signing in with Google also asks for the Gmail settings permission, so it no longer replaces the token local-manager-next uses to set your Gmail signature with one that lacks it. ([#1989](https://github.com/iamharryliu/vigilant-broccoli/pull/1989))
 - `/apps` opens the Ente Auth and Jellyfin (Swiftfin) iOS apps instead of their web apps, adds Reddit and Shazam under Leisure, and starts Productivity with a Chrome tile, ordered Chrome, Gmail, Proton Mail, Ente Auth. ([#1964](https://github.com/iamharryliu/vigilant-broccoli/pull/1964))
 - Language Review sentences work in up to 3 of your review words only when they fit naturally (via `gpt-5.4`), instead of forcing in random ones, and Review goes through your words in a new random order on each visit. The Seen tab has a search box and a Newest / Oldest / A–Z sort, its Clear all button lives only in Settings, and the bottom bar is taller. ([#1962](https://github.com/iamharryliu/vigilant-broccoli/pull/1962))
 - The Newspaper tab shows a large spinner a third of the way down the panel while it loads, like the Language tab, instead of "Loading…" text. ([#1940](https://github.com/iamharryliu/vigilant-broccoli/pull/1940))
@@ -242,6 +244,14 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - `deleteConfirmation` takes a `label` that renames the Delete menu entry and its confirm button. ([#1898](https://github.com/iamharryliu/vigilant-broccoli/pull/1898))
 - The `search` field shows a search icon beside its ×. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - `CRUDItemList` can draw an outline around each row (`outlined`) and style its create button (`createButtonVariant`, `createButtonSize`, `createButtonClassName`), and `CRUDItemFormDialog` takes `triggerVariant`, `triggerSize` and `triggerClassName`. ([#1863](https://github.com/iamharryliu/vigilant-broccoli/pull/1863))
+
+### employee-handler-ui
+
+- The Signatures page uses the shared email signature manager, so creating, editing and deleting a signature updates the list immediately and rolls back on failure. ([#1989](https://github.com/iamharryliu/vigilant-broccoli/pull/1989))
+
+### react-lib-email-signature
+
+- New lib with the email signature `SignatureManager` (preset or custom HTML form, live preview, selected badge, optimistic create, edit and delete with rollback), `SignaturePreview`, `{{name}}`/`{{email}}` rendering and DOMPurify sanitizing, plus a React-free `/render` entry for server routes. ([#1989](https://github.com/iamharryliu/vigilant-broccoli/pull/1989))
 
 ### react-lib-higher-level
 

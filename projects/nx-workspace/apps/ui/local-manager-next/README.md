@@ -47,6 +47,7 @@ Management dashboard with calendar, notepad and quick links home tabs.
   - `react-lib-auth`
   - `react-lib-calendar`
   - `react-lib-crud-list`
+  - `react-lib-email-signature`
   - `react-lib-higher-level`
   - `react-lib-language-learning`
   - `react-lib-media`
@@ -61,6 +62,7 @@ Management dashboard with calendar, notepad and quick links home tabs.
 - Cloud services
   - Cloudflare R2
   - GitHub REST API
+  - Gmail API
   - Google OAuth
   - Google Tasks & Calendar
   - MongoDB

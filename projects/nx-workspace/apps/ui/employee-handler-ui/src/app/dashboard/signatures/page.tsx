@@ -10,8 +10,8 @@ import {
 } from '@vigilant-broccoli/react-lib';
 import { toast } from '@vigilant-broccoli/react-lib/toaster';
 import { HTTP_HEADERS, HTTP_METHOD } from '@vigilant-broccoli/common-js';
+import { SignatureManager } from '@vigilant-broccoli/react-lib-email-signature';
 import { SignaturePreviewer } from './SignaturePreviewer';
-import { SignatureManager } from './SignatureManager';
 import {
   SignatureTemplate,
   TEMPLATES_ENDPOINT,
@@ -117,12 +117,30 @@ const SignaturesTabs = () => {
       });
     }, t('SIGNATURES.SUCCESS.UPDATE'));
 
-  const deleteTemplate = (id: string | number): Promise<void> =>
+  const deleteTemplate = (id: string): Promise<void> =>
     withToast(async () => {
       await authFetchOk(`${TEMPLATES_ENDPOINT}/${id}`, {
         method: HTTP_METHOD.DELETE,
       });
     }, t('SIGNATURES.SUCCESS.DELETE'));
+
+  const managerCopy = {
+    listTitle: t('SIGNATURES.LIST.TITLE'),
+    emptyMessage: t('SIGNATURES.LIST.EMPTY'),
+    createTitle: t('SIGNATURES.FORM.CREATE_TITLE'),
+    createDescription: t('SIGNATURES.FORM.CREATE_DESCRIPTION'),
+    updateTitle: t('SIGNATURES.FORM.UPDATE_TITLE'),
+    updateDescription: t('SIGNATURES.FORM.UPDATE_DESCRIPTION'),
+    labelField: t('SIGNATURES.FORM.LABEL_FIELD'),
+    templatePlaceholder: t('SIGNATURES.FORM.TEMPLATE_PLACEHOLDER'),
+    save: t('SIGNATURES.FORM.SAVE'),
+    add: t('SIGNATURES.FORM.ADD'),
+    selectedBadge: t('SIGNATURES.FORM.SELECTED_BADGE'),
+    presetTab: t('SIGNATURES.FORM.PRESET_TAB'),
+    customTab: t('SIGNATURES.FORM.CUSTOM_TAB'),
+    preview: t('SIGNATURES.FORM.PREVIEW'),
+    previewEmpty: t('SIGNATURES.FORM.PREVIEW_EMPTY'),
+  };
 
   const onTabChange = (value: string) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -149,6 +167,7 @@ const SignaturesTabs = () => {
           createTemplate={createTemplate}
           updateTemplate={updateTemplate}
           deleteTemplate={deleteTemplate}
+          copy={managerCopy}
         />
       </TabsContent>
       <TabsContent value={TAB_PREVIEW}>
