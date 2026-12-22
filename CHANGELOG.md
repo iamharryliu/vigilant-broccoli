@@ -321,7 +321,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### rabbitmq
 
 - The RabbitMQ and socket-server VM no longer accepts SSH from the internet: `pnpm oci:vm:ssh`, `sshocivm`, `tf:post-apply` and the rotation scripts connect through its Cloudflare tunnel at `ssh-queue.vigilant-broccoli.app` behind Access, and its RabbitMQ, Caddy and cloudflared images are pinned instead of floating. ([#1999](https://github.com/iamharryliu/vigilant-broccoli/pull/1999))
-- A RabbitMQ password rotation now reaches the production email services as well as staging, and `tf:post-apply` rotates the password itself when a rebuilt broker no longer accepts the one in Vault, failing with the recovery command when it cannot check, so a rebuild no longer leaves the email services refused by the broker. (PR: pending)
+- A RabbitMQ password rotation now reaches the production email services as well as staging, and `tf:post-apply` rotates the password itself when a rebuilt broker no longer accepts the one in Vault, failing with the recovery command when it cannot check, so a rebuild no longer leaves the email services refused by the broker. ([#2006](https://github.com/iamharryliu/vigilant-broccoli/pull/2006))
 
 ### ci-rotate-secrets
 
