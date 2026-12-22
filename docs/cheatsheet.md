@@ -74,7 +74,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
 📁 SEAFILE
   seafile:open                Open drive.harryliu.dev
   seafile:password            Copy Seafile admin password to clipboard
-  seafile:ssh                 SSH into Seafile VM
+  seafile:ssh                 SSH into Seafile VM via its tunnel (Access login)
   seafile:logs                Follow Seafile container logs
   seafile:logs:cloud-init     Follow VM provisioning log
   seafile:gc                  Run Seafile garbage collection now, then show its log and disk use
