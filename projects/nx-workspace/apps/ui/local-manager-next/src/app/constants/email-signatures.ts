@@ -17,5 +17,5 @@ export const DEFAULT_SIGNATURE_PROFILE: SignatureProfile = {
   github: 'https://github.com/iamharryliu/',
   calendar:
     'https://calendar.google.com/calendar/embed?height=600&wkst=2&ctz=Europe%2FCopenhagen&showPrint=0&title=Calendar&&src=aGFycnlsaXUxOTk1QGdtYWlsLmNvbQ&src=aGFycnkubGl1QGVsdmExMS5zZQ&color=%237cb342&color=%23e67c73&color=%23b39ddb&src=ZW4uc3dlZGlzaCNob2xpZGF5QGdyb3VwLnYuY2FsZW5kYXIuZ29vZ2xlLmNvbQ',
-  avatar: 'https://harryliu.dev/assets/email-signature/avatar.png',
+  avatar: '',
 };
