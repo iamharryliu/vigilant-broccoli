@@ -13,6 +13,64 @@ WG_CONF="/opt/homebrew/etc/wireguard/vb.conf"
 NEW_IP=$(cd "$TERRAFORM_DIR" && terraform output -raw gcp_vm_external_ip)
 CURRENT_IP=$(grep 'Endpoint' "$WG_CONF" | sed 's/.*= \(.*\):.*/\1/')
 
+RABBITMQ_RECOVERY_COMMAND="pnpm secret-rotation:rabbitmq"
+
+# rabbitmq_accepts_password SSH_OPTS SSH_HOST USER PASSWORD
+rabbitmq_accepts_password() {
+  tunnel_ssh_secrets "$1" "ubuntu@$2" \
+    'sudo timeout 30 docker exec rabbitmq rabbitmqctl authenticate_user '"$3"' "$RABBITMQ_PASSWORD"' \
+    RABBITMQ_PASSWORD "$4" >/dev/null 2>&1
+}
+
+# A broker rebuild (replaced oci_core_instance.rabbitmq) boots with Terraform's
+# password while Vault and the Fly consumers keep the last rotated one, and
+# every consumer is then refused. So check Vault's value against the broker and
+# converge when it is rejected. Converging runs the rotation script rather than
+# patching Vault back to the Terraform password: the rotation already verifies
+# the new password on the broker, patches Vault and pushes it to every
+# consumer, so there is one push path instead of a second copy here.
+# converge_rabbitmq_password READY SSH_OPTS SSH_HOST USER TF_PASSWORD VAULT_TOKEN
+converge_rabbitmq_password() {
+  local ready="$1" ssh_opts="$2" ssh_host="$3" user="$4" tf_password="$5" vault_token="$6"
+
+  if [ "$ready" != true ]; then
+    echo "ERROR: RabbitMQ broker not reachable through ${ssh_host}, so its password could not be checked against Vault." >&2
+    echo "Once the broker is up, rerun pnpm tf:post-apply, or run ${RABBITMQ_RECOVERY_COMMAND} to reset the broker, Vault and every consumer." >&2
+    exit 1
+  fi
+
+  local vault_conn_str vault_password
+  vault_conn_str=$(gcloud_ssh_secrets "${VM_NAME}" "${GCP_ZONE}" '
+export VAULT_ADDR=https://127.0.0.1:8200
+export VAULT_CACERT=/etc/vault/tls/vault.crt
+vault kv get -field=RABBITMQ_CONNECTION_STRING kv/secrets
+' VAULT_TOKEN "$vault_token" 2>/dev/null | tail -n 1) || true
+  # amqps://USER:PASSWORD@HOST:PORT
+  vault_password="${vault_conn_str#amqps://*:}"
+  vault_password="${vault_password%@*}"
+  if [ -z "$vault_conn_str" ] || [ "$vault_password" = "$vault_conn_str" ]; then
+    echo "ERROR: could not read RABBITMQ_CONNECTION_STRING from Vault to check it against the broker." >&2
+    echo "Run ${RABBITMQ_RECOVERY_COMMAND} to reset the broker, Vault and every consumer." >&2
+    exit 1
+  fi
+
+  if rabbitmq_accepts_password "$ssh_opts" "$ssh_host" "$user" "$vault_password"; then
+    echo "✓ Broker accepts Vault's RABBITMQ_CONNECTION_STRING"
+    return 0
+  fi
+
+  if rabbitmq_accepts_password "$ssh_opts" "$ssh_host" "$user" "$tf_password"; then
+    echo "Broker accepts the Terraform password but rejects Vault's (rebuilt broker) — rotating to converge broker, Vault and consumers..."
+  else
+    echo "Broker rejects both Vault's and the Terraform password — rotating to converge broker, Vault and consumers..."
+  fi
+  # The rotation's CI mode keys off VAULT_ADDR; this is always a local run.
+  if ! env -u VAULT_ADDR "${SCRIPT_DIR}/../packer/scripts/rotate-rabbitmq-password.sh"; then
+    echo "ERROR: RabbitMQ rotation failed; consumers may still be refused with ACCESS_REFUSED. Fix the error above, then run ${RABBITMQ_RECOVERY_COMMAND}." >&2
+    exit 1
+  fi
+}
+
 sync_secrets_to_vault() {
   echo "Syncing secrets to Vault..."
 
@@ -102,13 +160,11 @@ sync_secrets_to_vault() {
   # RABBITMQ_CONNECTION_STRING has two authoritative sources at different times:
   # a fresh VM boots with Terraform's random_password (cloud-init), while
   # rotate-rabbitmq-password.sh sets a new password out-of-band and updates
-  # Vault directly. So on an *update* we only patch Vault when the broker
-  # actually accepts the Terraform password (i.e. the VM/password was recreated
-  # this apply) — otherwise patching would overwrite the rotation password with
-  # one the broker never received, causing 401s. On first-run seed we always
-  # set it (fresh install, Terraform password is authoritative).
-  # Keepalives plus a remote `timeout` on each rabbitmqctl call: a probe once hung
-  # for over ten minutes, and a timed-out probe falls through to the safe branch.
+  # Vault and every Fly consumer. So the Vault sync below writes the Terraform
+  # password only on first-run seed; afterwards converge_rabbitmq_password
+  # checks Vault's value against the broker and rotates when they disagree.
+  # Keepalives plus a remote `timeout` on each rabbitmqctl call: a probe once
+  # hung for over ten minutes.
   local rmq_ssh_opts="-i $HOME/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=10 -o ServerAliveCountMax=3"
   # SSH rides the VM's Cloudflare tunnel (port 22 is closed). A replaced VM
   # presents a new host key under the same hostname and ssh-keyscan cannot go
@@ -131,23 +187,6 @@ sync_secrets_to_vault() {
     fi
     sleep 10
   done
-
-  local rmq_conn_patch_needed=false
-  if [ "$rmq_ready" != true ]; then
-    echo "Warning: RabbitMQ broker not reachable — leaving RABBITMQ_CONNECTION_STRING untouched (rerun pnpm tf:post-apply once the broker is up)."
-  elif tunnel_ssh_secrets "$rmq_ssh_opts" "ubuntu@${rabbitmq_ssh_host}" \
-    'sudo timeout 30 docker exec rabbitmq rabbitmqctl authenticate_user '"${rabbitmq_user}"' "$RABBITMQ_PASSWORD"' \
-    RABBITMQ_PASSWORD "$rabbitmq_password" >/dev/null 2>&1; then
-    echo "Broker accepts the Terraform password — will sync RABBITMQ_CONNECTION_STRING to Vault."
-    rmq_conn_patch_needed=true
-  else
-    echo "Broker rejects the Terraform password (rotation owns it) — leaving RABBITMQ_CONNECTION_STRING in Vault untouched."
-  fi
-
-  local rmq_conn_patch_arg=""
-  if [ "$rmq_conn_patch_needed" = true ]; then
-    rmq_conn_patch_arg='RABBITMQ_CONNECTION_STRING="$RMQ_CONN_STR"'
-  fi
 
   # nx-cache tokens aren't in the required-secrets guard above (they're
   # unrelated to VM bootstrap) so they can legitimately be absent — e.g.
@@ -211,7 +250,6 @@ export VAULT_CACERT=/etc/vault/tls/vault.crt
 if vault kv get kv/secrets >/dev/null 2>&1; then
   vault kv patch kv/secrets \
     RABBITMQ_CA_CERT="$CA_CERT_B64" \
-    '"${rmq_conn_patch_arg}"' \
     GOOGLE_GCS_SA_CREDENTIALS="$GCS_SA_CREDENTIALS" \
     GOOGLE_CALENDAR_SA_CREDENTIALS="$GOOGLE_CALENDAR_SA_CREDENTIALS" \
     CODE_SERVER_PASSWORD="$CODE_SERVER_PASSWORD" \
@@ -332,7 +370,7 @@ echo "Secrets synced to Vault"
     "${loki_push_secret_args[@]}" \
     "${backup_r2_secret_args[@]}" \
     "${rabbitmq_ssh_cf_secret_args[@]}"
-  echo "✓ Synced RABBITMQ_CA_CERT, GOOGLE_GCS_SA_CREDENTIALS, GOOGLE_CALENDAR_SA_CREDENTIALS, CODE_SERVER_PASSWORD, SOCKET_SERVER_URL, OCI_VM_SSH_KEY, GITEA_CF_ACCESS_CLIENT_ID, GITEA_CF_ACCESS_CLIENT_SECRET, GITEA_VM_IP, GITEA_SSH_CF_ACCESS_CLIENT_ID, GITEA_SSH_CF_ACCESS_CLIENT_SECRET, GITEA_SSH_HOST, CODE_SERVER_CF_ACCESS_CLIENT_ID, CODE_SERVER_CF_ACCESS_CLIENT_SECRET, CODE_SERVER_VM_IP, CODE_SERVER_SSH_CF_ACCESS_CLIENT_ID, CODE_SERVER_SSH_CF_ACCESS_CLIENT_SECRET, CODE_SERVER_SSH_HOST to kv/data/secrets (RABBITMQ_CONNECTION_STRING synced only when broker holds the Terraform password — see above; SHARED_APP_TOKEN is Vault-owned via rotate-secrets)"
+  echo "✓ Synced RABBITMQ_CA_CERT, GOOGLE_GCS_SA_CREDENTIALS, GOOGLE_CALENDAR_SA_CREDENTIALS, CODE_SERVER_PASSWORD, SOCKET_SERVER_URL, OCI_VM_SSH_KEY, GITEA_CF_ACCESS_CLIENT_ID, GITEA_CF_ACCESS_CLIENT_SECRET, GITEA_VM_IP, GITEA_SSH_CF_ACCESS_CLIENT_ID, GITEA_SSH_CF_ACCESS_CLIENT_SECRET, GITEA_SSH_HOST, CODE_SERVER_CF_ACCESS_CLIENT_ID, CODE_SERVER_CF_ACCESS_CLIENT_SECRET, CODE_SERVER_VM_IP, CODE_SERVER_SSH_CF_ACCESS_CLIENT_ID, CODE_SERVER_SSH_CF_ACCESS_CLIENT_SECRET, CODE_SERVER_SSH_HOST to kv/data/secrets (RABBITMQ_CONNECTION_STRING only on first-run seed, then converged below; SHARED_APP_TOKEN is Vault-owned via rotate-secrets)"
   if [ -n "$nx_cache_write_token" ]; then
     echo "✓ Synced NX_CACHE_WRITE_TOKEN to kv/data/secrets"
   else
@@ -375,6 +413,8 @@ echo "Secrets synced to Vault"
     "grep -qF '${ci_ssh_public_key}' ~/.ssh/authorized_keys 2>/dev/null || echo '${ci_ssh_public_key}' >> ~/.ssh/authorized_keys" \
     && echo "✓ CI SSH key authorized on gitea VM" \
     || echo "Warning: could not install CI SSH key on ${gitea_ssh_host} — rerun pnpm tf:post-apply"
+
+  converge_rabbitmq_password "$rmq_ready" "$rmq_ssh_opts" "$rabbitmq_ssh_host" "$rabbitmq_user" "$rabbitmq_password" "$vault_token"
 }
 
 sync_socket_server() {

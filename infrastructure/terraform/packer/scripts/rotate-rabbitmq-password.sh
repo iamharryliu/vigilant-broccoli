@@ -11,7 +11,42 @@ RABBITMQ_HOST="socket.vigilant-broccoli.app"
 # The VM's SSH hostname on its Cloudflare tunnel (port 22 is closed); matches
 # var.rabbitmq_ssh_domain, which CI cannot read without terraform output.
 RABBITMQ_SSH_HOST="ssh-queue.vigilant-broccoli.app"
-FLY_APPS=("staging-vb-email-service" "staging-email-subscription-service")
+NX_WORKSPACE_DIR="${SCRIPT_DIR}/../../../../projects/nx-workspace"
+FLY_ENVIRONMENTS=("staging" "production")
+
+# Every Fly app whose service lists RABBITMQ_CONNECTION_STRING in its
+# .env.example, in every environment, read from its fly config's `app =` line.
+# A hardcoded list once skipped production, which kept the old password after
+# a rotation and was refused by the broker.
+rabbitmq_consumer_fly_apps() {
+  local env_example service environment fly_config app
+  for env_example in "${NX_WORKSPACE_DIR}"/apps/api/*/.env.example; do
+    grep -q '^RABBITMQ_CONNECTION_STRING=' "$env_example" || continue
+    service=$(basename "$(dirname "$env_example")")
+    for environment in "${FLY_ENVIRONMENTS[@]}"; do
+      fly_config="${NX_WORKSPACE_DIR}/deployment-configs/fly-configs/${environment}-${service}.toml"
+      app=$(sed -n "s/^app = ['\"]\(.*\)['\"]$/\1/p" "$fly_config" 2>/dev/null)
+      if [ -z "$app" ]; then
+        echo "ERROR: no Fly app name in ${fly_config} for RABBITMQ_CONNECTION_STRING consumer ${service}" >&2
+        return 1
+      fi
+      echo "$app"
+    done
+  done
+}
+
+# Resolved before touching the broker so a broken list cannot strand a new
+# password. A while-read loop rather than mapfile: macOS /bin/bash is 3.2.
+FLY_APPS=()
+FLY_APPS_LIST=$(rabbitmq_consumer_fly_apps)
+while IFS= read -r FLY_APP; do
+  [ -n "$FLY_APP" ] && FLY_APPS+=("$FLY_APP")
+done <<< "$FLY_APPS_LIST"
+if [ "${#FLY_APPS[@]}" -eq 0 ]; then
+  echo "ERROR: found no RABBITMQ_CONNECTION_STRING consumers under ${NX_WORKSPACE_DIR}/apps/api" >&2
+  exit 1
+fi
+echo "RabbitMQ consumers: ${FLY_APPS[*]}"
 
 # CI mode (VAULT_ADDR set by the rotate-secrets workflow): the VM is reached
 # through its tunnel with the RABBITMQ_SSH_CF_ACCESS_CLIENT_* service token and
@@ -105,9 +140,29 @@ else
     "${VAULT_ADDR}/v1/${VAULT_KV_PATH}/data/secrets"
 fi
 
+# Without --stage, the import updates every machine: running ones restart in a
+# rolling deploy, stopped or suspended ones get the new config and use it on
+# their next start. If the update fails, the secret is staged instead, so the
+# next deploy still picks it up, and the app is reported for a manual
+# `flyctl secrets deploy`. The loop keeps going so one bad app cannot leave
+# the rest on the old password, which the broker no longer accepts.
+FAILED_FLY_APPS=()
 for FLY_APP in "${FLY_APPS[@]}"; do
   echo "Pushing new connection string to ${FLY_APP} (rolling restart)..."
-  printf 'RABBITMQ_CONNECTION_STRING=%s\n' "${NEW_CONNECTION_STRING}" | flyctl secrets import --app "${FLY_APP}"
+  if printf 'RABBITMQ_CONNECTION_STRING=%s\n' "${NEW_CONNECTION_STRING}" | flyctl secrets import --app "${FLY_APP}"; then
+    continue
+  fi
+  echo "Warning: applying the secret to ${FLY_APP} failed; staging it instead." >&2
+  printf 'RABBITMQ_CONNECTION_STRING=%s\n' "${NEW_CONNECTION_STRING}" | flyctl secrets import --stage --app "${FLY_APP}" || true
+  FAILED_FLY_APPS+=("$FLY_APP")
 done
+
+if [ "${#FAILED_FLY_APPS[@]}" -gt 0 ]; then
+  echo "ERROR: broker and Vault hold the new password, but these apps did not apply it:" >&2
+  for FLY_APP in "${FAILED_FLY_APPS[@]}"; do
+    echo "  flyctl secrets deploy -a ${FLY_APP}" >&2
+  done
+  exit 1
+fi
 
 echo "✓ RabbitMQ password rotated successfully"
