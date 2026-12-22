@@ -87,7 +87,8 @@ Everything else needs its own `terraform apply -replace=<address>` (with the `lo
 | --- | --- | --- | --- |
 | Backup R2 token (`BACKUP_R2_*`) | `cloudflare_account_token.backup_r2` | `secret-rotation:tf` | Rotated 2026-12-16 |
 | Cloudflare Access service tokens for CI | `cloudflare_zero_trust_access_service_token.vault_ci` (`VAULT_CF_ACCESS_CLIENT_*`), `.gitea_ci` | `secret-rotation:tf` | Rotated 2026-12-16 |
-| Cloudflare Access service token for code-server | `cloudflare_zero_trust_access_service_token.code_server_ci` | Replace; rebuilds the code-server VM | To do |
+| Cloudflare Access service tokens for code-server and CI tunnel SSH | `cloudflare_zero_trust_access_service_token.code_server_ci`, `.code_server_ssh_ci`, `.gitea_ssh_ci`, `.rabbitmq_ssh_ci` (`*_CF_ACCESS_CLIENT_*`, `*_SSH_CF_ACCESS_CLIENT_*`) | `secret-rotation:tf`; post-apply reads them from state, so no VM is rebuilt | To do |
+| Cloudflare tunnel-check API token (`CLOUDFLARE_TUNNEL_CHECK_API_TOKEN`) | `cloudflare_account_token.tunnel_check` | `secret-rotation:tf` | To do |
 | Cloudflare tunnel token for Vault | `cloudflare_zero_trust_tunnel_cloudflared.vault` (`VB_VM_CLOUDFLARED_TUNNEL_TOKEN`) | Replace, then post-apply, on its own: CI reaches Vault through this tunnel | To do |
 | Cloudflare tunnel tokens for the other VMs | `cloudflare_zero_trust_tunnel_cloudflared.{rabbitmq,grafana,immich}` | Replace, then post-apply; rebuilds each VM | To do |
 | CI SSH key | `tls_private_key.oci_vm_ci_ssh` (`OCI_VM_SSH_KEY`) | Replace, then post-apply, which authorizes the new key on the socket-server and Gitea VMs | To do |
