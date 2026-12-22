@@ -189,6 +189,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### personal-website-react
 
+- The static email signature page and its copy-paste source files are gone, along with the "Email Signature" quick link and the unused phone, mail and avatar images; signatures are now managed in local-manager-next's Feature Sandbox. (PR: pending)
 - `harryliu.dev/cv` serves the same resume PDF as `/resume`. ([#1869](https://github.com/iamharryliu/vigilant-broccoli/pull/1869))
 - The resume's titles and experience bullets are reworded for platform engineering roles. ([#1870](https://github.com/iamharryliu/vigilant-broccoli/pull/1870))
 - A change to the resume source now rebuilds the site instead of redeploying the cached resume PDF. ([#1873](https://github.com/iamharryliu/vigilant-broccoli/pull/1873))
