@@ -277,7 +277,7 @@ const todoCells = ({ level, problems }) => {
     brief,
     description,
     fix,
-  ].map(cell => cell.replace(/\|/g, '\\|'));
+  ].map(cell => cell.replace(/\\/g, '\\\\').replace(/\|/g, '\\|'));
 };
 
 const splitCells = line =>
