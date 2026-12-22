@@ -1,6 +1,7 @@
 {
   "name": "@vigilant-broccoli/slack-workspace",
   "version": "0.0.7",
+  "license": "Apache-2.0",
   "type": "commonjs",
   "main": "./src/index.js",
   "types": "./src/index.d.ts",
