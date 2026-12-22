@@ -68,7 +68,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   code-server:ssh             SSH into code-server VM via its tunnel (Access login)
   code-server:logs            Follow code-server container logs
   code-server:logs:cloud-init  Follow VM provisioning log
-  code-server:reset           Rebuild containers + volumes (fresh environment), detached on the VM
+  code-server:reset           Rebuild containers + volumes (fresh environment), keeping cloudflared up
   code-server:replace         Replace the VM via terraform (fresh host)
 
 📁 SEAFILE
@@ -78,7 +78,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   seafile:logs                Follow Seafile container logs
   seafile:logs:cloud-init     Follow VM provisioning log
   seafile:gc                  Run Seafile garbage collection now, then show its log and disk use
-  seafile:reset               Rebuild containers + volumes (fresh environment)
+  seafile:reset               Rebuild containers + volumes (fresh environment), keeping cloudflared up
   seafile:replace             Replace the VM via terraform (fresh host)
 
 📓 JOURNAL
@@ -95,7 +95,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   immich:ssh                  SSH into Immich VM via its tunnel (Access login)
   immich:logs                 Follow Immich server container logs
   immich:logs:cloud-init      Follow VM provisioning log
-  immich:reset                Rebuild containers + volumes (fresh environment)
+  immich:reset                Rebuild containers + volumes (fresh environment), keeping cloudflared up
   immich:replace              Replace the VM via terraform (fresh host)
 
 📈 GRAFANA (observability VM)
@@ -108,7 +108,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   grafana:logs                Follow Grafana container logs
   grafana:logs:loki           Follow Loki container logs
   grafana:logs:cloud-init     Follow VM provisioning log
-  grafana:reset               Rebuild containers + volumes (fresh environment)
+  grafana:reset               Rebuild containers + volumes (fresh environment), keeping cloudflared up
   grafana:replace             Replace the VM via terraform (fresh host)
 
 🎬 JELLYFIN (homelab Pi)
