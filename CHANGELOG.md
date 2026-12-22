@@ -217,7 +217,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib-calendar
 
-- The event details sheet closes with the standard X instead of a Close button, has no divider lines, and shows an "Open original link" button beside "Open in Google Calendar" when the description holds a link. (PR: pending)
+- The event details sheet closes with the standard X instead of a Close button, has no divider lines, and shows an "Open original link" button beside "Open in Google Calendar" when the description holds a link. ([#2004](https://github.com/iamharryliu/vigilant-broccoli/pull/2004))
 
 ### react-lib-checklist
 
