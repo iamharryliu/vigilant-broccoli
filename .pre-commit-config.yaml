@@ -32,6 +32,15 @@ repos:
         files: ^(infrastructure/terraform/.*\.tf|scripts/ci/check-public-ssh\.py)$
   - repo: local
     hooks:
+      - id: terraform-fmt
+        name: Format Terraform files.
+        # Through mise because the sandbox runners' non-interactive shells do not
+        # activate it, so a bare `terraform` is not on their PATH.
+        entry: mise x terraform -- terraform fmt
+        language: system
+        files: \.(tf|tfvars)$
+  - repo: local
+    hooks:
       - id: commitlint
         name: Lint the commit message.
         entry: pnpm exec commitlint --edit

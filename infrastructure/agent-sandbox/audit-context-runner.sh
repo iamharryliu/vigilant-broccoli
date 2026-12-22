@@ -18,6 +18,8 @@ cd "$REPO_DIR"
 SKILL_INSTRUCTIONS=$(cat "$REPO_DIR/setup/dotfiles/agent-skills/local-create-pr-context-audit/SKILL.md")
 # shellcheck source=no-changes.sh
 . "$REPO_DIR/infrastructure/agent-sandbox/no-changes.sh"
+# shellcheck source=sandbox-rules.sh
+. "$REPO_DIR/infrastructure/agent-sandbox/sandbox-rules.sh"
 
 git checkout -b "$BRANCH"
 BASE_SHA=$(git rev-parse HEAD)
@@ -32,6 +34,7 @@ $SKILL_INSTRUCTIONS
 
 Sandbox execution rules:
 - You are already inside the unattended sandbox mentioned in the skill; complete the task here without launching another sandbox.
+$SANDBOX_NETWORK_RULE
 - Branching, committing, pushing, and opening the PR are handled by the calling script. Do not run mutating git commands or any gh commands.
 - The calling script rejects the run if any file outside the skill's scope changed (only CONTEXT.md files, shared SKILL.md files and root CONTEXT.md Doc Map and required-reading documents, minus notes/, docs/learning-timeline.md and TODO.md), if a file was created, deleted, renamed or changed type (including an AGENTS.md or command adapter symlink), if a SKILL.md frontmatter block changed, or if more than $MAX_CHANGED_FILES files changed.
 - Check everything the skill covers before choosing what to edit; do not stop after one kind of check. Record anything in scope you did not check or edit as a skipped candidate with the reason.

@@ -6,6 +6,7 @@ Where infrastructure-as-code lives, how it is applied, where its state is stored
 
 - [Applying](#applying)
 - [State backend](#state-backend)
+- [PR validation](#pr-validation)
 - [Drift detection](#drift-detection)
 - [State recovery](#state-recovery)
 - [Restoring state from backup](#restoring-state-from-backup)
@@ -33,6 +34,13 @@ Where infrastructure-as-code lives, how it is applied, where its state is stored
 
 - Local runs authenticate to the bucket with Application Default Credentials (`pnpm gcp:login`); `load-vault-tf-env.sh` fails early when they are missing. `pnpm tf:init`/`tf:vault:init` need them too. CI uses the credentials that `google-github-actions/auth` writes inside the `vault-secrets` action; no GitHub Actions repo secret is involved.
 - Locking uses a `default.tflock` object next to the state. After an interrupted run, `pnpm tf:unlock <lock-id>` (the ID is printed in the lock error) releases the infrastructure lock; for Vault, run `terraform -chdir=infrastructure/terraform/vault force-unlock <lock-id>`.
+
+## PR validation
+
+- The `terraform-fmt` pre-commit hook runs `terraform fmt` on staged `.tf`/`.tfvars` files (offline, no credentials), locally, in the agent sandbox and in `ci-pr-check`'s `pre-commit` job.
+- `ci-pr-check`'s `terraform-validate` job runs `terraform fmt -check -recursive`, `terraform init -backend=false` and `terraform validate` in each root (a matrix over `infrastructure/terraform` and `infrastructure/terraform/vault`) when a PR changes `infrastructure/terraform/**` or `ci-pr-check.yml`; otherwise its steps skip. It is credential-free because `pull_request` runs the PR branch's YAML: no Vault, GCP identity or state, so it catches syntax, type and reference errors, not drift. It writes a placeholder `~/.oci/config` because `main.tf` reads the OCI tenancy with `file()` in `locals`, which validate evaluates. Providers are cached in `TF_PLUGIN_CACHE_DIR`, keyed on the root's `.terraform.lock.hcl`; GitHub scopes a cache saved by a `pull_request` run to that PR, so only later pushes to the same PR hit it.
+- The committed lock files hold one `h1:` hash per provider, for the owner's macOS platform only, so the job sets `TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE=true` to let Terraform use cached linux plugins; CI never commits the lock. Running `terraform providers lock -platform=linux_amd64 -platform=darwin_arm64` in both roots and committing the locks lets that variable go.
+- The agent sandbox cannot reach `registry.terraform.io`, so sandbox agents run only `terraform fmt` and leave validation to this job ([agent sandbox](../../infrastructure/agent-sandbox/README.md#shell-and-toolchain)).
 
 ## Drift detection
 
