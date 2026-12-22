@@ -10,7 +10,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### ci-pr-check
 
-- Pull requests that change Terraform are now checked before merge: a credential-free `terraform-validate` job formats, initializes and validates both Terraform roots, and a `terraform fmt` pre-commit hook rewrites unformatted `.tf`/`.tfvars` files. (PR: pending)
+- Pull requests that change Terraform are now checked before merge: a credential-free `terraform-validate` job formats, initializes and validates both Terraform roots, and a `terraform fmt` pre-commit hook rewrites unformatted `.tf`/`.tfvars` files. ([#2003](https://github.com/iamharryliu/vigilant-broccoli/pull/2003))
 
 ### cron-backup
 
@@ -31,7 +31,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### agent-sandbox
 
-- Every sandbox agent prompt now says Terraform providers, Vault, live VMs and Cloudflare Access are unreachable, so agents run only `terraform fmt` and leave validation to CI instead of discovering the limit by failing and flagging it in the PR. (PR: pending)
+- Every sandbox agent prompt now says Terraform providers, Vault, live VMs and Cloudflare Access are unreachable, so agents run only `terraform fmt` and leave validation to CI instead of discovering the limit by failing and flagging it in the PR. ([#2003](https://github.com/iamharryliu/vigilant-broccoli/pull/2003))
 
 ### agent-skills
 
