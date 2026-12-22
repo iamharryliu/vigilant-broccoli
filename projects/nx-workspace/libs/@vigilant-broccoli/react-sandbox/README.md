@@ -29,6 +29,7 @@ Component sandbox and demos for the component library.
   - `react-lib-calendar`
   - `react-lib-checklist`
   - `react-lib-crud-list`
+  - `react-lib-diagram`
   - `react-lib-higher-level`
   - `react-lib-media`
   - `react-lib-quick-links`

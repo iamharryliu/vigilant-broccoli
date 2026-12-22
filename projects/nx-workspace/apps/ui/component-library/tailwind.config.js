@@ -67,6 +67,10 @@ module.exports = {
     ),
     join(
       __dirname,
+      '../../../libs/@vigilant-broccoli/react-lib-diagram/src/**/!(*.stories|*.spec).{tsx,ts,jsx,js,html}',
+    ),
+    join(
+      __dirname,
       '../../../libs/@vigilant-broccoli/react-lib-media/src/**/!(*.stories|*.spec).{tsx,ts,jsx,js,html}',
     ),
     join(

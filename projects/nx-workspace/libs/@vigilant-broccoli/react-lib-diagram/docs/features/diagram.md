@@ -27,4 +27,5 @@ Node-and-edge editor in `libs/@vigilant-broccoli/react-lib-diagram`: notes (titl
 
 ## Consumers
 
-- local-manager-next's Feature Sandbox (`DiagramDemo`), which seeds a sample workflow and persists it in localStorage.
+- The Component Library's Diagram entry (`DiagramDemo` in `react-sandbox`), which seeds a six-note Plan → Ship workflow, keeps edits in localStorage (`component-library-diagram`) and has a Reset sample action; it needs no backend or auth, so deploy previews render it.
+- local-manager-next will mount the editor on task data (TODO `6ad186`).

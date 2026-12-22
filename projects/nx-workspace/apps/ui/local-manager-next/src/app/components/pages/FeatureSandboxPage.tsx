@@ -1,7 +1,6 @@
 'use client';
 
 import { BackendRelayChatDemo } from '../demos/BackendRelayChatDemo';
-import { DiagramDemo } from '../demos/DiagramDemo';
 import { IdentityProviderChatDemo } from '../demos/IdentityProviderChatDemo';
 import { RoomTokenChatDemo } from '../demos/RoomTokenChatDemo';
 import { NotificationsDemo } from '../demos/NotificationsDemo';
@@ -36,11 +35,6 @@ const FEATURE_SECTIONS: CollapsibleListItemConfig[] = [
     id: 'notepad-editor',
     title: 'Notepad Editor (VSCode-style editing)',
     content: <NotepadEditorDemo />,
-  },
-  {
-    id: 'diagram',
-    title: 'Diagram Creator (Workflow chart)',
-    content: <DiagramDemo />,
   },
   {
     id: 'file-converter',

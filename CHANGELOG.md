@@ -128,6 +128,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The Terraform card shows whether Application Default Credentials can reach the GCS state bucket and links to it, instead of the HCP Terraform login. ([#1921](https://github.com/iamharryliu/vigilant-broccoli/pull/1921))
 - A new Cloud Credentials card on the Cloud Services tab copies the Vault root token (moved out of GCP Management) and the RabbitMQ admin password, each fetched when you click copy, and every Cloud Services API route now answers only to the owner's account (other signed-in users get 403). ([#1900](https://github.com/iamharryliu/vigilant-broccoli/pull/1900))
 
+### component-library
+
+- The Component Library has a Diagram entry to try building workflow charts: add, edit and delete notes and connections, see them as curved arrows left to right or top to bottom (phones start vertical) or grouped by level, with edits kept in this browser and a Reset sample action. ([#2010](https://github.com/iamharryliu/vigilant-broccoli/pull/2010))
+
 ### job-hunt-next
 
 - `/` redirects to the Workflow page and Applications moves to `/applications`. The Workflow page now shows the application and interview process diagram with a stage table linking each stage to its Job Hunt page, and Settings shows theme and language as cards. The capture banners also say how many postings a scan stored for the first time and how many of them fit the current filters. ([#1904](https://github.com/iamharryliu/vigilant-broccoli/pull/1904))
@@ -155,7 +159,6 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - Web pages on other sites, and requests under a Host name the dashboard does not serve, can no longer call the dashboard's API on 127.0.0.1 from your browser, so a malicious page cannot open apps, send texts or emails, or create API keys through it; those calls now return 403. ([#1983](https://github.com/iamharryliu/vigilant-broccoli/pull/1983), [#1960](https://github.com/iamharryliu/vigilant-broccoli/pull/1960))
 - Event calendars synced from web pages and feeds keep each event at its venue's local time, so a Toronto event no longer lands six hours early. Feed links without `.ics` (like `?ical=1`) are read as feeds, and a page describing a repeating night ("every Saturday") becomes one weekly event. A calendar's menu has Clear events to empty it without deleting it, a finished sync shows a toast instead of a line that shifts the card, and syncs no longer fail with "fetch failed" on slow networks. ([#1984](https://github.com/iamharryliu/vigilant-broccoli/pull/1984))
 - API route failures are logged, so 500s reach the local PM2 error log and Loki, and the background-task poll that runs every 10 seconds per tab is faster. ([#1959](https://github.com/iamharryliu/vigilant-broccoli/pull/1959))
-- The Dev Dashboard's Feature Sandbox has a Diagram Creator to try building workflow charts: add, edit and delete notes and connections, see them as curved arrows left to right or top to bottom (phones start vertical) or grouped by level, with edits kept in this browser and a Reset sample action. ([#2010](https://github.com/iamharryliu/vigilant-broccoli/pull/2010))
 
 ### local-services-next
 

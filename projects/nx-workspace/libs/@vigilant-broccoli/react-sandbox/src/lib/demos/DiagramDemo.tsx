@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import {
@@ -13,7 +11,7 @@ import {
   isDiagramGraph,
 } from '@vigilant-broccoli/react-lib-diagram';
 
-const STORAGE_KEY = 'feature-sandbox-diagram';
+const STORAGE_KEY = 'component-library-diagram';
 
 const RESET_COPY = {
   BUTTON: 'Reset sample',
