@@ -142,6 +142,13 @@ resource "aws_eip" "seafile" {
   }
 }
 
+# Same purpose as grafana_vm_ip in aws-grafana.tf.
+resource "github_actions_variable" "seafile_vm_ip" {
+  repository    = github_repository.vigilant_broccoli.name
+  variable_name = "SEAFILE_VM_IP"
+  value         = aws_eip.seafile.public_ip
+}
+
 resource "tls_private_key" "seafile_origin" {
   algorithm = "RSA"
   rsa_bits  = 2048
