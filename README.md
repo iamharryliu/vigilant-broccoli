@@ -32,6 +32,7 @@ Personal monorepo, supporting **34 applications**, **7 API services**, **15 Dock
   - [CI Actions](#ci-actions)
 - [Stack](#stack)
 - [Infrastructure](#infrastructure)
+- [License](#license)
 
 ## Applications
 
@@ -389,3 +390,7 @@ _Command notation: `/name` for Claude; `$name` for Codex._
 ## Infrastructure
 
 - [Local Infrastructure Overview](./docs/infrastructure/local-infrastructure-overview.md)
+
+## License
+
+[Apache-2.0](./LICENSE)
