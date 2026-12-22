@@ -91,6 +91,12 @@
       "@vigilant-broccoli/react-lib-checklist": [
         "./libs/@vigilant-broccoli/react-lib-checklist/src/index.ts"
       ],
+      "@vigilant-broccoli/react-lib-diagram": [
+        "./libs/@vigilant-broccoli/react-lib-diagram/src/index.ts"
+      ],
+      "@vigilant-broccoli/react-lib-diagram/model": [
+        "./libs/@vigilant-broccoli/react-lib-diagram/src/model.ts"
+      ],
       "@vigilant-broccoli/react-lib-crud-list": [
         "./libs/@vigilant-broccoli/react-lib-crud-list/src/index.ts"
       ],

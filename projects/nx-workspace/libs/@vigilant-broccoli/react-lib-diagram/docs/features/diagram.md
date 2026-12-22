@@ -1,0 +1,30 @@
+# Diagram
+
+Node-and-edge editor in `libs/@vigilant-broccoli/react-lib-diagram`: notes (title, optional body and color) joined by directed connections (optional short label), drawn as a leveled workflow chart.
+
+## Model
+
+- `src/lib/diagram-model.ts` is React-free and also exported alone as `@vigilant-broccoli/react-lib-diagram/model` (with `diagram-layout.ts`), so integrations and server code can level a graph without importing React.
+- `DiagramGraph` is `{ nodes: DiagramNode[]; edges: DiagramEdge[] }`. All edits are pure helpers returning a new graph: `addDiagramNode`, `updateDiagramNode`, `removeDiagramNode` (also drops its connections), `addDiagramEdge`, `removeDiagramEdge`. `isDiagramGraph` guards untrusted JSON such as localStorage.
+- `validateDiagramEdge` rejects a missing endpoint, a self-connection and a duplicate `from → to`; `addDiagramEdge` returns the graph unchanged for any of them.
+
+## Leveling
+
+- `computeDiagramLevels` gives each note its longest-path distance from the roots (notes with no incoming connection), so a merge sits one level after its deepest parent.
+- Cycles are not modeled yet. An iterative DFS, started from the roots and then from any unvisited note in graph order, flags each edge closing a cycle as a back edge (`backEdgeIds`). Back edges are skipped for leveling only, so the result is deterministic and never hangs; the canvas still draws them dashed in amber and the editor shows a notice counting them.
+
+## Layout
+
+- `computeDiagramLayout` places levels along the flow axis (`horizontal`: left to right, `vertical`: top to bottom) with fixed card sizes from `DIAGRAM_LAYOUT_SIZE`, orders each level by the mean slot of its predecessors (one barycenter pass) and centers it on the widest level.
+- `computeDiagramEdgeGeometry` returns a cubic Bézier path and its midpoint for the label. Forward edges run trailing side to leading side; back edges loop above (horizontal) or left of (vertical) the cards inside the canvas padding.
+
+## Components
+
+- `DiagramEditor` is controlled: pass `graph` and `onGraphChange`; `toolbarActions` adds consumer buttons and `createId` overrides id generation. It owns the Diagram and Levels tabs, the orientation toggle (horizontal from `md` up, vertical below, until the user picks), selection, the note and connection dialogs and `DeleteItemConfirmationDialog` deletes.
+- `DiagramCanvas` renders cards over an SVG of edges with arrowhead markers. Hovering (mouse) or selecting a note highlights its connections and dims unrelated notes. The canvas scrolls natively, so touch pans it; a mouse can also drag the background to pan.
+- `DiagramNoteDetails` shows a note's level, body, Connect / Edit / Delete actions and its incoming and outgoing connections, each with a delete button; the editor shows it under the canvas for the selected note and `DiagramLevelList` once per note under "Level 0", "Level 1", …
+- Adding a note while one is selected preselects it in the dialog's Connect from field, so chaining a workflow is one dialog per step.
+
+## Consumers
+
+- local-manager-next's Feature Sandbox (`DiagramDemo`), which seeds a sample workflow and persists it in localStorage.

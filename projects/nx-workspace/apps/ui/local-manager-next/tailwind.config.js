@@ -21,6 +21,7 @@ module.exports = {
     '../../../libs/@vigilant-broccoli/react-lib-quick-links/src/**/*.{tsx,ts,jsx,js,html}',
     '../../../libs/@vigilant-broccoli/react-lib-tasks/src/**/*.{tsx,ts,jsx,js,html}',
     '../../../libs/@vigilant-broccoli/react-lib-checklist/src/**/*.{tsx,ts,jsx,js,html}',
+    '../../../libs/@vigilant-broccoli/react-lib-diagram/src/**/*.{tsx,ts,jsx,js,html}',
     '../../../libs/@vigilant-broccoli/calendar-event-bookmarklet/src/**/*.{tsx,ts,jsx,js,html}',
     '../../../libs/@vigilant-broccoli/common-js/src/**/*.{tsx,ts,jsx,js,html}',
     '../../../libs/@vigilant-broccoli/job-application-bookmarklet/src/**/*.{tsx,ts,jsx,js,html}',

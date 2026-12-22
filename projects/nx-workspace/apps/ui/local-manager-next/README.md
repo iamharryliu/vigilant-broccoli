@@ -47,6 +47,7 @@ Management dashboard with calendar, notepad and quick links home tabs.
   - `react-lib-auth`
   - `react-lib-calendar`
   - `react-lib-crud-list`
+  - `react-lib-diagram`
   - `react-lib-higher-level`
   - `react-lib-language-learning`
   - `react-lib-media`
