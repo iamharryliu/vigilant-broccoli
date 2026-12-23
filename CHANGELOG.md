@@ -350,6 +350,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The Gitea VM no longer accepts host SSH from the internet: `pnpm gitea:ssh`, the backup, restore and token rotation scripts, and the nightly `cron-backup` dump connect through a new Cloudflare tunnel at `ssh-gitea.vigilant-broccoli.app` behind Access, CI with its own service token. Gitea and Caddy are pinned to the versions running today so the VM replacement cannot jump a major version. ([#2001](https://github.com/iamharryliu/vigilant-broccoli/pull/2001))
 
+### grind-75-react
+
+- Rust solutions for the first 10 problems now show next to the other languages, with syntax highlighting (PR: pending).
+
 ### seafile
 
 - The Seafile VM no longer accepts SSH from the internet: `pnpm seafile:ssh`, the other `seafile:*` scripts, `journal:sync` and `journal:deploy` connect through a new Cloudflare tunnel at `ssh-seafile.vigilant-broccoli.app` behind an owner-only Access login, while drive and journal keep their existing web path; Caddy is pinned to `2.11.9-alpine` and the new cloudflared to `2026.11.1`. ([#2000](https://github.com/iamharryliu/vigilant-broccoli/pull/2000))
