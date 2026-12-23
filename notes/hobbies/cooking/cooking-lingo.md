@@ -152,15 +152,3 @@
 | **Bronze Die Pasta** | Pasta extruded through bronze dies, creating a rough, textured surface. More porous than Teflon-extruded pasta, the rougher surface helps sauce adhere better. Generally preferred for its superior sauce retention and mouthfeel, though it typically costs slightly more than smooth pasta. |
 | **Mantecare** | The Italian technique of tossing and combining pasta with sauce in a pan, using heat, movement, and often starchy pasta water to create a smooth emulsion. This helps the sauce coat the pasta evenly and bind together. |
 | **Soffritto** | A base of finely chopped onion, celery, and carrot slowly cooked in oil or fat until softened, forming the aromatic foundation for many Italian sauces, soups, and stews. Similar in role to the French [Mirepoix](#french-food-lingo), but cooked down further before other ingredients are added. |
-
----
-
-## Kitchen tool chain
-
-| Name | Reason |
-| --- | --- |
-| Gloves | Protect hands from cuts, burns, and chemicals while handling hot items or sharp tools. |
-| Stainless steel pans | Durable, non-reactive cookware that distributes heat evenly and is easy to clean. |
-| Scissors | Useful for cutting through tough materials like meat, herbs, and packaging. |
-| Slotted spoons | Ideal for serving food while straining out liquids or removing items from hot liquids. |
-| Small silicon spoon | Non-stick, heat-resistant utensil perfect for stirring, tasting, and scraping small amounts of ingredients. |

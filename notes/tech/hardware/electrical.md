@@ -2,6 +2,7 @@
 
 ## Table of Contents
 
+- [Electrical Lingo](#electrical-lingo)
 - [Electrical Components](#electrical-components)
   - [Output Components](#output-components)
   - [Resistors](#resistors)
@@ -14,6 +15,20 @@
   - [Compile and Upload](#compile-and-upload)
   - [Troubleshooting](#troubleshooting)
   - [Uno Pins](#uno-pins)
+
+## Electrical Lingo
+
+| Term | Description |
+| --- | --- |
+| Current (A) | Device: the most it draws. Charger: the most it can supply. The device pulls only what it needs. |
+| Plain DC adapters | Match voltage and polarity, and use equal or higher amps. Unregulated adapters output well above their label voltage at light load, so prefer regulated ones. |
+| Polarity | Which of the barrel jack's center pin and sleeve is positive; a ⊖-C-⊕ symbol marks center-positive. |
+| Regulated adapters | Have circuitry (usually a switch-mode supply) that holds the output at the label voltage whatever the load, with little ripple. Most modern, light adapters are regulated. |
+| Unregulated adapters | Little more than a transformer, rectifier and capacitor, so the output voltage rises as the load drops: the label voltage is reached only at full rated load, and light loads can see far more. Often heavy transformer bricks. |
+| USB chargers | USB PD and Quick Charge negotiate the voltage (5/9/15/20 V) with the device, so any compatible charger works and the device sets the level. Plain USB stays at 5 V. |
+| Voltage (V) | The level the device is designed to run at. |
+| Wall input | The label's `100-240V ~50/60Hz` means the device accepts any mains voltage in the range, so a plug adapter is enough. A single-voltage device (e.g. 120 V only) needs a voltage converter abroad, not just a plug adapter; see [power-connectors.md](./power-connectors.md). |
+| Watts (W) | V × A; total power. Match volts first, then check the charger's watts cover the device's. |
 
 ## Electrical Components
 
@@ -88,18 +103,12 @@
 
 A device's label states what it needs (input); a charger or adapter's label states what it supplies (output). Voltage must match; current only has to be enough.
 
-| Rating | Meaning | If it differs |
+| Rating | If too low | If too high |
 | --- | --- | --- |
-| Current (A) | Device: the most it draws. Charger: the most it can supply. The device pulls only what it needs. | Charger amps equal or higher: safe. Lower: slow charging, overheating or shutoffs under load. |
-| Polarity | Which of the barrel jack's center pin and sleeve is positive; a ⊖-C-⊕ symbol marks center-positive. | Reversed: the device may not work or can be damaged. |
-| Voltage (V) | The level the device is designed to run at. | Slightly off (about ±5%): usually works. Lower: may not start, reboots or won't charge. Higher: risks overheating or permanent damage. |
-| Watts (W) | V × A; total power. | Match volts first, then check the charger's watts cover the device's. |
-
-- Plain DC adapters: match voltage and polarity, and use equal or higher amps. Unregulated adapters output well above their label voltage at light load, so prefer regulated ones.
-- USB chargers: USB PD and Quick Charge negotiate the voltage (5/9/15/20 V) with the device, so any compatible charger works and the device sets the level. Plain USB stays at 5 V.
-- Laptops and phones: a lower-wattage charger usually charges slowly or only while idle; a higher-wattage one is fine.
-- Wall input: the label's `100-240V ~50/60Hz` means the device accepts any mains voltage in the range, so a plug adapter is enough. A single-voltage device (e.g. 120 V only) needs a voltage converter abroad, not just a plug adapter; see [power-connectors.md](./power-connectors.md).
-- LEDs and similar parts are driven by current, not voltage: use a series resistor instead of matching a voltage (see [Ohm's law](./electricity.md#ohms-law)).
+| Current (A) | Charger amps below the device's: slow charging, overheating or shutoffs under load. | Safe: the device draws only what it needs. |
+| Polarity | Not applicable: polarity is either matched or reversed. Reversed: the device may not work or can be damaged. | Not applicable: see If too low. |
+| Voltage (V) | Slightly low (about 5%): usually works. Lower: may not start, reboots or won't charge. | Slightly high (about 5%): usually works. Higher: risks overheating or permanent damage. |
+| Watts (W) | Charger watts below the device's: slow charging or charging only while idle. | Safe: the device draws only what it needs. |
 
 ## Arduino
 
