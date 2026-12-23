@@ -13,6 +13,9 @@ export const API_ENDPOINTS = {
 
   GOOGLE_TOKEN: '/api/auth/google-token',
 
+  FEEDBACK_TICKETS: '/api/feedback-tickets',
+  feedbackTicket: (id: string) => `/api/feedback-tickets/${id}`,
+
   TASKS: '/api/tasks',
   TASKS_LISTS: '/api/tasks/lists',
   TASKS_MOVE: '/api/tasks/move',

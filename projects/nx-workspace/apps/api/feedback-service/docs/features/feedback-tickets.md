@@ -31,6 +31,7 @@ How `POST /feedback` accepts, filters and stores tickets from react-lib's `Feedb
 - Table `feedback_tickets` in the shared Supabase project, created by `supabase/migrations/20261222100000_create_feedback_tickets.sql`, which `deploy.yml` and `nx serve feedback-service` apply ([database-migrations.md](../../../../../../docs/ci/database-migrations.md)).
 - RLS is enabled with no policies: only the service-role key (`SUPABASE_SECRET_KEY`) reads or writes it, never the browser.
 - Text is sanitized (control and bidirectional-override characters stripped, trimmed, capped) but stays untrusted visitor input: render it as text, and never pass it to an agent as instructions without a person reviewing it.
+- local-manager-next's `/tickets` page lists the tickets and changes their `status` through server routes using the service-role key: [feedback-tickets.md](../../../../ui/local-manager-next/docs/features/feedback-tickets.md).
 - `screenshot`, `agent_run_id` and `pr_url` are nullable columns reserved for later triage and agent solves; the service never writes them.
 
 ## Allowed Apps and Origins

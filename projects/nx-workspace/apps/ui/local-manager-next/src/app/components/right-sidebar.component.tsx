@@ -21,6 +21,7 @@ import {
   Music,
   ListChecks,
   NotebookPen,
+  Ticket,
   Cpu,
 } from 'lucide-react';
 import { NotificationRecord } from '../hooks/useNotificationHistory';
@@ -39,6 +40,7 @@ const SIDEBAR_ROUTE_ITEMS = [
   { route: SIDEBAR_ROUTE.MUSIC, icon: Music },
   { route: SIDEBAR_ROUTE.BACKGROUND_TASKS, icon: ListChecks },
   { route: SIDEBAR_ROUTE.NOTEPAD, icon: NotebookPen },
+  { route: SIDEBAR_ROUTE.TICKETS, icon: Ticket },
   { route: SIDEBAR_ROUTE.HARDWARE, icon: Cpu },
 ];
 

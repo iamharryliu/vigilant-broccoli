@@ -26,6 +26,16 @@ export const FEEDBACK_APP = {
 
 export type FeedbackApp = (typeof FEEDBACK_APP)[keyof typeof FEEDBACK_APP];
 
+// `feedback_tickets.status` is free text, so readers must tolerate other values.
+export const FEEDBACK_STATUS = {
+  OPEN: 'open',
+  TRIAGED: 'triaged',
+  CLOSED: 'closed',
+} as const;
+
+export type FeedbackStatus =
+  (typeof FEEDBACK_STATUS)[keyof typeof FEEDBACK_STATUS];
+
 export const FEEDBACK_LIMITS = {
   MESSAGE_MIN_LENGTH: 3,
   MESSAGE_MAX_LENGTH: 4000,
