@@ -95,6 +95,7 @@ export const GENERIC_DEV_LINKS: QuickLink[] = [
     CLOUDFLARE_LINK.WORKERS_DOCS,
     CLOUDFLARE_LINK.R2_STORAGE_DOCS,
     CLOUDFLARE_LINK.TURNSTILE_DOCS,
+    CLOUDFLARE_LINK.TURNSTILE_KEYS,
     { NAME: 'OpenWeather API', URL: 'https://openweathermap.org/api' },
     { NAME: 'OpenWeather Pricing', URL: 'https://openweathermap.org/price' },
     { NAME: 'OpenWeather City Search', URL: 'https://openweathermap.org/find' },
@@ -313,6 +314,11 @@ export const VB_LINKS: QuickLink[] = [
     {
       NAME: `${VB_APP_URL.MEDIA_SERVICE.NAME} (Staging)`,
       URL: VB_APP_URL.MEDIA_SERVICE.STAGING_URL,
+    },
+    VB_APP_URL.FEEDBACK_SERVICE,
+    {
+      NAME: `${VB_APP_URL.FEEDBACK_SERVICE.NAME} (Staging)`,
+      URL: VB_APP_URL.FEEDBACK_SERVICE.STAGING_URL,
     },
     VB_MONITORING_URL.NX_CACHE,
     VB_MONITORING_URL.LOKI,

@@ -6,6 +6,7 @@ Reference apps (each demonstrates a different combination):
 
 - `apps/api/bucket-service/`, `apps/api/llm-service/` — pruned + Docker Hub roundtrip (`deploy-container` pushes to `iamharryliu/<svc>`, then `flyctl deploy --image`). Note: bucket-service outputs to `dist/bucket-service`, not `dist/apps/api/bucket-service`.
 - `apps/api/email-service/`, `apps/api/email-subscription-service/` — bundled + Docker Hub roundtrip
+- `apps/api/feedback-service/` — bundled + Docker Hub roundtrip, public with no API key, guarded by the [anti-spam pattern](../../../../projects/nx-workspace/libs/@vigilant-broccoli/fastify/docs/features/anti-spam.md).
 - `apps/api/vb-express/` — pruned + Docker Hub roundtrip, with Better Auth on the shared Supabase Postgres.
 - `apps/api/media-service/` — pruned + Docker Hub roundtrip, public with API key and a rate limit; native `sharp` binaries, 1 GB machine.
 - `apps/api/office-presence-service/` — bundled + Docker Hub roundtrip, with a fly volume mount (`[mounts]`) for its SQLite db.

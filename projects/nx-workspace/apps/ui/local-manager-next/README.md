@@ -77,6 +77,7 @@ Management dashboard with calendar, notepad and quick links home tabs.
 - [Cloud Services Next](../cloud-services-next) - embeds
 - [Context MD](../context-md) - embeds
 - [Docs MD](../docs-md) - embeds
+- [Feedback Service](../../api/feedback-service) - calls
 - [Job Hunt](../job-hunt-next) - embeds
 - [Local Services Next](../local-services-next) - embeds
 - [Music Next](../music-next) - embeds
