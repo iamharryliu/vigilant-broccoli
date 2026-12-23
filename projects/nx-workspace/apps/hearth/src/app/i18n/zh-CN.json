@@ -369,6 +369,7 @@
     "CREATE": "单元",
     "VIEW_DETAILS": "查看详情",
     "SHARE": "分享",
+    "ADD_NOTE": "添加备注",
     "PRINT": "打印",
     "PRINT_ALL_TITLE": "打印二维码标签",
     "PRINT_ALL_DESCRIPTION": "按行打印每个存储单元的二维码和名称，并带有虚线便于裁剪。",

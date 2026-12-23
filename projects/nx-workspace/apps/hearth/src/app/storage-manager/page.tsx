@@ -2,14 +2,23 @@
 
 import {
   Suspense,
+  createContext,
   useCallback,
+  useContext,
   useState,
   useEffect,
   useMemo,
   useRef,
 } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { DoorOpen, Eye, Package, Settings, Share2 } from 'lucide-react';
+import {
+  DoorOpen,
+  Eye,
+  Package,
+  Settings,
+  Share2,
+  StickyNote,
+} from 'lucide-react';
 import {
   Text,
   Badge,
@@ -24,7 +33,7 @@ import { FORM_TYPE } from '@vigilant-broccoli/common-js';
 import { useTranslation } from '../i18n';
 import { useAuth } from '../providers/auth-provider';
 import { useHome } from '../providers/home-provider';
-import { WhereIsItem, WhereIsRoom } from '../../lib/types';
+import { WhereIsItem, WhereIsNoteCategory, WhereIsRoom } from '../../lib/types';
 import { SimpleListSkeleton } from '../components/SimpleListSkeleton';
 import {
   WHERE_IS_TAB,
@@ -33,6 +42,12 @@ import {
 } from '../../lib/where-is-tabs';
 import { WhereIsSettings } from './where-is-settings';
 import { WhereIsShareDialog } from './where-is-share-dialog';
+import {
+  WhereIsAddNoteDialog,
+  WhereIsNoteBadges,
+  createWhereIsNote,
+  deleteWhereIsNote,
+} from './where-is-notes';
 import { useRememberedTab } from '../hooks/use-remembered-tab';
 import {
   ROUTES,
@@ -72,7 +87,7 @@ const DEFAULT_FORM: WhereIsFormValues = {
 
 const TAB = WHERE_IS_TAB;
 const TABS = WHERE_IS_TABS;
-const TAB_STORAGE_KEY = 'where-is:active-tab';
+const TAB_STORAGE_KEY = 'storage-manager:active-tab';
 type Translate = ReturnType<typeof useTranslation>['t'];
 
 const getCopy = (t: Translate) => ({
@@ -103,7 +118,12 @@ const fuzzyMatch = (
   return q.split(' ').every(word => searchText.includes(word));
 };
 
+const DeleteNoteContext = createContext<
+  (itemId: string, noteId: string) => void
+>(() => undefined);
+
 const WhereIsListItem = ({ item }: { item: WhereIsFormValues }) => {
+  const onDeleteNote = useContext(DeleteNoteContext);
   const roomName = findRoomName(useWhereIsRooms()?.rooms ?? [], item.roomId);
   return (
     <div className="min-w-0">
@@ -116,6 +136,11 @@ const WhereIsListItem = ({ item }: { item: WhereIsFormValues }) => {
             {roomName}
           </Badge>
         )}
+        <WhereIsNoteBadges
+          itemTitle={item.title}
+          notes={item.notes ?? []}
+          onDelete={noteId => onDeleteNote(item.id, noteId)}
+        />
       </div>
       <div className="flex flex-wrap gap-1 mt-1">
         {sortTags(item.tags).map(tag => (
@@ -176,6 +201,7 @@ function WhereIsPageContent() {
   const [query, setQuery] = useState('');
   const [loaded, setLoaded] = useState(false);
   const [shareItemId, setShareItemId] = useState<string | null>(null);
+  const [noteItemId, setNoteItemId] = useState<string | null>(null);
 
   const selectedItemId = searchParams.get(WHERE_IS_ITEM_PARAM);
 
@@ -326,6 +352,7 @@ function WhereIsPageContent() {
     imageUrls: item.imageUrls,
     imageKeys: item.imageKeys,
     thumbnailUrl: item.thumbnailUrl,
+    notes: item.notes,
     createdAt: item.createdAt,
   });
 
@@ -338,6 +365,37 @@ function WhereIsPageContent() {
   };
 
   const shareItem = items.find(i => i.id === shareItemId);
+  const noteItem = items.find(i => i.id === noteItemId);
+
+  const addNote = async (
+    item: WhereIsItem,
+    text: string,
+    category: WhereIsNoteCategory | null,
+  ) => {
+    const note = await createWhereIsNote(session?.access_token ?? '', {
+      itemId: item.id,
+      homeId: item.homeId,
+      userId: session?.user.id ?? '',
+      text,
+      category,
+    });
+    setItems(prev =>
+      prev.map(i =>
+        i.id === item.id ? { ...i, notes: [...i.notes, note] } : i,
+      ),
+    );
+  };
+
+  const removeNote = async (itemId: string, noteId: string) => {
+    await deleteWhereIsNote(session?.access_token ?? '', noteId);
+    setItems(prev =>
+      prev.map(i =>
+        i.id === itemId
+          ? { ...i, notes: i.notes.filter(note => note.id !== noteId) }
+          : i,
+      ),
+    );
+  };
 
   const renderList = (onItemClick: (item: { id: string }) => void) => (
     <Tabs value={tab} onValueChange={handleTabChange}>
@@ -396,6 +454,11 @@ function WhereIsPageContent() {
                 icon: <Share2 size={16} />,
                 onSelect: () => setShareItemId(item.id),
               },
+              {
+                label: t('WHERE_IS.ADD_NOTE'),
+                icon: <StickyNote size={16} />,
+                onSelect: () => setNoteItemId(item.id),
+              },
             ]}
             showDialogCloseButton
           />
@@ -425,48 +488,59 @@ function WhereIsPageContent() {
 
   return (
     <WhereIsRoomsContext.Provider value={roomsContext}>
-      {shareItem && (
-        <WhereIsShareDialog
-          itemId={shareItem.id}
-          title={shareItem.title}
-          open
-          onOpenChange={() => setShareItemId(null)}
-        />
-      )}
-      {/* Mobile: unchanged page-to-page navigation */}
-      <div
-        className={cn(
-          'md:hidden max-w-5xl mx-auto space-y-6',
-          PAGE_PADDING_CLASS,
+      <DeleteNoteContext.Provider value={removeNote}>
+        {noteItem && (
+          <WhereIsAddNoteDialog
+            itemTitle={noteItem.title}
+            onSubmit={(text, category) => addNote(noteItem, text, category)}
+            onClose={() => setNoteItemId(null)}
+          />
         )}
-      >
-        {renderList(item => router.push(ROUTES.WHERE_IS_DETAIL(item.id)))}
-      </div>
-
-      {/* Desktop: dashboard with Finder-style slide-over preview */}
-      <div className="hidden md:block">
+        {shareItem && (
+          <WhereIsShareDialog
+            itemId={shareItem.id}
+            title={shareItem.title}
+            open
+            onOpenChange={() => setShareItemId(null)}
+          />
+        )}
+        {/* Mobile: unchanged page-to-page navigation */}
         <div
           className={cn(
-            'space-y-6 transition-[padding] duration-300',
+            'md:hidden max-w-5xl mx-auto space-y-6',
             PAGE_PADDING_CLASS,
-            selectedItemId && 'md:pr-[29rem]',
           )}
         >
-          {renderList(item => openItemInPanel(item.id))}
+          {renderList(item => router.push(ROUTES.WHERE_IS_DETAIL(item.id)))}
         </div>
 
-        <WhereIsDetailPanel
-          itemId={selectedItemId}
-          onClose={closeItemPanel}
-          onUpdated={updated =>
-            setItems(prev => prev.map(i => (i.id === updated.id ? updated : i)))
-          }
-          onDeleted={id => {
-            closeItemPanel();
-            setItems(prev => prev.filter(i => i.id !== id));
-          }}
-        />
-      </div>
+        {/* Desktop: dashboard with Finder-style slide-over preview */}
+        <div className="hidden md:block">
+          <div
+            className={cn(
+              'space-y-6 transition-[padding] duration-300',
+              PAGE_PADDING_CLASS,
+              selectedItemId && 'md:pr-[29rem]',
+            )}
+          >
+            {renderList(item => openItemInPanel(item.id))}
+          </div>
+
+          <WhereIsDetailPanel
+            itemId={selectedItemId}
+            onClose={closeItemPanel}
+            onUpdated={updated =>
+              setItems(prev =>
+                prev.map(i => (i.id === updated.id ? updated : i)),
+              )
+            }
+            onDeleted={id => {
+              closeItemPanel();
+              setItems(prev => prev.filter(i => i.id !== id));
+            }}
+          />
+        </div>
+      </DeleteNoteContext.Provider>
     </WhereIsRoomsContext.Provider>
   );
 }

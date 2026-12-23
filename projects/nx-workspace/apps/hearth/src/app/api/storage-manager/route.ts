@@ -19,6 +19,7 @@ import {
 } from './save-steps';
 import { MAX_IMAGE_SIZE_BYTES } from './limits';
 import { HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
+import { WhereIsNoteCategory } from '../../../lib/types';
 
 export const runtime = 'nodejs';
 
@@ -31,11 +32,25 @@ interface StagedImageRef {
   mimeType: string;
 }
 
+interface NoteRow {
+  id: string;
+  text: string;
+  category: WhereIsNoteCategory | null;
+  created_at: string;
+}
+
 interface StoredImage {
   r2_key: string;
   thumbnail_r2_key: string | null;
   sort_order: number;
 }
+
+const toWhereIsNote = (row: NoteRow) => ({
+  id: row.id,
+  text: row.text,
+  category: row.category,
+  createdAt: row.created_at,
+});
 
 const makeR2Key = (itemId: string) =>
   `where-is/${itemId}/${crypto.randomUUID()}.jpg`;
@@ -135,7 +150,7 @@ export async function GET(request: NextRequest) {
 
   let query = supabase
     .from('where_is_items')
-    .select('*, where_is_images(*)')
+    .select('*, where_is_images(*), where_is_notes(*)')
     .order('created_at', { ascending: false });
 
   if (id) query = query.eq('id', id);
@@ -177,6 +192,9 @@ export async function GET(request: NextRequest) {
         imageUrls: id ? images.map(img => urlByKey.get(img.r2_key) ?? '') : [],
         imageKeys: images.map(img => img.r2_key),
         thumbnailUrl: cover ? (urlByKey.get(cover) ?? null) : null,
+        notes: (item.where_is_notes as NoteRow[])
+          .sort((a, b) => a.created_at.localeCompare(b.created_at))
+          .map(toWhereIsNote),
         createdAt: item.created_at,
       };
     });
