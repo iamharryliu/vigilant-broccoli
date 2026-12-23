@@ -1,10 +1,14 @@
 import { HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
+import {
+  AGENT_SOLVE_OPTIONS,
+  AgentSolveOption,
+} from '../../constants/agent-solve';
 import type { FeedbackTicket } from '../../constants/feedback-tickets';
 import { supabaseAdmin } from '../../../lib/supabase-admin';
 
 export const FEEDBACK_TICKETS_TABLE = 'feedback_tickets';
 export const FEEDBACK_TICKET_COLUMNS =
-  'id, app, type, message, url, user_agent, console_errors, status, agent_run_id, pr_url, created_at';
+  'id, app, type, message, url, user_agent, console_errors, status, solve_option, agent_run_id, pr_url, created_at';
 
 type FeedbackTicketRow = {
   id: string;
@@ -15,6 +19,7 @@ type FeedbackTicketRow = {
   user_agent: string;
   console_errors: unknown;
   status: string;
+  solve_option: string | null;
   agent_run_id: string | null;
   pr_url: string | null;
   created_at: string;
@@ -34,6 +39,13 @@ export const toFeedbackTicket = (row: FeedbackTicketRow): FeedbackTicket => ({
       )
     : [],
   status: row.status,
+  // The column CHECK mirrors AGENT_SOLVE_OPTION; drop anything else so a
+  // drifted value falls back to inference from agent_run_id.
+  solveOption: AGENT_SOLVE_OPTIONS.includes(
+    row.solve_option as AgentSolveOption,
+  )
+    ? (row.solve_option as AgentSolveOption)
+    : null,
   agentRunId: row.agent_run_id,
   prUrl: row.pr_url,
   createdAt: row.created_at,
@@ -44,6 +56,9 @@ export const jsonError = (error: string, status: number) =>
 
 export const unauthorized = () =>
   jsonError('Unauthorized', HTTP_STATUS_CODES.UNAUTHORIZED);
+
+export const forbidden = () =>
+  jsonError('Forbidden', HTTP_STATUS_CODES.FORBIDDEN);
 
 export const notFound = () =>
   jsonError('Not found', HTTP_STATUS_CODES.INVALID_PATH);
@@ -85,7 +100,10 @@ export const loadFeedbackTicket = async (id: string) =>
 export const updateFeedbackTicket = async (
   id: string,
   fields: Partial<
-    Pick<FeedbackTicketRow, 'status' | 'agent_run_id' | 'pr_url'>
+    Pick<
+      FeedbackTicketRow,
+      'status' | 'solve_option' | 'agent_run_id' | 'pr_url'
+    >
   >,
 ) =>
   toTicketResult(

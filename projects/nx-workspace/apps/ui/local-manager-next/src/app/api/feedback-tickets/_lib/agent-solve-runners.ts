@@ -317,8 +317,9 @@ export const startAgentSolve = ({
   }
 };
 
-// agent_run_id holds what each runner reports, and the formats do not overlap:
-// an Actions run id, a Docker log path, a tmux session or a VM run name.
+// Fallback for tickets started before solve_option was stored: agent_run_id
+// holds what each runner reports, and the formats do not overlap (an Actions
+// run id, a Docker log path, a tmux session or a VM run name).
 export const agentSolveOptionOf = (agentRunId: string): AgentSolveOption => {
   if (ACTIONS_RUN_ID_RE.test(agentRunId))
     return AGENT_SOLVE_OPTION.GITHUB_ACTIONS;
@@ -392,10 +393,17 @@ const findTmuxPr = async (session: string) => {
   return null;
 };
 
+export const solveOptionOfTicket = ({
+  solveOption,
+  agentRunId,
+}: Pick<FeedbackTicket, 'solveOption'> & { agentRunId: string }) =>
+  solveOption ?? agentSolveOptionOf(agentRunId);
+
 export const findAgentSolvePr = (
   agentRunId: string,
+  option: AgentSolveOption,
 ): Promise<string | null> => {
-  switch (agentSolveOptionOf(agentRunId)) {
+  switch (option) {
     case AGENT_SOLVE_OPTION.GITHUB_ACTIONS:
       return findActionsPr(agentRunId);
     case AGENT_SOLVE_OPTION.LOCAL_DOCKER:

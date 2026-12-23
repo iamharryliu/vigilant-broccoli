@@ -1,14 +1,16 @@
 import { NextRequest } from 'next/server';
 import { HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
+import { isOwnerEmail } from '../../../../../../libs/auth-policy';
 import { getUserEmail } from '../../../../../../libs/server-auth';
 import {
   agentSolveErrorMessage,
-  agentSolveOptionOf,
   findAgentSolvePr,
   getOptionUnavailableReason,
   getPrState,
+  solveOptionOfTicket,
 } from '../../_lib/agent-solve-runners';
 import {
+  forbidden,
   jsonError,
   loadFeedbackTicket,
   unauthorized,
@@ -24,6 +26,7 @@ type RouteContext = { params: Promise<{ id: string }> };
 export async function POST(request: NextRequest, { params }: RouteContext) {
   const userEmail = await getUserEmail(request);
   if (!userEmail) return unauthorized();
+  if (!isOwnerEmail(userEmail)) return forbidden();
   const { id } = await params;
 
   const loaded = await loadFeedbackTicket(id);
@@ -36,14 +39,15 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
         'This ticket has no agent run to refresh.',
         HTTP_STATUS_CODES.BAD_REQUEST,
       );
-    const unavailable = await getOptionUnavailableReason(
-      agentSolveOptionOf(ticket.agentRunId),
-      request,
-    );
+    const option = solveOptionOfTicket({
+      solveOption: ticket.solveOption,
+      agentRunId: ticket.agentRunId,
+    });
+    const unavailable = await getOptionUnavailableReason(option, request);
     if (unavailable) return jsonError(unavailable, HTTP_STATUS_CODES.FORBIDDEN);
     let prUrl: string | null;
     try {
-      prUrl = await findAgentSolvePr(ticket.agentRunId);
+      prUrl = await findAgentSolvePr(ticket.agentRunId, option);
     } catch (error) {
       return jsonError(
         `Failed to look up the PR: ${agentSolveErrorMessage(error)}`,

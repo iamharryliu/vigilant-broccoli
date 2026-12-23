@@ -20,10 +20,10 @@ The `/tickets` page (sidebar entry `SIDEBAR_ROUTE.TICKETS` with a `Ticket` icon)
 | `GET /api/feedback-tickets/solve-options` | `{ options }`: each [solve option](#options) with `available` and, when not, a `reason`. |
 | `PATCH /api/feedback-tickets/[id]` | Body `{ status }` (`open`, `triaged`, `in_progress` or `closed`) or `{ prUrl }` (a `https://github.com/<owner>/<repo>/pull/<n>` URL), else 400. Returns `{ ticket }`; unknown or non-uuid id: 404. |
 | `POST /api/feedback-tickets/[id]/refresh` | Looks up the PR of the ticket's `agent_run_id` and stores it as `pr_url`. Returns `{ ticket, prState }` (`OPEN`, `MERGED`, `CLOSED` or `null`). |
-| `POST /api/feedback-tickets/[id]/solve` | Body `{ option, model?, vmAgent?, acknowledgeUnsandboxed? }`. Starts the run, sets `status` to `in_progress` and stores `agent_run_id`. Returns `{ ticket, agentRunId }`; an unavailable option: 403. |
+| `POST /api/feedback-tickets/[id]/solve` | Body `{ option, model?, vmAgent?, acknowledgeUnsandboxed? }`. Starts the run, sets `status` to `in_progress` and stores `solve_option` and `agent_run_id`. Returns `{ ticket, agentRunId }`; an unavailable option: 403. |
 
-- All of them read and write through `supabaseAdmin` behind the same signed-in check as the [email signature routes](./email-signatures.md#storage) (`getUserEmail` in `libs/server-auth.ts`; missing session: 401). The table keeps RLS on with no policies, so the browser key can never read it.
-- Any signed-in user can triage and solve, matching the single-owner deployment; tickets have no per-user column.
+- All of them read and write through `supabaseAdmin` behind the same signed-in check as the [email signature routes](./email-signatures.md#storage) (`getUserEmail` in `libs/server-auth.ts`; missing or invalid session: 401). The table keeps RLS on with no policies, so the browser key can never read it.
+- `solve-options`, `PATCH`, `refresh` and `solve` start or steer local processes, so they also require an owner email: `isOwnerEmail` in `libs/auth-policy.ts` compares the session email case-insensitively with `OWNER_EMAILS` (built from `EMAIL_ADDRESS` in `@harry/personal`; add another address there), and any other signed-in user gets 403 `Forbidden`. The dialog then shows the error toast and every option as unavailable. Listing tickets needs only a session; tickets have no per-user column.
 
 ## Page
 
@@ -65,8 +65,8 @@ The dialog (`feedback-ticket-solve-dialog.component.tsx`) lists the options as r
 ### Run and PR tracking
 
 - Each card with an `agent_run_id` shows it (an Actions run id links to its run), a Refresh button and, until `pr_url` is set, a Link PR input that stores a pasted PR URL. Once `pr_url` is set the card links "PR #n" and Refresh shows its GitHub state badge.
-- Refresh finds the PR per option: the `PR_URL::` line in the Actions run log (`gh run view --log`, served once the run finishes) or the Docker log, the VM's `run.log` read over `scripts/shell/oci-ssh.sh`, or `gh pr list --head` for both possible tmux branches.
-- `pr_url` and `agent_run_id` are written only by these routes, never by feedback-service, and only GitHub pull request URLs are stored or rendered as links.
+- Refresh picks the runner from the ticket's stored `solve_option` (null for tickets started before the column existed, which fall back to inferring it from the `agent_run_id` format with `agentSolveOptionOf`) and finds the PR per option: the `PR_URL::` line in the Actions run log (`gh run view --log`, served once the run finishes) or the Docker log, the VM's `run.log` read over `scripts/shell/oci-ssh.sh`, or `gh pr list --head` for both possible tmux branches.
+- `solve_option`, `pr_url` and `agent_run_id` are written only by these routes, never by feedback-service, and only GitHub pull request URLs are stored or rendered as links.
 
 ## Untrusted Input
 

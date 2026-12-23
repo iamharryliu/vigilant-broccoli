@@ -3,9 +3,11 @@ import {
   FEEDBACK_STATUS,
   HTTP_STATUS_CODES,
 } from '@vigilant-broccoli/common-js';
+import { isOwnerEmail } from '../../../../../libs/auth-policy';
 import { getUserEmail } from '../../../../../libs/server-auth';
 import { isGithubPrUrl } from '../../../constants/agent-solve';
 import {
+  forbidden,
   jsonError,
   unauthorized,
   updateFeedbackTicket,
@@ -21,6 +23,7 @@ const STATUSES = Object.values(FEEDBACK_STATUS) as string[];
 export async function PATCH(request: NextRequest, { params }: RouteContext) {
   const userEmail = await getUserEmail(request);
   if (!userEmail) return unauthorized();
+  if (!isOwnerEmail(userEmail)) return forbidden();
   const { id } = await params;
 
   const { status, prUrl } = (await request.json().catch(() => ({}))) as {

@@ -3,6 +3,7 @@ import {
   FEEDBACK_STATUS,
   HTTP_STATUS_CODES,
 } from '@vigilant-broccoli/common-js';
+import { isOwnerEmail } from '../../../../../../libs/auth-policy';
 import { getUserEmail } from '../../../../../../libs/server-auth';
 import {
   AGENT_SOLVE_DEFAULT_MODEL,
@@ -21,6 +22,7 @@ import {
   startAgentSolve,
 } from '../../_lib/agent-solve-runners';
 import {
+  forbidden,
   jsonError,
   loadFeedbackTicket,
   unauthorized,
@@ -57,6 +59,7 @@ const invalidRequestReason = ({
 export async function POST(request: NextRequest, { params }: RouteContext) {
   const userEmail = await getUserEmail(request);
   if (!userEmail) return unauthorized();
+  if (!isOwnerEmail(userEmail)) return forbidden();
   const { id } = await params;
 
   const body = (await request
@@ -91,7 +94,10 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
 
   const { ticket, response } = await updateFeedbackTicket(id, {
     status: FEEDBACK_STATUS.IN_PROGRESS,
-    ...(agentRunId ? { agent_run_id: agentRunId } : {}),
+    solve_option: option,
+    // Cleared when the Actions run was not found, so a previous run's id is
+    // never paired with this option.
+    agent_run_id: agentRunId,
   });
   return response ?? Response.json({ ticket, agentRunId });
 }

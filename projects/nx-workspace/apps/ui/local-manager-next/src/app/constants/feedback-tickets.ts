@@ -3,6 +3,7 @@ import {
   FEEDBACK_STATUS,
   FEEDBACK_TYPE,
 } from '@vigilant-broccoli/common-js';
+import type { AgentSolveOption } from './agent-solve';
 
 export const ALL_FILTER = 'all';
 
@@ -50,6 +51,7 @@ export type FeedbackTicket = {
   userAgent: string;
   consoleErrors: string[];
   status: string;
+  solveOption: AgentSolveOption | null;
   agentRunId: string | null;
   prUrl: string | null;
   createdAt: string;
