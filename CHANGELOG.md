@@ -352,7 +352,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### grind-75-react
 
-- Rust solutions for the first 10 problems now show next to the other languages, with syntax highlighting (PR: pending).
+- Rust solutions for the first 10 problems now show next to the other languages, with syntax highlighting ([#2015](https://github.com/iamharryliu/vigilant-broccoli/pull/2015)).
 
 ### seafile
 
