@@ -40,6 +40,12 @@ export const secretsMapping: SecretsMapping = {
     vaultPath: COMMON_VAULT_PATH,
     excludeEnvVars: COMMON_EXCLUDED_VARS,
   },
+  'feedback-service': {
+    flyAppBaseName: 'feedback-service',
+    appPath: './apps/api/feedback-service',
+    vaultPath: COMMON_VAULT_PATH,
+    excludeEnvVars: COMMON_EXCLUDED_VARS,
+  },
   'email-service': {
     flyAppBaseName: 'vb-email-service',
     appPath: './apps/api/email-service',

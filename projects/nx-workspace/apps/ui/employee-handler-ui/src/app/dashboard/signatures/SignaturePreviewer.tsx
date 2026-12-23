@@ -11,8 +11,11 @@ import {
 import { toast } from '@vigilant-broccoli/react-lib/toaster';
 
 import {
-  DEMO_SIGNATURE,
+  renderSignatureHtml,
   renderTemplate,
+} from '@vigilant-broccoli/react-lib-email-signature';
+import {
+  DEMO_SIGNATURE,
   Signature,
   SignatureTemplate,
 } from './signatures.shared';
@@ -20,7 +23,6 @@ import {
   apiPath,
   EMPLOYEE_HANDLER_ROUTES,
 } from '@vigilant-broccoli/employee-handler/contract';
-import { sanitizeSignatureHtml } from './sanitize-signature';
 import { authFetchOk } from '../../../lib/api-helpers';
 import { useAction } from '../../../lib/use-action';
 import { useTranslation } from '../../i18n';
@@ -56,7 +58,7 @@ const SignaturePreview = ({
 }) => {
   const { t } = useTranslation();
   const html = renderTemplate(activeTemplate, sig);
-  const safeHtml = sanitizeSignatureHtml(html);
+  const safeHtml = renderSignatureHtml(activeTemplate, sig);
   const downloadActions: DownloadAction[] = [
     {
       label: t('SIGNATURES.PREVIEWER.DOWNLOAD_HTML'),

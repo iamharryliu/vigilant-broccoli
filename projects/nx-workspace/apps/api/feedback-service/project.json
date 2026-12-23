@@ -1,0 +1,99 @@
+{
+  "name": "feedback-service",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/api/feedback-service/src",
+  "projectType": "application",
+  "tags": [],
+  "targets": {
+    "build": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "platform": "node",
+        "outputPath": "dist/apps/api/feedback-service",
+        "format": ["cjs"],
+        "bundle": true,
+        "thirdParty": true,
+        "main": "apps/api/feedback-service/src/main.ts",
+        "tsConfig": "apps/api/feedback-service/tsconfig.app.json",
+        "esbuildOptions": {
+          "sourcemap": true,
+          "outExtension": {
+            ".js": ".js"
+          }
+        }
+      },
+      "configurations": {
+        "development": {},
+        "production": {
+          "esbuildOptions": {
+            "sourcemap": false,
+            "outExtension": {
+              ".js": ".js"
+            }
+          }
+        }
+      }
+    },
+    "serve": {
+      "executor": "nx:run-commands",
+      "defaultConfiguration": "development",
+      "options": {
+        "command": "NODE_EXTRA_CA_CERTS=./scripts/vault-ca.crt node --import tsx scripts/fetch-secrets.ts --env-file apps/api/feedback-service/.env.example --env-file scripts/.env.scripts.example 'node --import tsx scripts/migrate.ts --migrations-dir=apps/api/feedback-service/supabase/migrations && nx serve:no-vault feedback-service'"
+      }
+    },
+    "serve:no-vault": {
+      "continuous": true,
+      "executor": "@nx/js:node",
+      "defaultConfiguration": "development",
+      "dependsOn": ["build"],
+      "options": {
+        "buildTarget": "feedback-service:build",
+        "runBuildTargetDependencies": false
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "feedback-service:build:development"
+        },
+        "production": {
+          "buildTarget": "feedback-service:build:production"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    },
+    "smoke": {
+      "dependsOn": ["build"],
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bash scripts/shell/smoke-dist.sh dist/apps/api/feedback-service"
+      }
+    },
+    "deploy-container": {
+      "dependsOn": ["build", "smoke"],
+      "command": "docker buildx build --platform linux/amd64 -f apps/api/feedback-service/Dockerfile -t iamharryliu/feedback-service:latest -t iamharryliu/feedback-service:${COMMIT_SHA:-latest} --push dist/apps/api/feedback-service"
+    },
+    "deploy:secrets": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "NODE_EXTRA_CA_CERTS=./scripts/vault-ca.crt npx tsx scripts/deploy-flyio-secrets.ts feedback-service staging"
+      }
+    },
+    "deploy": {
+      "dependsOn": ["lint", "deploy-container", "deploy:secrets"],
+      "command": "flyctl deploy --config ./deployment-configs/fly-configs/staging-feedback-service.toml --image iamharryliu/feedback-service:${COMMIT_SHA:-latest}"
+    },
+    "deploy:secrets:production": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "NODE_EXTRA_CA_CERTS=./scripts/vault-ca.crt npx tsx scripts/deploy-flyio-secrets.ts feedback-service production"
+      }
+    },
+    "deploy:production": {
+      "dependsOn": ["lint", "deploy-container", "deploy:secrets:production"],
+      "command": "flyctl deploy --config ./deployment-configs/fly-configs/production-feedback-service.toml --image iamharryliu/feedback-service:${COMMIT_SHA:-latest}"
+    }
+  }
+}

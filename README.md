@@ -2,7 +2,7 @@
 
 <!-- managed:repo-stats:start -->
 
-Personal monorepo, supporting **34 applications**, **7 API services**, **15 Docker images** and **4 npm packages**. Learn more at [projects.vigilant-broccoli.app](https://projects.vigilant-broccoli.app/).
+Personal monorepo, supporting **34 applications**, **8 API services**, **16 Docker images** and **4 npm packages**. Learn more at [projects.vigilant-broccoli.app](https://projects.vigilant-broccoli.app/).
 
 <!-- managed:repo-stats:end -->
 
@@ -31,6 +31,7 @@ Personal monorepo, supporting **34 applications**, **7 API services**, **15 Dock
   - [Agentic](#agentic)
   - [CI Actions](#ci-actions)
 - [Stack](#stack)
+  - [Toolchain](#toolchain)
 - [Infrastructure](#infrastructure)
 - [License](#license)
 
@@ -54,11 +55,12 @@ Personal monorepo, supporting **34 applications**, **7 API services**, **15 Dock
 | [Email Service](./projects/nx-workspace/apps/api/email-service) | Queued email delivery producer and consumer. | RabbitMQ, Resend | `main` `production` | ![Fly.io](https://img.shields.io/badge/Fly.io-8B5CF6?style=flat-square&logo=flydotio&logoColor=white) | 🔒 Fly Network - `production-vb-email-service` |
 | [Email Subscription Service](./projects/nx-workspace/apps/api/email-subscription-service) | Email subscription management and broadcasts. | Email Service, RabbitMQ, Supabase | `main` `production` | ![Fly.io](https://img.shields.io/badge/Fly.io-8B5CF6?style=flat-square&logo=flydotio&logoColor=white) | 🔒 Fly Network - `production-email-subscription-service` |
 | <img src="./projects/nx-workspace/apps/ui/employee-handler-ui/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Employee Handler UI](./projects/nx-workspace/apps/ui/employee-handler-ui) | Employee management demo. | Supabase | `main` `production` `demo` | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) | 🌐 [demo-employee-handler-ui.vercel.app](https://demo-employee-handler-ui.vercel.app/) |
+| [Feedback Service](./projects/nx-workspace/apps/api/feedback-service) | Public bug, UI and idea ticket intake for the in-app feedback dialog. | Supabase | `main` `production` | ![Fly.io](https://img.shields.io/badge/Fly.io-8B5CF6?style=flat-square&logo=flydotio&logoColor=white) | 🌐 [production-feedback-service.fly.dev](https://production-feedback-service.fly.dev/) |
 | <img src="./projects/nx-workspace/apps/findme/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [FindMe](./projects/nx-workspace/apps/findme) | Live location sharing for friends and family. | Supabase | `main` `production` | ![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-F38020?style=flat-square&logo=cloudflarepages&logoColor=white) | 🌐 [findme.vigilant-broccoli.app](https://findme.vigilant-broccoli.app/) |
 | [Gitea](./infrastructure/terraform/oci-gitea.tf) | Git repository hosting. | — | — | ![Oracle Cloud](https://img.shields.io/badge/Oracle%20Cloud-F80000?style=flat-square&logo=oracle&logoColor=white) | 🔒 Cloudflare Access - [git.vigilant-broccoli.app](https://git.vigilant-broccoli.app/) |
 | [Grafana](./infrastructure/terraform/aws-grafana.tf) | Metrics and log dashboards. | — | — | ![AWS](https://img.shields.io/badge/AWS-FF9900?style=flat-square) | 🔒 Cloudflare Access - [grafana.vigilant-broccoli.app](https://grafana.vigilant-broccoli.app/) |
 | <img src="./projects/nx-workspace/apps/ui/gravity-guy/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Gravity Guy](./projects/nx-workspace/apps/ui/gravity-guy) | Gravity-flipping arcade runner with local two-player and online four-player play. | Supabase | `main` `production` | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) | 🌐 [gravity-guy.vigilant-broccoli.app](https://gravity-guy.vigilant-broccoli.app/) |
-| <img src="./projects/nx-workspace/apps/hearth/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Hearth](./projects/nx-workspace/apps/hearth) | Shared home and community management. | Google Tasks, Media Service, Supabase, VB Express | `main` `production` `demo` | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) | 🌐 [hearth.harryliu.dev](https://hearth.harryliu.dev/) · [demo-hearth.vercel.app](https://demo-hearth.vercel.app/) |
+| <img src="./projects/nx-workspace/apps/hearth/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Hearth](./projects/nx-workspace/apps/hearth) | Shared home and community management. | Feedback Service, Google Tasks, Media Service, Supabase, VB Express | `main` `production` `demo` | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) | 🌐 [hearth.harryliu.dev](https://hearth.harryliu.dev/) · [demo-hearth.vercel.app](https://demo-hearth.vercel.app/) |
 | [Immich](./infrastructure/terraform/aws-immich.tf) | Photo and video library management. | — | — | ![AWS](https://img.shields.io/badge/AWS-FF9900?style=flat-square) | 🔒 Cloudflare Access - [images.harryliu.dev](https://images.harryliu.dev/) |
 | [Jellyfin](./infrastructure/jellyfin-pi) | Homelab media streaming server. | — | — | ![Raspberry Pi](https://img.shields.io/badge/Raspberry%20Pi-A22846?style=flat-square&logo=raspberrypi&logoColor=white) | 🔒 LAN/Tailnet - [jellyfin-pi.echidna-rohu.ts.net:8096](http://jellyfin-pi.echidna-rohu.ts.net:8096/) |
 | <img src="./projects/nx-workspace/apps/ui/job-hunt-next/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Job Hunt](./projects/nx-workspace/apps/ui/job-hunt-next) | Read-only job application demo with fictional career files and documents. | None | `demo` | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) | 🌐 [demo-job-hunt-next.vercel.app](https://demo-job-hunt-next.vercel.app/) |
@@ -67,7 +69,7 @@ Personal monorepo, supporting **34 applications**, **7 API services**, **15 Dock
 | <img src="./projects/nx-workspace/apps/ui/local-services-next/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Local Services Next](./projects/nx-workspace/apps/ui/local-services-next) | Local machine status dashboard. | — | — | ![Local machine](https://img.shields.io/badge/Local%20machine-555555?style=flat-square) | 💻 |
 | [Loki](./infrastructure/terraform/aws-grafana.tf) | Central log aggregation and ingestion. | — | — | ![AWS](https://img.shields.io/badge/AWS-FF9900?style=flat-square) | 🔒 Authenticated Ingestion - [loki.vigilant-broccoli.app](https://loki.vigilant-broccoli.app/) |
 | [Media Service](./projects/nx-workspace/apps/api/media-service) | Image and file processing for resizing, re-encoding and stripping EXIF. | None | `main` `production` | ![Fly.io](https://img.shields.io/badge/Fly.io-8B5CF6?style=flat-square&logo=flydotio&logoColor=white) | 🌐 API Key - [production-media-service.fly.dev](https://production-media-service.fly.dev/) |
-| <img src="./projects/nx-workspace/apps/mobile-manager-next/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Mobile Manager Next](./projects/nx-workspace/apps/mobile-manager-next) | Mobile calendar, tasks, and productivity tools. | Agent Context, Docs MD, Google Workspace APIs, Personal Website, Project Overview, Supabase, Tasks, Utilities UI, VB Express, Weather | `main` `production` | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) | 🔒 [manager.harryliu.dev](https://manager.harryliu.dev/) |
+| <img src="./projects/nx-workspace/apps/mobile-manager-next/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Mobile Manager Next](./projects/nx-workspace/apps/mobile-manager-next) | Mobile calendar, tasks, and productivity tools. | Agent Context, Docs MD, Feedback Service, Google Workspace APIs, Personal Website, Project Overview, Supabase, Tasks, Utilities UI, VB Express, Weather | `main` `production` | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) | 🔒 [manager.harryliu.dev](https://manager.harryliu.dev/) |
 | [Mock Employee Handler Service](./projects/nx-workspace/apps/api/mock/mock-employee-handler-service) | Local mock employee API for development. | — | — | ![Local machine](https://img.shields.io/badge/Local%20machine-555555?style=flat-square) | 💻 |
 | <img src="./projects/nx-workspace/apps/ui/music-next/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Music Next](./projects/nx-workspace/apps/ui/music-next) | DJ music downloads, Rekordbox launcher and metronome. | — | — | ![Local machine](https://img.shields.io/badge/Local%20machine-555555?style=flat-square) | 💻 |
 | <img src="./projects/nx-workspace/apps/ui/notepad-react/public/apple-touch-icon.png" width="20" height="20" align="absmiddle"> [Notepad](./projects/nx-workspace/apps/ui/notepad-react) | Browser-saved notepad with multiple notes. | None | `main` `production` | ![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-F38020?style=flat-square&logo=cloudflarepages&logoColor=white) | 🌐 [notepad.vigilant-broccoli.app](https://notepad.vigilant-broccoli.app/) |
@@ -115,6 +117,7 @@ Personal monorepo, supporting **34 applications**, **7 API services**, **15 Dock
 | [`iamharryliu/email-service`](https://hub.docker.com/r/iamharryliu/email-service) | [Email Service](./projects/nx-workspace/apps/api/email-service) | `deploy-container` target | Fly.io (staging, production) |
 | [`iamharryliu/email-subscription-service`](https://hub.docker.com/r/iamharryliu/email-subscription-service) | [Email Subscription Service](./projects/nx-workspace/apps/api/email-subscription-service) | `deploy-container` target | Fly.io (staging, production) |
 | [`iamharryliu/employee-handler-next`](https://hub.docker.com/r/iamharryliu/employee-handler-next) | [Employee Handler UI](./projects/nx-workspace/apps/ui/employee-handler-ui) | `deploy-container` target | None; published for self-hosting |
+| [`iamharryliu/feedback-service`](https://hub.docker.com/r/iamharryliu/feedback-service) | [Feedback Service](./projects/nx-workspace/apps/api/feedback-service) | `deploy-container` target | Fly.io (staging, production) |
 | [`iamharryliu/job-hunt-next`](https://hub.docker.com/r/iamharryliu/job-hunt-next) | [Job Hunt](./projects/nx-workspace/apps/ui/job-hunt-next) | `deploy-container` target | None; published for self-hosting |
 | [`iamharryliu/llm-service`](https://hub.docker.com/r/iamharryliu/llm-service) | [LLM Service](./projects/nx-workspace/apps/api/llm-service) | `deploy-container` target | Fly.io (staging, production) |
 | [`iamharryliu/media-service`](https://hub.docker.com/r/iamharryliu/media-service) | [Media Service](./projects/nx-workspace/apps/api/media-service) | `deploy-container` target | Fly.io (staging, production) |
@@ -173,6 +176,7 @@ Personal monorepo, supporting **34 applications**, **7 API services**, **15 Dock
 | [@vigilant-broccoli/react-lib-checklist](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-checklist) | Sortable checklist with completion transitions, the presentational checklist rows and the checklist panel. | `type:primitive` |
 | [@vigilant-broccoli/react-lib-crud-list](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-crud-list) | Generic create, update and delete list with its form dialog. | `type:domain` |
 | [@vigilant-broccoli/react-lib-diagram](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-diagram) | Node-and-edge diagram editor with longest-path leveling, a curved-arrow canvas in either orientation, a leveled list and a React-free graph model. | `type:higher-level`, `visibility:public` |
+| [@vigilant-broccoli/react-lib-email-signature](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-email-signature) | Email signature manager with preset and custom HTML templates, previews and sanitizing. | `type:higher-level`, `visibility:public` |
 | [@vigilant-broccoli/react-lib-higher-level](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-higher-level) | Composite React components such as the notepad and the chat room. | `type:higher-level` |
 | [@vigilant-broccoli/react-lib-language-learning](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-language-learning) | Everyday-vocabulary practice view with learn, review, seen and settings tabs, plus its word and sentence route handlers. | `type:higher-level` |
 | [@vigilant-broccoli/react-lib-quick-links](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-quick-links) | Searchable quick-link panel and dialog with favorites. | `type:higher-level` |
@@ -387,6 +391,144 @@ _Command notation: `/name` for Claude; `$name` for Codex._
 | **UI** | [d3-force](https://d3js.org/d3-force), [dnd-kit](https://dndkit.com), [Font Awesome](https://fontawesome.com), [FullCalendar](https://fullcalendar.io), [Leaflet](https://leafletjs.com) / [react-leaflet](https://react-leaflet.js.org), [lucide-react](https://lucide.dev), [marked](https://marked.js.org), [Motion](https://motion.dev), [Radix UI](https://www.radix-ui.com/primitives), [react-markdown](https://github.com/remarkjs/react-markdown), [React Router](https://reactrouter.com), [recharts](https://recharts.org), [styled-components](https://styled-components.com), [Tailwind CSS](https://tailwindcss.com) |
 | **Utility Libraries** | [github-slugger](https://github.com/Flet/github-slugger), [isomorphic-dompurify](https://github.com/kkomelin/isomorphic-dompurify), [Zod](https://zod.dev) |
 | **Weather** | [Open-Meteo](https://open-meteo.com), [OpenWeatherMap](https://openweathermap.org) |
+
+### Toolchain
+
+Versions of CLI tools are pinned in root `mise.toml` (Node in `.nvmrc`).
+
+| Tool | What it is |
+| --- | --- |
+| age | Small file-encryption tool; encrypts Terraform state backups |
+| Alloy | Grafana's telemetry collector; ships logs to Loki |
+| Ansible | Agentless configuration management over SSH |
+| Anthropic | Claude model API |
+| Argo CD | GitOps controller that syncs Kubernetes manifests from Git |
+| AWS | Amazon's cloud platform |
+| AWS S3 | Amazon object storage |
+| Bash | Unix shell and scripting language |
+| Better Auth | TypeScript authentication library |
+| Bitwarden | Password manager |
+| Caddy | Web server and reverse proxy with automatic HTTPS |
+| Claude Code | Anthropic's agentic coding CLI |
+| Cloudflare | DNS, CDN, tunnels and edge platform |
+| Cloudflare R2 | S3-compatible object storage without egress fees |
+| Cloudflare Workers | Serverless functions at Cloudflare's edge |
+| cloudflared | Cloudflare Tunnel client for exposing local services |
+| code-server | VS Code running in a browser on a remote machine |
+| Codex | OpenAI's agentic coding CLI |
+| d3-force | Force-directed graph layout from D3 |
+| DeepSeek | LLM provider |
+| dnd-kit | Drag-and-drop toolkit for React |
+| Docker | Container runtime and image builder |
+| Docker Compose | Multi-container definitions in a YAML file |
+| Docker Hub | Public container image registry |
+| ElevenLabs | Text-to-speech and voice API |
+| esbuild | Fast JavaScript/TypeScript bundler |
+| ESLint | JavaScript/TypeScript linter |
+| Fastify | Node.js web framework for the API services |
+| Fly.io | Platform that runs containers as microVMs close to users |
+| Font Awesome | Icon set |
+| FullCalendar | Calendar UI component |
+| Gemini CLI | Google's agentic coding CLI |
+| Git | Distributed version control |
+| Gitea | Self-hosted Git service |
+| GitHub | Git hosting and pull requests |
+| GitHub Actions | GitHub's CI/CD workflows |
+| github-slugger | Generates heading anchors the way GitHub does |
+| Google Analytics | Web traffic analytics |
+| Google Cloud Platform | Google's cloud platform |
+| Google Cloud Storage | Google object storage |
+| Google Gemini | Google's LLM |
+| Google OAuth | Sign-in with Google accounts |
+| Google reCAPTCHA | Bot detection for forms |
+| Google Secret Manager | GCP's secret store |
+| Google Workspace APIs | Tasks and Calendar APIs |
+| Grafana | Dashboards and exploration over logs and metrics |
+| Hammerspoon | macOS automation scripted in Lua |
+| HashiCorp Vault | Secret store and credential broker |
+| HCL | HashiCorp Configuration Language used by Terraform |
+| Headlamp | Kubernetes web UI |
+| Helm | Kubernetes package manager |
+| Immich | Self-hosted photo library |
+| isomorphic-dompurify | HTML sanitizer that runs on server and client |
+| JavaScript | Language of the web and Node.js |
+| Jellyfin | Self-hosted media server |
+| Jest | JavaScript test runner |
+| k3d | Runs k3s clusters inside Docker |
+| k3s | Lightweight Kubernetes distribution |
+| k9s | Terminal UI for Kubernetes |
+| Karabiner-Elements | macOS keyboard remapper |
+| kubectl | Kubernetes command-line client |
+| Kubernetes | Container orchestrator |
+| Leaflet / react-leaflet | Interactive maps and their React bindings |
+| Loki | Log store queried from Grafana |
+| lucide-react | Icon set for React |
+| marked | Markdown to HTML parser |
+| mise | Installs and pins tool versions from `mise.toml` |
+| MongoDB | Document database |
+| Motion | Animation library for React |
+| Neovide | Graphical front end for Neovim |
+| Neovim | Modal text editor |
+| Next.js | React framework for the UI apps |
+| Nginx | Web server and reverse proxy |
+| Node.js | JavaScript runtime |
+| Nodemailer | Email sending library for Node.js |
+| npm | JavaScript package registry and publishing |
+| Nx | Monorepo build system with affected-project detection |
+| Ollama | Runs LLMs locally |
+| Open-Meteo | Free weather API |
+| OpenAI | GPT model API |
+| OpenWeatherMap | Weather API |
+| Oracle Cloud Infrastructure | Oracle's cloud platform |
+| Packer | Builds machine images from templates |
+| Playwright | Browser automation and end-to-end testing |
+| PM2 | Node.js process manager |
+| pnpm | Package manager for the workspace |
+| PostgreSQL | Relational database |
+| Prettier | Code formatter |
+| Prometheus | Metrics store and scraper |
+| Python | General-purpose scripting language |
+| RabbitMQ | Message broker |
+| Radix UI | Unstyled accessible UI primitives |
+| React | UI library |
+| React Router | Client-side routing for React |
+| react-markdown | Renders Markdown as React components |
+| recharts | Chart components for React |
+| Redis | In-memory key-value store and cache |
+| Resend | Transactional email API |
+| Rollup | JavaScript module bundler |
+| Sanity | Headless CMS |
+| Sanity CLI | Command line for Sanity projects |
+| Seafile | Self-hosted file sync and storage |
+| Slack | Team chat; apps built with its API |
+| Slack Bolt | Framework for Slack apps |
+| Socket.IO | Real-time websocket communication |
+| SQLite | Embedded file-based database |
+| Stripe | Payments API |
+| styled-components | CSS-in-JS for React |
+| Supabase | Hosted Postgres with auth and storage |
+| Supabase Auth | Supabase's authentication service |
+| Supabase DB | Supabase's hosted PostgreSQL |
+| SWC | Fast Rust-based JavaScript/TypeScript compiler |
+| Tailscale | WireGuard-based mesh VPN |
+| Tailwind CSS | Utility-first CSS framework |
+| Terraform | Infrastructure as code |
+| Traefik | Reverse proxy and ingress controller |
+| Twilio | SMS and voice API |
+| TypeScript | Typed superset of JavaScript |
+| Upptime | Uptime monitor and status page built on GitHub Actions |
+| Vercel | Frontend hosting platform |
+| Vim | Modal text editor |
+| Vite | Frontend dev server and bundler |
+| Vitest | Vite-native test runner |
+| VS Code | Code editor |
+| Watchtower | Auto-updates running Docker containers |
+| Webpack | JavaScript module bundler |
+| WireGuard | Fast VPN protocol |
+| xAI | Grok model API |
+| YAML | Human-readable configuration format |
+| Yjs | CRDT library for real-time collaboration |
+| Zod | TypeScript schema validation |
 
 ## Infrastructure
 

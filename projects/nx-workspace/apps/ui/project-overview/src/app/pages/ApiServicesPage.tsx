@@ -1,4 +1,12 @@
-import { Cpu, Database, Image, Mail, MailPlus, Users } from 'lucide-react';
+import {
+  Cpu,
+  Database,
+  Image,
+  Mail,
+  MailPlus,
+  MessageSquareWarning,
+  Users,
+} from 'lucide-react';
 import { useTranslation } from '../i18n';
 import { CardListPage, CardListItem } from '../components/CardListPage';
 import { toApiServiceDocsHref } from '../consts/apiServices';
@@ -38,6 +46,13 @@ export function ApiServicesPage() {
       href: toApiServiceDocsHref('media-service'),
       title: t('API_SERVICES_PAGE.MEDIA_SERVICE.TITLE'),
       description: t('API_SERVICES_PAGE.MEDIA_SERVICE.DESCRIPTION'),
+    },
+    {
+      key: 'feedback-service',
+      icon: <MessageSquareWarning className={ICON_CLASS} aria-hidden="true" />,
+      href: toApiServiceDocsHref('feedback-service'),
+      title: t('API_SERVICES_PAGE.FEEDBACK_SERVICE.TITLE'),
+      description: t('API_SERVICES_PAGE.FEEDBACK_SERVICE.DESCRIPTION'),
     },
     {
       key: 'bucket-service',

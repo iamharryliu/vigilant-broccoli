@@ -12,18 +12,23 @@
 
 ## Language Mapping
 
-| Operation | Python | Typescript |
-| :-: | :-: | :-: |
-| Infinity | math.inf | Infinity |
-| Min/Max | min(n1,n2), max(n1,n2) | Math.min(n1,n2), Math.max(n1,n2) |
-| Abs | abs(n) | Math.abs(n) |
-| Floor | int(n) | Math.floor(n)/Math.trunc(n) |
-| Sorting | arr.sort() | arr.sort() |
-| Hashmap | hmap = {} | const hmap:{[key:string]:number} = {} |
-| Initialize Key Value | hmap[key] = hmap.get(key, 0) + 1 | hmap[key] = (hmap[key] \|\| 0) + 1 |
-| Hashmap Objects | hmap.items() | Object.entries(hmap) |
-| Hashmap Keys | hmap.keys() | Object.keys(hmap) |
-| Hashmap Values | hmap.items() | Object.values(hmap) |
+| Operation | Python | Typescript | Java | Go | C# | Rust |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| Infinity | math.inf | Infinity | `Integer.MAX_VALUE` (`Double.POSITIVE_INFINITY` for doubles) | `math.MaxInt` (`math.Inf(1)` for float64) | `int.MaxValue` (`double.PositiveInfinity` for doubles) | `i32::MAX` (`f64::INFINITY` for floats) |
+| Min/Max | min(n1,n2), max(n1,n2) | Math.min(n1,n2), Math.max(n1,n2) | `Math.min(n1, n2)`, `Math.max(n1, n2)` | `min(n1, n2)`, `max(n1, n2)` (Go 1.21+ builtins) | `Math.Min(n1, n2)`, `Math.Max(n1, n2)` | `n1.min(n2)`, `n1.max(n2)` |
+| Abs | abs(n) | Math.abs(n) |  |  |  |  |
+| Floor | int(n) | Math.floor(n)/Math.trunc(n) |  |  |  |  |
+| Sorting | arr.sort() | arr.sort() | `Arrays.sort(arr)` | `sort.Ints(arr)` or `slices.Sort(arr)` | `Array.Sort(arr)` | `arr.sort()` (`Vec`, in place) |
+| Hashmap | hmap = {} | const hmap:{[key:string]:number} = {} |  |  |  |  |
+| Initialize Key Value | hmap[key] = hmap.get(key, 0) + 1 | hmap[key] = (hmap[key] \|\| 0) + 1 |  |  |  |  |
+| Hashmap Objects | hmap.items() | Object.entries(hmap) |  |  |  |  |
+| Hashmap Keys | hmap.keys() | Object.keys(hmap) |  |  |  |  |
+| Hashmap Values | hmap.items() | Object.values(hmap) |  |  |  |  |
+| Hashmap Declaration | `store = {}` | `const store = new Map<K, V>()` | `Map<K, V> store = new HashMap<>();` | `store := make(map[K]V)` | `var store = new Dictionary<K, V>();` | `let mut store: HashMap<K, V> = HashMap::new();` |
+| Hashmap Set | `store[k] = v` | `store.set(k, v)` | `store.put(k, v);` | `store[k] = v` | `store[k] = v;` | `store.insert(k, v);` |
+| Hashmap Get | `store.get(k)` (None if absent) | `store.get(k)` (undefined if absent) | `Integer v = store.get(k);` (null if absent) | `v, ok := store[k]` | `store.TryGetValue(nums[i], out var index)` | `if let Some(&v) = store.get(&k)` |
+| Hashmap Get With Default | `store.get(k, 0)` | `store.get(k) ?? 0` | `store.getOrDefault(k, 0)` | `store[k]` (zero value) | `store.GetValueOrDefault(k)` | `store.get(&k).copied().unwrap_or(0)` |
+| Array Declaration | `[index, i]` | `[index, i]` | `new int[] {index, i}` | `[]int{index, i}` | `new[] { index, i }` | `vec![index, i]` |
 
 ## Notes
 

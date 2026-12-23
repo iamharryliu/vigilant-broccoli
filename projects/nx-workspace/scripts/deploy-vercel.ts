@@ -358,6 +358,7 @@ async function main() {
               ...SUPABASE_PUBLIC_SECRETS,
               VB_EXPRESS_URL: `https://${environment}-vb-express.fly.dev`,
               MEDIA_SERVICE_URL: `https://${environment}-media-service.fly.dev`,
+              NEXT_PUBLIC_FEEDBACK_SERVICE_URL: `https://${environment}-feedback-service.fly.dev`,
             },
       // The demo swaps Supabase and every backend for bundled data, so it
       // needs nothing from Vault.
@@ -425,6 +426,7 @@ async function main() {
       hardcodedSecrets: {
         ...SUPABASE_PUBLIC_SECRETS,
         VB_EXPRESS_URL: `https://${environment}-vb-express.fly.dev`,
+        NEXT_PUBLIC_FEEDBACK_SERVICE_URL: `https://${environment}-feedback-service.fly.dev`,
       },
       envExamplePath: 'apps/mobile-manager-next/.env.example',
       privateApp: true,

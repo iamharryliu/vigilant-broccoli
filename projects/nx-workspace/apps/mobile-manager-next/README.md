@@ -49,6 +49,7 @@ Mobile dashboard with calendar, tasks, notepad, weather, language learning and q
 
 - [Context MD](../ui/context-md) - embeds
 - [Docs MD](../ui/docs-md) - embeds
+- [Feedback Service](../api/feedback-service) - calls
 - [Personal Website (React)](../ui/personal-website-react) - embeds
 - [Project Overview](../ui/project-overview) - embeds
 - [Tasks](../ui/tasks-next) - embeds

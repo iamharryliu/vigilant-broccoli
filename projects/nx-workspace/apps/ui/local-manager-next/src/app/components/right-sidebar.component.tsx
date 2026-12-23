@@ -1,5 +1,9 @@
 'use client';
 
+import {
+  FEEDBACK_DIALOG_LABELS,
+  useOpenFeedback,
+} from '@vigilant-broccoli/react-lib';
 import { Sidebar, SidebarCTA } from '@vigilant-broccoli/sidebar';
 import { signInWithGoogle, useAuth } from '../../../libs/auth';
 import { usePathname, useRouter } from 'next/navigation';
@@ -11,6 +15,7 @@ import {
   SquareKanban,
   LayoutDashboard,
   MessageSquare,
+  MessageSquareWarning,
   Cloud,
   BookOpen,
   Music,
@@ -80,6 +85,7 @@ export const RightSidebar = ({
   const session = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const openFeedback = useOpenFeedback();
   const BellIcon = () => <BellIconWithBadge unreadCount={unreadCount} />;
 
   const items: SidebarCTA[] = [
@@ -98,6 +104,16 @@ export const RightSidebar = ({
       onClick: () => router.push(route.path),
       isActive: pathname === route.path,
     })),
+    ...(openFeedback
+      ? [
+          {
+            label: FEEDBACK_DIALOG_LABELS.trigger,
+            icon: MessageSquareWarning,
+            title: FEEDBACK_DIALOG_LABELS.trigger,
+            onClick: openFeedback,
+          },
+        ]
+      : []),
     {
       label: 'Settings',
       icon: Settings,

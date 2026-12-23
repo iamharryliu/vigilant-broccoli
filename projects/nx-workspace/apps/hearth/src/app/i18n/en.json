@@ -230,7 +230,8 @@
     "KITCHEN_PLANNER": "Kitchen Planner",
     "ACTIVITY_PLANNER": "Activity Planner",
     "FIND_MEMBERS": "Find Members",
-    "HOME_SETTINGS": "Home Settings"
+    "HOME_SETTINGS": "Home Settings",
+    "SEND_FEEDBACK": "Send feedback"
   },
   "SETTINGS": {
     "PAGE_TITLE": "Account Settings",
