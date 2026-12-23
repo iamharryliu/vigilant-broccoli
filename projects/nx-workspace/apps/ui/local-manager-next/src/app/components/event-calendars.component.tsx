@@ -8,6 +8,7 @@ import {
   Link2,
   Lock,
   RefreshCw,
+  Share2,
   Unlock,
 } from 'lucide-react';
 import {
@@ -39,6 +40,7 @@ import {
 } from '@vigilant-broccoli/react-lib-crud-list';
 import { FORM_TYPE, HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ShareEventCalendarDialog } from './share-event-calendar-dialog.component';
 import { ManagedCalendarBookmarkletLink } from './managed-calendar-bookmarklet-link.component';
 import { API_ENDPOINTS } from '../constants/api-endpoints';
 import { useCalendarViewEventCalendars } from '../hooks/useCalendarViewEventCalendars';
@@ -67,6 +69,7 @@ const DELETE_ERROR = 'Failed to delete calendar';
 const EMPTY_MESSAGE = 'No event calendars yet.';
 const SYNC_ERROR = 'Failed to start sync';
 const CLEAR_EVENTS_ERROR = 'Failed to clear events';
+const SHARE_LABEL = 'Share';
 const CLEAR_EVENTS_LABEL = 'Clear events';
 const CLEAR_EVENTS_CONFIRM = 'Clear events';
 const CLEAR_EVENTS_DESCRIPTION =
@@ -144,7 +147,7 @@ const LIST_COPY = {
   [FORM_TYPE.CREATE]: {
     TITLE: 'Create Event Calendar',
     DESCRIPTION:
-      'Creates a new Google Calendar owned by the calendar service account and shares it with you.',
+      'Creates a new Google Calendar owned by the calendar service account and shares it with you. Open it from the Google link without accepting an invite.',
   },
   [FORM_TYPE.UPDATE]: {
     TITLE: 'Event Calendar Details',
@@ -520,6 +523,7 @@ export const EventCalendarsComponent = () => {
   const [pendingDelete, setPendingDelete] = useState<UntrackedCalendar | null>(
     null,
   );
+  const [sharing, setSharing] = useState<EventCalendar | null>(null);
   const [pendingPublic, setPendingPublic] = useState<EventCalendar | null>(
     null,
   );
@@ -704,6 +708,11 @@ export const EventCalendarsComponent = () => {
         deleteItem={deleteItem}
         itemActions={item => [
           {
+            label: SHARE_LABEL,
+            icon: <Share2 size={16} />,
+            onSelect: () => setSharing(item),
+          },
+          {
             label: CLEAR_EVENTS_LABEL,
             icon: <Eraser size={16} />,
             color: 'red',
@@ -774,6 +783,12 @@ export const EventCalendarsComponent = () => {
             await deleteUntracked(pendingDelete);
             setPendingDelete(null);
           }}
+        />
+      )}
+      {sharing && (
+        <ShareEventCalendarDialog
+          calendar={sharing}
+          onClose={() => setSharing(null)}
         />
       )}
       {pendingPublic && (
