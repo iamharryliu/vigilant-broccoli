@@ -145,6 +145,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### local-manager-next
 
+- Each ticket on the Tickets page has a Solve with agent button: you pick GitHub Actions, the local Docker sandbox, the code-server VM or a local Claude tmux session (unsandboxed, behind an extra confirmation), and the server starts it with the ticket quoted as untrusted data, moves the ticket to In progress and keeps the run, with Refresh and Link PR to attach the resulting PR. Nothing starts a solve automatically. (PR: pending)
 - A Tickets page in the sidebar lists feedback tickets with app, status and type filters, collapsed console errors and a status control that persists and rolls back on failure. ([#2017](https://github.com/iamharryliu/vigilant-broccoli/pull/2017))
 - A Send feedback row in the right sidebar, above Settings, files bug, UI and idea tickets with the page, browser and recent console errors attached. ([#2014](https://github.com/iamharryliu/vigilant-broccoli/pull/2014))
 - The quick links include Google Takeout after Google Drive. ([#1856](https://github.com/iamharryliu/vigilant-broccoli/pull/1856))

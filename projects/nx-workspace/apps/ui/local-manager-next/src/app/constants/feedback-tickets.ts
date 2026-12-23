@@ -30,6 +30,7 @@ export const FEEDBACK_STATUS_LABELS: Record<string, string> = {
   [ALL_FILTER]: 'All statuses',
   [FEEDBACK_STATUS.OPEN]: 'Open',
   [FEEDBACK_STATUS.TRIAGED]: 'Triaged',
+  [FEEDBACK_STATUS.IN_PROGRESS]: 'In progress',
   [FEEDBACK_STATUS.CLOSED]: 'Closed',
 };
 
@@ -49,5 +50,7 @@ export type FeedbackTicket = {
   userAgent: string;
   consoleErrors: string[];
   status: string;
+  agentRunId: string | null;
+  prUrl: string | null;
   createdAt: string;
 };

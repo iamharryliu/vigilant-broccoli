@@ -19,7 +19,7 @@
 
 | Technique | Used in | Doc |
 | --- | --- | --- |
-| Agentic PR automation | `agentic-pr-create` and `agentic-pr-update` through Actions, Docker/VM sandbox and local CLI; scheduled `cron-agentic-pr-create-*` audits | [agent-support.md](./agent-support.md) |
+| Agentic PR automation | `agentic-pr-create` and `agentic-pr-update` through Actions, Docker/VM sandbox and local CLI; scheduled `cron-agentic-pr-create-*` audits; local-manager-next's owner-started Tickets "Solve with agent" ([feedback-tickets.md](../projects/nx-workspace/apps/ui/local-manager-next/docs/features/feedback-tickets.md#solve-with-agent)) | [agent-support.md](./agent-support.md) |
 | Agentic sandboxing | Docker/VM sandbox runners with isolated checkouts, tokens and egress; `test-smoke-agent-sandbox-image` builds the image; `local-docker-create-pr-*` skills | [agent-support.md](./agent-support.md) |
 
 ## Architecture

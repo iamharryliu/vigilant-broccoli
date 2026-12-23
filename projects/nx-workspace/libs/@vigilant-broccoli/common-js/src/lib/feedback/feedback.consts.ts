@@ -30,6 +30,7 @@ export type FeedbackApp = (typeof FEEDBACK_APP)[keyof typeof FEEDBACK_APP];
 export const FEEDBACK_STATUS = {
   OPEN: 'open',
   TRIAGED: 'triaged',
+  IN_PROGRESS: 'in_progress',
   CLOSED: 'closed',
 } as const;
 
