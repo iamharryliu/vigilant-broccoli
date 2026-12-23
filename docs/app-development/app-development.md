@@ -9,6 +9,7 @@ Decision-making map for LLM agents: where a new app, lib, or deploy destination 
 - [npm package publishing](#npm-package-publishing)
 - [Testing](#testing)
 - [Monitoring](#monitoring)
+- [Bookmarklets](#bookmarklets)
 
 ## Choosing a home
 
@@ -53,3 +54,15 @@ A `libs/@vigilant-broccoli/*` lib publishes iff its `project.json` defines a `pu
 
 - Every deployed service — apps and self-hosted infrastructure alike (e.g. Gitea, code-server) — must have an Upptime status check in the root `.upptimerc.yml` `sites`, registered per Public URL registration above. Services without a public URL (e.g. `local-manager-next` served locally via PM2, RabbitMQ reachable only inside the VM network) are exempt and covered by `ci-health-check` instead.
 - Both Upptime workflows warm staging and production VB Express with parallel HTTP requests before invoking `upptime-monitor`, so a scaled-to-zero Fly machine's cold start is less likely to be misreported as downtime. Their isolated-runtime sources live under `infrastructure/upptime/workflows/`; endpoint configuration stays in root `.upptimerc.yml` and is synced to the monitoring repo. Monitoring executes only in the isolated repository. See [Upptime management](../infrastructure/upptime.md).
+
+## Bookmarklets
+
+The link text of a draggable bookmarklet becomes the bookmark's name, so name each `<App> - <Action>` (never a bare "Bookmarklet"). Adding or renaming a bookmarklet updates this table.
+
+| Bookmarklet | Source |
+| --- | --- |
+| Bookmarks - Add page | `apps/ui/bookmarks-react/src/app/bookmarklet-card.tsx` |
+| Calendar - Add event | `libs/@vigilant-broccoli/react-lib-calendar/src/lib/calendar-event/CalendarEventBookmarkletLink.tsx` |
+| Calendar - Subscribe | `apps/ui/local-manager-next/src/app/components/managed-calendar-bookmarklet-link.component.tsx` |
+| Job Hunt - Save job posting | `apps/ui/job-hunt-next/src/app/components/job-application-help-dialog.component.tsx` |
+| Job Hunt - Scan job postings | `apps/ui/job-hunt-next/src/app/components/job-postings-help-dialog.component.tsx` |
