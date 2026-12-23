@@ -145,6 +145,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### local-manager-next
 
+- A Tickets page in the sidebar lists feedback tickets with app, status and type filters, collapsed console errors and a status control that persists and rolls back on failure. ([#2017](https://github.com/iamharryliu/vigilant-broccoli/pull/2017))
 - A Send feedback row in the right sidebar, above Settings, files bug, UI and idea tickets with the page, browser and recent console errors attached. ([#2014](https://github.com/iamharryliu/vigilant-broccoli/pull/2014))
 - The quick links include Google Takeout after Google Drive. ([#1856](https://github.com/iamharryliu/vigilant-broccoli/pull/1856))
 - The GitHub organization page's repository, member and team searches have an × that clears them. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))

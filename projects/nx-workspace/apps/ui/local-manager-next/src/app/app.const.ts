@@ -69,6 +69,10 @@ export const SIDEBAR_ROUTE = {
     title: 'Background Tasks',
     path: '/background-tasks',
   },
+  TICKETS: {
+    title: 'Tickets',
+    path: '/tickets',
+  },
   NOTEPAD: {
     title: 'Notepad',
     path: '/notepad',
