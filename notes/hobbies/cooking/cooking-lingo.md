@@ -86,6 +86,7 @@
 
 | Term | Description |
 | --- | --- |
+| **Alliums** | A family of plants that includes garlic, onions, shallots, leeks, chives, and scallions. These pungent vegetables are widely used in cooking for their aromatic flavors and are known for their health benefits including antioxidants and sulfur compounds. |
 | **Legumes** | Plants whose seeds grow in pods, including beans, lentils, peas and chickpeas. The dried seeds are called pulses; they are high in protein and fibre, and usually need soaking and long simmering to soften. |
 | **MSG (Monosodium Glutamate)** | A flavor enhancer consisting of the sodium salt of glutamic acid. It boosts the savory umami taste of foods and is commonly added to soups, stir-fries, snacks, and seasoning blends to make them taste richer. |
 | **Produce** | Fresh fruits and vegetables collectively, as sold or shopped for — the term used at a grocery store's produce section or a farmers' market, distinct from packaged, frozen, or shelf-stable goods. |
@@ -151,3 +152,15 @@
 | **Bronze Die Pasta** | Pasta extruded through bronze dies, creating a rough, textured surface. More porous than Teflon-extruded pasta, the rougher surface helps sauce adhere better. Generally preferred for its superior sauce retention and mouthfeel, though it typically costs slightly more than smooth pasta. |
 | **Mantecare** | The Italian technique of tossing and combining pasta with sauce in a pan, using heat, movement, and often starchy pasta water to create a smooth emulsion. This helps the sauce coat the pasta evenly and bind together. |
 | **Soffritto** | A base of finely chopped onion, celery, and carrot slowly cooked in oil or fat until softened, forming the aromatic foundation for many Italian sauces, soups, and stews. Similar in role to the French [Mirepoix](#french-food-lingo), but cooked down further before other ingredients are added. |
+
+---
+
+## Kitchen tool chain
+
+| Name | Reason |
+| --- | --- |
+| Gloves | Protect hands from cuts, burns, and chemicals while handling hot items or sharp tools. |
+| Stainless steel pans | Durable, non-reactive cookware that distributes heat evenly and is easy to clean. |
+| Scissors | Useful for cutting through tough materials like meat, herbs, and packaging. |
+| Slotted spoons | Ideal for serving food while straining out liquids or removing items from hot liquids. |
+| Small silicon spoon | Non-stick, heat-resistant utensil perfect for stirring, tasting, and scraping small amounts of ingredients. |

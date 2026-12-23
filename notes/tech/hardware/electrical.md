@@ -7,6 +7,7 @@
   - [Resistors](#resistors)
     - [Resistor Color Guide](#resistor-color-guide)
     - [Common Resistor Values](#common-resistor-values)
+- [Device Input and Output Ratings](#device-input-and-output-ratings)
 - [Arduino](#arduino)
   - [Install](#install)
   - [Buzzer Wiring](#buzzer-wiring)
@@ -82,6 +83,23 @@
 | 1 MΩ | 🟤⚫🟢 | Brown, Black, Green |
 
 - Add a gold band after these for ±5%.
+
+## Device Input and Output Ratings
+
+A device's label states what it needs (input); a charger or adapter's label states what it supplies (output). Voltage must match; current only has to be enough.
+
+| Rating | Meaning | If it differs |
+| --- | --- | --- |
+| Current (A) | Device: the most it draws. Charger: the most it can supply. The device pulls only what it needs. | Charger amps equal or higher: safe. Lower: slow charging, overheating or shutoffs under load. |
+| Polarity | Which of the barrel jack's center pin and sleeve is positive; a ⊖-C-⊕ symbol marks center-positive. | Reversed: the device may not work or can be damaged. |
+| Voltage (V) | The level the device is designed to run at. | Slightly off (about ±5%): usually works. Lower: may not start, reboots or won't charge. Higher: risks overheating or permanent damage. |
+| Watts (W) | V × A; total power. | Match volts first, then check the charger's watts cover the device's. |
+
+- Plain DC adapters: match voltage and polarity, and use equal or higher amps. Unregulated adapters output well above their label voltage at light load, so prefer regulated ones.
+- USB chargers: USB PD and Quick Charge negotiate the voltage (5/9/15/20 V) with the device, so any compatible charger works and the device sets the level. Plain USB stays at 5 V.
+- Laptops and phones: a lower-wattage charger usually charges slowly or only while idle; a higher-wattage one is fine.
+- Wall input: the label's `100-240V ~50/60Hz` means the device accepts any mains voltage in the range, so a plug adapter is enough. A single-voltage device (e.g. 120 V only) needs a voltage converter abroad, not just a plug adapter; see [power-connectors.md](./power-connectors.md).
+- LEDs and similar parts are driven by current, not voltage: use a series resistor instead of matching a voltage (see [Ohm's law](./electricity.md#ohms-law)).
 
 ## Arduino
 

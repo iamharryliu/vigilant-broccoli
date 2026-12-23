@@ -142,7 +142,7 @@ cask "dropzone"
 # Desktop client for Ente Auth
 cask "ente-auth"
 # Tool to flash OS images to SD cards & USB drives
-cask "balenaetcher"
+cask "etcher"
 # Web browser
 cask "firefox"
 # Icon-only font providing Nerd Fonts symbols for terminal fallback
@@ -193,8 +193,6 @@ cask "steam"
 cask "tailscale-app"
 # Pluggable Terraform linter
 cask "terraform-linters/tap/tflint", trusted: true
-# Open-source code editor
-cask "visual-studio-code"
 # Free messaging and calling application
 cask "wechat"
 # Native desktop client for WhatsApp
@@ -203,14 +201,5 @@ cask "whatsapp"
 cask "wireshark-app"
 # Multiplayer code editor
 cask "zed"
-vscode "dbaeumer.vscode-eslint"
-vscode "eamodio.gitlens"
-vscode "editorconfig.editorconfig"
-vscode "esbenp.prettier-vscode"
-vscode "gruntfuggly.todo-tree"
-vscode "johnpapa.vscode-peacock"
-vscode "mechatroner.rainbow-csv"
-vscode "shd101wyy.markdown-preview-enhanced"
-vscode "usernamehw.errorlens"
 go "golang.org/x/tools/gopls"
 go "honnef.co/go/tools/cmd/staticcheck"
