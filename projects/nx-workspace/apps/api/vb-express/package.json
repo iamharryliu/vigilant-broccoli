@@ -4,7 +4,7 @@
   "private": true,
   "main": "main.js",
   "dependencies": {
-    "@better-auth/api-key": "^1.7.15",
+    "@better-auth/api-key": "^1.7.31",
     "@fastify/cors": "^11.3.0",
     "@fastify/multipart": "^9.4.0",
     "@fastify/rate-limit": "^11.2.2",
@@ -18,7 +18,7 @@
     "@vigilant-broccoli/llm-schemas": "workspace:*",
     "@vigilant-broccoli/messaging": "workspace:*",
     "archiver": "^7.0.1",
-    "better-auth": "^1.7.15",
+    "better-auth": "^1.7.31",
     "fastify": "^5.12.8",
     "fastify-plugin": "^5.1.0",
     "json-schema-to-ts": "^3.1.1",
