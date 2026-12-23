@@ -128,9 +128,18 @@ export const VB_APP_URL = {
     URL: 'https://production-media-service.fly.dev/',
     STAGING_URL: 'https://staging-media-service.fly.dev/',
   },
+  FEEDBACK_SERVICE: {
+    NAME: 'Feedback Service API',
+    URL: 'https://production-feedback-service.fly.dev/',
+    STAGING_URL: 'https://staging-feedback-service.fly.dev/',
+  },
   EMPLOYEE_HANDLER_DEMO: {
     NAME: 'Employee Handler Demo',
     URL: 'https://demo-employee-handler-ui.vercel.app/',
+  },
+  HEARTH_DEMO: {
+    NAME: 'Hearth Demo',
+    URL: 'https://demo-hearth.vercel.app/',
   },
   JOB_HUNT_DEMO: {
     NAME: 'Job Hunt Demo',
@@ -143,6 +152,10 @@ export const VB_APP_URL = {
   OFFICE_PRESENCE_SERVICE_DEMO: {
     NAME: 'Office Presence Service Demo',
     URL: 'https://demo-office-presence-service.fly.dev/',
+  },
+  PHOTOGRAPHY_DEMO: {
+    NAME: 'Photography Demo',
+    URL: 'https://demo-photography-react.pages.dev/',
   },
   CAREER: {
     NAME: 'Career',

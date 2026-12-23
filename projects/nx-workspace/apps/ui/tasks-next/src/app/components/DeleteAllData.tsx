@@ -11,8 +11,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
   Button,
+  DangerCard,
   Input,
 } from '@vigilant-broccoli/react-lib';
 import type { KanbanStore } from '@vigilant-broccoli/react-lib-tasks';
@@ -94,18 +94,17 @@ export function DeleteAllData({
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-destructive p-4">
-      <h2 className="font-semibold text-destructive">
-        {t('SETTINGS.DANGER.TITLE')}
-      </h2>
-      <p className="text-sm text-muted-foreground">
-        {t(
-          keepsFirstList
-            ? 'SETTINGS.DANGER.DESCRIPTION_KEEPS_DEFAULT'
-            : 'SETTINGS.DANGER.DESCRIPTION',
-          { storage },
-        )}
-      </p>
+    <DangerCard
+      title={t('SETTINGS.DANGER.TITLE')}
+      description={t(
+        keepsFirstList
+          ? 'SETTINGS.DANGER.DESCRIPTION_KEEPS_DEFAULT'
+          : 'SETTINGS.DANGER.DESCRIPTION',
+        { storage },
+      )}
+      actionLabel={t('SETTINGS.DANGER.SUBMIT')}
+      onAction={() => setOpen(true)}
+    >
       <AlertDialog
         open={open}
         onOpenChange={next => {
@@ -113,11 +112,6 @@ export function DeleteAllData({
           setTypedName('');
         }}
       >
-        <AlertDialogTrigger asChild>
-          <Button className="w-min" variant="destructive">
-            {t('SETTINGS.DANGER.SUBMIT')}
-          </Button>
-        </AlertDialogTrigger>
         <AlertDialogContent className="sm:max-w-[425px]">
           <AlertDialogHeader>
             <AlertDialogTitle>
@@ -158,8 +152,8 @@ export function DeleteAllData({
         </AlertDialogContent>
       </AlertDialog>
       {failed && (
-        <p className="text-destructive">{t('SETTINGS.DANGER.FAILED')}</p>
+        <p className="pt-3 text-destructive">{t('SETTINGS.DANGER.FAILED')}</p>
       )}
-    </div>
+    </DangerCard>
   );
 }

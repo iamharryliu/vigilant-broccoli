@@ -43,9 +43,11 @@ Shared life for homes, communes, and communities.
 
 ## App Dependencies
 
+- [Feedback Service](../api/feedback-service) - calls
 - [Media Service](../api/media-service) - calls
 - [VB Express](../api/vb-express) - calls
 
 ## Environment
 
 - [.env.local.example](./.env.local.example)
+- [.env.demo](./.env.demo)

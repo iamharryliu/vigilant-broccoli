@@ -15,7 +15,7 @@ export default function Page() {
       <div className="flex flex-col h-full gap-4 min-h-0">
         <WeatherClockCard />
         <div className="flex-1 min-h-0">
-          <TasksCard storage={EMBED_STORAGE.DATABASE} />
+          <TasksCard storage={EMBED_STORAGE.DATABASE} storageSelect />
         </div>
       </div>
       <div className="h-full min-h-0 min-w-0">

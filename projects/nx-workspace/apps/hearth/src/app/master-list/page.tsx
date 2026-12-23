@@ -41,6 +41,7 @@ import { ResourceList } from '../resources/components/ResourceList';
 import { ResourceFormData } from '../resources/components/ResourceForm';
 import { HouseholdRuleList } from '../household-rules/components/HouseholdRuleList';
 import { PAGE_TITLES, usePageTitle } from '../../lib/page-title';
+import { useRememberedTab } from '../hooks/use-remembered-tab';
 
 const MASTER_LIST_TABS: { value: string; Icon: LucideIcon }[] = [
   { value: 'leisure', Icon: Popcorn },
@@ -50,9 +51,13 @@ const MASTER_LIST_TABS: { value: string; Icon: LucideIcon }[] = [
   { value: 'rules', Icon: Gavel },
 ];
 
+const MASTER_LIST_TAB_IDS = MASTER_LIST_TABS.map(({ value }) => value);
+const TAB_STORAGE_KEY = 'master-list:active-tab';
+
 export default function MasterListPage() {
   usePageTitle(PAGE_TITLES.MASTER_LIST);
   const { t } = useTranslation();
+  const [tab, setTab] = useRememberedTab(TAB_STORAGE_KEY, MASTER_LIST_TAB_IDS);
   const router = useRouter();
   const session = useAuth();
   const { selectedHomeId: homeId } = useHome();
@@ -251,7 +256,7 @@ export default function MasterListPage() {
         {t('MASTER_LIST.TITLE')}
       </Text>
 
-      <Tabs defaultValue="leisure">
+      <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
           {MASTER_LIST_TABS.map(({ value, Icon }) => (
             <TabsTrigger key={value} value={value} className="gap-2">

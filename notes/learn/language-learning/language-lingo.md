@@ -5,6 +5,7 @@
 - [Types of Words](#types-of-words)
 - [Verb Forms and Tenses](#verb-forms-and-tenses)
 - [Terms](#terms)
+- [Language Conversion](#language-conversion)
 
 ## Types of Words
 
@@ -53,3 +54,41 @@
 | **Relative Pronoun** | A pronoun that introduces a clause giving more information about a noun (e.g., who, whom, whose, which, that). |
 | **Singular** | Refers to one person, thing, or idea (e.g., cat, child). |
 | **Subject** | The noun or pronoun that performs the action of the verb in a sentence. |
+
+## Language Conversion
+
+| English | Swedish | French |
+| --- | --- | --- |
+| Adjective | adjektiv | adjectif |
+| Adverb | adverb | adverbe |
+| Antonym | antonym, motsatsord | antonyme |
+| Auxiliary/Helper Verb | hjälpverb | verbe auxiliaire |
+| Conditional | konditionalis | conditionnel |
+| Conjunction | konjunktion | conjonction |
+| Definite Form | bestämd form | défini |
+| Determiner (Article) | artikel, determinativ | article, déterminant |
+| Future | futurum | futur |
+| Imperative | imperativ | impératif |
+| Imperfect | imperfekt | imparfait |
+| Indefinite Form | obestämd form | indéfini |
+| Infinitive | infinitiv | infinitif |
+| Interjection | interjektion | interjection |
+| Inversion | inversion | inversion |
+| Noun | substantiv | nom, substantif |
+| Object | objekt | complément d'objet |
+| Objective Pronoun | objektsform | pronom complément |
+| Past (Simple) | preteritum | passé simple |
+| Perfect | perfekt | passé composé |
+| Personal Pronoun | personligt pronomen | pronom personnel |
+| Plural | plural | pluriel |
+| Pluperfect (Past Perfect) | pluskvamperfekt | plus-que-parfait |
+| Possessive Pronoun | possessivt pronomen | pronom possessif |
+| Preposition | preposition | préposition |
+| Present | presens | présent |
+| Pronoun | pronomen | pronom |
+| Reflexive Pronoun | reflexivt pronomen | pronom réfléchi |
+| Relative Pronoun | relativt pronomen | pronom relatif |
+| Singular | singular | singulier |
+| Subject | subjekt | sujet |
+| Subjunctive | konjunktiv | subjonctif |
+| Verb | verb | verbe |

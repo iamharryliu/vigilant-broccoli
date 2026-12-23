@@ -40,6 +40,14 @@
         "command": "concurrently -n service,ui -c blue,green \"nx serve mock-employee-handler-service\" \"EMPLOYEE_HANDLER_URL=http://localhost:3001 nx run employee-handler-ui:serve\""
       }
     },
+    "serve:demo": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/ui/employee-handler-ui",
+        "envFile": "apps/ui/employee-handler-ui/.env.demo",
+        "command": "next dev --webpack"
+      }
+    },
     "serve:dev": {
       "executor": "nx:run-commands",
       "defaultConfiguration": "development",

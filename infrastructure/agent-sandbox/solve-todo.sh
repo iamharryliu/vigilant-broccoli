@@ -253,7 +253,7 @@ REPO_DIR="$WORK/repo" bash "$WORK/bin/solve-todo-runner.sh" "$@"'
 run_solver() {
   local name=$1 flag=$2 value=$3
   if [ "$DEV_SANDBOX" = 1 ]; then
-    tar -C "$SCRIPT_DIR" -cf - solve-todo-runner.sh publish-pr.sh commit-subject.sh no-changes.sh \
+    tar -C "$SCRIPT_DIR" -cf - solve-todo-runner.sh publish-pr.sh commit-subject.sh no-changes.sh sandbox-rules.sh \
       | docker exec -i -u agent "${DOCKER_ENV_ARGS[@]}" "$DEV_SANDBOX_CONTAINER" \
         bash -c "$DEV_SANDBOX_SCRIPT" _ "$flag" "$value"
   else

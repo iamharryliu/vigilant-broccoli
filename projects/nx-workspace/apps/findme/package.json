@@ -4,7 +4,6 @@
   "private": true,
   "dependencies": {
     "@supabase/supabase-js": "^2.110.1",
-    "@vigilant-broccoli/common-browser": "workspace:*",
     "@vigilant-broccoli/common-js": "workspace:*",
     "@vigilant-broccoli/react-lib": "workspace:*",
     "@vigilant-broccoli/realtime": "workspace:*",

@@ -42,6 +42,10 @@
       "TITLE": "npm",
       "DESCRIPTION": "vigilant-broccoli npm packages."
     },
+    "LIBS": {
+      "TITLE": "Libs",
+      "DESCRIPTION": "Workspace libraries on the project graph and their READMEs."
+    },
     "WEB_APPLICATIONS": {
       "TITLE": "Web Applications",
       "DESCRIPTION": "Deployed apps and demos."
@@ -153,6 +157,10 @@
       "TITLE": "Hearth",
       "DESCRIPTION": "Shared home and community management app deployed on Vercel."
     },
+    "HEARTH_DEMO": {
+      "TITLE": "Hearth Demo",
+      "DESCRIPTION": "Explore a shared home on bundled sample data, with no sign-in or backend."
+    },
     "WHITEBOARD": {
       "TITLE": "Whiteboard",
       "DESCRIPTION": "Live collaborative whiteboard rooms deployed on Vercel."
@@ -164,6 +172,10 @@
     "PHOTOGRAPHY": {
       "TITLE": "Photography",
       "DESCRIPTION": "Public photo albums with a lightbox viewer, served from the CMS photography folder."
+    },
+    "PHOTOGRAPHY_DEMO": {
+      "TITLE": "Photography Demo",
+      "DESCRIPTION": "Browse the photo gallery and viewer on sample albums, with no backend."
     },
     "WEB_TERMINAL": {
       "TITLE": "Web Terminal",
@@ -314,6 +326,7 @@
     "ZOOM_OUT": "Zoom out",
     "RESET_VIEW": "Reset view",
     "CLOSE": "Close details",
+    "OPEN_README": "Open README.md",
     "DEPENDS_ON": "Depends on",
     "DEPENDED_ON_BY": "Depended on by",
     "RUNTIME_DEPENDS_ON": "Runtime dependencies",
@@ -359,6 +372,9 @@
     "EMPLOYEE_HANDLER_NEXT": {
       "DESCRIPTION": "Employee lifecycle automation UI built on Next.js."
     },
+    "FEEDBACK_SERVICE": {
+      "DESCRIPTION": "Fastify service that stores bug, UI and idea tickets from the in-app feedback dialog."
+    },
     "JOB_HUNT_NEXT": {
       "DESCRIPTION": "Self-hostable Next.js app that tailors resumes and cover letters to job postings with Claude Code."
     },
@@ -389,6 +405,9 @@
     "WAITING_GAMES": {
       "DESCRIPTION": "Hands-free games to watch while queuing or travelling, served by nginx."
     }
+  },
+  "LIBS_PAGE": {
+    "TITLE": "Libs"
   },
   "NPM_PACKAGES_PAGE": {
     "TITLE": "npm Packages",
@@ -423,6 +442,10 @@
       "TITLE": "LLM Service",
       "DESCRIPTION": "LLM proxy for Anthropic and OpenAI."
     },
+    "FEEDBACK_SERVICE": {
+      "TITLE": "Feedback Service",
+      "DESCRIPTION": "Public bug, UI and idea ticket intake with a reusable anti-spam pattern."
+    },
     "MEDIA_SERVICE": {
       "TITLE": "Media Service",
       "DESCRIPTION": "Image and file processing for resizing, re-encoding and stripping EXIF."
@@ -450,6 +473,7 @@
     "GAME": "Game",
     "DOCKER_IMAGE": "Docker image",
     "NPM_PACKAGE": "npm package",
+    "LIB": "Lib",
     "API_SERVICE": "API service",
     "GITHUB_REPO": "GitHub repo"
   },

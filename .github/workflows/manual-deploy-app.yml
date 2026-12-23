@@ -38,6 +38,7 @@ on:
           - vb-express
           - llm-service
           - media-service
+          - feedback-service
           - email-service
           - bucket-service
           - email-subscription-service

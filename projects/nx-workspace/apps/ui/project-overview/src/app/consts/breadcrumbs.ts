@@ -6,6 +6,7 @@ import {
   TECHNICAL_OVERVIEW_ROUTE,
   CHANGELOG_ROUTE,
   DEPLOYMENTS_ROUTE,
+  LIBS_ROUTE,
   PROJECT_GRAPH_ROUTE,
   STATUS_ROUTE,
 } from './routes';
@@ -50,6 +51,7 @@ const BREADCRUMB_TREE: Record<string, BreadcrumbNode> = {
     labelKey: 'NPM_PACKAGES_PAGE.TITLE',
     parent: '/',
   },
+  [LIBS_ROUTE]: { labelKey: 'LIBS_PAGE.TITLE', parent: '/' },
   '/web-applications': { labelKey: 'WEB_APPLICATIONS_PAGE.TITLE', parent: '/' },
   '/api-services': { labelKey: 'API_SERVICES_PAGE.TITLE', parent: '/' },
 };

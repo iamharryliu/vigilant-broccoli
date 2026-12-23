@@ -2,7 +2,7 @@
 
 <!-- managed:repo-stats:start -->
 
-Personal monorepo, supporting **32 applications**, **7 API services**, **15 Docker images** and **4 npm packages**. Learn more at [projects.vigilant-broccoli.app](https://projects.vigilant-broccoli.app/).
+Personal monorepo, supporting **34 applications**, **8 API services**, **16 Docker images** and **4 npm packages**. Learn more at [projects.vigilant-broccoli.app](https://projects.vigilant-broccoli.app/).
 
 <!-- managed:repo-stats:end -->
 
@@ -31,6 +31,9 @@ Personal monorepo, supporting **32 applications**, **7 API services**, **15 Dock
   - [Agentic](#agentic)
   - [CI Actions](#ci-actions)
 - [Stack](#stack)
+  - [Toolchain](#toolchain)
+- [Infrastructure](#infrastructure)
+- [License](#license)
 
 ## Applications
 
@@ -42,6 +45,7 @@ Personal monorepo, supporting **32 applications**, **7 API services**, **15 Dock
 | [Bucket Service](./projects/nx-workspace/apps/api/bucket-service) | Multi-provider object storage proxy. | Cloudflare R2, Google Cloud Storage | `main` `production` | ![Fly.io](https://img.shields.io/badge/Fly.io-8B5CF6?style=flat-square&logo=flydotio&logoColor=white) | 🔒 Fly Network - `production-storage-service` |
 | <img src="./projects/nx-workspace/apps/ui/calendars/public/apple-touch-icon.png" width="20" height="20" align="absmiddle"> [Calendars](./projects/nx-workspace/apps/ui/calendars) | Public personal and event calendar directory. | Google Calendar, VB Express | `main` `production` | ![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-F38020?style=flat-square&logo=cloudflarepages&logoColor=white) | 🌐 [calendar.harryliu.dev](https://calendar.harryliu.dev/) |
 | <img src="./projects/nx-workspace/apps/ui/chat/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Chat](./projects/nx-workspace/apps/ui/chat) | Private OpenAI chatbot. | OpenAI, Supabase, VB Express | `main` `production` | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) | 🔒 [chat.harryliu.dev](https://chat.harryliu.dev/) |
+| <img src="./projects/nx-workspace/apps/ui/cloud-services-next/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Cloud Services Next](./projects/nx-workspace/apps/ui/cloud-services-next) | Cloud provider status dashboard. | — | — | ![Local machine](https://img.shields.io/badge/Local%20machine-555555?style=flat-square) | 💻 |
 | <img src="./projects/nx-workspace/apps/ui/cloud-8-skate-react/public/apple-touch-icon.png" width="20" height="20" align="absmiddle"> [Cloud8Skate](./projects/nx-workspace/apps/ui/cloud-8-skate-react) | Toronto skating community website. | Cloud8Skate Sanity, Google Calendar, reCAPTCHA, VB Express | `main` `production` | ![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-F38020?style=flat-square&logo=cloudflarepages&logoColor=white) | 🌐 [cloud8skate.com](https://cloud8skate.com/) |
 | [Cloud8Skate Sanity](./projects/nx-workspace/apps/cms/cloud8skate-sanity) | Content studio for the skating community site. | None | `main` | ![Sanity](https://img.shields.io/badge/Sanity-F36458?style=flat-square&logo=sanity&logoColor=white) | 🔒 Sanity Membership - [www.sanity.io/@ogjQYJiGp/studio/ek3f096j4gzjxyaci1n5dfrq/default/structure](https://www.sanity.io/@ogjQYJiGp/studio/ek3f096j4gzjxyaci1n5dfrq/default/structure) |
 | [code-server](./infrastructure/terraform/oci-code-server.tf) | Browser-based VS Code development environment. | — | — | ![Oracle Cloud](https://img.shields.io/badge/Oracle%20Cloud-F80000?style=flat-square&logo=oracle&logoColor=white) | 🔒 Cloudflare Access - [code.vigilant-broccoli.app](https://code.vigilant-broccoli.app/) |
@@ -51,30 +55,34 @@ Personal monorepo, supporting **32 applications**, **7 API services**, **15 Dock
 | [Email Service](./projects/nx-workspace/apps/api/email-service) | Queued email delivery producer and consumer. | RabbitMQ, Resend | `main` `production` | ![Fly.io](https://img.shields.io/badge/Fly.io-8B5CF6?style=flat-square&logo=flydotio&logoColor=white) | 🔒 Fly Network - `production-vb-email-service` |
 | [Email Subscription Service](./projects/nx-workspace/apps/api/email-subscription-service) | Email subscription management and broadcasts. | Email Service, RabbitMQ, Supabase | `main` `production` | ![Fly.io](https://img.shields.io/badge/Fly.io-8B5CF6?style=flat-square&logo=flydotio&logoColor=white) | 🔒 Fly Network - `production-email-subscription-service` |
 | <img src="./projects/nx-workspace/apps/ui/employee-handler-ui/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Employee Handler UI](./projects/nx-workspace/apps/ui/employee-handler-ui) | Employee management demo. | Supabase | `main` `production` `demo` | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) | 🌐 [demo-employee-handler-ui.vercel.app](https://demo-employee-handler-ui.vercel.app/) |
+| [Feedback Service](./projects/nx-workspace/apps/api/feedback-service) | Public bug, UI and idea ticket intake for the in-app feedback dialog. | Supabase | `main` `production` | ![Fly.io](https://img.shields.io/badge/Fly.io-8B5CF6?style=flat-square&logo=flydotio&logoColor=white) | 🌐 [production-feedback-service.fly.dev](https://production-feedback-service.fly.dev/) |
 | <img src="./projects/nx-workspace/apps/findme/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [FindMe](./projects/nx-workspace/apps/findme) | Live location sharing for friends and family. | Supabase | `main` `production` | ![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-F38020?style=flat-square&logo=cloudflarepages&logoColor=white) | 🌐 [findme.vigilant-broccoli.app](https://findme.vigilant-broccoli.app/) |
 | [Gitea](./infrastructure/terraform/oci-gitea.tf) | Git repository hosting. | — | — | ![Oracle Cloud](https://img.shields.io/badge/Oracle%20Cloud-F80000?style=flat-square&logo=oracle&logoColor=white) | 🔒 Cloudflare Access - [git.vigilant-broccoli.app](https://git.vigilant-broccoli.app/) |
 | [Grafana](./infrastructure/terraform/aws-grafana.tf) | Metrics and log dashboards. | — | — | ![AWS](https://img.shields.io/badge/AWS-FF9900?style=flat-square) | 🔒 Cloudflare Access - [grafana.vigilant-broccoli.app](https://grafana.vigilant-broccoli.app/) |
 | <img src="./projects/nx-workspace/apps/ui/gravity-guy/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Gravity Guy](./projects/nx-workspace/apps/ui/gravity-guy) | Gravity-flipping arcade runner with local two-player and online four-player play. | Supabase | `main` `production` | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) | 🌐 [gravity-guy.vigilant-broccoli.app](https://gravity-guy.vigilant-broccoli.app/) |
-| <img src="./projects/nx-workspace/apps/hearth/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Hearth](./projects/nx-workspace/apps/hearth) | Shared home and community management. | Google Tasks, Media Service, Supabase, VB Express | `main` `production` | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) | 🌐 [hearth.harryliu.dev](https://hearth.harryliu.dev/) |
+| <img src="./projects/nx-workspace/apps/hearth/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Hearth](./projects/nx-workspace/apps/hearth) | Shared home and community management. | Feedback Service, Google Tasks, Media Service, Supabase, VB Express | `main` `production` `demo` | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) | 🌐 [hearth.harryliu.dev](https://hearth.harryliu.dev/) · [demo-hearth.vercel.app](https://demo-hearth.vercel.app/) |
 | [Immich](./infrastructure/terraform/aws-immich.tf) | Photo and video library management. | — | — | ![AWS](https://img.shields.io/badge/AWS-FF9900?style=flat-square) | 🔒 Cloudflare Access - [images.harryliu.dev](https://images.harryliu.dev/) |
 | [Jellyfin](./infrastructure/jellyfin-pi) | Homelab media streaming server. | — | — | ![Raspberry Pi](https://img.shields.io/badge/Raspberry%20Pi-A22846?style=flat-square&logo=raspberrypi&logoColor=white) | 🔒 LAN/Tailnet - [jellyfin-pi.echidna-rohu.ts.net:8096](http://jellyfin-pi.echidna-rohu.ts.net:8096/) |
 | <img src="./projects/nx-workspace/apps/ui/job-hunt-next/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Job Hunt](./projects/nx-workspace/apps/ui/job-hunt-next) | Read-only job application demo with fictional career files and documents. | None | `demo` | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) | 🌐 [demo-job-hunt-next.vercel.app](https://demo-job-hunt-next.vercel.app/) |
 | [LLM Service](./projects/nx-workspace/apps/api/llm-service) | Unified API for multiple language model providers. | Anthropic, DeepSeek, Gemini, Grok, OpenAI | `main` `production` | ![Fly.io](https://img.shields.io/badge/Fly.io-8B5CF6?style=flat-square&logo=flydotio&logoColor=white) | 🔒 Fly Network - `production-llm-service` |
 | <img src="./projects/nx-workspace/apps/ui/local-manager-next/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Local Manager Next](./projects/nx-workspace/apps/ui/local-manager-next) | Personal management dashboard. | — | — | ![Local machine](https://img.shields.io/badge/Local%20machine-555555?style=flat-square) | 💻 |
+| <img src="./projects/nx-workspace/apps/ui/local-services-next/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Local Services Next](./projects/nx-workspace/apps/ui/local-services-next) | Local machine status dashboard. | — | — | ![Local machine](https://img.shields.io/badge/Local%20machine-555555?style=flat-square) | 💻 |
 | [Loki](./infrastructure/terraform/aws-grafana.tf) | Central log aggregation and ingestion. | — | — | ![AWS](https://img.shields.io/badge/AWS-FF9900?style=flat-square) | 🔒 Authenticated Ingestion - [loki.vigilant-broccoli.app](https://loki.vigilant-broccoli.app/) |
 | [Media Service](./projects/nx-workspace/apps/api/media-service) | Image and file processing for resizing, re-encoding and stripping EXIF. | None | `main` `production` | ![Fly.io](https://img.shields.io/badge/Fly.io-8B5CF6?style=flat-square&logo=flydotio&logoColor=white) | 🌐 API Key - [production-media-service.fly.dev](https://production-media-service.fly.dev/) |
-| <img src="./projects/nx-workspace/apps/mobile-manager-next/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Mobile Manager Next](./projects/nx-workspace/apps/mobile-manager-next) | Mobile calendar, tasks, and productivity tools. | Agent Context, Docs MD, Google Workspace APIs, Personal Website, Project Overview, Supabase, Tasks, Utilities UI, VB Express, Weather | `main` `production` | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) | 🔒 [manager.harryliu.dev](https://manager.harryliu.dev/) |
+| <img src="./projects/nx-workspace/apps/mobile-manager-next/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Mobile Manager Next](./projects/nx-workspace/apps/mobile-manager-next) | Mobile calendar, tasks, and productivity tools. | Agent Context, Docs MD, Feedback Service, Google Workspace APIs, Personal Website, Project Overview, Supabase, Tasks, Utilities UI, VB Express, Weather | `main` `production` | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) | 🔒 [manager.harryliu.dev](https://manager.harryliu.dev/) |
 | [Mock Employee Handler Service](./projects/nx-workspace/apps/api/mock/mock-employee-handler-service) | Local mock employee API for development. | — | — | ![Local machine](https://img.shields.io/badge/Local%20machine-555555?style=flat-square) | 💻 |
+| <img src="./projects/nx-workspace/apps/ui/music-next/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Music Next](./projects/nx-workspace/apps/ui/music-next) | DJ music downloads, Rekordbox launcher and metronome. | — | — | ![Local machine](https://img.shields.io/badge/Local%20machine-555555?style=flat-square) | 💻 |
 | <img src="./projects/nx-workspace/apps/ui/notepad-react/public/apple-touch-icon.png" width="20" height="20" align="absmiddle"> [Notepad](./projects/nx-workspace/apps/ui/notepad-react) | Browser-saved notepad with multiple notes. | None | `main` `production` | ![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-F38020?style=flat-square&logo=cloudflarepages&logoColor=white) | 🌐 [notepad.vigilant-broccoli.app](https://notepad.vigilant-broccoli.app/) |
 | [Nx Cache](./infrastructure/terraform/cloudflare-nx-cache.tf) | Remote build cache backed by Cloudflare R2. | — | — | ![Cloudflare R2](https://img.shields.io/badge/Cloudflare%20R2-F38020?style=flat-square&logo=cloudflare&logoColor=white) | 🔒 Token Required - [nx-cache.vigilant-broccoli.app](https://nx-cache.vigilant-broccoli.app/) |
 | [Office Presence Service](./projects/nx-workspace/apps/api/office-presence-service) | Slack bot for office presence status. | Slack | `main` `demo` | ![Docker Hub](https://img.shields.io/badge/Docker%20Hub-2496ED?style=flat-square&logo=docker&logoColor=white) | 🔒 Slack Workspace - Socket Mode or HTTP Events API; Fly demo [demo-office-presence-service.fly.dev](https://demo-office-presence-service.fly.dev/docs) |
 | <img src="./projects/nx-workspace/apps/ui/office-presence-ui/public/apple-touch-icon.png" width="20" height="20" align="absmiddle"> [Office Presence UI](./projects/nx-workspace/apps/ui/office-presence-ui) | Browser demo of the Office Presence Slack app. | Office Presence Service | `demo` | ![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-F38020?style=flat-square&logo=cloudflarepages&logoColor=white) | 🌐 [demo-office-presence-ui.pages.dev](https://demo-office-presence-ui.pages.dev/) |
 | <img src="./projects/nx-workspace/apps/ui/personal-website-react/public/apple-touch-icon.png" width="20" height="20" align="absmiddle"> [Personal Website](./projects/nx-workspace/apps/ui/personal-website-react) | Personal profile, links, calendar, and resume. | reCAPTCHA, VB Express | `main` `production` | ![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-F38020?style=flat-square&logo=cloudflarepages&logoColor=white) | 🌐 [harryliu.dev](https://harryliu.dev/) |
-| <img src="./projects/nx-workspace/apps/ui/photography-react/public/apple-touch-icon.png" width="20" height="20" align="absmiddle"> [Photography](./projects/nx-workspace/apps/ui/photography-react) | Public photo albums with a lightbox, served from the CMS photography folder. | VB Express | `main` `production` | ![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-F38020?style=flat-square&logo=cloudflarepages&logoColor=white) | 🌐 [photography.harryliu.dev](https://photography.harryliu.dev/) |
+| <img src="./projects/nx-workspace/apps/ui/photography-react/public/apple-touch-icon.png" width="20" height="20" align="absmiddle"> [Photography](./projects/nx-workspace/apps/ui/photography-react) | Public photo albums with a lightbox, served from the CMS photography folder. | VB Express | `main` `production` `demo` | ![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-F38020?style=flat-square&logo=cloudflarepages&logoColor=white) | 🌐 [photography.harryliu.dev](https://photography.harryliu.dev/) · [demo-photography-react.pages.dev](https://demo-photography-react.pages.dev/) |
 | <img src="./projects/nx-workspace/apps/ui/pomodoro-react/public/apple-touch-icon.png" width="20" height="20" align="absmiddle"> [Pomodoro](./projects/nx-workspace/apps/ui/pomodoro-react) | Focus timer with work and break sessions. | None | `main` `production` | ![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-F38020?style=flat-square&logo=cloudflarepages&logoColor=white) | 🌐 [pomodoro.vigilant-broccoli.app](https://pomodoro.vigilant-broccoli.app/) |
 | <img src="./projects/nx-workspace/apps/ui/project-overview/public/apple-touch-icon.png" width="20" height="20" align="absmiddle"> [Project Overview](./projects/nx-workspace/apps/ui/project-overview) | Repository applications, packages, status, and agent documentation. | GitHub API | `main` `production` | ![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-F38020?style=flat-square&logo=cloudflarepages&logoColor=white) ![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-222222?style=flat-square&logo=githubpages&logoColor=white) | 🌐 [projects.vigilant-broccoli.app](https://projects.vigilant-broccoli.app/) |
 | [RabbitMQ](./infrastructure/terraform/packer) | Message broker for queued email delivery. | — | — | ![Oracle Cloud](https://img.shields.io/badge/Oracle%20Cloud-F80000?style=flat-square&logo=oracle&logoColor=white) | 🔒 Cloudflare Access - [queue.vigilant-broccoli.app](https://queue.vigilant-broccoli.app/) |
 | <img src="./projects/nx-workspace/apps/ui/sandbox/public/apple-touch-icon.png" width="20" height="20" align="absmiddle"> [Sandbox](./projects/nx-workspace/apps/ui/sandbox) | Owner-only test page for Google sign-in through VB Express Better Auth. | Google OAuth, VB Express | `production` | ![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-F38020?style=flat-square&logo=cloudflarepages&logoColor=white) | 🔒 Cloudflare Access - [sandbox.vigilant-broccoli.app](https://sandbox.vigilant-broccoli.app/) |
+| <img src="./projects/nx-workspace/apps/ui/journal-md/public/apple-touch-icon.png" width="20" height="20" align="absmiddle"> [Journal MD](./projects/nx-workspace/apps/ui/journal-md) | Read-only viewer for the private Gitea journal repo, served from the Seafile VM. | — | — | ![AWS](https://img.shields.io/badge/AWS-FF9900?style=flat-square) | 🔒 Cloudflare Access - [journal.harryliu.dev](https://journal.harryliu.dev/) |
 | [Seafile](./infrastructure/terraform/aws-seafile.tf) | File storage and synchronization. | — | — | ![AWS](https://img.shields.io/badge/AWS-FF9900?style=flat-square) | 🔒 Cloudflare Access - [drive.harryliu.dev](https://drive.harryliu.dev/) |
 | <img src="./projects/nx-workspace/apps/ui/small-business-next/src/app/apple-icon.png" width="20" height="20" align="absmiddle"> [Small Business Next](./projects/nx-workspace/apps/ui/small-business-next) | Subscription and subscriber notification management. | — | — | ![Local machine](https://img.shields.io/badge/Local%20machine-555555?style=flat-square) | 💻 |
 | [Socket Server (Socket.IO)](./projects/nx-workspace/apps/socket-server-socketio) | Real-time publish/subscribe backend over Socket.IO and Server-Sent Events. | None | `main` | ![Oracle Cloud](https://img.shields.io/badge/Oracle%20Cloud-F80000?style=flat-square&logo=oracle&logoColor=white) | 🔒 Service Token - [socket.vigilant-broccoli.app](https://socket.vigilant-broccoli.app/) |
@@ -109,6 +117,7 @@ Personal monorepo, supporting **32 applications**, **7 API services**, **15 Dock
 | [`iamharryliu/email-service`](https://hub.docker.com/r/iamharryliu/email-service) | [Email Service](./projects/nx-workspace/apps/api/email-service) | `deploy-container` target | Fly.io (staging, production) |
 | [`iamharryliu/email-subscription-service`](https://hub.docker.com/r/iamharryliu/email-subscription-service) | [Email Subscription Service](./projects/nx-workspace/apps/api/email-subscription-service) | `deploy-container` target | Fly.io (staging, production) |
 | [`iamharryliu/employee-handler-next`](https://hub.docker.com/r/iamharryliu/employee-handler-next) | [Employee Handler UI](./projects/nx-workspace/apps/ui/employee-handler-ui) | `deploy-container` target | None; published for self-hosting |
+| [`iamharryliu/feedback-service`](https://hub.docker.com/r/iamharryliu/feedback-service) | [Feedback Service](./projects/nx-workspace/apps/api/feedback-service) | `deploy-container` target | Fly.io (staging, production) |
 | [`iamharryliu/job-hunt-next`](https://hub.docker.com/r/iamharryliu/job-hunt-next) | [Job Hunt](./projects/nx-workspace/apps/ui/job-hunt-next) | `deploy-container` target | None; published for self-hosting |
 | [`iamharryliu/llm-service`](https://hub.docker.com/r/iamharryliu/llm-service) | [LLM Service](./projects/nx-workspace/apps/api/llm-service) | `deploy-container` target | Fly.io (staging, production) |
 | [`iamharryliu/media-service`](https://hub.docker.com/r/iamharryliu/media-service) | [Media Service](./projects/nx-workspace/apps/api/media-service) | `deploy-container` target | Fly.io (staging, production) |
@@ -138,9 +147,9 @@ Personal monorepo, supporting **32 applications**, **7 API services**, **15 Dock
 | [@harry/personal](./projects/nx-workspace/libs/@harry/personal) | Contact details, socials, contact-form contract and public calendar sources. | `type:util`, `visibility:public` |
 | [@harry/private](./projects/nx-workspace/libs/@harry/private) | Local paths, private calendar ids and base calendar config. | `type:util`, `visibility:private` |
 | [@vigilant-broccoli/audio](./projects/nx-workspace/libs/@vigilant-broccoli/audio) | Isomorphic ElevenLabs voice options and text-to-speech provider consts. | `type:util` |
+| [@vigilant-broccoli/calendar-event-bookmarklet](./projects/nx-workspace/libs/@vigilant-broccoli/calendar-event-bookmarklet) | Calendar event bookmarklet message consts, types and guard. | `type:util`, `visibility:public` |
 | [@vigilant-broccoli/chatbot](./projects/nx-workspace/libs/@vigilant-broccoli/chatbot) | Chatbot message list, input, history sidebar, settings and streaming hooks. | `type:domain` |
-| [@vigilant-broccoli/common-browser](./projects/nx-workspace/libs/@vigilant-broccoli/common-browser) | Browser locale, location, Google Calendar and Tailwind helpers. | `type:util` |
-| [@vigilant-broccoli/common-js](./projects/nx-workspace/libs/@vigilant-broccoli/common-js) | Isomorphic HTTP, honeypot and quick-link consts, types and utilities. | `type:util` |
+| [@vigilant-broccoli/common-js](./projects/nx-workspace/libs/@vigilant-broccoli/common-js) | Isomorphic HTTP, honeypot, quick-link, Google Calendar and locale consts, types and utilities. | `type:util` |
 | [@vigilant-broccoli/common-node](./projects/nx-workspace/libs/@vigilant-broccoli/common-node) | Node environment variable, HTTP, date and encryption utilities. | `type:util` |
 | [@vigilant-broccoli/deployment](./projects/nx-workspace/libs/@vigilant-broccoli/deployment) | Deploy notification constants for local-manager-next. | `type:util` |
 | [@vigilant-broccoli/devops-cli](./projects/nx-workspace/libs/@vigilant-broccoli/devops-cli) | Typed wrappers for the aws, gcloud, docker, pm2, flyctl, vercel, wrangler and tailscale CLIs. | `type:util` |
@@ -152,31 +161,36 @@ Personal monorepo, supporting **32 applications**, **7 API services**, **15 Dock
 | [@vigilant-broccoli/github-workspace-js](./projects/nx-workspace/libs/@vigilant-broccoli/github-workspace-js) | GitHub constants and types for browser and Node. | `type:util` |
 | [@vigilant-broccoli/google-workspace](./projects/nx-workspace/libs/@vigilant-broccoli/google-workspace) | Google OAuth, Tasks, Calendar and GAM services. | `type:util` |
 | [@vigilant-broccoli/infrastructure](./projects/nx-workspace/libs/@vigilant-broccoli/infrastructure) | Repo app, GitHub and monitoring URLs, and the public Supabase URL and publishable key. | `type:util`, `visibility:public` |
+| [@vigilant-broccoli/job-application-bookmarklet](./projects/nx-workspace/libs/@vigilant-broccoli/job-application-bookmarklet) | Job Hunt bookmarklet message consts, types and guards. | `type:util`, `visibility:public` |
 | [@vigilant-broccoli/leaderboard](./projects/nx-workspace/libs/@vigilant-broccoli/leaderboard) | User and team leaderboards with sortable metrics and animated rank changes. | `type:domain` |
 | [@vigilant-broccoli/llm-schemas](./projects/nx-workspace/libs/@vigilant-broccoli/llm-schemas) | Zod schemas for structured LLM output. | `type:util` |
 | [@vigilant-broccoli/llm-tools](./projects/nx-workspace/libs/@vigilant-broccoli/llm-tools) | Multi-provider LLM service and utilities. | `type:util` |
 | [@vigilant-broccoli/manager](./projects/nx-workspace/libs/@vigilant-broccoli/manager) | Personal account links, Access-gated app links and the full quick-link list for local-manager-next. | `type:util`, `visibility:private` |
 | [@vigilant-broccoli/messaging](./projects/nx-workspace/libs/@vigilant-broccoli/messaging) | Email and text message services. | `type:util` |
 | [@vigilant-broccoli/money-movement](./projects/nx-workspace/libs/@vigilant-broccoli/money-movement) | Stripe payment service. | `type:util` |
+| [@vigilant-broccoli/newspaper](./projects/nx-workspace/libs/@vigilant-broccoli/newspaper) | Collects news sources, screens each section for what is worth reading and marks the reader's subscriptions. | `type:util` |
 | [@vigilant-broccoli/private-infrastructure](./projects/nx-workspace/libs/@vigilant-broccoli/private-infrastructure) | URLs embedding an account, org, project or workspace id, and private-network hosts. | `type:util`, `visibility:private` |
-| [@vigilant-broccoli/public-links](./projects/nx-workspace/libs/@vigilant-broccoli/public-links) | Generic vendor links, public quick links and the pastebin. | `type:util`, `visibility:public` |
+| [@vigilant-broccoli/public-links](./projects/nx-workspace/libs/@vigilant-broccoli/public-links) | Generic vendor links, and public quick links. | `type:util`, `visibility:public` |
 | [@vigilant-broccoli/react-lib-auth](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-auth) | Supabase auth provider factory and Google sign-in page for React apps. | `type:domain` |
 | [@vigilant-broccoli/react-lib-calendar](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-calendar) | Calendar list view, phone agenda, event details, Create calendar event dialog and date grouping helpers. | `type:domain` |
 | [@vigilant-broccoli/react-lib-checklist](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-checklist) | Sortable checklist with completion transitions, the presentational checklist rows and the checklist panel. | `type:primitive` |
 | [@vigilant-broccoli/react-lib-crud-list](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-crud-list) | Generic create, update and delete list with its form dialog. | `type:domain` |
+| [@vigilant-broccoli/react-lib-email-signature](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-email-signature) | Email signature manager with preset and custom HTML templates, previews and sanitizing. | `type:higher-level`, `visibility:public` |
 | [@vigilant-broccoli/react-lib-higher-level](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-higher-level) | Composite React components such as the notepad and the chat room. | `type:higher-level` |
+| [@vigilant-broccoli/react-lib-language-learning](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-language-learning) | Everyday-vocabulary practice view with learn, review, seen and settings tabs, plus its word and sentence route handlers. | `type:higher-level` |
 | [@vigilant-broccoli/react-lib-quick-links](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-quick-links) | Searchable quick-link panel and dialog with favorites. | `type:higher-level` |
 | [@vigilant-broccoli/react-lib-speech](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-speech) | Speech-to-text recording and text-to-speech playback hooks. | `type:primitive` |
 | [@vigilant-broccoli/react-lib-tasks](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-tasks) | Google Tasks list, task capture dialog, the shared `/api/tasks` route handlers and the recurring-schedule picker. | `type:domain` |
 | [@vigilant-broccoli/react-lib-media](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-media) | Audio, image and GitHub Actions badge display components. | `type:domain` |
 | [@vigilant-broccoli/react-music-lib](./projects/nx-workspace/libs/@vigilant-broccoli/react-music-lib) | Metronome component. | `type:higher-level` |
+| [@vigilant-broccoli/react-pomodoro](./projects/nx-workspace/libs/@vigilant-broccoli/react-pomodoro) | Pomodoro focus and break timer with alerts, notifications and focus music. | `type:higher-level` |
 | [@vigilant-broccoli/react-sandbox](./projects/nx-workspace/libs/@vigilant-broccoli/react-sandbox) | Component sandbox and demos for the component library. | `type:higher-level` |
-| [@vigilant-broccoli/react-utility](./projects/nx-workspace/libs/@vigilant-broccoli/react-utility) | QR code, audio, clock and weather display utilities for React. | `type:higher-level` |
+| [@vigilant-broccoli/react-utility](./projects/nx-workspace/libs/@vigilant-broccoli/react-utility) | QR code, audio, clock, geolocation and weather display utilities for React. | `type:higher-level` |
 | [@vigilant-broccoli/realtime](./projects/nx-workspace/libs/@vigilant-broccoli/realtime) | Supabase Realtime hooks for the collaborative whiteboard and live location sharing. | `type:domain` |
-| [@vigilant-broccoli/security-news](./projects/nx-workspace/libs/@vigilant-broccoli/security-news) | Filters vulnerability and incident feeds to exploitable issues affecting stack products. | `type:util` |
 | [@vigilant-broccoli/resume](./projects/nx-workspace/libs/@vigilant-broccoli/resume) | Resume schema, experience data and PDF generation. | `type:util` |
 | [@vigilant-broccoli/sidebar](./projects/nx-workspace/libs/@vigilant-broccoli/sidebar) | Collapsible icon rail that becomes a drawer on narrow screens, with nested groups, search and an optional footer. | `type:higher-level` |
 | [@vigilant-broccoli/storage](./projects/nx-workspace/libs/@vigilant-broccoli/storage) | Multi-provider object storage bucket service. | `type:util` |
+| [@vigilant-broccoli/user-agent](./projects/nx-workspace/libs/@vigilant-broccoli/user-agent) | Mobile and phone user-agent checks. | `type:util`, `visibility:public` |
 | [@vigilant-broccoli/vercel-workspace](./projects/nx-workspace/libs/@vigilant-broccoli/vercel-workspace) | Vercel API types and utilities. | `type:util` |
 
 ## Development
@@ -240,7 +254,8 @@ Run from the repo root; `pnpm nx` runs Nx in `projects/nx-workspace`.
 | `pnpm tf:init` | Run `terraform init` in `infrastructure/terraform` |
 | `pnpm tf:output` | Show Terraform outputs |
 | `pnpm tf:plan` | Load Vault env and run `terraform plan` |
-| `pnpm tf:unlock` | Load Vault env and force-unlock the HCP Terraform workspace |
+| `pnpm tf:state:bootstrap` | Create or reconcile the GCS Terraform state bucket and its IAM |
+| `pnpm tf:unlock <lock-id>` | Force-unlock infrastructure state with the lock ID from the error |
 
 ### Agentic
 
@@ -261,6 +276,7 @@ Run from the repo root; `pnpm nx` runs Nx in `projects/nx-workspace`.
 | Maintain | `agentic-pr-create-prune` — Remove dead code, unused dependencies and stale docs that nothing references. | [cron-agentic-pr-create-prune](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-prune.yml) | `pnpm agentic-pr-create-prune` | `/local-create-pr-prune` |
 | Maintain | `agentic-pr-create-readmes` — Refresh READMEs and generated repo counts that drifted from the code. | [cron-agentic-pr-create-readmes](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-readmes.yml) | `pnpm agentic-pr-create-readmes` | `/update-readmes` |
 | Maintain | `agentic-pr-create-todo-audit` — Verify existing TODO rows, remove resolved entries, and correct stale references. | [cron-agentic-pr-create-todo-audit](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-todo-audit.yml) | `pnpm agentic-pr-create-todo-audit` | `/local-create-pr-todo-audit` |
+| Maintain | `agentic-pr-create-unpinned-installs` — Pin global npm/pnpm installs in images, workflows and the npmfile to exact versions. | [cron-agentic-pr-create-unpinned-installs](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-unpinned-installs.yml) | N/A | N/A |
 | Maintain | `agentic-pr-create-url-audit` — Verify public URLs have synchronized Upptime entries, project-overview cards and quick links, and published Docker images their project-overview cards and Containers rows. | [cron-agentic-pr-create-url-audit](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-url-audit.yml) | `pnpm agentic-pr-create-url-audit` | `/local-create-pr-url-audit` |
 
 The update workflow selects `change`, `fix-ci`, or `resolve-conflicts` through its `operation` input. Instructions are required for `change`, optional for `fix-ci`, and left blank for `resolve-conflicts`. All three operations share a concurrency group per normalized PR number.
@@ -279,7 +295,6 @@ _Command notation: `/name` for Claude; `$name` for Codex._
 | Develop | `manual-agentic-pr-create` | See [Agentic](#agentic). | manual | [![manual-agentic-pr-create](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/manual-agentic-pr-create.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/manual-agentic-pr-create.yml) | [![manual-agentic-pr-create successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fmanual-agentic-pr-create.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/manual-agentic-pr-create.yml?query=is%3Asuccess) |
 | Develop | `manual-agentic-pr-update` | See [Agentic](#agentic). | manual | [![manual-agentic-pr-update](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/manual-agentic-pr-update.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/manual-agentic-pr-update.yml) | [![manual-agentic-pr-update successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fmanual-agentic-pr-update.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/manual-agentic-pr-update.yml?query=is%3Asuccess) |
 | Test | `ci-pr-check` | Runs lint/build/test checks against pull requests. | pull requests to `main` | [![ci-pr-check](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/ci-pr-check.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/ci-pr-check.yml) | [![ci-pr-check successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fci-pr-check.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/ci-pr-check.yml?query=is%3Asuccess) |
-| Test | `ci-pr-security-review` | Advisory LLM-assisted review flagging malicious or suspicious PR changes; on high/critical only, comments on the PR and emails the findings. | `ci-pr-check` completion (PRs to `main`) | [![ci-pr-security-review](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/ci-pr-security-review.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/ci-pr-security-review.yml) | [![ci-pr-security-review successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fci-pr-security-review.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/ci-pr-security-review.yml?query=is%3Asuccess) |
 | Test | `manual-agentic-pr-create-smoke` | See [Agentic](#agentic). | manual | [![manual-agentic-pr-create-smoke](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/manual-agentic-pr-create-smoke.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/manual-agentic-pr-create-smoke.yml) | [![manual-agentic-pr-create-smoke successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fmanual-agentic-pr-create-smoke.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/manual-agentic-pr-create-smoke.yml?query=is%3Asuccess) |
 | Test | `manual-run-tests` | Dispatches the e2e/security/smoke test suites on demand. | manual | [![manual-run-tests](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/manual-run-tests.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/manual-run-tests.yml) | [![manual-run-tests successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fmanual-run-tests.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/manual-run-tests.yml?query=is%3Asuccess) |
 | Test | `test-e2e-email-subscription-service` | End-to-end tests for the email subscription service. | weekly schedule, manual | [![test-e2e-email-subscription-service](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/test-e2e-email-subscription-service.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/test-e2e-email-subscription-service.yml) | [![test-e2e-email-subscription-service successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Ftest-e2e-email-subscription-service.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/test-e2e-email-subscription-service.yml?query=is%3Asuccess) |
@@ -296,7 +311,7 @@ _Command notation: `/name` for Claude; `$name` for Codex._
 | Deploy | `deploy-github-profile` | Syncs the GitHub profile README. | push to `main` (profile paths) | [![deploy-github-profile](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/deploy-github-profile.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/deploy-github-profile.yml) | [![deploy-github-profile successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fdeploy-github-profile.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/deploy-github-profile.yml?query=is%3Asuccess) |
 | Deploy | `deploy-release` | Probes the staging sites and runs the staging e2e/security suites, then deploys production, including the docs, context and Grind 75 sites, when `main` is still the verified commit. | `deploy-fanout` (staging), manual | [![deploy-release](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/deploy-release.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/deploy-release.yml) | [![deploy-release successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fdeploy-release.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/deploy-release.yml?query=is%3Asuccess) |
 | Deploy | `deploy-preview` | Deploys Cloudflare Pages previews of a PR's affected static sites. | pull requests (site paths), manual | [![deploy-preview](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/deploy-preview.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/deploy-preview.yml) | [![deploy-preview successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fdeploy-preview.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/deploy-preview.yml?query=is%3Asuccess) |
-| Deploy | `deploy` | Builds and deploys apps/services, then fans out `deploy-fanout` to follower workflows. | push to `main` (app/service paths) | [![deploy](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/deploy.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/deploy.yml) | [![deploy successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fdeploy.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/deploy.yml?query=is%3Asuccess) |
+| Deploy | `deploy` | Gates each push to `main` on a read-only Claude security review (a high/critical verdict blocks the deploy and emails the findings), builds and deploys apps/services, then fans out `deploy-fanout` to follower workflows. | push to `main` (app/service paths) | [![deploy](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/deploy.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/deploy.yml) | [![deploy successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fdeploy.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/deploy.yml?query=is%3Asuccess) |
 | Deploy | `manual-deploy-app` | Deploys a single app/service by name. | manual | [![manual-deploy-app](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/manual-deploy-app.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/manual-deploy-app.yml) | [![manual-deploy-app successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fmanual-deploy-app.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/manual-deploy-app.yml?query=is%3Asuccess) |
 | Deploy | `notify-complete` | Sends a deploy-completion notification. | `deploy-fanout` | [![notify-complete](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/notify-complete.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/notify-complete.yml) | [![notify-complete successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fnotify-complete.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/notify-complete.yml?query=is%3Asuccess) |
 | Maintain | `ci-health-check` | Pings deployed service health endpoints. | daily schedule, `deploy-fanout`, manual | [![ci-health-check](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/ci-health-check.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/ci-health-check.yml) | [![ci-health-check successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fci-health-check.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/ci-health-check.yml?query=is%3Asuccess) |
@@ -313,9 +328,11 @@ _Command notation: `/name` for Claude; `$name` for Codex._
 | Maintain | `cron-agentic-pr-create-prune` | See [Agentic](#agentic). | weekly schedule, manual | [![cron-agentic-pr-create-prune](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/cron-agentic-pr-create-prune.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-prune.yml) | [![cron-agentic-pr-create-prune successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fcron-agentic-pr-create-prune.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-prune.yml?query=is%3Asuccess) |
 | Maintain | `cron-agentic-pr-create-readmes` | See [Agentic](#agentic). | weekly schedule, manual | [![cron-agentic-pr-create-readmes](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/cron-agentic-pr-create-readmes.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-readmes.yml) | [![cron-agentic-pr-create-readmes successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fcron-agentic-pr-create-readmes.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-readmes.yml?query=is%3Asuccess) |
 | Maintain | `cron-agentic-pr-create-todo-audit` | See [Agentic](#agentic). | weekly schedule, manual | [![cron-agentic-pr-create-todo-audit](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/cron-agentic-pr-create-todo-audit.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-todo-audit.yml) | [![cron-agentic-pr-create-todo-audit successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fcron-agentic-pr-create-todo-audit.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-todo-audit.yml?query=is%3Asuccess) |
+| Maintain | `cron-agentic-pr-create-unpinned-installs` | See [Agentic](#agentic). | weekly schedule, manual | [![cron-agentic-pr-create-unpinned-installs](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/cron-agentic-pr-create-unpinned-installs.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-unpinned-installs.yml) | [![cron-agentic-pr-create-unpinned-installs successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fcron-agentic-pr-create-unpinned-installs.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-unpinned-installs.yml?query=is%3Asuccess) |
 | Maintain | `cron-agentic-pr-create-url-audit` | See [Agentic](#agentic). | weekly schedule, manual | [![cron-agentic-pr-create-url-audit](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/cron-agentic-pr-create-url-audit.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-url-audit.yml) | [![cron-agentic-pr-create-url-audit successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fcron-agentic-pr-create-url-audit.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-create-url-audit.yml?query=is%3Asuccess) |
 | Maintain | `cron-agentic-pr-update` | See [Agentic](#agentic). | daily schedule, manual | [![cron-agentic-pr-update](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/cron-agentic-pr-update.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-update.yml) | [![cron-agentic-pr-update successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fcron-agentic-pr-update.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-agentic-pr-update.yml?query=is%3Asuccess) |
 | Maintain | `cron-backup` | Backs up the repo. | push to `main` (backup paths), daily schedule, manual | [![cron-backup](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/cron-backup.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-backup.yml) | [![cron-backup successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fcron-backup.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-backup.yml?query=is%3Asuccess) |
+| Maintain | `cron-check-cloudflare-tunnels` | Keeps a TODO row and bot PR in step with Cloudflare tunnel health and Access service-token expiry, failing and emailing when a tunnel is down or a token is within 7 days. | daily schedule, manual | [![cron-check-cloudflare-tunnels](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/cron-check-cloudflare-tunnels.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-check-cloudflare-tunnels.yml) | [![cron-check-cloudflare-tunnels successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fcron-check-cloudflare-tunnels.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-check-cloudflare-tunnels.yml?query=is%3Asuccess) |
 | Maintain | `cron-check-elevenlabs-quota` | Emails when the ElevenLabs character quota reaches 80% or runs out. | daily schedule, manual | [![cron-check-elevenlabs-quota](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/cron-check-elevenlabs-quota.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-check-elevenlabs-quota.yml) | [![cron-check-elevenlabs-quota successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fcron-check-elevenlabs-quota.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-check-elevenlabs-quota.yml?query=is%3Asuccess) |
 | Maintain | `cron-cleanup-ci-test-fixtures` | Deletes storage e2e `ci-test-*` fixtures older than a day. | daily schedule, manual | [![cron-cleanup-ci-test-fixtures](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/cron-cleanup-ci-test-fixtures.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-cleanup-ci-test-fixtures.yml) | [![cron-cleanup-ci-test-fixtures successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fcron-cleanup-ci-test-fixtures.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-cleanup-ci-test-fixtures.yml?query=is%3Asuccess) |
 | Maintain | `cron-cleanup-preview-deployments` | Deletes Cloudflare Pages preview deployments of closed PRs. | daily schedule, manual | [![cron-cleanup-preview-deployments](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/cron-cleanup-preview-deployments.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-cleanup-preview-deployments.yml) | [![cron-cleanup-preview-deployments successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Fcron-cleanup-preview-deployments.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/cron-cleanup-preview-deployments.yml?query=is%3Asuccess) |
@@ -373,3 +390,149 @@ _Command notation: `/name` for Claude; `$name` for Codex._
 | **UI** | [d3-force](https://d3js.org/d3-force), [dnd-kit](https://dndkit.com), [Font Awesome](https://fontawesome.com), [FullCalendar](https://fullcalendar.io), [Leaflet](https://leafletjs.com) / [react-leaflet](https://react-leaflet.js.org), [lucide-react](https://lucide.dev), [marked](https://marked.js.org), [Motion](https://motion.dev), [Radix UI](https://www.radix-ui.com/primitives), [react-markdown](https://github.com/remarkjs/react-markdown), [React Router](https://reactrouter.com), [recharts](https://recharts.org), [styled-components](https://styled-components.com), [Tailwind CSS](https://tailwindcss.com) |
 | **Utility Libraries** | [github-slugger](https://github.com/Flet/github-slugger), [isomorphic-dompurify](https://github.com/kkomelin/isomorphic-dompurify), [Zod](https://zod.dev) |
 | **Weather** | [Open-Meteo](https://open-meteo.com), [OpenWeatherMap](https://openweathermap.org) |
+
+### Toolchain
+
+Versions of CLI tools are pinned in root `mise.toml` (Node in `.nvmrc`).
+
+| Tool | What it is |
+| --- | --- |
+| age | Small file-encryption tool; encrypts Terraform state backups |
+| Alloy | Grafana's telemetry collector; ships logs to Loki |
+| Ansible | Agentless configuration management over SSH |
+| Anthropic | Claude model API |
+| Argo CD | GitOps controller that syncs Kubernetes manifests from Git |
+| AWS | Amazon's cloud platform |
+| AWS S3 | Amazon object storage |
+| Bash | Unix shell and scripting language |
+| Better Auth | TypeScript authentication library |
+| Bitwarden | Password manager |
+| Caddy | Web server and reverse proxy with automatic HTTPS |
+| Claude Code | Anthropic's agentic coding CLI |
+| Cloudflare | DNS, CDN, tunnels and edge platform |
+| Cloudflare R2 | S3-compatible object storage without egress fees |
+| Cloudflare Workers | Serverless functions at Cloudflare's edge |
+| cloudflared | Cloudflare Tunnel client for exposing local services |
+| code-server | VS Code running in a browser on a remote machine |
+| Codex | OpenAI's agentic coding CLI |
+| d3-force | Force-directed graph layout from D3 |
+| DeepSeek | LLM provider |
+| dnd-kit | Drag-and-drop toolkit for React |
+| Docker | Container runtime and image builder |
+| Docker Compose | Multi-container definitions in a YAML file |
+| Docker Hub | Public container image registry |
+| ElevenLabs | Text-to-speech and voice API |
+| esbuild | Fast JavaScript/TypeScript bundler |
+| ESLint | JavaScript/TypeScript linter |
+| Fastify | Node.js web framework for the API services |
+| Fly.io | Platform that runs containers as microVMs close to users |
+| Font Awesome | Icon set |
+| FullCalendar | Calendar UI component |
+| Gemini CLI | Google's agentic coding CLI |
+| Git | Distributed version control |
+| Gitea | Self-hosted Git service |
+| GitHub | Git hosting and pull requests |
+| GitHub Actions | GitHub's CI/CD workflows |
+| github-slugger | Generates heading anchors the way GitHub does |
+| Google Analytics | Web traffic analytics |
+| Google Cloud Platform | Google's cloud platform |
+| Google Cloud Storage | Google object storage |
+| Google Gemini | Google's LLM |
+| Google OAuth | Sign-in with Google accounts |
+| Google reCAPTCHA | Bot detection for forms |
+| Google Secret Manager | GCP's secret store |
+| Google Workspace APIs | Tasks and Calendar APIs |
+| Grafana | Dashboards and exploration over logs and metrics |
+| Hammerspoon | macOS automation scripted in Lua |
+| HashiCorp Vault | Secret store and credential broker |
+| HCL | HashiCorp Configuration Language used by Terraform |
+| Headlamp | Kubernetes web UI |
+| Helm | Kubernetes package manager |
+| Immich | Self-hosted photo library |
+| isomorphic-dompurify | HTML sanitizer that runs on server and client |
+| JavaScript | Language of the web and Node.js |
+| Jellyfin | Self-hosted media server |
+| Jest | JavaScript test runner |
+| k3d | Runs k3s clusters inside Docker |
+| k3s | Lightweight Kubernetes distribution |
+| k9s | Terminal UI for Kubernetes |
+| Karabiner-Elements | macOS keyboard remapper |
+| kubectl | Kubernetes command-line client |
+| Kubernetes | Container orchestrator |
+| Leaflet / react-leaflet | Interactive maps and their React bindings |
+| Loki | Log store queried from Grafana |
+| lucide-react | Icon set for React |
+| marked | Markdown to HTML parser |
+| mise | Installs and pins tool versions from `mise.toml` |
+| MongoDB | Document database |
+| Motion | Animation library for React |
+| Neovide | Graphical front end for Neovim |
+| Neovim | Modal text editor |
+| Next.js | React framework for the UI apps |
+| Nginx | Web server and reverse proxy |
+| Node.js | JavaScript runtime |
+| Nodemailer | Email sending library for Node.js |
+| npm | JavaScript package registry and publishing |
+| Nx | Monorepo build system with affected-project detection |
+| Ollama | Runs LLMs locally |
+| Open-Meteo | Free weather API |
+| OpenAI | GPT model API |
+| OpenWeatherMap | Weather API |
+| Oracle Cloud Infrastructure | Oracle's cloud platform |
+| Packer | Builds machine images from templates |
+| Playwright | Browser automation and end-to-end testing |
+| PM2 | Node.js process manager |
+| pnpm | Package manager for the workspace |
+| PostgreSQL | Relational database |
+| Prettier | Code formatter |
+| Prometheus | Metrics store and scraper |
+| Python | General-purpose scripting language |
+| RabbitMQ | Message broker |
+| Radix UI | Unstyled accessible UI primitives |
+| React | UI library |
+| React Router | Client-side routing for React |
+| react-markdown | Renders Markdown as React components |
+| recharts | Chart components for React |
+| Redis | In-memory key-value store and cache |
+| Resend | Transactional email API |
+| Rollup | JavaScript module bundler |
+| Sanity | Headless CMS |
+| Sanity CLI | Command line for Sanity projects |
+| Seafile | Self-hosted file sync and storage |
+| Slack | Team chat; apps built with its API |
+| Slack Bolt | Framework for Slack apps |
+| Socket.IO | Real-time websocket communication |
+| SQLite | Embedded file-based database |
+| Stripe | Payments API |
+| styled-components | CSS-in-JS for React |
+| Supabase | Hosted Postgres with auth and storage |
+| Supabase Auth | Supabase's authentication service |
+| Supabase DB | Supabase's hosted PostgreSQL |
+| SWC | Fast Rust-based JavaScript/TypeScript compiler |
+| Tailscale | WireGuard-based mesh VPN |
+| Tailwind CSS | Utility-first CSS framework |
+| Terraform | Infrastructure as code |
+| Traefik | Reverse proxy and ingress controller |
+| Twilio | SMS and voice API |
+| TypeScript | Typed superset of JavaScript |
+| Upptime | Uptime monitor and status page built on GitHub Actions |
+| Vercel | Frontend hosting platform |
+| Vim | Modal text editor |
+| Vite | Frontend dev server and bundler |
+| Vitest | Vite-native test runner |
+| VS Code | Code editor |
+| Watchtower | Auto-updates running Docker containers |
+| Webpack | JavaScript module bundler |
+| WireGuard | Fast VPN protocol |
+| xAI | Grok model API |
+| YAML | Human-readable configuration format |
+| Yjs | CRDT library for real-time collaboration |
+| Zod | TypeScript schema validation |
+
+## Infrastructure
+
+- [Local Infrastructure Overview](./docs/infrastructure/local-infrastructure-overview.md)
+
+## License
+
+[Apache-2.0](./LICENSE)

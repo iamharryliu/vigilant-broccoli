@@ -6,7 +6,7 @@
   "dependencies": {
     "@vigilant-broccoli/common-js": "workspace:*",
     "@vigilant-broccoli/react-lib": "workspace:*",
-    "lucide-react": "^0.513.0",
+    "lucide-react": "^0.577.0",
     "react": "19.2.7"
   }
 }

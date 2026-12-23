@@ -26,4 +26,5 @@ Slack bot for sharing office presence status, over Socket Mode or the HTTP Event
 
 ## Environment
 
+- [.env.demo](./.env.demo)
 - [.env.example](./.env.example)

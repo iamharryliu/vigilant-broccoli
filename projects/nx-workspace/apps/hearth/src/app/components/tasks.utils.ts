@@ -1,9 +1,11 @@
 import {
+  ALL_DAYS,
   TaskSchedule,
   getMaxOccurrenceGapDays,
   occursOn,
 } from '@vigilant-broccoli/react-lib-tasks/recurrence';
 import { toYmd } from '../../lib/date-utils';
+import { TASK_LIST, TaskListKey } from '../../lib/task-lists';
 
 export type RecurringTask = TaskSchedule & {
   id: string;
@@ -111,8 +113,55 @@ export const TASKS_API = {
   RECURRING: '/api/tasks/recurring',
   RECURRING_IMPORT: '/api/tasks/recurring/import',
   COMPLETIONS: '/api/tasks/completions',
-  ONE_OFF: '/api/tasks/one-off',
 };
+
+/** A list item is a task with a single occurrence, pending from today. */
+export const toOneOffTaskBody = (
+  homeId: number | string,
+  list: TaskListKey,
+  title: string,
+) => ({ homeId, list, title, days: ALL_DAYS, onceDate: toYmd(new Date()) });
+
+/**
+ * Whether a task is still open: not archived, and, when it has a single
+ * occurrence, not completed yet.
+ */
+export const isOpenTask = (
+  { archivedAt, onceDate, id }: RecurringTask,
+  completedTaskIds: Set<string>,
+) => !archivedAt && !(onceDate && completedTaskIds.has(id));
+
+/**
+ * Whether a task is a plain list item: a single occurrence dated no later than
+ * the day it was created, as opposed to one scheduled ahead. Items are listed
+ * like one-off rows, never counted in progress and never shown as missed.
+ */
+export const isOneOffTask = ({ onceDate, createdAt }: RecurringTask) =>
+  !!onceDate && !!createdAt && onceDate <= toYmd(new Date(createdAt));
+
+// What differs between the lists: the copy around them. Recurring tasks and
+// completions take a `list` parameter.
+export const LIST_CONFIG = {
+  [TASK_LIST.HOME_TASKS]: {
+    addPlaceholder: 'TASKS.ADD_PLACEHOLDER',
+    emptyLabel: 'TASKS.NO_DUE_TODAY',
+    listId: 'recurring-tasks',
+  },
+  [TASK_LIST.KITCHEN_TASKS]: {
+    addPlaceholder: 'KITCHEN_CHORES.ADD_PLACEHOLDER',
+    emptyLabel: 'KITCHEN_CHORES.EMPTY',
+    listId: 'kitchen-tasks',
+  },
+  [TASK_LIST.GROCERY]: {
+    addPlaceholder: 'GROCERY.ADD_PLACEHOLDER',
+    emptyLabel: 'GROCERY.EMPTY',
+    listId: 'grocery',
+  },
+} as const;
+
+/** `list` scopes the recurring tasks and completions of one task list. */
+export const withList = (url: string, homeId: number | string, list: string) =>
+  `${url}?homeId=${homeId}&list=${list}`;
 
 // Tasks lived in localStorage before they moved to Supabase; the keys are
 // removed once so stale copies do not linger in the browser.

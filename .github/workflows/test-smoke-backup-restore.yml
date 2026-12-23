@@ -63,7 +63,7 @@ jobs:
         run: |
           set -euo pipefail
           FAIL=0
-          for PATTERN in 'repo-backup- .zip' 'gitea-backup- .zip' 'mongodb-backup- .gz' 'supabase-backup- .sql.gz' 'neon-backup- .sql.gz'; do
+          for PATTERN in 'repo-backup- .zip' 'gitea-backup- .zip' 'mongodb-backup- .gz' 'supabase-backup- .sql.gz' 'neon-backup- .sql.gz' 'terraform-state-backup- .tar.gz.age'; do
             read -r PREFIX SUFFIX <<< "$PATTERN"
             if ! LATEST=$(.github/scripts/backup-storage.sh latest "$PROVIDER" "$PREFIX" "$SUFFIX"); then
               FAIL=1
@@ -126,6 +126,68 @@ jobs:
           for FILE in CONTEXT.md README.md TODO.md package.json infrastructure/terraform/main.tf; do
             [ -s "$ROOT/$FILE" ] || { echo "::error::$FILE missing from the repo backup"; exit 1; }
           done
+
+  # CI never holds the private key, so this checks the archive is a complete
+  # age file rather than restoring it: a plaintext or truncated upload fails.
+  verify-terraform-state-backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [gcs, r2]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: .github
+
+      - name: Import R2 backup credentials from Vault
+        if: matrix.provider == 'r2'
+        uses: ./.github/actions/vault-secrets
+        with:
+          gcp_workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          gcp_service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          secrets: |
+            kv/data/secrets CLOUDFLARE_ACCOUNT_ID | CLOUDFLARE_ACCOUNT_ID ;
+            kv/data/secrets BACKUP_R2_ACCESS_KEY_ID | BACKUP_R2_ACCESS_KEY_ID ;
+            kv/data/secrets BACKUP_R2_SECRET_ACCESS_KEY | BACKUP_R2_SECRET_ACCESS_KEY ;
+
+      - name: Authenticate to Google Cloud
+        if: matrix.provider == 'gcs'
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Setup Cloud SDK
+        if: matrix.provider == 'gcs'
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
+
+      - name: Check the archive is age-encrypted
+        env:
+          PROVIDER: ${{ matrix.provider }}
+        run: |
+          set -euo pipefail
+          FILE=terraform-state-backup.tar.gz.age
+          .github/scripts/backup-storage.sh download "$PROVIDER" terraform-state-backup- .tar.gz.age "$FILE"
+          if [ "$(head -n 1 "$FILE")" != "age-encryption.org/v1" ]; then
+            echo "::error::The newest terraform-state-backup- in $PROVIDER does not start with the age header; it may be plaintext state"
+            exit 1
+          fi
+          # The header ends at the "--- <MAC>" line; the encrypted payload follows it.
+          MAC_LINE=$(grep -n -m 1 -a '^--- ' "$FILE" | cut -d: -f1 || true)
+          if [ -z "$MAC_LINE" ]; then
+            echo "::error::The newest terraform-state-backup- in $PROVIDER has no age header MAC line; the upload is truncated"
+            exit 1
+          fi
+          HEADER_BYTES=$(head -n "$MAC_LINE" "$FILE" | wc -c)
+          PAYLOAD_BYTES=$(( $(wc -c < "$FILE") - HEADER_BYTES ))
+          if [ "$PAYLOAD_BYTES" -le 0 ]; then
+            echo "::error::The newest terraform-state-backup- in $PROVIDER has an empty age payload"
+            exit 1
+          fi
+          echo "$PROVIDER: age header present, $PAYLOAD_BYTES payload bytes"
 
   verify-gitea-backup:
     runs-on: ubuntu-24.04
@@ -447,7 +509,7 @@ jobs:
           psql -q -v ON_ERROR_STOP=1 -f dump.sql > /dev/null
 
           awk '
-            $1 == "COPY" && $2 ~ /^vb_express_auth\./ { table = substr($2, 16); gsub(/"/, "", table); rows = 0; inblock = 1; next }
+            $1 == "COPY" && $2 ~ /^vb_express_auth\./ { table = substr($2, 17); gsub(/"/, "", table); rows = 0; inblock = 1; next }
             inblock && $0 == "\\." { print table "\t" rows; inblock = 0; next }
             inblock { rows++ }
           ' dump.sql > expected.tsv

@@ -130,7 +130,11 @@
         }
       }
     },
-    "LIST_LABEL": "Lista"
+    "LIST_LABEL": "Lista",
+    "SEARCH_TASKS": "Sök uppgifter",
+    "SEARCH_TASKS_DESCRIPTION": "Sök uppgifter bland hemuppgifter, köksuppgifter och inköpslistan, eller hoppa till en lista",
+    "SEARCH_TASKS_PLACEHOLDER": "Sök uppgifter och listor...",
+    "SEARCH_TASKS_EMPTY": "Inga matchande uppgifter eller listor"
   },
   "ACTIVITY_PLANNER": {
     "COLUMNS": {
@@ -173,11 +177,9 @@
     "ADD_LABEL": "Lägg till {name} i inköpslistan",
     "ON_LIST_LABEL": "{name} finns på inköpslistan",
     "LAST_CHANCE": "Sista chansen, säsongen slutar den här månaden",
-    "LEGEND_LABEL": "Visa teckenförklaring för säsong",
-    "LEGEND_TITLE": "Säsongsförklaring",
     "PREVIOUS_MONTH": "Visa föregående månad",
     "NEXT_MONTH": "Visa nästa månad",
-    "CURRENT_MONTH": "Tillbaka till den här månaden"
+    "CURRENT_MONTH": "Återgå till aktuell månad"
   },
   "INVITE_LINKS": {
     "TITLE": "Inbjudningslänkar",
@@ -224,14 +226,16 @@
   },
   "NAV": {
     "HOME": "Hem",
-    "WHERE_IS": "Var finns det",
-    "RECEIPT_TRACKER": "Kvittospårare",
+    "WHERE_IS": "Förvaringshanterare",
     "KITCHEN_PLANNER": "Köksplanerare",
     "ACTIVITY_PLANNER": "Aktivitetsplanerare",
     "FIND_MEMBERS": "Hitta medlemmar",
-    "HOME_SETTINGS": "Heminställningar"
+    "HOME_SETTINGS": "Heminställningar",
+    "SEND_FEEDBACK": "Skicka feedback"
   },
   "SETTINGS": {
+    "PAGE_TITLE": "Kontoinställningar",
+    "APP_SETTINGS": "Appinställningar",
     "LANGUAGE": {
       "TITLE": "Språk",
       "LABEL": "Välj språk"
@@ -255,16 +259,21 @@
     }
   },
   "HOME_SETTINGS": {
+    "NO_HOME_NON_ADMIN": "Inget hem ännu. Be en appadministratör lägga till ett, eller gå med i ett via en inbjudningslänk.",
+    "DATA": "Data",
     "TABS": {
       "GENERAL": "Allmänt",
-      "MEMBERS": "Medlemmar",
-      "DATA": "Data"
+      "MEMBERS": "Medlemmar"
     },
     "EXPORT": {
       "TITLE": "Exportera data",
       "SELECT_ALL": "Markera alla",
       "EXPORT": "Exportera",
-      "IMPORT": "Importera"
+      "IMPORT": "Importera",
+      "EXPORT_DESCRIPTION": "Ladda ner de valda delarna av hemmet som JSON-filer.",
+      "IMPORT_TITLE": "Importera data",
+      "IMPORT_DESCRIPTION": "Läs in en JSON-fil som exporterats från ett annat hem i de valda delarna.",
+      "CHOOSE_FILE": "Välj fil"
     },
     "FORM": {
       "NAME": "Namn",
@@ -285,7 +294,7 @@
     "INVITED_BY": "Inbjuden av {email}",
     "UNKNOWN_INVITER": "okänd",
     "ACCEPT": "Acceptera",
-    "ADD_HOME": "+ Lägg till nytt hem",
+    "ADD_HOME": "Lägg till nytt hem",
     "ACCOUNT": "Konto",
     "SIGN_OUT": "Logga ut"
   },
@@ -295,26 +304,28 @@
     "CALENDAR": "Kalender",
     "PLANNER": "Planerare",
     "RECIPES": "Recept",
-    "LISTS": "Listor",
+    "HOME_TASKS": "Hemuppgifter",
     "GROCERY_LIST": "Inköpslista",
-    "KITCHEN_CHORES": "Köksysslor",
+    "KITCHEN_CHORES": "Köksuppgifter",
     "IN_SEASON": "I säsong",
     "PROJECTS": "Projekt",
     "ASSISTANT": "Assistent",
     "ACTIVITIES": "Aktiviteter",
     "EVENTS": "Händelser",
-    "STORAGE_AREAS": "Förvaringsplatser",
-    "ROOMS": "Rum",
+    "STORAGE_AREAS": "Förvaringsenheter",
+    "ROOMS": "Förvaringsplatser",
     "LEISURE": "Fritid",
     "MEALS": "Måltider",
     "RESOURCES": "Resurser",
     "RULES": "Hemregler",
     "RECURRING_TASKS": "Återkommande uppgifter",
     "IMPORT": "Importera",
-    "EXPORT": "Exportera"
+    "EXPORT": "Exportera",
+    "SETTINGS": "Inställningar"
   },
   "GROCERY": {
     "SORT": {
+      "LABEL": "Sortera",
       "DEFAULT": "Standard",
       "STORE_SECTION": "Butiksavdelning"
     },
@@ -327,9 +338,6 @@
     "DELETE": "Ta bort",
     "EDIT": "Redigera",
     "SAVE": "Spara"
-  },
-  "CHECKLIST": {
-    "LOADING": "Laddar objekt"
   },
   "KITCHEN_CHORES": {
     "ADD_PLACEHOLDER": "Lägg till en syssla",
@@ -357,13 +365,17 @@
     }
   },
   "WHERE_IS": {
-    "EMPTY": "Inga förvaringsplatser ännu.",
-    "CREATE": "Skapa förvaringsplats",
+    "EMPTY": "Inga förvaringsenheter ännu.",
+    "CREATE": "Enhet",
     "VIEW_DETAILS": "Visa detaljer",
+    "SHARE": "Dela",
+    "PRINT": "Skriv ut",
+    "PRINT_ALL_TITLE": "Skriv ut QR-etiketter",
+    "PRINT_ALL_DESCRIPTION": "Skriver ut varje förvaringsenhets QR-kod och namn i rader, med streckade linjer att klippa längs.",
     "SEARCH_PLACEHOLDER": "Sök föremål (t.ex. sax, batterier)...",
-    "FORM_CREATE_TITLE": "Lägg till förvaringsplats",
+    "FORM_CREATE_TITLE": "Lägg till förvaringsenhet",
     "FORM_CREATE_DESCRIPTION": "Lägg till detaljer manuellt, eller ladda upp foton och analysera dem för att föreslå taggar.",
-    "FORM_UPDATE_TITLE": "Uppdatera förvaringsplats"
+    "FORM_UPDATE_TITLE": "Uppdatera förvaringsenhet"
   },
   "RECEIPTS": {
     "TAB_RECEIPTS": "Kvitton ({count})",
@@ -405,10 +417,10 @@
     "DELETE_TASK_TITLE": "Ta bort återkommande uppgift",
     "DELETE_TASK_DESCRIPTION": "Ta bort \"{title}\"? Den slutar upprepas; slutförd historik behålls.",
     "ASSIGN": "Tilldela",
-    "ASSIGN_TITLE": "Tilldela {title}",
     "UNASSIGNED": "Ej tilldelad",
     "LOADING": "Laddar uppgifter",
     "COMPLETED_ARIA": "Uppgifter slutförda",
+    "RECURRING_PROGRESS": "{done}/{total} återkommande",
     "ADD_PLACEHOLDER": "Lägg till en uppgift",
     "MANAGE_ARIA": "Hantera återkommande uppgifter",
     "NO_DUE_TODAY": "Inga uppgifter att göra idag"

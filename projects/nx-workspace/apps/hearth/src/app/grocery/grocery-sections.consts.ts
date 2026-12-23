@@ -200,3 +200,6 @@ export const GROCERY_SORT_MODE_LABELS: Record<GrocerySortMode, string> = {
   [GROCERY_SORT_MODE.DEFAULT]: 'Default',
   [GROCERY_SORT_MODE.STORE_SECTION]: 'Store section',
 };
+
+// localStorage prefix of the grocery list's remembered sort mode.
+export const GROCERY_STORAGE_KEY_PREFIX = 'grocery';

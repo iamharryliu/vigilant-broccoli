@@ -138,7 +138,7 @@ export function TasksApp() {
             </ToggleGroup>
             {!IS_PREVIEW && (
               <IconButton
-                variant="ghost"
+                variant="outline"
                 icon="settings"
                 onClick={() => router.push(ROUTE.SETTINGS)}
               />

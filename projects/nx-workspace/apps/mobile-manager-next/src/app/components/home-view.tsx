@@ -6,16 +6,16 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import {
   CalendarDays,
   CalendarPlus,
+  Calendars,
   CloudSun,
   GraduationCap,
-  ShieldAlert,
   Link2,
   ListTodo,
-  Rows3,
+  Newspaper,
   StickyNote,
 } from 'lucide-react';
-import { isMobileUserAgent } from '@vigilant-broccoli/common-browser';
 import { EMBED_STORAGE, toEmbedRoute } from '@vigilant-broccoli/common-js';
+import { isMobileUserAgent } from '@vigilant-broccoli/user-agent';
 import {
   buildEventCalendarEmbedUrl,
   getEventCalendarColor,
@@ -39,7 +39,10 @@ import {
   TabbedView,
   TabbedViewTab,
 } from '@vigilant-broccoli/react-lib-higher-level';
-import { QuickLinksPanel } from '@vigilant-broccoli/react-lib-quick-links';
+import {
+  QuickLinksPanel,
+  useJournalContactLinks,
+} from '@vigilant-broccoli/react-lib-quick-links';
 import { CalendarVoiceInput } from './calendar-voice-input';
 import { GoogleTasksView } from './google-tasks-view';
 import { NotepadEditor } from './notepad-editor';
@@ -48,7 +51,9 @@ import {
   CALENDAR_TAB_QUERY_PARAM,
   CalendarTab,
 } from '../app.const';
+import { API_ENDPOINTS } from '../constants/api-endpoints';
 import { QUICK_LINKS } from '../constants/quick-links';
+import { DEMO_CALENDAR_SOURCES, IS_DEMO } from '../../../libs/demo/demo-mode';
 import {
   authFetch,
   buildAuthHeaders,
@@ -63,8 +68,8 @@ const WeatherView = dynamic(
   { ssr: false },
 );
 
-const SecurityNewsView = dynamic(
-  () => import('./security-news-view').then(module => module.SecurityNewsView),
+const NewspaperView = dynamic(
+  () => import('./newspaper-view').then(module => module.NewspaperView),
   { ssr: false },
 );
 
@@ -78,15 +83,16 @@ const LanguageLearningView = dynamic(
 
 const CALENDAR_TITLE = BASE_CALENDAR_CONFIG.title;
 
+const CALENDAR_SOURCES = IS_DEMO
+  ? DEMO_CALENDAR_SOURCES
+  : PERSONAL_CALENDAR_SOURCES;
+
 const BASE_CALENDAR_COLOR_BY_ID = new Map(
-  PERSONAL_CALENDAR_SOURCES.map(source => [
-    source.id,
-    decodeURIComponent(source.color),
-  ]),
+  CALENDAR_SOURCES.map(source => [source.id, decodeURIComponent(source.color)]),
 );
 
 const BASE_CALENDAR_NAME_BY_ID = new Map(
-  PERSONAL_CALENDAR_SOURCES.map(source => [source.id, source.label]),
+  CALENDAR_SOURCES.map(source => [source.id, source.label]),
 );
 
 const EVENT_CALENDARS_API = '/api/event-calendars';
@@ -99,13 +105,20 @@ const TAB_ICON_SIZE = 18;
 
 // Tab content isn't a flex child, so size the editor to the viewport minus
 // the top bar and tab row.
-const NOTEPAD_HEIGHT = 'calc(100dvh - var(--topbar-h) - 8rem)';
+const NOTEPAD_HEIGHT =
+  'calc(100dvh - var(--topbar-h) - var(--bottombar-h) - 8rem)';
 // Force-mounted panels fill without scrolling (the calendar scrolls itself),
 // so panels that need the default scrolling and safe-area padding wrap in this.
 const SCROLL_PANEL =
   'min-h-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]';
 
+// Non-force-mounted panels are block boxes, so `flex-1` children (loading
+// spinners) only fill the remaining height inside this flex column.
+const FILL_PANEL = 'flex h-full min-h-0 flex-col';
+
 const canEmbed = () => true;
+
+const fetchJournalContacts = () => authFetch(API_ENDPOINTS.JOURNAL_CONTACTS);
 
 const CALENDAR_TABS = Object.values(CALENDAR_TAB);
 
@@ -145,9 +158,7 @@ const replaceTabQueryParam = (value: CalendarTab) => {
 
 const eventsApiUrl = (extraCalendarIds: string[]) => {
   const params = new URLSearchParams();
-  PERSONAL_CALENDAR_SOURCES.forEach(source =>
-    params.append('calendarId', source.id),
-  );
+  CALENDAR_SOURCES.forEach(source => params.append('calendarId', source.id));
   extraCalendarIds.forEach(id => params.append('calendarId', id));
   return `${EVENTS_API}?${params.toString()}`;
 };
@@ -155,8 +166,10 @@ const eventsApiUrl = (extraCalendarIds: string[]) => {
 const useIsMobileBrowser = () => {
   const [isMobile, setIsMobile] = useState<boolean | null>(null);
 
+  // The demo has no Google account for the desktop calendar embed, so every
+  // browser gets the agenda.
   useEffect(() => {
-    setIsMobile(isMobileUserAgent(navigator.userAgent));
+    setIsMobile(IS_DEMO || isMobileUserAgent(navigator.userAgent));
   }, []);
 
   return isMobile;
@@ -188,6 +201,10 @@ export const HomeView = () => {
   );
   const [hiddenIds, setHiddenIds] = useState<Set<string>>(new Set());
   const isMobile = useIsMobileBrowser();
+  const phoneLinks = useJournalContactLinks({
+    fetchContacts: fetchJournalContacts,
+    enabled: tab === CALENDAR_TAB.QUICK_LINKS,
+  });
 
   // localStorage is read after mount, not in the useState initializer, so the
   // server-rendered markup matches the first client render.
@@ -363,7 +380,7 @@ export const HomeView = () => {
     {
       value: CALENDAR_TAB.EVENT_CALENDARS,
       label: CALENDAR_TAB.EVENT_CALENDARS,
-      icon: <Rows3 size={TAB_ICON_SIZE} />,
+      icon: <Calendars size={TAB_ICON_SIZE} />,
       content: (
         <EventCalendarsList
           calendars={eventCalendarsLoaded ? eventCalendars : null}
@@ -381,7 +398,7 @@ export const HomeView = () => {
       forceMount: true,
       content: (
         <div className={SCROLL_PANEL}>
-          <GoogleTasksView storage={EMBED_STORAGE.DATABASE} />
+          <GoogleTasksView storage={EMBED_STORAGE.DATABASE} storageSelect />
         </div>
       ),
     },
@@ -404,7 +421,7 @@ export const HomeView = () => {
       icon: <Link2 size={TAB_ICON_SIZE} />,
       content: (
         <QuickLinksPanel
-          links={QUICK_LINKS}
+          links={[...QUICK_LINKS, ...phoneLinks]}
           enableFavorites
           canEmbed={canEmbed}
           onEmbedOpen={link => router.push(toEmbedRoute(link))}
@@ -420,16 +437,24 @@ export const HomeView = () => {
       content: <WeatherView />,
     },
     {
-      value: CALENDAR_TAB.SECURITY_NEWS,
-      label: CALENDAR_TAB.SECURITY_NEWS,
-      icon: <ShieldAlert size={TAB_ICON_SIZE} />,
-      content: <SecurityNewsView />,
+      value: CALENDAR_TAB.NEWSPAPER,
+      label: CALENDAR_TAB.NEWSPAPER,
+      icon: <Newspaper size={TAB_ICON_SIZE} />,
+      content: (
+        <div className={FILL_PANEL}>
+          <NewspaperView />
+        </div>
+      ),
     },
     {
       value: CALENDAR_TAB.LANGUAGE_LEARNING,
       label: CALENDAR_TAB.LANGUAGE_LEARNING,
       icon: <GraduationCap size={TAB_ICON_SIZE} />,
-      content: <LanguageLearningView />,
+      content: (
+        <div className={FILL_PANEL}>
+          <LanguageLearningView />
+        </div>
+      ),
     },
   ];
 
@@ -440,15 +465,17 @@ export const HomeView = () => {
         value={tab}
         onValueChange={handleTabChange}
         actions={
-          <button
-            type="button"
-            onClick={() => setCreateOpen(true)}
-            aria-label="Create calendar event"
-            title="Create calendar event"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-500 text-white transition-colors hover:bg-blue-600 active:bg-blue-700"
-          >
-            <CalendarPlus size={18} />
-          </button>
+          tab === CALENDAR_TAB.CALENDAR && (
+            <button
+              type="button"
+              onClick={() => setCreateOpen(true)}
+              aria-label="Create calendar event"
+              title="Create calendar event"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-500 text-white transition-colors hover:bg-blue-600 active:bg-blue-700"
+            >
+              <CalendarPlus size={18} />
+            </button>
+          )
         }
       />
 

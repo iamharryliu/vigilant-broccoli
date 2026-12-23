@@ -8,6 +8,7 @@ Branching, publishing and synchronization conventions for this repository.
 - [Commit message enforcement](#commit-message-enforcement)
 - [Concurrent Agent Sessions](#concurrent-agent-sessions)
 - [Fresh Worktree Prep](#fresh-worktree-prep)
+- [Finished Worktree Cleanup](#finished-worktree-cleanup)
 - [Staying Current With `main`](#staying-current-with-main)
 
 ## Conventions
@@ -33,7 +34,7 @@ A local `commit-msg` hook (pre-commit's `commitlint`, installed by `pre-commit i
 Sessions attached to one checkout share `HEAD`, the index and stash. Ownership, worktree, stash and staged-peer-work rules are in [root context](../CONTEXT.md#git); additionally:
 
 - A subagent list does not enumerate independent sessions; an empty `ListAgents` result never proves exclusive use and is at most a best-effort hint. Create the worktree without holding for peer acknowledgement.
-- In an exclusively owned checkout, commit by pathspec and never stash; `git commit -m "<message>" -- <your paths>` commits the named working-tree files and leaves other index entries alone.
+- Even in an exclusively owned checkout, commit by pathspec and never stash; the root pathspec form commits the named working-tree files and leaves other index entries alone.
 - Syncing in place requires a clean, exclusive checkout and does not authorize committing pending work to clean it.
 - Restore the original branch only if your workflow switched it in an exclusive checkout; never switch a peer's branch during cleanup.
 
@@ -47,7 +48,18 @@ A new worktree has no `node_modules` and none of the gitignored generated files,
 - After every `git commit`, check `git log -1` and `git status` before pushing or opening a PR. A failed hook leaves the changes staged with no commit, and piping hook output through `tail` hides that.
 - Fetch and compare with `origin/main` immediately before pushing; slow hooks let main move, and a PR opened first needs an extra merge commit.
 
-If a step here keeps failing for a reason not listed, fix or document it here and tell the user; if the fix is out of scope for the PR, offer a TODO row instead of working around it silently.
+Fix or document here a step that keeps failing for an unlisted reason, per the [root tooling-friction rule](../CONTEXT.md#git).
+
+## Finished Worktree Cleanup
+
+Each tmux-dispatched or `ship-pr` PR leaves a worktree under `.claude/worktrees/`, its branch and a `vb-pr-<slug>` tmux session. `pnpm worktree:prune-merged` ([`prune-merged-worktrees.sh`](../scripts/shell/prune-merged-worktrees.sh)) removes those whose PR is merged or closed, keeping anything open, dirty, locked, unpushed or with a failed PR lookup, then kills `vb-pr-<slug>` sessions left with no worktree (never `vb`, and never one with a `claude` or `codex` process in its pane tree). It prints one `removed`/`kept` line per candidate.
+
+- `ship-pr` starts it detached after publishing, and `local-create-pr-claude`, `local-create-pr-codex` and `local-update-pr-claude` before starting their session, none needing to exclude their own worktree, which the script keeps because its PR is open or missing; `/local-session-cleanup` runs it in the foreground. The skills pass `--background`, which detaches the sweep and writes its log to `/tmp/vb-prune-merged-worktrees.log`, overwritten by each sweep.
+- Deleting a tree is slow (minutes for about 16 worktrees, mostly `node_modules`), so the script renames each removed tree to `.claude/worktrees/.trash-<name>-<timestamp>` (same filesystem, so instant), prunes its admin entry and deletes the trash in the background, as `localcleanup` does. Leftover `.trash-*` from an interrupted sweep is deleted by the next one. Skills still never wait on the sweep: a PR report must not block or fail on it.
+- Concurrent sweeps are safe because nothing is forced: a tree a peer already moved makes the `mv` fail, and the script reports it as kept; dirty and locked trees are kept before any move.
+- Skills run the copy in the checkout they publish or dispatch from, since the main checkout may lag `origin/main`; the script switches to the main checkout's root itself.
+- An empty `gh pr list --head` returns every PR, so the script keeps a detached-HEAD worktree without looking one up. Squash merges always leave `git cherry` `+` lines, so only closed-unmerged PRs get the unpushed-commits check.
+- Servers, containers, tmux sessions not tied to a removed worktree and the `main` fast-forward stay with `/local-session-cleanup`.
 
 ## Staying Current With `main`
 

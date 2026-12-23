@@ -121,12 +121,16 @@ fi
 
 echo ""
 echo "[OCI VM — Containers]"
-OCI_VM_IP="${OCI_VM_IP:-}"
-if [ -z "$OCI_VM_IP" ]; then
-  OCI_VM_IP=$(cd "$REPO_DIR/infrastructure/terraform" && terraform output -raw oci_vm_public_ip 2>/dev/null) || true
+# Port 22 is closed; SSH rides the VM's Cloudflare tunnel (browser Access login
+# on first use).
+source "$REPO_DIR/infrastructure/lib/tunnel-ssh.sh"
+OCI_VM_SSH_HOST="${OCI_VM_SSH_HOST:-}"
+if [ -z "$OCI_VM_SSH_HOST" ]; then
+  OCI_VM_SSH_HOST=$(cd "$REPO_DIR/infrastructure/terraform" && terraform output -raw oci_vm_ssh_host 2>/dev/null) || true
 fi
-if [ -n "$OCI_VM_IP" ]; then
-  CONTAINERS=$(ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=no -i ~/.ssh/id_ed25519 "ubuntu@${OCI_VM_IP}" \
+if [ -n "$OCI_VM_SSH_HOST" ]; then
+  tunnel_ssh_login "$OCI_VM_SSH_HOST" || true
+  CONTAINERS=$(tunnel_ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=no -i ~/.ssh/id_ed25519 "ubuntu@${OCI_VM_SSH_HOST}" \
     'docker ps --format "{{.Names}}:{{.Status}}" 2>/dev/null' 2>/dev/null) || CONTAINERS=""
   if [ -n "$CONTAINERS" ]; then
     for container in rabbitmq watchtower; do
@@ -141,7 +145,7 @@ if [ -n "$OCI_VM_IP" ]; then
     check "OCI VM SSH" "connection failed"
   fi
 else
-  check "OCI VM" "IP not available (no terraform output)"
+  check "OCI VM" "SSH host not available (no terraform output)"
 fi
 
 echo ""

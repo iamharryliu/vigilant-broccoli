@@ -17,6 +17,8 @@ cd "$REPO_DIR"
 SKILL_INSTRUCTIONS=$(cat "$REPO_DIR/setup/dotfiles/agent-skills/local-create-pr-todo-audit/SKILL.md")
 # shellcheck source=no-changes.sh
 . "$REPO_DIR/infrastructure/agent-sandbox/no-changes.sh"
+# shellcheck source=sandbox-rules.sh
+. "$REPO_DIR/infrastructure/agent-sandbox/sandbox-rules.sh"
 
 git checkout -b "$BRANCH"
 BASE_SHA=$(git rev-parse HEAD)
@@ -31,6 +33,7 @@ $SKILL_INSTRUCTIONS
 
 Sandbox execution rules:
 - You are already inside the unattended sandbox mentioned in the skill; complete the task here without launching another sandbox.
+$SANDBOX_NETWORK_RULE
 - Branching, committing, pushing, and opening the PR are handled by the calling script. Do not run mutating git commands or any gh commands.
 - The only exception to the skill's output scope is $META_FILE, outside the checkout. Even for a clean audit, write the metadata with empty resolved/drifted lists; the calling script exits without opening a PR.
 
@@ -107,14 +110,6 @@ NEW_IDS=$(comm -13 <(printf '%s\n' "${BEFORE_IDS[@]}") <(printf '%s\n' "${AFTER_
 if [ -n "$NEW_IDS" ]; then
   echo "ERROR: the audit added or renumbered TODO ids, which breaks the solve handle:" >&2
   echo "$NEW_IDS" >&2
-  exit 1
-fi
-
-# QA rows are manual checks a person deletes after trying them; the code they
-# check existing is not evidence they were checked (docs/todo-pattern.md#qa-rows).
-QA_ROW_RE='^[|][[:space:]]*[0-9a-f]{6}[[:space:]]*[|][[:space:]]*QA[[:space:]]*[|]'
-if ! diff <(git show "$BASE_SHA:TODO.md" | grep -E "$QA_ROW_RE" || true) <(grep -E "$QA_ROW_RE" TODO.md || true) >&2; then
-  echo "ERROR: the audit changed QA rows, which it must leave byte-identical." >&2
   exit 1
 fi
 

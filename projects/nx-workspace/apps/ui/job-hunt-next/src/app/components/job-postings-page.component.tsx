@@ -50,6 +50,7 @@ import {
   dismissFinishedCapture,
   getCaptureProgress,
   getFinishedCapture,
+  getNewPostingUrls,
 } from '../utils/capture-progress.utils';
 import {
   fetchDeletedSavedPostings,
@@ -322,6 +323,7 @@ export const JobPostingsPage = () => {
   const [loadFailed, setLoadFailed] = useState(false);
   const [progress, setProgress] = useState(getCaptureProgress);
   const [finishedCapture, setFinishedCapture] = useState(getFinishedCapture);
+  const [newUrls, setNewUrls] = useState(getNewPostingUrls);
   const [levelFilter, setLevelFilter] = useState<LevelFilter>(LEVEL_FILTER_ALL);
   const [easyApplyOnly, setEasyApplyOnly] = useState(false);
   const [languages, setLanguages] = useState<string[]>([]);
@@ -465,6 +467,7 @@ export const JobPostingsPage = () => {
     const update = () => {
       setProgress(getCaptureProgress());
       setFinishedCapture(getFinishedCapture());
+      setNewUrls(getNewPostingUrls());
     };
     update();
     window.addEventListener(CAPTURE_PROGRESS_EVENT, update);
@@ -728,6 +731,10 @@ export const JobPostingsPage = () => {
     hiddenEmploymentTypes.length > 0,
     postedWithin !== POSTED_WITHIN.ANY,
   ].filter(Boolean).length;
+  const newCaptureCounts = t('JOB_POSTINGS.CAPTURE_NEW', {
+    new: String(newUrls.size),
+    fit: String(matches.filter(match => newUrls.has(match.url)).length),
+  });
   const findPosting = (url: string) =>
     postings.find(posting => posting.url === url);
 
@@ -740,6 +747,7 @@ export const JobPostingsPage = () => {
             captured: String(progress.captured),
             seen: String(progress.seen),
           })}
+          {` ${newCaptureCounts}`}
         </div>
       )}
       {finishedCapture && (
@@ -758,6 +766,7 @@ export const JobPostingsPage = () => {
               ` ${t('JOB_POSTINGS.CAPTURE_FINISHED_FAILED', {
                 count: String(finishedCapture.seen - finishedCapture.captured),
               })}`}
+            {` ${newCaptureCounts}`}
           </span>
           <Button
             variant="ghost"

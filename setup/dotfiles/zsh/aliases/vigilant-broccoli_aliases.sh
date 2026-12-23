@@ -48,8 +48,9 @@ alias testgrind75go="go test $GRIND75_DIR/..."
 alias testgrind75="testgrind75py && testgrind75ts && testgrind75go"
 
 # OCI VM
+# Port 22 is closed; oci-ssh.sh goes through the VM's tunnel (Access login).
 sshocivm() {
-  ssh -i ~/.ssh/id_ed25519 ubuntu@$(cd $REPO_DIR/infrastructure/terraform && terraform output -raw oci_vm_public_ip 2>/dev/null) "$@"
+  "$REPO_DIR/scripts/shell/oci-ssh.sh" oci_vm_ssh_host "$@"
 }
 
 # Tmux
@@ -66,7 +67,7 @@ alias wg-status='sudo wg show'
 # Vault
 alias vbvault="open 'https://10.0.1.1:8200'"
 alias cpvaulttoken="gcloud secrets versions access latest --secret=VB_VM_VAULT_ROOT_TOKEN --project=vigilant-broccoli | pbcopy && echo 'Vault root token copied to clipboard.'"
-alias vbbackup='$NX_DIR/scripts/shell/backup-secrets.sh && $NX_DIR/scripts/shell/backup-repo.sh && $NX_DIR/scripts/shell/backup-spotify.sh'
+alias vbbackup='$NX_DIR/scripts/shell/backup-secrets.sh && $NX_DIR/scripts/shell/backup-repo.sh && $NX_DIR/scripts/shell/backup-repos.sh && $NX_DIR/scripts/shell/backup-spotify.sh'
 
 # Hobby Code
 alias dldjmusic="$NX_DIR/scripts/shell/run-spotify-to-mp3.sh --output '$HOME/resilio-sync/media/dj-music-library' --filter mix --parallel 5"

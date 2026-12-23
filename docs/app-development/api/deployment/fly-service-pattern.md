@@ -6,6 +6,7 @@ Reference apps (each demonstrates a different combination):
 
 - `apps/api/bucket-service/`, `apps/api/llm-service/` — pruned + Docker Hub roundtrip (`deploy-container` pushes to `iamharryliu/<svc>`, then `flyctl deploy --image`). Note: bucket-service outputs to `dist/bucket-service`, not `dist/apps/api/bucket-service`.
 - `apps/api/email-service/`, `apps/api/email-subscription-service/` — bundled + Docker Hub roundtrip
+- `apps/api/feedback-service/` — bundled + Docker Hub roundtrip, public with no API key, guarded by the [anti-spam pattern](../../../../projects/nx-workspace/libs/@vigilant-broccoli/fastify/docs/features/anti-spam.md).
 - `apps/api/vb-express/` — pruned + Docker Hub roundtrip, with Better Auth on the shared Supabase Postgres.
 - `apps/api/media-service/` — pruned + Docker Hub roundtrip, public with API key and a rate limit; native `sharp` binaries, 1 GB machine.
 - `apps/api/office-presence-service/` — bundled + Docker Hub roundtrip, with a fly volume mount (`[mounts]`) for its SQLite db.
@@ -43,7 +44,7 @@ Every service's `PORT` fallback (used when `nx serve` runs with no `PORT` set) d
 - **Bundled** (`@nx/esbuild:esbuild`, `bundle: true, thirdParty: true`): single `main.js`, no Dockerfile install.
 - **Pruned** (`@nx/esbuild:esbuild` without `thirdParty` + `prune-lockfile` + `copy-workspace-modules`): `main.js` + `package.json` + `pnpm-lock.yaml` + `workspace_modules/`, Dockerfile runs `pnpm install --frozen-lockfile --prod`. Pick only when bundling is impractical.
 
-**Image delivery:** every service uses the Docker Hub roundtrip: `deploy-container` runs `docker buildx ... --push iamharryliu/<svc>` (tags `latest` and `${COMMIT_SHA}`), then `deploy` runs `flyctl deploy --image iamharryliu/<svc>:${COMMIT_SHA}`.
+**Image delivery:** every service uses the Docker Hub roundtrip: `deploy-container` runs `docker buildx ... --push iamharryliu/<svc>` (tags `latest` and `${COMMIT_SHA}`), then `deploy` runs `flyctl deploy --image iamharryliu/<svc>:${COMMIT_SHA}`. A new service's image also needs its `dockerImages.json` entry, a `DOCKER_IMAGES_PAGE.<IMAGE>.DESCRIPTION` of at most 100 characters and a README `## Run from Registry` ([Containers](../../../app-readme-pattern.md#apps-and-publishable-libs)); the `dockerhub-descriptions` pre-commit hook rejects the commit otherwise, so run `pnpm --dir projects/nx-workspace exec tsx scripts/update-dockerhub-descriptions.ts --dry-run` before the final commit ([check](../../../code-quality-tools.md)).
 
 ## Transitive-dep gotcha (pruned only)
 
@@ -68,7 +69,7 @@ Wiring: pruned `smoke` depends on `prune`; bundled `smoke` depends on `build`. `
 ## Health check
 
 - `GET /` must be unauthenticated, fast, no DB/LLM calls. Pattern: `reply.send({ service: SERVICE_NAME, docs: DOCS_PATH })`.
-- `grace_period = '30s'` is a safe margin for resume or cold-start; every service (`vb-express`, `bucket-service`, `llm-service`, and the email services) uses `auto_stop_machines = 'suspend'` and resumes from a memory snapshot in under a second. The email services' amqplib publish connections and consumers survived a staging resume (2026-10-11, one short suspend); a long suspend where the broker drops the connection is untested, and their `setTimeout` reconnect loops are the fallback. Use `'stop'` instead if a service holds connections or timers that do not survive a resume.
+- `grace_period = '30s'` is a safe margin for resume or cold-start; every service (`vb-express`, `bucket-service`, `llm-service`, and the email services) uses `auto_stop_machines = 'suspend'` and resumes from a memory snapshot in under a second. The email services' amqplib publish connections and consumers are verified only across a short staging suspend; a long suspend where the broker drops the connection is untested, and their `setTimeout` reconnect loops are the fallback. Use `'stop'` instead if a service holds connections or timers that do not survive a resume.
 - The email services' AMQP consumers run in the web process, and outbound AMQP traffic does not keep a Fly machine awake. Messages still queued when the machine suspends wait until the next inbound HTTP request resumes it (resume measured at 196–373 ms on staging, consumer reattached and acked within about 1 s). This delay is accepted to keep idle cost near $0: each service is its queue's only publisher, and the HTTP request that enqueues also wakes the machine, so only a backlog left when the machine suspends is delayed. If delivery latency starts to matter, set `min_machines_running = 1` (about $2/month per app) or move the consumers to the always-on VM.
 - Failed checks on a new machine abort the deploy and keep the previous machine running — don't skip the `[[http_service.checks]]` block.
 

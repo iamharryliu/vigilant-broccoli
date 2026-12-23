@@ -39,7 +39,9 @@ jobs:
             kv/data/secrets AGENT_GH_APP_ID | AGENT_GH_APP_ID ;
             kv/data/secrets AGENT_GH_APP_PRIVATE_KEY | AGENT_GH_APP_PRIVATE_KEY ;
             kv/data/secrets OCI_VM_SSH_KEY | OCI_VM_SSH_KEY ;
-            kv/data/secrets CODE_SERVER_VM_IP | CODE_SERVER_VM_IP ;
+            kv/data/secrets CODE_SERVER_SSH_HOST | CODE_SERVER_SSH_HOST ;
+            kv/data/secrets CODE_SERVER_SSH_CF_ACCESS_CLIENT_ID | CODE_SERVER_SSH_CF_ACCESS_CLIENT_ID ;
+            kv/data/secrets CODE_SERVER_SSH_CF_ACCESS_CLIENT_SECRET | CODE_SERVER_SSH_CF_ACCESS_CLIENT_SECRET ;
 
       - name: Mint installation token
         env:
@@ -51,6 +53,15 @@ jobs:
           echo "::add-mask::$TOKEN"
           echo "GH_APP_TOKEN=$TOKEN" >> "$GITHUB_ENV"
 
+      # Port 22 is closed: SSH rides the VM's Cloudflare tunnel behind Access.
+      - name: Configure SSH through the code-server tunnel
+        uses: ./.github/actions/cloudflared-ssh
+        with:
+          hostname: ${{ env.CODE_SERVER_SSH_HOST }}
+          service_token_id: ${{ env.CODE_SERVER_SSH_CF_ACCESS_CLIENT_ID }}
+          service_token_secret: ${{ env.CODE_SERVER_SSH_CF_ACCESS_CLIENT_SECRET }}
+          ssh_key_b64: ${{ env.OCI_VM_SSH_KEY }}
+
       # The token is piped straight into `install` on the VM so it never appears
       # in a command line or the job log. The secrets directory (not the file)
       # is bind-mounted into the container, so replacing the file is visible
@@ -58,16 +69,11 @@ jobs:
       - name: Deliver token to the code-server VM
         env:
           GH_APP_TOKEN: ${{ env.GH_APP_TOKEN }}
-          OCI_VM_SSH_KEY: ${{ env.OCI_VM_SSH_KEY }}
-          CODE_SERVER_VM_IP: ${{ env.CODE_SERVER_VM_IP }}
+          CODE_SERVER_SSH_HOST: ${{ env.CODE_SERVER_SSH_HOST }}
         run: |
           set -euo pipefail
-          # Ensure a trailing newline — the stored key lacks one and OpenSSL/libcrypto rejects it.
-          { printf '%s' "$OCI_VM_SSH_KEY" | base64 -d; echo; } > ssh_key
-          chmod 600 ssh_key
           EXPIRES_AT=$(( $(date +%s) + 3600 ))
           jq -n --arg token "$GH_APP_TOKEN" --argjson expires_at "$EXPIRES_AT" '{token: $token, expires_at: $expires_at}' \
-            | ssh -i ssh_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 "ubuntu@${CODE_SERVER_VM_IP}" \
+            | ssh -q "$CODE_SERVER_SSH_HOST" \
               'sudo install -m 0600 -o 1000 -g 1000 /dev/stdin /opt/code-server/secrets/gh-token.json'
-          rm -f ssh_key
           echo "Delivered a GitHub App token to code-server, valid until $(date -u -d "@${EXPIRES_AT}" +%FT%TZ)"

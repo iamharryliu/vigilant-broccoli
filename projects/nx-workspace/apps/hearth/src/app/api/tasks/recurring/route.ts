@@ -3,6 +3,7 @@ import {
   createServerClient,
   getBearerToken,
 } from '../../../../../libs/supabase-server';
+import { toTaskList } from '../../../../lib/task-lists';
 import {
   RECURRING_TASKS_TABLE,
   badRequest,
@@ -40,12 +41,15 @@ const getSupabase = (req: NextRequest) =>
   createServerClient(getBearerToken(req));
 
 export const GET = async (req: NextRequest) => {
-  const homeId = new URL(req.url).searchParams.get('homeId');
+  const { searchParams } = new URL(req.url);
+  const homeId = searchParams.get('homeId');
   if (!homeId) return badRequest('Missing homeId');
+  const list = toTaskList(searchParams.get('list'));
   const { data, error } = await getSupabase(req)
     .from(RECURRING_TASKS_TABLE)
     .select('*')
     .eq('home_id', homeId)
+    .eq('list', list)
     .order('position', { ascending: true });
   if (error) return serverError(error.message);
 
@@ -62,7 +66,9 @@ export const POST = async (req: NextRequest) => {
     monthlyDates = null,
     onceDate = null,
     annualDate = null,
+    list: requestedList,
   } = await req.json();
+  const list = toTaskList(requestedList);
   if (!homeId || !title || !Array.isArray(days))
     return badRequest('homeId, title and days are required');
   if (!isValidMonthlyNth(monthlyNth)) return badRequest(INVALID_MONTHLY_NTH);
@@ -76,6 +82,7 @@ export const POST = async (req: NextRequest) => {
     .from(RECURRING_TASKS_TABLE)
     .select('position')
     .eq('home_id', homeId)
+    .eq('list', list)
     .order('position', { ascending: true })
     .limit(1)
     .maybeSingle();
@@ -85,6 +92,7 @@ export const POST = async (req: NextRequest) => {
     .from(RECURRING_TASKS_TABLE)
     .insert({
       home_id: homeId,
+      list,
       title,
       days,
       monthly_nth: monthlyNth,

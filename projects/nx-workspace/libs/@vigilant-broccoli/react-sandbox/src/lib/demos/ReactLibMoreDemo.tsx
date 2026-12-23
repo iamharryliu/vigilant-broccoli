@@ -6,7 +6,6 @@ import {
   CalloutIcon,
   CalloutText,
   CardSkeleton,
-  ClearableInput,
   ContextMenu,
   Dialog,
   DialogContent,
@@ -17,10 +16,11 @@ import {
   EmbedDialog,
   HighlightMatch,
   ImageCropDialog,
-  Input,
   MultiSelect,
   Progress,
   ScrollArea,
+  SEARCH_INPUT_SIZE,
+  SearchInput,
   Skeleton,
   StackedImages,
   TeamAvatar,
@@ -55,20 +55,6 @@ export const CalloutDemo = () => (
     ))}
   </div>
 );
-
-export const ClearableInputDemo = () => {
-  const [value, setValue] = useState('Clear me');
-  return (
-    <div className="max-w-xs">
-      <ClearableInput
-        value={value}
-        onChange={event => setValue(event.target.value)}
-        onClear={() => setValue('')}
-        placeholder="Type something"
-      />
-    </div>
-  );
-};
 
 export const ContextMenuDemo = () => (
   <>
@@ -125,9 +111,11 @@ export const HighlightMatchDemo = () => {
   const [query, setQuery] = useState('quick');
   return (
     <div className="flex max-w-md flex-col gap-2">
-      <Input
+      <SearchInput
+        inputSize={SEARCH_INPUT_SIZE.DEFAULT}
         value={query}
         onChange={event => setQuery(event.target.value)}
+        onClear={() => setQuery('')}
         placeholder="Query"
       />
       <Text size="2">

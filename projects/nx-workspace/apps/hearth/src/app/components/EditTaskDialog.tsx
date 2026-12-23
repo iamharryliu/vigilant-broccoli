@@ -1,8 +1,8 @@
 'use client';
 
 import {
-  Button,
   Dialog,
+  DialogActions,
   DialogContent,
   DialogTitle,
   Input,
@@ -20,8 +20,6 @@ type Props = {
   onDraftChange: (update: (prev: TaskDraft) => TaskDraft) => void;
   onSave: (task: TaskDraft) => void;
   onClose: () => void;
-  /** One-off tasks have a name but no schedule. */
-  titleOnly?: boolean;
 };
 
 export function EditTaskDialog({
@@ -29,13 +27,10 @@ export function EditTaskDialog({
   onDraftChange,
   onSave,
   onClose,
-  titleOnly = false,
 }: Props) {
   const { t } = useTranslation();
   const canSave =
-    !!draft &&
-    draft.title.trim() !== '' &&
-    (titleOnly || isValidSchedule(draft));
+    !!draft && draft.title.trim() !== '' && isValidSchedule(draft);
 
   return (
     <Dialog open={!!draft} onOpenChange={open => !open && onClose()}>
@@ -58,27 +53,19 @@ export function EditTaskDialog({
                 }
                 autoFocus
               />
-              {!titleOnly && (
-                <TaskScheduleFields
-                  schedule={draft}
-                  onChange={update =>
-                    onDraftChange(prev => ({ ...prev, ...update(prev) }))
-                  }
-                />
-              )}
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={onClose}>
-                  {t('COMMON.CANCEL')}
-                </Button>
-                <Button
-                  disabled={!canSave}
-                  onClick={() =>
-                    onSave({ ...draft, title: draft.title.trim() })
-                  }
-                >
-                  {draft.id ? t('COMMON.SAVE') : t('TASKS.ADD_TASK')}
-                </Button>
-              </div>
+              <TaskScheduleFields
+                schedule={draft}
+                onChange={update =>
+                  onDraftChange(prev => ({ ...prev, ...update(prev) }))
+                }
+              />
+              <DialogActions
+                onCancel={onClose}
+                cancelLabel={t('COMMON.CANCEL')}
+                submitLabel={draft.id ? t('COMMON.SAVE') : t('TASKS.ADD_TASK')}
+                submitDisabled={!canSave}
+                onSubmit={() => onSave({ ...draft, title: draft.title.trim() })}
+              />
             </div>
           </>
         )}

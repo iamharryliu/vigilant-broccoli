@@ -10,7 +10,7 @@ The demo has no Anthropic credentials, database or writable storage. `NEXT_PUBLI
 
 The standalone deployment always performs a fresh build and checks its server, standalone, static, skill and template output plus public documents for the owner's contact details before upload. The repository root package manifest is excluded from file tracing because its maintenance scripts contain owner-specific addresses. Public PDFs contain the fictional sample profile. They are static snapshots; regenerate them with the app's bundled PDF scripts after changing sample content.
 
-For local preview, run `NEXT_PUBLIC_JOB_HUNT_DEMO=true nx serve job-hunt-next`. Rebuild without that variable for the normal app. Staging and production targets continue publishing the self-hostable Docker image; full operation still requires persistent career/application files, SQLite and a Claude Code process. Fly is a suitable container host for that full workflow; Vercel is sufficient for the read-only demo.
+For local preview, run `pnpm serve:demo job-hunt-next`; it loads the same `.env.demo` that `deploy:demo` pushes to Vercel, so the flag cannot drift between them. Staging and production targets continue publishing the self-hostable Docker image; full operation still requires persistent career/application files, SQLite and a Claude Code process. Fly is a suitable container host for that full workflow; Vercel is sufficient for the read-only demo.
 
 ## Free Tier
 

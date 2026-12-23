@@ -34,6 +34,8 @@ interface CardContainerProps {
   headerLink?: HeaderLink;
   /** Fill a height-bound parent so a child can own the scrolling. */
   fill?: boolean;
+  /** Drops the border, background and padding below the `md` breakpoint. */
+  plainOnMobile?: boolean;
 }
 
 const HeaderLinkText = ({ href, label, external = true }: HeaderLink) => (
@@ -56,6 +58,7 @@ export const CardContainer = ({
   headerAction,
   headerLink,
   fill = false,
+  plainOnMobile = false,
 }: CardContainerProps) => {
   const trailing = headerLink ? (
     <HeaderLinkText {...headerLink} />
@@ -64,12 +67,19 @@ export const CardContainer = ({
   );
 
   return (
-    <Card className={cn('w-full', fill && 'flex h-full min-h-0 flex-col')}>
+    <Card
+      className={cn(
+        'w-full',
+        fill && 'flex h-full min-h-0 flex-col',
+        plainOnMobile && 'max-md:border-0 max-md:bg-transparent',
+      )}
+    >
       <div
         className={cn(
           'flex flex-col p-4',
           GAP_CLASS[gap],
           fill && 'min-h-0 flex-1',
+          plainOnMobile && 'max-md:p-0',
         )}
       >
         {trailing || titleAction ? (

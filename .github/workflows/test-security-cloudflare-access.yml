@@ -22,26 +22,40 @@ jobs:
       matrix:
         include:
           - name: gitea
-            hostname: git.vigilant-broccoli.app
+            hostname: git.vigilant-broccoli.app,ssh-gitea.vigilant-broccoli.app
             origin_ip_secret: GITEA_VM_IP
+            ssh_closed: true
           - name: code-server
-            hostname: code.vigilant-broccoli.app
+            hostname: code.vigilant-broccoli.app,ssh-code-server.vigilant-broccoli.app
             origin_ip_secret: CODE_SERVER_VM_IP
+            ssh_closed: true
           - name: grafana
-            hostname: grafana.vigilant-broccoli.app
+            hostname: grafana.vigilant-broccoli.app,ssh-grafana.vigilant-broccoli.app
             origin_ip_secret: ''
+            # Terraform-managed Actions variable (aws-grafana.tf), not a Vault secret.
+            origin_ip_var: GRAFANA_VM_IP
+            ssh_closed: true
           - name: immich
-            hostname: images.harryliu.dev
+            hostname: images.harryliu.dev,ssh-immich.vigilant-broccoli.app
+            origin_ip_secret: ''
+            origin_ip_var: IMMICH_VM_IP
+            ssh_closed: true
+          - name: journal
+            hostname: journal.harryliu.dev
             origin_ip_secret: ''
           - name: rabbitmq
-            hostname: queue.vigilant-broccoli.app
+            hostname: queue.vigilant-broccoli.app,ssh-queue.vigilant-broccoli.app
             origin_ip_secret: ''
+            origin_ip_var: RABBITMQ_VM_IP
+            ssh_closed: true
           - name: sandbox
             hostname: sandbox.vigilant-broccoli.app,production-sandbox.pages.dev
             origin_ip_secret: ''
           - name: seafile
-            hostname: drive.harryliu.dev
+            hostname: drive.harryliu.dev,ssh-seafile.vigilant-broccoli.app
             origin_ip_secret: ''
+            origin_ip_var: SEAFILE_VM_IP
+            ssh_closed: true
           # Mirrors the protected provider and custom hosts in cloudflare-staging-ui.tf.
           - name: staging-pages
             hostname: staging-bookmarks-react.pages.dev,staging-calendars.pages.dev,staging-cloud-8-skate-react.pages.dev,staging-component-library.pages.dev,staging-context-md.pages.dev,staging-docs-md.pages.dev,staging-findme.pages.dev,staging-grind-75-react.pages.dev,staging-harryliu-dev-react.pages.dev,staging-pages-index.pages.dev,staging-photography-react.pages.dev,staging-notepad-react.pages.dev,staging-pomodoro-react.pages.dev,staging-project-overview.pages.dev,staging-text-tools-ui.pages.dev,staging-utilities-ui.pages.dev,staging-waiting-games.pages.dev,staging-whiteboard.pages.dev,staging.cloud8skate.com,staging-bookmarks.vigilant-broccoli.app,staging-calendar.harryliu.dev,staging-components.vigilant-broccoli.app,staging-context.vigilant-broccoli.app,staging-docs.harryliu.dev,staging-findme.vigilant-broccoli.app,staging-grind-75.vigilant-broccoli.app,staging.harryliu.dev,staging-photography.harryliu.dev,staging-projects.vigilant-broccoli.app,staging-notepad.vigilant-broccoli.app,staging-pomodoro.vigilant-broccoli.app,staging-text-tools.vigilant-broccoli.app,staging-utilities.vigilant-broccoli.app,staging-waiting.vigilant-broccoli.app,staging-whiteboard.vigilant-broccoli.app
@@ -68,10 +82,11 @@ jobs:
 
       - name: Run Cloudflare Access security check for ${{ matrix.name }}
         env:
-          ORIGIN_IP: ${{ env.ORIGIN_IP }}
+          ORIGIN_IP: ${{ env.ORIGIN_IP || (matrix.origin_ip_var && vars[matrix.origin_ip_var]) || '' }}
+          SSH_CLOSED: ${{ matrix.ssh_closed && 'true' || 'false' }}
         run: |
           chmod +x scripts/shell/check-cloudflare-access-security.sh
-          scripts/shell/check-cloudflare-access-security.sh "${{ matrix.name }}" "${{ matrix.hostname }}" "${ORIGIN_IP:-}"
+          scripts/shell/check-cloudflare-access-security.sh "${{ matrix.name }}" "${{ matrix.hostname }}" "${ORIGIN_IP:-}" "${SSH_CLOSED}"
 
       - name: Notify on failure
         if: failure()

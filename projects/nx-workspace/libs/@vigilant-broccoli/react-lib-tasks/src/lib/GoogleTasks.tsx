@@ -162,7 +162,15 @@ const useTasks = (
   taskListId: string,
   authFetch: GoogleTasksAuthAdapter['authFetch'],
 ) => {
-  const [tasks, setTasks] = useState<Task[]>([]);
+  const [tasks, setFetchedTasks] = useState<Task[]>([]);
+  // Bumped by every local edit. useRefetchOnFocus's busy flag only blocks
+  // refetches that start mid-edit; one already in flight (e.g. focus fired by
+  // the same click that checks a task) would otherwise restore the stale row.
+  const localEditVersion = useRef(0);
+  const setTasks = useCallback<typeof setFetchedTasks>(update => {
+    localEditVersion.current += 1;
+    setFetchedTasks(update);
+  }, []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const loadedTaskListId = useRef<string | null>(null);
@@ -218,6 +226,7 @@ const useTasks = (
       setOlderCompletedFailed(false);
     }
     const windowStart = recentCompletedSince.current;
+    const editVersion = localEditVersion.current;
     setError(null);
     try {
       const completedRequest = fetchTasksByStatus(
@@ -230,7 +239,7 @@ const useTasks = (
       const activeTasks = await fetchTasksByStatus(TASK_STATUS_FILTER.ACTIVE);
       if (isStale()) return;
       if (isFirstLoad) {
-        setTasks(activeTasks);
+        setFetchedTasks(activeTasks);
         setCompletedLoading(true);
         setLoading(false);
       }
@@ -239,13 +248,13 @@ const useTasks = (
       if (isFirstLoad) {
         // Keep edits made while completed tasks were loading.
         appendTasks(completedTasks);
-      } else {
+      } else if (localEditVersion.current === editVersion) {
         const fetchedIds = new Set(
           [...activeTasks, ...completedTasks].map(t => t.id),
         );
         // Older completed tasks are outside the refetched window, so keep the
         // ones already loaded instead of fetching the full history again.
-        setTasks(prevTasks => [
+        setFetchedTasks(prevTasks => [
           ...activeTasks,
           ...completedTasks,
           ...prevTasks.filter(
@@ -268,7 +277,7 @@ const useTasks = (
   };
 
   const appendTasks = (newTasks: Task[]) =>
-    setTasks(prevTasks => {
+    setFetchedTasks(prevTasks => {
       const shownIds = new Set(prevTasks.map(t => t.id));
       return [...prevTasks, ...newTasks.filter(t => !shownIds.has(t.id))];
     });
@@ -713,6 +722,7 @@ const TaskHeader = memo(
     onSortChange,
     onSearch,
     titleProps,
+    leadingHeaderActions,
     headerActions,
     showSelector,
     taskListsLoading,
@@ -724,6 +734,7 @@ const TaskHeader = memo(
     onSortChange: (value: SortMode) => void;
     onSearch?: () => void;
     titleProps?: HTMLAttributes<HTMLDivElement>;
+    leadingHeaderActions?: ReactNode;
     headerActions?: ReactNode;
     showSelector: boolean;
     taskListsLoading: boolean;
@@ -747,9 +758,10 @@ const TaskHeader = memo(
         dragHandleProps={titleProps}
         actions={
           <>
+            {leadingHeaderActions}
             {onSearch && (
               <IconButton
-                variant="ghost"
+                variant="outline"
                 icon="search"
                 aria-label={TASK_SEARCH_LABEL}
                 onClick={onSearch}
@@ -1084,6 +1096,7 @@ export const GoogleTasksComponent = ({
   enableSearch = true,
   enableRecurrence = false,
   titleProps,
+  leadingHeaderActions,
   headerActions,
   onUseLocally,
 }: {
@@ -1109,8 +1122,10 @@ export const GoogleTasksComponent = ({
   // `recurrence`; Google Tasks' API has none, so leave it off there.
   enableRecurrence?: boolean;
   // Header slots: `titleProps` makes the title region a drag handle (grip plus
-  // listeners), `headerActions` follows the search icon.
+  // listeners), `leadingHeaderActions` precedes the search icon and `headerActions`
+  // follows it.
   titleProps?: HTMLAttributes<HTMLDivElement>;
+  leadingHeaderActions?: ReactNode;
   headerActions?: ReactNode;
   // Shows a signed-out option to switch the app to a local adapter, e.g. one
   // from createLocalTasksAdapter.
@@ -1451,6 +1466,8 @@ export const GoogleTasksComponent = ({
   if (hasGoogleAuthError)
     return <GoogleReconnectView signInWithGoogle={signInWithGoogle} />;
 
+  // A sorted list has no manual order to drag into. Only a board that owns the
+  // drag context (kanban) keeps the handle, for moving cards between lanes.
   const isDragDropEnabled = sortMode === SORT_MODE.DEFAULT;
 
   const body = (
@@ -1467,6 +1484,7 @@ export const GoogleTasksComponent = ({
             onSortChange={handleSortChange}
             onSearch={enableSearch ? () => setSearchOpen(true) : undefined}
             titleProps={titleProps}
+            leadingHeaderActions={leadingHeaderActions}
             headerActions={headerActions}
             showSelector={showSelector && !propTaskListId}
             taskListsLoading={taskListsLoading}
@@ -1499,7 +1517,9 @@ export const GoogleTasksComponent = ({
         onEditChange={handleEditChange}
         onSaveEdit={handleSaveEdit}
         onCancelEdit={handleCancelEdit}
-        enableDragDrop={isDragDropEnabled || enableDragDrop}
+        enableDragDrop={
+          isDragDropEnabled || (enableDragDrop && disableInternalDndContext)
+        }
         listId={taskListId}
         dragOverItem={dragOverTask}
         emptyLabel="No tasks to display"

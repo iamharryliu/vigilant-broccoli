@@ -16,11 +16,17 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@vigilant-broccoli/common-browser": [
-        "./libs/@vigilant-broccoli/common-browser/src/index.ts"
+      "@vigilant-broccoli/calendar-event-bookmarklet": [
+        "./libs/@vigilant-broccoli/calendar-event-bookmarklet/src/index.ts"
       ],
       "@vigilant-broccoli/common-js": [
         "./libs/@vigilant-broccoli/common-js/src/index.ts"
+      ],
+      "@vigilant-broccoli/job-application-bookmarklet": [
+        "./libs/@vigilant-broccoli/job-application-bookmarklet/src/index.ts"
+      ],
+      "@vigilant-broccoli/user-agent": [
+        "./libs/@vigilant-broccoli/user-agent/src/index.ts"
       ],
       "@vigilant-broccoli/common-node": [
         "./libs/@vigilant-broccoli/common-node/src/index.ts"
@@ -67,6 +73,12 @@
       "@vigilant-broccoli/react-lib-speech": [
         "./libs/@vigilant-broccoli/react-lib-speech/src/index.ts"
       ],
+      "@vigilant-broccoli/react-lib-language-learning": [
+        "./libs/@vigilant-broccoli/react-lib-language-learning/src/index.ts"
+      ],
+      "@vigilant-broccoli/react-lib-language-learning/server": [
+        "./libs/@vigilant-broccoli/react-lib-language-learning/src/lib/language-learning.server.ts"
+      ],
       "@vigilant-broccoli/react-lib-higher-level": [
         "./libs/@vigilant-broccoli/react-lib-higher-level/src/index.ts"
       ],
@@ -82,6 +94,12 @@
       "@vigilant-broccoli/react-lib-crud-list": [
         "./libs/@vigilant-broccoli/react-lib-crud-list/src/index.ts"
       ],
+      "@vigilant-broccoli/react-lib-email-signature": [
+        "./libs/@vigilant-broccoli/react-lib-email-signature/src/index.ts"
+      ],
+      "@vigilant-broccoli/react-lib-email-signature/render": [
+        "./libs/@vigilant-broccoli/react-lib-email-signature/src/render.ts"
+      ],
       "@vigilant-broccoli/react-lib-quick-links": [
         "./libs/@vigilant-broccoli/react-lib-quick-links/src/index.ts"
       ],
@@ -96,6 +114,9 @@
       ],
       "@vigilant-broccoli/react-lib-tasks/recurrence": [
         "./libs/@vigilant-broccoli/react-lib-tasks/src/lib/recurrence.ts"
+      ],
+      "@vigilant-broccoli/react-lib-tasks/task-search": [
+        "./libs/@vigilant-broccoli/react-lib-tasks/src/lib/task-search.tsx"
       ],
       "@vigilant-broccoli/react-lib-tasks/task-schedule-fields": [
         "./libs/@vigilant-broccoli/react-lib-tasks/src/lib/TaskScheduleFields.tsx"
@@ -150,14 +171,17 @@
       "@vigilant-broccoli/llm-schemas": [
         "./libs/@vigilant-broccoli/llm-schemas/src/index.ts"
       ],
-      "@vigilant-broccoli/security-news": [
-        "./libs/@vigilant-broccoli/security-news/src/index.ts"
+      "@vigilant-broccoli/newspaper": [
+        "./libs/@vigilant-broccoli/newspaper/src/index.ts"
       ],
       "@vigilant-broccoli/react-music-lib": [
         "./libs/@vigilant-broccoli/react-music-lib/src/index.ts"
       ],
       "@vigilant-broccoli/react-sandbox": [
         "./libs/@vigilant-broccoli/react-sandbox/src/index.ts"
+      ],
+      "@vigilant-broccoli/react-pomodoro": [
+        "./libs/@vigilant-broccoli/react-pomodoro/src/index.ts"
       ],
       "@vigilant-broccoli/react-utility": [
         "./libs/@vigilant-broccoli/react-utility/src/index.ts"

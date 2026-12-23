@@ -106,7 +106,7 @@ export function TaskListsDialog({
       <DialogTrigger asChild>
         <Button
           size="icon"
-          variant="ghost"
+          variant="outline"
           aria-label={t('SETTINGS.TASK_LISTS.TITLE')}
           title={t('SETTINGS.TASK_LISTS.TITLE')}
         >

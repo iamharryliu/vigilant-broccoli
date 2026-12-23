@@ -1,7 +1,9 @@
 export const API_ENDPOINTS = {
   SHELL_EXECUTE: '/api/shell/execute',
 
-  SECURITY_NEWS: '/api/security-news',
+  NEWSPAPER: '/api/newspaper',
+
+  JOURNAL_CONTACTS: '/api/journal-contacts',
 
   LOCAL_SERVICES: '/api/local-services',
 
@@ -19,6 +21,11 @@ export const API_ENDPOINTS = {
   CALENDAR_EVENTS: '/api/calendar/events',
   EVENT_CALENDARS: '/api/event-calendars',
 
+  EMAIL_SIGNATURES: '/api/email-signatures',
+  EMAIL_SIGNATURE_PROFILE: '/api/email-signature-profile',
+  emailSignature: (id: string) => `/api/email-signatures/${id}`,
+  emailSignatureSelect: (id: string) => `/api/email-signatures/${id}/select`,
+
   WEATHER: '/api/weather',
 
   LLM_TEST: '/api/llm-test',
@@ -35,12 +42,6 @@ export const API_ENDPOINTS = {
   NOTIFICATIONS_TEST: '/api/notifications/test',
 
   FILE_CONVERT: '/api/file-convert',
-
-  LANGUAGE_LEARNING_WORDS: '/api/language-learning/words',
-  LANGUAGE_LEARNING_HISTORY: '/api/language-learning/history',
-  LANGUAGE_LEARNING_MASTERED: '/api/language-learning/mastered',
-  LANGUAGE_LEARNING_DEFINE: '/api/language-learning/define',
-  LANGUAGE_LEARNING_RESET: '/api/language-learning/reset',
 
   TODO: '/api/todo',
   TODO_SOLVE: '/api/todo/solve',

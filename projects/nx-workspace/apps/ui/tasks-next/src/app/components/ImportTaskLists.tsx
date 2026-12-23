@@ -1,8 +1,9 @@
 'use client';
 
 import { ChangeEvent, useRef, useState } from 'react';
+import { FileUp } from 'lucide-react';
 import { HTTP_HEADERS, HTTP_METHOD } from '@vigilant-broccoli/common-js';
-import { Button, CardContainer } from '@vigilant-broccoli/react-lib';
+import { ActionCard } from '@vigilant-broccoli/react-lib';
 import type { KanbanStore } from '@vigilant-broccoli/react-lib-tasks';
 import { API_ENDPOINT } from '../app.const';
 import {
@@ -197,11 +198,19 @@ export function ImportTaskLists({
   };
 
   return (
-    <CardContainer title={t('SETTINGS.IMPORT.TITLE')}>
-      <div className="flex flex-col gap-3">
-        <p className="text-sm text-muted-foreground">
-          {t('SETTINGS.IMPORT.DESCRIPTION')}
-        </p>
+    <ActionCard
+      title={t('SETTINGS.IMPORT.TITLE')}
+      description={t('SETTINGS.IMPORT.DESCRIPTION')}
+      actionLabel={
+        isImporting
+          ? t('SETTINGS.IMPORT.IMPORTING')
+          : t('SETTINGS.IMPORT.SUBMIT')
+      }
+      actionIcon={<FileUp size={16} />}
+      actionDisabled={!taskLists || isImporting}
+      onAction={() => inputRef.current?.click()}
+    >
+      <div className="flex flex-col gap-3 pt-3">
         {loadFailed && <p>{t('SETTINGS.EXPORT.LOAD_FAILED')}</p>}
         <input
           ref={inputRef}
@@ -210,16 +219,6 @@ export function ImportTaskLists({
           className="hidden"
           onChange={event => void handleFile(event)}
         />
-        <div>
-          <Button
-            disabled={!taskLists || isImporting}
-            onClick={() => inputRef.current?.click()}
-          >
-            {isImporting
-              ? t('SETTINGS.IMPORT.IMPORTING')
-              : t('SETTINGS.IMPORT.SUBMIT')}
-          </Button>
-        </div>
         {importedCount !== null && (
           <p>
             {isImporting
@@ -242,6 +241,6 @@ export function ImportTaskLists({
           <p className="text-destructive">{t('SETTINGS.IMPORT.FAILED')}</p>
         )}
       </div>
-    </CardContainer>
+    </ActionCard>
   );
 }

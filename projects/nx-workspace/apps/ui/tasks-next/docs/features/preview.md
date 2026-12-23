@@ -14,8 +14,8 @@ Every pull request that affects Tasks gets a preview at `pr-<n>.preview-tasks-ne
 
 ## Deployment
 
-`deploy:preview`, `ensure-cf-project:preview` and `prune-deployments:preview` follow the [PR previews](../../../../../../docs/app-development/ui/deployment/cloudflare-pages-deploy-pattern.md#pr-previews) pattern against the `preview-tasks-next` Pages project. The existing `deploy-preview` workflow discovers the trio, so no workflow changes are needed. Staging and production keep the full Vercel app and the self-hostable Docker image.
+`deploy:preview`, `ensure-cf-project:preview` and `prune-deployments:preview` follow the [PR previews](../../../../../../../docs/app-development/ui/deployment/cloudflare-pages-deploy-pattern.md#pr-previews) pattern against the `preview-tasks-next` Pages project. The existing `deploy-preview` workflow discovers the trio, so no workflow changes are needed. Staging and production keep the full Vercel app and the self-hostable Docker image.
 
 ## Free Tier
 
-The preview adds one Cloudflare Pages project, `preview-tasks-next`, on the existing account; it uses no database, storage or paid API. See the Cloudflare Pages row in [free-tier-infrastructure.md](../../../../../../docs/infrastructure/free-tier-infrastructure.md).
+The preview adds one Cloudflare Pages project, `preview-tasks-next`, on the existing account; it uses no database, storage or paid API. See the Cloudflare Pages row in [free-tier-infrastructure.md](../../../../../../../docs/infrastructure/free-tier-infrastructure.md).

@@ -44,6 +44,7 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
     { name: 'IconButton', entryId: 'icon-button' },
     { name: 'Input', entryId: 'input' },
     { name: 'ScrollArea', entryId: 'scroll-area' },
+    { name: 'SearchInput', entryId: 'search-input' },
     { name: 'Text', entryId: 'typography' },
   ],
   'chat-input-area': [
@@ -78,7 +79,6 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
     { name: 'AlertDialog', entryId: 'alert-dialog' },
     { name: 'Button', entryId: 'buttons' },
   ],
-  'clearable-input': [{ name: 'Input', entryId: 'input' }],
   'cooking-conversions': [
     { name: 'Input', entryId: 'input' },
     { name: 'Text', entryId: 'typography' },
@@ -100,6 +100,7 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
     { name: 'EllipsisCTA', entryId: 'ellipsis-cta' },
     { name: 'Heading', entryId: 'typography' },
     { name: 'IconButton', entryId: 'icon-button' },
+    { name: 'SearchInput', entryId: 'search-input' },
     { name: 'StackedImages', entryId: 'stacked-images' },
   ],
   'currency-converter': [
@@ -113,9 +114,13 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
     { name: 'AlertDialog', entryId: 'alert-dialog' },
     { name: 'Button', entryId: 'buttons' },
   ],
+  'dialog-actions': [
+    { name: 'Button', entryId: 'buttons' },
+    { name: 'Dialog', entryId: 'dialog' },
+    { name: 'Input', entryId: 'input' },
+  ],
   'docs-explorer': [
     { name: 'Card', entryId: 'card' },
-    { name: 'ClearableInput', entryId: 'clearable-input' },
     {
       name: 'DeleteItemConfirmationDialog',
       entryId: 'delete-item-confirmation-dialog',
@@ -123,6 +128,7 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
     { name: 'DropdownMenu', entryId: 'dropdown-menu' },
     { name: 'HighlightMatch', entryId: 'highlight-match' },
     { name: 'IconButton', entryId: 'icon-button' },
+    { name: 'SearchInput', entryId: 'search-input' },
   ],
   'docs-viewer': [
     { name: 'Button', entryId: 'buttons' },
@@ -166,10 +172,10 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
   'entry-directory': [
     { name: 'Button', entryId: 'buttons' },
     { name: 'ButtonList', entryId: 'button-list' },
-    { name: 'ClearableInput', entryId: 'clearable-input' },
     { name: 'CopyButton', entryId: 'buttons' },
     { name: 'EllipsisCTA', entryId: 'ellipsis-cta' },
     { name: 'IconButton', entryId: 'icon-button' },
+    { name: 'SearchInput', entryId: 'search-input' },
     { name: 'Tabs', entryId: 'tabs' },
     { name: 'Text', entryId: 'typography' },
   ],
@@ -179,6 +185,7 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
     { name: 'ContextMenu', entryId: 'context-menu' },
     { name: 'Dialog', entryId: 'dialog' },
     { name: 'DropdownMenu', entryId: 'dropdown-menu' },
+    { name: 'SearchInput', entryId: 'search-input' },
   ],
   'github-actions-badges': [{ name: 'Text', entryId: 'typography' }],
   'google-sign-in-page': [{ name: 'GoogleSigninButton', entryId: 'buttons' }],
@@ -199,8 +206,8 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
     { name: 'StackLayout', entryId: 'image-gallery' },
   ],
   'image-crop-dialog': [
-    { name: 'Button', entryId: 'buttons' },
     { name: 'Dialog', entryId: 'dialog' },
+    { name: 'DialogActions', entryId: 'dialog-actions' },
     { name: 'Input', entryId: 'input' },
   ],
   'markdown-viewer': [
@@ -209,6 +216,11 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
   'multi-select': [
     { name: 'Checkbox', entryId: 'checkbox' },
     { name: 'Popover', entryId: 'popover' },
+  ],
+  'newspaper-list': [
+    { name: 'Badge', entryId: 'badge' },
+    { name: 'Card', entryId: 'card' },
+    { name: 'Text', entryId: 'typography' },
   ],
   pomodoro: [
     { name: 'Badge', entryId: 'badge' },
@@ -233,10 +245,6 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
   ],
   'scroll-timeline': [{ name: 'Text', entryId: 'typography' }],
   'search-input': [{ name: 'Input', entryId: 'input' }],
-  'security-news-list': [
-    { name: 'Badge', entryId: 'badge' },
-    { name: 'Text', entryId: 'typography' },
-  ],
   'segmented-control': [{ name: 'ToggleGroup', entryId: 'toggle-group' }],
   'sign-out-button': [{ name: 'Button', entryId: 'buttons' }],
   skeleton: [

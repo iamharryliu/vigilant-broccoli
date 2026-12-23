@@ -16,8 +16,12 @@ const OFFLINE_ACCESS_PARAMS = {
   access_type: 'offline',
   prompt: 'consent',
 };
-const GOOGLE_CALENDAR_TASKS_SCOPES =
-  'https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/tasks';
+const GOOGLE_SCOPES = [
+  'https://www.googleapis.com/auth/calendar',
+  'https://www.googleapis.com/auth/tasks',
+  // Keeps the token it shares with local-manager-next's Gmail signature push.
+  'https://www.googleapis.com/auth/gmail.settings.basic',
+].join(' ');
 
 const AuthContext = createContext<Session | null>(null);
 
@@ -49,7 +53,7 @@ export const signInWithGoogle = async () => {
     provider: 'google',
     options: {
       redirectTo: `${window.location.origin}/auth/callback`,
-      scopes: GOOGLE_CALENDAR_TASKS_SCOPES,
+      scopes: GOOGLE_SCOPES,
       queryParams: OFFLINE_ACCESS_PARAMS,
     },
   });

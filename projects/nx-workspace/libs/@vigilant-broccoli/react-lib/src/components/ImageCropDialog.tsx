@@ -2,12 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import Cropper, { Area } from 'react-easy-crop';
-import { Button } from './Button';
+import { DialogActions } from './DialogActions';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from './Dialog';
@@ -16,7 +15,6 @@ import { Input } from './Input';
 const DEFAULT_TITLE = 'Crop image';
 const DEFAULT_DESCRIPTION = 'Position and zoom your image, then save.';
 const ZOOM_LABEL = 'Zoom';
-const CANCEL_LABEL = 'Cancel';
 const SAVE_LABEL = 'Save';
 
 const MIN_ZOOM = 1;
@@ -103,22 +101,13 @@ export function ImageCropDialog({
           </div>
         ) : null}
 
-        <DialogFooter>
-          <Button
-            variant="outline"
-            onClick={() => handleOpenChange(false)}
-            disabled={isSubmitting}
-          >
-            {CANCEL_LABEL}
-          </Button>
-          <Button
-            onClick={handleSave}
-            loading={isSubmitting}
-            disabled={!croppedArea}
-          >
-            {SAVE_LABEL}
-          </Button>
-        </DialogFooter>
+        <DialogActions
+          onCancel={() => handleOpenChange(false)}
+          submitLabel={SAVE_LABEL}
+          onSubmit={handleSave}
+          submitting={isSubmitting}
+          submitDisabled={!croppedArea}
+        />
       </DialogContent>
     </Dialog>
   );

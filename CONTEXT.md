@@ -24,7 +24,7 @@ Read the relevant document before working on its subject. Before editing a direc
 | Doc | When to read / upkeep |
 | --- | --- |
 | [agent-support.md](./docs/agent-support.md) | Agentic operations, skills, adapters, entry-point parity, and where a new rule or instruction belongs. |
-| [agentic-pr-maintenance.md](./docs/ci/agentic-pr-maintenance.md) | Scheduled conflict resolution and CI fixes on open PRs, triaged fixes for failing workflows on `main`, and CodeQL alert fixes with recommended dismissals: selection, dedupe and attempt caps. |
+| [agentic-pr-maintenance.md](./docs/ci/agentic-pr-maintenance.md) | Scheduled conflict resolution and CI fixes on open PRs, triaged fixes for failing workflows on `main`, CodeQL alert fixes with recommended dismissals, and exact pins for global package installs: selection, dedupe and attempt caps. |
 | [app-development.md](./docs/app-development/app-development.md) | Adding apps/libs, deployment, public URLs or npm publishing. |
 | [app-readme-pattern.md](./docs/app-readme-pattern.md) | README edits and generated repo counts. |
 | [career experience](./notes/personal/career/career-experience.md) | New skill or area (e.g. mobile development) absent from its Skills or contributions: add it. |
@@ -32,7 +32,7 @@ Read the relevant document before working on its subject. Before editing a direc
 | [database-migrations.md](./docs/ci/database-migrations.md) | Database migrations. |
 | [fork-identity-inventory.md](./docs/fork-identity-inventory.md) | Making the repo forkable; update when adding or removing a hardcoded account, domain or identity value. |
 | [free-tier-infrastructure.md](./docs/infrastructure/free-tier-infrastructure.md) | New cloud services or VM sizing; update the affected allowance row. |
-| [git-workflow.md](./docs/git-workflow.md) | Branching, staging, commits, PRs, fresh worktree prep and syncing main. |
+| [git-workflow.md](./docs/git-workflow.md) | Branching, staging, commits, PRs, fresh worktree prep, finished worktree cleanup and syncing main. |
 | [github-repo-protection.md](./docs/infrastructure/github-repo-protection.md) | GitHub protection, bypass actors or push rejections. |
 | [jellyfin-pi.md](./docs/infrastructure/jellyfin-pi.md) | LAN hardware provisioning via Ansible. |
 | [learning-timeline.md](./docs/learning-timeline.md) | Extend the current month when work introduces a new topic. |
@@ -78,6 +78,8 @@ Read [ui-app-pattern.md](./docs/app-development/ui/ui-app-pattern.md) before UI 
 
 Never use native browser dialogs (`window.confirm`, `alert`, `prompt`) unless explicitly told to; use react-lib's `DeleteItemConfirmationDialog` or another in-app confirmation dialog.
 
+Every inline search or filter field uses react-lib's `SearchInput` with `value` and `onClear` wired to the state that empties the query, never a bare `Input` or raw `<input>`; palette dialogs keep `SearchDialog`/`SearchTrigger`. Sizing and ref details: [search-input.md](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib/docs/features/search-input.md).
+
 Build task and checklist UIs on react-lib-checklist's `CheckList` and follow its [completion contract](./projects/nx-workspace/libs/@vigilant-broccoli/react-lib-checklist/docs/features/checklist-completion.md#consumer-contract): mount after first load, stable ids or `transitionFromId`, optimistic updates with `isRemoving` while pending, rollback on failure, and row deletion through the ellipsis menu (`onDeleteItem`, extra commands in `itemActions`).
 
 Give every `TabsTrigger` a leading lucide icon (`<Icon size={16} />` with `className="gap-2"`, as on Hearth's home page) when adding or changing tabs, unless told not to.
@@ -90,7 +92,7 @@ Read [fly-service-pattern.md](./docs/app-development/api/deployment/fly-service-
 
 ### Documentation
 
-- Keep requested Markdown-table content in the table; add no surrounding prose unless requested. That includes a lead-in sentence under the heading that restates, introduces or summarizes what the table shows; keep only prose that adds facts the table cannot hold.
+- Keep requested Markdown-table content in the table with no surrounding prose unless requested, including a lead-in sentence that restates, introduces or summarizes the table; keep only prose that adds facts the table cannot hold.
 - Alphabetize unordered tables by their first column. Preserve meaningful order for steps, progressions, diagram labels and fixed side-by-side comparisons whose heading names the order.
 - Check relative links and section anchors after moving files or renaming headings.
 - This file and Doc Map documents with at least three `##` sections need a `## Table of Contents` after the one-line purpose. Derive it from headings in document order, nesting `###` entries and ignoring fenced examples; rebuild it when headings change and add a missing one when touching a listed doc. READMEs follow [app-readme-pattern.md](./docs/app-readme-pattern.md); notes follow [notes/CONTEXT.md](./notes/CONTEXT.md). Do not add ToCs to unrelated files.

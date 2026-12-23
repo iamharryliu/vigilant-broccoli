@@ -10,7 +10,7 @@
 - [Culture Building](./culture-building.md)
 - [Interview Prep](./interview-prep.md)
 - [Job Hunt](./job-hunt.md)
-- [Job Hunt Workflow](./job-hunt-workflow.md)
+- [Job Hunt Workflow](../personal/job-hunt-workflow.md)
 - [Interviewer Prep](./interviewer-prep.md)
 - [Work Arrangements](./work-arrangements.md)
 

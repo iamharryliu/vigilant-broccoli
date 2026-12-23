@@ -2,7 +2,7 @@ import {
   JOB_APPLICATION_BOOKMARKLET,
   JOB_POSTINGS_PROGRESS_STATE,
   JOB_POSTINGS_SKIP_REASON,
-} from '@vigilant-broccoli/common-js';
+} from '@vigilant-broccoli/job-application-bookmarklet';
 import { APP_TAB, ROOT_PATH } from '../app.const';
 
 // Cleanup happens in `extractJobPosting`, so send the whole page, not a slice.

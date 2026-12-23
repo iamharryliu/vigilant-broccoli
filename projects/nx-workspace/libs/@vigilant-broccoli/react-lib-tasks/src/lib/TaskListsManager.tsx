@@ -317,6 +317,7 @@ export function TaskListsManager({
           placeholder={labels.searchPlaceholder}
           value={query}
           onChange={event => setQuery(event.target.value)}
+          onClear={() => setQuery('')}
         />
       </div>
       <div className="flex shrink-0 items-center gap-2">

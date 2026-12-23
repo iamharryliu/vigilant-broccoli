@@ -26,6 +26,9 @@
         },
         "production-env": {
           "mode": "production-env"
+        },
+        "demo": {
+          "mode": "demo"
         }
       }
     },
@@ -34,6 +37,15 @@
       "configurations": {
         "development": {},
         "production": {}
+      }
+    },
+    "serve:demo": {
+      "continuous": true,
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/ui/photography-react",
+        "envFile": "apps/ui/photography-react/.env.demo",
+        "command": "vite"
       }
     },
     "ensure-cf-project": {
@@ -64,6 +76,17 @@
         "ensure-cf-project:production",
         "prune-deployments:production"
       ]
+    },
+    "ensure-cf-project:demo": {
+      "command": "npx wrangler pages project list 2>&1 | grep -qw demo-photography-react || npx wrangler pages project create demo-photography-react --production-branch main"
+    },
+    "prune-deployments:demo": {
+      "command": "npx tsx scripts/prune-wrangler-deployments.ts demo-photography-react 10",
+      "dependsOn": ["ensure-cf-project:demo"]
+    },
+    "deploy:demo": {
+      "command": "npx nx build photography-react --configuration=demo && npx wrangler pages deploy dist/apps/ui/photography-react --project-name demo-photography-react --branch main",
+      "dependsOn": ["ensure-cf-project:demo", "prune-deployments:demo"]
     }
   }
 }

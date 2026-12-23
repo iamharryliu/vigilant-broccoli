@@ -233,6 +233,7 @@
   "JOB_POSTINGS": {
     "CAPTURING": "Capturing postings… {captured} saved, {seen} opened",
     "CAPTURED": "Captured {count} postings",
+    "CAPTURE_NEW": "{new} new, {fit} fit the current filters.",
     "CAPTURE_FINISHED": "Scan finished: {captured} of {seen} opened postings captured.",
     "CAPTURE_FINISHED_FAILED": "{count} could not be captured (see the LinkedIn tab console).",
     "TAB_COUNT_FILTERED": "{shown} of {total}",

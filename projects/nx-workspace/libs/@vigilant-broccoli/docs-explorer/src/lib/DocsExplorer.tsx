@@ -10,7 +10,6 @@ import {
   Folder,
   Network,
   Pencil,
-  Search as SearchIcon,
   Share2,
   SquareCheckBig,
 } from 'lucide-react';
@@ -30,12 +29,13 @@ import {
 import {
   Button,
   Card,
-  ClearableInput,
   ContextMenu,
   DeleteItemConfirmationDialog,
   DropdownMenu,
   HighlightMatch,
   IconButton,
+  SEARCH_INPUT_SIZE,
+  SearchInput,
   SegmentedControl,
   shouldIgnoreShortcutKeystroke,
   useFocusSearchShortcut,
@@ -1363,9 +1363,9 @@ export const DocsExplorer = ({
               </div>
               {search && (
                 <>
-                  <ClearableInput
+                  <SearchInput
                     ref={searchInputRef}
-                    startAddon={<SearchIcon className="w-4 h-4" />}
+                    inputSize={SEARCH_INPUT_SIZE.DEFAULT}
                     placeholder={searchPlaceholder}
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}

@@ -9,6 +9,7 @@ import {
   Globe,
   Layers,
   LayoutGrid,
+  Library,
   Network,
   Play,
   ScrollText,
@@ -29,6 +30,7 @@ import {
   TECHNICAL_OVERVIEW_ROUTE,
   CHANGELOG_ROUTE,
   GAMES_ROUTE,
+  LIBS_ROUTE,
   PROJECT_GRAPH_ROUTE,
 } from '../consts/routes';
 
@@ -177,6 +179,15 @@ export function HomePage() {
               title={t('HOME.NPM.TITLE')}
               description={t('HOME.NPM.DESCRIPTION')}
               icon={<NpmIcon />}
+            />
+          </li>
+          <li>
+            <CardLink
+              route
+              href={LIBS_ROUTE}
+              title={t('HOME.LIBS.TITLE')}
+              description={t('HOME.LIBS.DESCRIPTION')}
+              icon={<Library className={ICON_CLASS} />}
             />
           </li>
         </CardGrid>

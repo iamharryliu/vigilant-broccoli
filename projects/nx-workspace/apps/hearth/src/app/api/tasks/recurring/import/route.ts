@@ -3,6 +3,7 @@ import {
   createServerClient,
   getBearerToken,
 } from '../../../../../../libs/supabase-server';
+import { toTaskList } from '../../../../../lib/task-lists';
 import {
   RECURRING_TASKS_TABLE,
   badRequest,
@@ -16,7 +17,8 @@ export const runtime = 'nodejs';
 
 export const POST = async (req: NextRequest) => {
   const supabase = createServerClient(getBearerToken(req));
-  const { homeId, tasks } = await req.json();
+  const { homeId, tasks, list: requestedList } = await req.json();
+  const list = toTaskList(requestedList);
   if (!homeId) return badRequest('Missing homeId');
   if (!Array.isArray(tasks) || !tasks.every(isValidImportedTask))
     return badRequest(
@@ -26,6 +28,7 @@ export const POST = async (req: NextRequest) => {
   const { error: importError } = await importRecurringTasks(
     supabase,
     homeId,
+    list,
     tasks,
   );
   if (importError) return serverError(importError.message);
@@ -34,6 +37,7 @@ export const POST = async (req: NextRequest) => {
     .from(RECURRING_TASKS_TABLE)
     .select('*')
     .eq('home_id', homeId)
+    .eq('list', list)
     .order('position', { ascending: true });
   if (error) return serverError(error.message);
 

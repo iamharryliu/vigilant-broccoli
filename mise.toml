@@ -4,6 +4,10 @@ idiomatic_version_file_enable_tools = ["node"]
 [tools]
 python = "3.13"
 terraform = "1.14.8"
+# `cloudflared access ssh` for VMs whose SSH goes through their tunnel
+# (scripts/shell/oci-ssh.sh); matches the grafana-vm container image.
+cloudflared = "2026.11.1"
+age = "1.4.0"
 packer = "1.15.1"
 k3d = "5.9.0"
 kubectl = "1.37.1"

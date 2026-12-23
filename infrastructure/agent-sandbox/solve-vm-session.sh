@@ -96,7 +96,7 @@ while [ $# -gt 0 ]; do
   if [ "$flag" = --update ]; then
     # The streamed runner sources these before checking out the PR's branch.
     # Copied from the fresh worktree: fetch does not advance $REPO's own tree.
-    cp "$run_dir/repo/infrastructure/agent-sandbox/"{publish-pr,no-changes,commit-subject}.sh "$run_dir/"
+    cp "$run_dir/repo/infrastructure/agent-sandbox/"{publish-pr,no-changes,sandbox-rules,commit-subject}.sh "$run_dir/"
   fi
   printf -v body '%s; run_solve %q %q %q %q %q %q %q %q' "$(declare -f run_solve)" "$REPO" "$run_dir" "$flag" "$value" "$AGENT" "$MODEL" "$CODEX_MODEL" "$CODEX_SIGNED_IN"
   tmux new-session -d -s "$session" bash -c "$body"

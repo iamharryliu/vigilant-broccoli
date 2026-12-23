@@ -100,6 +100,7 @@ const PreviewModeControl = ({
   <SegmentedControl<PreviewMode>
     label={`${MODE_CONTROL_LABEL} (${PREVIEW_SHORTCUT_LABEL})`}
     size="sm"
+    expandSelectedLabel
     value={showPreview ? PREVIEW_MODE.PREVIEW : PREVIEW_MODE.EDIT}
     onChange={mode => onChange(mode === PREVIEW_MODE.PREVIEW)}
     className={isLoading ? 'pointer-events-none opacity-50' : undefined}

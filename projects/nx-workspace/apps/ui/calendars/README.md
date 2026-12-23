@@ -15,9 +15,10 @@ Public, login-free calendar page for personal and public event calendars.
 - External libs
   - Tailwind CSS
 - Internal libs
-  - `common-browser`
+  - `common-js`
   - `@harry/personal`
   - `react-lib`
+  - `user-agent`
 - Cloud services
   - Google Calendar
 

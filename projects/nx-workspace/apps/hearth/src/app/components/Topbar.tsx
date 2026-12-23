@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Popover } from '@vigilant-broccoli/react-lib';
 import { Menu, Plus, User } from 'lucide-react';
@@ -11,7 +12,9 @@ import { useAuth } from '../providers/auth-provider';
 import { useTopbarSlotNode } from '../providers/topbar-slot-provider';
 import { CreateHomeDialog } from '../homes/components/CreateHomeDialog';
 import { ROUTES } from '../../lib/routes';
+import { useIsAppAdmin } from '../hooks/use-is-app-admin';
 import { useTranslation } from '../i18n';
+import { getActivePageIcon } from './Sidebar';
 import {
   Button,
   DropdownMenu,
@@ -41,7 +44,9 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
   const { t } = useTranslation();
   const { homes, selectedHomeId, setSelectedHomeId } = useHome();
   const session = useAuth();
+  const isAppAdmin = useIsAppAdmin();
   const setSlotNode = useTopbarSlotNode();
+  const PageIcon = getActivePageIcon(usePathname());
   const [invites, setInvites] = useState<PendingInvite[]>([]);
   const [createHomeOpen, setCreateHomeOpen] = useState(false);
 
@@ -89,6 +94,12 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
       >
         <Menu size={20} />
       </button>
+
+      {PageIcon && (
+        <span className="shrink-0 text-gray-500 dark:text-gray-400 md:hidden">
+          <PageIcon size={20} />
+        </span>
+      )}
 
       <div
         ref={setSlotNode}
@@ -150,10 +161,11 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
                 ? setCreateHomeOpen(true)
                 : setSelectedHomeId(home.id)
             }
-            options={[
-              ...homes,
-              { id: ADD_HOME_ID, name: t('TOPBAR.ADD_HOME') },
-            ]}
+            options={
+              isAppAdmin
+                ? [...homes, { id: ADD_HOME_ID, name: t('TOPBAR.ADD_HOME') }]
+                : homes
+            }
             optionIdentifier="id"
             optionDisplayKey="name"
             renderItem={home => (
@@ -173,10 +185,12 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
           />
         )}
 
-        <CreateHomeDialog
-          open={createHomeOpen}
-          onOpenChange={setCreateHomeOpen}
-        />
+        {isAppAdmin && (
+          <CreateHomeDialog
+            open={createHomeOpen}
+            onOpenChange={setCreateHomeOpen}
+          />
+        )}
 
         <DropdownMenu.Root>
           <DropdownMenu.Trigger>

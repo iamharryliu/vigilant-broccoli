@@ -21,7 +21,7 @@ export const CALENDAR_TAB = {
   NOTEPAD: 'Notepad',
   QUICK_LINKS: 'Quick Links',
   WEATHER: 'Weather',
-  SECURITY_NEWS: 'Security',
+  NEWSPAPER: 'Newspaper',
   LANGUAGE_LEARNING: 'Language',
 } as const;
 

@@ -7,6 +7,7 @@ import {
   useRef,
 } from 'react';
 import { findChangedSpan } from '../utils/text-diff.utils';
+import { Skeleton } from './Skeleton';
 
 const DEFAULT_PLACEHOLDER = 'Quick notes...';
 const UNDO_KEY = 'z';
@@ -14,6 +15,7 @@ const REDO_KEY = 'y';
 const DELETE_LINE_KEY = 'k';
 const TAB_SIZE = 2;
 const TAB_SPACES = ' '.repeat(TAB_SIZE);
+const SKELETON_LINE_WIDTHS = ['w-3/4', 'w-full', 'w-5/6', 'w-2/3', 'w-4/5'];
 
 const styles = {
   board: {
@@ -404,7 +406,7 @@ export const SyncedTextEditor = ({
           onScroll={e => recordViewState(e.currentTarget)}
           onBlur={onTextareaBlur}
           disabled={isLoading}
-          placeholder={placeholder}
+          placeholder={isLoading ? undefined : placeholder}
           style={{
             ...styles.textarea,
             ...textareaStyle,
@@ -412,6 +414,16 @@ export const SyncedTextEditor = ({
             cursor: isLoading ? 'wait' : 'text',
           }}
         />
+        {isLoading && (
+          <div
+            aria-busy="true"
+            className="pointer-events-none absolute inset-0 flex flex-col gap-3 p-3"
+          >
+            {SKELETON_LINE_WIDTHS.map(width => (
+              <Skeleton key={width} className={`h-4 ${width}`} />
+            ))}
+          </div>
+        )}
         {overlay}
       </div>
     </div>

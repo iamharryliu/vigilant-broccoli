@@ -51,12 +51,14 @@ import {
   CalculatorUtilityContent,
   CookingConversionsUtilityContent,
   CurrencyConverterUtilityContent,
-  PomodoroEngine,
-  PomodoroUtilityContent,
   QrReaderUtilityContent,
   StopwatchUtilityContent,
   TimerUtilityContent,
 } from '@vigilant-broccoli/react-utility';
+import {
+  PomodoroEngine,
+  PomodoroUtilityContent,
+} from '@vigilant-broccoli/react-pomodoro';
 import { AlertDialogDemo } from './demos/AlertDialogDemo';
 import { AudioButtonDemo } from './demos/AudioButtonDemo';
 import { CalendarListDemo } from './demos/CalendarListDemo';
@@ -105,7 +107,7 @@ import {
 import {
   ChatPanelDemo,
   PreviewDeploymentsDemo,
-  SecurityNewsListDemo,
+  NewspaperListDemo,
   WeatherEmbedCardDemo,
 } from './demos/HigherLevelExtrasDemo';
 import {
@@ -122,7 +124,6 @@ import {
 } from './demos/ChatbotDemo';
 import {
   CalloutDemo,
-  ClearableInputDemo,
   ContextMenuDemo,
   DialogDemo,
   EmbedDialogDemo,
@@ -138,6 +139,10 @@ import {
 import { CheckListDemo } from './demos/CheckListDemo';
 import { KanbanBoardDemo } from './demos/KanbanBoardDemo';
 import { CollapsibleCardDemo } from './demos/CollapsibleCardDemo';
+import { ActionCardDemo } from './demos/ActionCardDemo';
+import { SettingsGroupDemo } from './demos/SettingsGroupDemo';
+import { SpinnerDemo } from './demos/SpinnerDemo';
+import { DialogActionsDemo } from './demos/DialogActionsDemo';
 import { DangerCardDemo } from './demos/DangerCardDemo';
 import { CollapsibleListItemDemo } from './demos/CollapsibleListItemDemo';
 import { CRUDListNoImagesDemo } from './demos/CRUDListNoImagesDemo';
@@ -241,11 +246,32 @@ const LIB_ICON = {
   [LIB.UTILITY]: Wrench,
 } as const;
 
+// Subsections of the `react-lib` section on the overview page, for entries that
+// belong together; other libs stay flat, and so does the sidebar.
+const GROUP = {
+  ACTION_CARD: 'Action Card',
+  ALERTS: 'Alerts',
+  AVATAR: 'Avatar',
+  BUTTONS: 'Buttons',
+  DASHBOARD: 'Dashboard',
+  DATA_VISUALIZATION: 'Data Visualization',
+  IMAGES: 'Images',
+  LINKS: 'Links',
+  LOADING: 'Loading',
+  MENU: 'Menu',
+  SEARCH: 'Search',
+  TEXT_INPUT: 'Text Input',
+  USER_SELECTION: 'User Selection',
+} as const;
+
+type Group = (typeof GROUP)[keyof typeof GROUP];
+
 interface SandboxEntry {
   id: string;
   label: string;
   description: string;
   lib: Lib;
+  group?: Group;
   foundationKey?: keyof typeof sandboxEn.FOUNDATIONS;
   content: ReactNode;
 }
@@ -330,6 +356,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     label: sandboxEn.ALERT_DIALOG.NAME,
     description: sandboxEn.ALERT_DIALOG.SUMMARY,
     lib: LIB.REACT_LIB,
+    group: GROUP.ALERTS,
     content: <AlertDialogDemo />,
   },
   {
@@ -338,6 +365,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'Avatar sizes, image and initial fallbacks, generated boring-avatar variants and the editable overlay.',
     lib: LIB.REACT_LIB,
+    group: GROUP.AVATAR,
     content: <AvatarDemo />,
   },
   {
@@ -354,6 +382,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'A wrapping row of badge-style buttons with arrow-key navigation, hover focus and an inset focus ring.',
     lib: LIB.REACT_LIB,
+    group: GROUP.BUTTONS,
     content: <ButtonListDemo />,
   },
   {
@@ -362,6 +391,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'The button set - variants, sizes, states, copy and close buttons and provider sign-in buttons.',
     lib: LIB.REACT_LIB,
+    group: GROUP.BUTTONS,
     content: <ButtonDemo />,
   },
   {
@@ -370,6 +400,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'Icon-only buttons in each variant, plus the delete and dark-mode icon buttons.',
     lib: LIB.REACT_LIB,
+    group: GROUP.BUTTONS,
     content: <IconButtonDemo />,
   },
   {
@@ -386,6 +417,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description: sandboxEn.FOUNDATIONS.CHECKBOX.SUMMARY,
     lib: LIB.REACT_LIB,
     foundationKey: 'CHECKBOX',
+    group: GROUP.USER_SELECTION,
     content: <CheckboxDemo />,
   },
   {
@@ -405,11 +437,21 @@ const ALL_ENTRIES: SandboxEntry[] = [
     content: <KanbanBoardDemo />,
   },
   {
+    id: 'action-card',
+    label: 'Action Card',
+    description:
+      'A bordered card for a non-destructive action: heading and helper text on the left, an outline button on the right.',
+    lib: LIB.REACT_LIB,
+    group: GROUP.ACTION_CARD,
+    content: <ActionCardDemo />,
+  },
+  {
     id: 'danger-card',
     label: 'Danger Card',
     description:
-      'A red-outlined card for a destructive action: heading and warning text on the left, a red outline button on the right.',
+      'An Action Card in the danger tone for a destructive action: a red border and a red button, the action opening a confirmation.',
     lib: LIB.REACT_LIB,
+    group: GROUP.ACTION_CARD,
     content: <DangerCardDemo />,
   },
   {
@@ -450,6 +492,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'Error surfaces - inline callouts, a transient alert and a blocking dialog.',
     lib: LIB.REACT_LIB,
+    group: GROUP.ALERTS,
     content: <ErrorDemo />,
   },
   {
@@ -474,6 +517,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'A running balance timeline, scroll-linked to a series of dated entries.',
     lib: LIB.REACT_LIB,
+    group: GROUP.DATA_VISUALIZATION,
     content: <ScrollTimelineDemo />,
   },
   {
@@ -481,6 +525,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     label: sandboxEn.FOUNDATIONS.INPUT.NAME,
     description: sandboxEn.FOUNDATIONS.INPUT.SUMMARY,
     lib: LIB.REACT_LIB,
+    group: GROUP.TEXT_INPUT,
     foundationKey: 'INPUT',
     content: <InputDemo />,
   },
@@ -489,6 +534,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     label: sandboxEn.FOUNDATIONS.TEXTAREA.NAME,
     description: sandboxEn.FOUNDATIONS.TEXTAREA.SUMMARY,
     lib: LIB.REACT_LIB,
+    group: GROUP.TEXT_INPUT,
     foundationKey: 'TEXTAREA',
     content: <TextareaDemo />,
   },
@@ -498,6 +544,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'Clickable card with title, description and icon, with a subtle lift on hover; renders an anchor or a router link.',
     lib: LIB.REACT_LIB,
+    group: GROUP.LINKS,
     content: <LinkCardDemo />,
   },
   {
@@ -506,6 +553,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'Text link with an optional leading icon; absolute URLs open in a new tab with a trailing arrow.',
     lib: LIB.REACT_LIB,
+    group: GROUP.LINKS,
     content: <HyperlinkDemo />,
   },
   {
@@ -522,6 +570,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'Row of bordered cards, each a checkbox with a label, where any number can be selected.',
     lib: LIB.REACT_LIB,
+    group: GROUP.USER_SELECTION,
     content: <CheckboxCardGroupDemo />,
   },
   {
@@ -530,6 +579,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description: sandboxEn.FOUNDATIONS.SEGMENTED_CONTROL.SUMMARY,
     lib: LIB.REACT_LIB,
     foundationKey: 'SEGMENTED_CONTROL',
+    group: GROUP.USER_SELECTION,
     content: <SegmentedControlDemo />,
   },
   {
@@ -538,6 +588,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'Select bound to string, number and object options, each with its own selected-value rendering.',
     lib: LIB.REACT_LIB,
+    group: GROUP.USER_SELECTION,
     content: <SelectDemo />,
   },
   {
@@ -546,6 +597,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'Standard sign-out action with a logout icon and "Sign out" label; an async handler shows the pending state. SignOutLabel renders the same icon and label inside non-Button hosts such as menu items.',
     lib: LIB.REACT_LIB,
+    group: GROUP.BUTTONS,
     content: <SignOutButtonDemo />,
   },
   {
@@ -554,6 +606,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'Status rows with badges, monospace detail text and per-row actions, flat or grouped.',
     lib: LIB.REACT_LIB,
+    group: GROUP.DASHBOARD,
     content: <StatusCardListDemo />,
   },
   {
@@ -562,6 +615,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'Switch in its default, checked, disabled and controlled forms.',
     lib: LIB.REACT_LIB,
+    group: GROUP.USER_SELECTION,
     content: <SwitchDemo />,
   },
   {
@@ -586,6 +640,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'Multi-select round toggle buttons (circle, oval or an N-column grid) for picking several values such as weekdays or dates.',
     lib: LIB.REACT_LIB,
+    group: GROUP.USER_SELECTION,
     content: <ToggleChipGroupDemo />,
   },
   {
@@ -594,6 +649,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'Single-select group with a sliding pill and radiogroup arrow-key navigation; the base of Segmented Control and the Tabs list.',
     lib: LIB.REACT_LIB,
+    group: GROUP.USER_SELECTION,
     content: <ToggleGroupDemo />,
   },
   {
@@ -610,6 +666,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'Toast notifications - info, success, warning, error and promise-driven toasts.',
     lib: LIB.REACT_LIB,
+    group: GROUP.ALERTS,
     content: <ToasterDemo />,
   },
   {
@@ -634,6 +691,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'The user avatar with upload handling, generated variants and the states around a pending image.',
     lib: LIB.REACT_LIB,
+    group: GROUP.AVATAR,
     content: <UserAvatarDemo />,
   },
   {
@@ -841,6 +899,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     label: 'Delete Item Confirmation Dialog',
     description: 'In-app confirmation dialog for destructive deletes.',
     lib: LIB.REACT_LIB,
+    group: GROUP.ALERTS,
     content: <DeleteItemConfirmationDialogDemo />,
   },
   {
@@ -848,6 +907,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     label: 'Download Button',
     description: 'Download button with a menu of formats.',
     lib: LIB.REACT_LIB,
+    group: GROUP.BUTTONS,
     content: <DownloadButtonDemo />,
   },
   {
@@ -855,6 +915,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     label: 'Dropdown Menu',
     description: 'Menu of actions opened from a trigger button.',
     lib: LIB.REACT_LIB,
+    group: GROUP.MENU,
     content: <DropdownMenuDemo />,
   },
   {
@@ -863,6 +924,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'Ellipsis menu with edit, extra actions and a confirmed delete.',
     lib: LIB.REACT_LIB,
+    group: GROUP.MENU,
     content: <EllipsisCTADemo />,
   },
   {
@@ -883,8 +945,10 @@ const ALL_ENTRIES: SandboxEntry[] = [
   {
     id: 'search-input',
     label: 'Search Input',
-    description: 'Compact input with a leading search icon.',
+    description:
+      'Search field with a leading search icon and a clear button once it has a value; compact by default, full height with inputSize="default".',
     lib: LIB.REACT_LIB,
+    group: GROUP.SEARCH,
     content: <SearchInputDemo />,
   },
   {
@@ -893,6 +957,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'Command-palette style dialog with fuzzy-filtered results, arrow-key navigation and Enter to select; opens with the / shortcut.',
     lib: LIB.REACT_LIB,
+    group: GROUP.SEARCH,
     content: <SearchDialogDemo />,
   },
   {
@@ -901,6 +966,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'Search-field-shaped button that opens a search dialog; icon-only on phones, with placeholder text and a / hint from sm up.',
     lib: LIB.REACT_LIB,
+    group: GROUP.SEARCH,
     content: <SearchTriggerDemo />,
   },
   {
@@ -909,6 +975,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'Fixed icon button that fades in after the page scrolls past a threshold and smooth-scrolls back to the top.',
     lib: LIB.REACT_LIB,
+    group: GROUP.BUTTONS,
     content: <BackToTopButtonDemo />,
   },
   {
@@ -924,6 +991,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     label: 'Speech To Text Toggle Button',
     description: 'Microphone button that toggles recording.',
     lib: LIB.REACT_LIB,
+    group: GROUP.BUTTONS,
     content: <SpeechToTextToggleButtonDemo />,
   },
   {
@@ -932,6 +1000,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description:
       'Service status rows with uptime ranges, fed here with sample data.',
     lib: LIB.REACT_LIB,
+    group: GROUP.DASHBOARD,
     content: <UpptimeStatusListDemo />,
   },
   {
@@ -950,11 +1019,12 @@ const ALL_ENTRIES: SandboxEntry[] = [
     content: <PreviewDeploymentsDemo />,
   },
   {
-    id: 'security-news-list',
-    label: 'Security News List',
-    description: 'Matched security news items, from sample data.',
+    id: 'newspaper-list',
+    label: 'Newspaper List',
+    description:
+      'Subscribed news items beside everything else, from sample data.',
     lib: LIB.HIGHER_LEVEL,
-    content: <SecurityNewsListDemo />,
+    content: <NewspaperListDemo />,
   },
   {
     id: 'weather-embed-card',
@@ -1047,20 +1117,15 @@ const ALL_ENTRIES: SandboxEntry[] = [
     label: 'Callout',
     description: 'Inline notice with an icon, in each color.',
     lib: LIB.REACT_LIB,
+    group: GROUP.ALERTS,
     content: <CalloutDemo />,
-  },
-  {
-    id: 'clearable-input',
-    label: 'Clearable Input',
-    description: 'Input with a clear button once it has a value.',
-    lib: LIB.REACT_LIB,
-    content: <ClearableInputDemo />,
   },
   {
     id: 'context-menu',
     label: 'Context Menu',
     description: 'Right-click menu of actions.',
     lib: LIB.REACT_LIB,
+    group: GROUP.MENU,
     content: <ContextMenuDemo />,
   },
   {
@@ -1069,6 +1134,14 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description: 'Modal dialog with a header, opened from a trigger.',
     lib: LIB.REACT_LIB,
     content: <DialogDemo />,
+  },
+  {
+    id: 'dialog-actions',
+    label: 'Dialog Actions',
+    description:
+      'The footer of a form dialog: Cancel with an × icon and the submit button, right-aligned side by side on every screen size.',
+    lib: LIB.REACT_LIB,
+    content: <DialogActionsDemo />,
   },
   {
     id: 'embed-dialog',
@@ -1082,6 +1155,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     label: 'Highlight Match',
     description: 'Text with the parts matching a query highlighted.',
     lib: LIB.REACT_LIB,
+    group: GROUP.SEARCH,
     content: <HighlightMatchDemo />,
   },
   {
@@ -1089,6 +1163,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     label: 'Image Crop Dialog',
     description: 'Dialog for cropping an image before saving it.',
     lib: LIB.REACT_LIB,
+    group: GROUP.IMAGES,
     content: <ImageCropDialogDemo />,
   },
   {
@@ -1096,6 +1171,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     label: 'Multi Select',
     description: 'Dropdown of checkable options.',
     lib: LIB.REACT_LIB,
+    group: GROUP.USER_SELECTION,
     content: <MultiSelectDemo />,
   },
   {
@@ -1103,6 +1179,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     label: 'Progress',
     description: 'Horizontal progress bar.',
     lib: LIB.REACT_LIB,
+    group: GROUP.LOADING,
     content: <ProgressDemo />,
   },
   {
@@ -1113,10 +1190,28 @@ const ALL_ENTRIES: SandboxEntry[] = [
     content: <ScrollAreaDemo />,
   },
   {
+    id: 'settings-group',
+    label: 'Settings Group',
+    description:
+      'A bordered list of label and value or control rows for account and app settings.',
+    lib: LIB.REACT_LIB,
+    content: <SettingsGroupDemo />,
+  },
+  {
+    id: 'spinner',
+    label: 'Spinner',
+    description:
+      'Rotating loading icon with a screen-reader label; centered fills a panel for a first load.',
+    lib: LIB.REACT_LIB,
+    group: GROUP.LOADING,
+    content: <SpinnerDemo />,
+  },
+  {
     id: 'skeleton',
     label: 'Skeleton',
     description: 'Loading placeholders, including the card skeleton.',
     lib: LIB.REACT_LIB,
+    group: GROUP.LOADING,
     content: <SkeletonDemo />,
   },
   {
@@ -1124,6 +1219,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     label: 'Stacked Images',
     description: 'Overlapping row of thumbnails.',
     lib: LIB.REACT_LIB,
+    group: GROUP.IMAGES,
     content: <StackedImagesDemo />,
   },
   {
@@ -1131,6 +1227,7 @@ const ALL_ENTRIES: SandboxEntry[] = [
     label: 'Team Avatar',
     description: 'Avatar for a team, with a colored initial fallback.',
     lib: LIB.REACT_LIB,
+    group: GROUP.AVATAR,
     content: <TeamAvatarDemo />,
   },
 ];
@@ -1379,6 +1476,26 @@ interface SandboxOverviewSectionProps extends SandboxOverviewProps {
   lib: Lib;
 }
 
+const SandboxOverviewGrid = ({ entries, onSelect }: SandboxOverviewProps) => (
+  <ul className={OVERVIEW_GRID_CLASS}>
+    {entries.map(entry => (
+      <li key={entry.id}>
+        <a
+          href={pathFor(entry.id)}
+          onClick={event => {
+            if (!isPlainLeftClick(event)) return;
+            event.preventDefault();
+            onSelect(entry.id);
+          }}
+          className={OVERVIEW_LINK_CLASS}
+        >
+          {entry.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+);
+
 const SandboxOverviewSection = ({
   lib,
   entries,
@@ -1389,6 +1506,7 @@ const SandboxOverviewSection = ({
     .sort((a, b) => a.label.localeCompare(b.label));
   if (libEntries.length === 0) return null;
   const sectionId = sectionIdFor(lib);
+  const ungrouped = libEntries.filter(entry => !entry.group);
   return (
     <section id={sectionId} className={OVERVIEW_SECTION_CLASS}>
       <Heading size="4" className="border-b border-border pb-2">
@@ -1396,23 +1514,19 @@ const SandboxOverviewSection = ({
           {`${PACKAGE_SCOPE}${lib}`}
         </a>
       </Heading>
-      <ul className={OVERVIEW_GRID_CLASS}>
-        {libEntries.map(entry => (
-          <li key={entry.id}>
-            <a
-              href={pathFor(entry.id)}
-              onClick={event => {
-                if (!isPlainLeftClick(event)) return;
-                event.preventDefault();
-                onSelect(entry.id);
-              }}
-              className={OVERVIEW_LINK_CLASS}
-            >
-              {entry.label}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <SandboxOverviewGrid entries={ungrouped} onSelect={onSelect} />
+      {Object.values(GROUP).map(group => {
+        const groupEntries = libEntries.filter(entry => entry.group === group);
+        if (groupEntries.length === 0) return null;
+        return (
+          <div key={group} className="flex flex-col gap-3">
+            <Heading size="3" className="text-gray-500 dark:text-gray-400">
+              {group}
+            </Heading>
+            <SandboxOverviewGrid entries={groupEntries} onSelect={onSelect} />
+          </div>
+        );
+      })}
     </section>
   );
 };

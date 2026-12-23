@@ -55,6 +55,8 @@ sites:
     url: https://staging-api.vigilant-broccoli.app/
   - name: staging-media-service
     url: https://staging-media-service.fly.dev/
+  - name: staging-feedback-service
+    url: https://staging-feedback-service.fly.dev/
   - name: staging-component-library
     url: https://staging-components.vigilant-broccoli.app/
     maxRedirects: 0
@@ -127,6 +129,8 @@ sites:
     expectedStatusCodes: [302]
   - name: production-drive
     url: https://drive.harryliu.dev/
+  - name: production-journal
+    url: https://journal.harryliu.dev/
   - name: production-nx-cache
     url: https://nx-cache.vigilant-broccoli.app/health
   - name: production-observability-vm
@@ -141,6 +145,8 @@ sites:
     url: https://api.vigilant-broccoli.app/
   - name: production-media-service
     url: https://production-media-service.fly.dev/
+  - name: production-feedback-service
+    url: https://production-feedback-service.fly.dev/
   - name: production-component-library
     url: https://components.vigilant-broccoli.app/
   - name: production-notepad
@@ -198,12 +204,16 @@ sites:
     url: https://pomodoro.vigilant-broccoli.app/
   - name: demo-employee-handler-ui
     url: https://demo-employee-handler-ui.vercel.app/
+  - name: demo-hearth
+    url: https://demo-hearth.vercel.app/
   - name: demo-job-hunt-next
     url: https://demo-job-hunt-next.vercel.app/
   - name: demo-office-presence-ui
     url: https://demo-office-presence-ui.pages.dev/
   - name: demo-office-presence-service
     url: https://demo-office-presence-service.fly.dev/
+  - name: demo-photography-react
+    url: https://demo-photography-react.pages.dev/
 
 user-agent: upptime-vigilant-broccoli
 status-website:

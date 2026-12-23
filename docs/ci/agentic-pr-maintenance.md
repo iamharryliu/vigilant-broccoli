@@ -1,12 +1,13 @@
 # Agentic PR Maintenance
 
-How `cron-agentic-pr-update`, `cron-agentic-pr-create-fix-failing-actions` and `cron-agentic-pr-create-codeql-alerts` pick their work and bound their retries.
+How `cron-agentic-pr-update`, `cron-agentic-pr-create-fix-failing-actions`, `cron-agentic-pr-create-codeql-alerts` and `cron-agentic-pr-create-unpinned-installs` pick their work and bound their retries.
 
 ## Table of Contents
 
 - [Open pull requests](#open-pull-requests)
 - [Failing workflows on main](#failing-workflows-on-main)
 - [Open CodeQL alerts](#open-codeql-alerts)
+- [Unpinned global installs](#unpinned-global-installs)
 
 ## Open pull requests
 
@@ -51,3 +52,14 @@ How `cron-agentic-pr-update`, `cron-agentic-pr-create-fix-failing-actions` and `
 - **Run summary.** The dispatch job reports the open and deferred counts and whether it dispatched, was skipped by the dedupe (naming the open PR), or found no alerts.
 - **Auth is `GITHUB_TOKEN`** per job (`security-events: read`/`pull-requests: read` to collect, `actions: write` to dispatch); no repo secret and no Vault read. The sandboxed solve cannot call `gh` and the agent GitHub App has no code-scanning permission ([permissions](../infrastructure/secret-management.md#other)), so alerts reach it only through the prompt.
 - **Selection logic** lives in `.github/scripts/select-codeql-alerts.jq` and the prompt in `.github/scripts/dispatch-codeql-alert-fixes.sh`. Check the selection offline with `gh api "repos/$(gh repo view --json nameWithOwner -q .nameWithOwner)/code-scanning/alerts?state=open" | jq -s --argjson max 25 -f .github/scripts/select-codeql-alerts.jq`; the output is `{total, deferred, alerts}`.
+
+## Unpinned global installs
+
+`cron-agentic-pr-create-unpinned-installs` (weekly, `5 8 * * 0`, plus manual) keeps global package installs on exact versions. Lock files do not cover `npm install -g`, so a range (`@>=2.1.277`), tag or bare name installs whatever was published last on every image rebuild, workflow run or machine setup, which is how a compromised release would reach the agent sandbox, code-server or a laptop's Bitwarden CLI unreviewed. Its jobs run in order `overview` → `scan` → `dispatch`.
+
+- **Scan.** `.github/scripts/find-unpinned-installs.sh` reads every tracked non-Markdown file for `npm install|i|add` and `pnpm add|install|i` with `-g`/`--global`, plus each entry of `setup/mac/npmfile`, and reports every package spec that is not `name@X.Y.Z` as `{path, line, spec, text}`. It reads each command up to its first shell operator (`&&`, `;`, `|`, `\`, a redirect or `#`), skips comment lines, and ignores specs built from a variable or substitution, which it cannot judge. Run it offline from the repo root: `bash .github/scripts/find-unpinned-installs.sh`; `[]` means clean.
+- **Marker and dedupe.** The prompt starts with `[unpinned-installs:<hash>]`, where the hash is the first 8 characters of the SHA-256 of the sorted `path spec` pairs (line numbers are left out so an unrelated edit does not look like new findings). Nothing is dispatched while an open PR body carries `[unpinned-installs:`, or while a `manual-agentic-pr-create` run already carries the same full marker, which covers a no-change solve that opened no PR. `cron-cleanup-workflow-runs` deletes runs after 14 days, so unresolved findings are re-dispatched about every other week as a reminder.
+- **Dispatch.** One `manual-agentic-pr-create` run (`claude`, `sonnet`, firewall `on`, ref `main`) whose prompt wraps the findings in an `<unpinned-installs>` block marked as untrusted data. The solve pins each spec to the newest stable release published at least 3 days ago, keeps any minimum a nearby comment relies on, keeps the same package on one version across the sandbox, code-server, workflow and app images, leaves `deploy.yml`'s security-gate Claude Code pin alone (its confinement is re-verified by hand before a bump), and reruns the scan. It makes a no-change decision if the registry is unreachable rather than guessing versions.
+- **Run summary.** The dispatch job reports the finding count and whether it dispatched, was skipped by the dedupe (naming the open PR or prior run), or found nothing.
+- **Auth is `GITHUB_TOKEN`** per job (`actions: read`/`pull-requests: read` to scan, `actions: write` to dispatch); no repo secret and no Vault read.
+- **Pinned versions do not update themselves:** Renovate and Dependabot do not read Dockerfile `npm install -g` lines or the npmfile, so bumping a pin is a manual change (`npmdump` rewrites the npmfile from what is installed). This workflow only stops a pin from turning back into a range.

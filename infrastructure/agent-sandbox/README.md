@@ -25,6 +25,8 @@ Dockerised Node.js sandbox that runs an autonomous Claude Code or Codex agent be
 
 ## Shell and toolchain
 
+Step-by-step attended coding and how the sandbox relates to the local Docker services: [local-dev-sandbox-workflow.md](./docs/features/local-dev-sandbox-workflow.md).
+
 - Start the container with `pnpm agentic:dev-sandbox:up`, then open a CLI with one of:
   - `pnpm agentic:dev-sandbox:claude:auto`: Claude auto permission mode.
   - `pnpm agentic:dev-sandbox:codex:auto`: Codex workspace-write sandbox with on-request approvals and [Auto-review](https://developers.openai.com/codex/concepts/sandboxing/auto-review).
@@ -32,12 +34,13 @@ Dockerised Node.js sandbox that runs an autonomous Claude Code or Codex agent be
   - `pnpm agentic:dev-sandbox:codex:yolo`: Codex with approvals and its sandbox disabled.
 - `pnpm agentic:dev-sandbox:shell` opens Bash directly. Interactive shell and CLI launchers treat status 130 (Ctrl-C, including a subsequent bare `exit` in Bash) as a normal exit so pnpm does not print a lifecycle error. Other failure statuses are preserved, and Docker CLI hints are disabled for these launchers.
 - Each command creates or reattaches its own `<agent>-<mode>` tmux session in the sandbox checkout. CLI arguments apply when creating the session; Claude defaults to Sonnet and accepts `--model <model>` overrides. Existing `cli` and `codexyolo` sessions are left running; the new commands use separate sessions.
-- Container dev-server ports 3000, 4200 and 8080 are published on the Mac loopback as `127.0.0.1:13000`, `14200` and `18080`, so they never collide with app dev servers running on the host (e.g. `mobile-manager-next` on 3000). Open `http://localhost:13000` for an app listening on 3000 inside the sandbox; bind the app to `0.0.0.0` in the container.
+- Container dev-server port 3000 is published on the Mac loopback as `127.0.0.1:3000`, so stop any host app on 3000 (e.g. `mobile-manager-next`) before starting the sandbox, or `up` fails with a port conflict. Ports 4200 and 8080 are published as `14200` and `18080`, so they never collide with host dev servers. Open `http://localhost:3000` for an app listening on 3000 inside the sandbox; bind the app to `0.0.0.0` in the container.
 
 - The image installs `zsh` from apt and a pinned `mise` (`MISE_VERSION` build arg in the Dockerfile) at `/usr/local/bin/mise`. Both are fetched at build time, outside the egress firewall.
 - The image also bakes in Playwright's headless Chromium shell (`PLAYWRIGHT_VERSION` build arg, default matching the workspace lockfile) under `~agent/.cache/ms-playwright`, because the `resume-pdf-fit` pre-commit hook renders the resume PDF and the egress firewall blocks a runtime browser download. Bump the arg with the root `playwright` dependency.
 - `agent` keeps bash as its login shell because the runners and entrypoint are bash scripts. The entrypoint runs `setup/linux/install.sh -y`, which hooks `setup/dotfiles/bash/.rc.bash` into `~/.bashrc` and `setup/dotfiles/zsh/.rc.linux.zsh` into `~/.zshrc`; both activate mise. Run `zsh` for an interactive zsh session with the repo aliases.
 - Tool versions come from the root `mise.toml`. Run `mise install` in the checkout to fetch them; the default allowlist covers the hosts these tools download from: `mise.jdx.dev` and `mise-versions.jdx.dev` (version metadata), `releases.hashicorp.com` (Terraform, Packer), `nodejs.org` (Node) and the GitHub release asset hosts `objects.githubusercontent.com` and `release-assets.githubusercontent.com` (standalone Python). A newly pinned tool that downloads elsewhere needs its host added via `SANDBOX_ALLOWED_DOMAINS`, or run with the firewall off.
+- `registry.terraform.io` is deliberately not allowlisted, and Vault, live VMs and Cloudflare Access are unreachable too, so `terraform init`, `validate` and `plan` cannot run in the sandbox. Every runner prompt says so through `SANDBOX_NETWORK_RULE` in `sandbox-rules.sh`: agents run `terraform fmt` (also a pre-commit hook) and leave validation to `ci-pr-check`'s `terraform-validate` job.
 
 ## Local Ollama agent
 
@@ -228,7 +231,7 @@ repo-wide grep shows has zero references. `cron-agentic-pr-create-prune` runs th
 - A clean run opens no PR — `readmes-runner.sh` prints `README_CLEAN` and exits 0.
 - The runner refuses to commit if any file other than a `README.md` or a repo-stats copy changed (so `TODO.md` is never touched), or if more than 20 files changed; the skipped candidates are listed in the PR.
 
-The `AGENTS.md` adapters are committed symlinks to `CONTEXT.md`, which Claude Code reads directly from v2.1.277 (the image installs at least that version), so the entrypoint's clone carries them and no step regenerates them per branch. The entrypoint still runs the Linux installer to install the shared skills. See [agent support](../../docs/agent-support.md).
+The `AGENTS.md` adapters are committed symlinks to `CONTEXT.md`, which Claude Code reads directly from v2.1.277 (the image pins a later exact version), so the entrypoint's clone carries them and no step regenerates them per branch. The entrypoint still runs the Linux installer to install the shared skills. See [agent support](../../docs/agent-support.md).
 
 ## Auditing the inventories
 

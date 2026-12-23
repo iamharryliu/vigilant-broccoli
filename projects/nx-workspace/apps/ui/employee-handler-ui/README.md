@@ -21,6 +21,7 @@
   - `react-lib`
   - `react-lib-auth`
   - `react-lib-crud-list`
+  - `react-lib-email-signature`
   - `sidebar`
 - Cloud services
   - Google APIs
@@ -29,3 +30,4 @@
 ## Environment
 
 - [.env.example](./.env.example)
+- [.env.demo](./.env.demo)

@@ -25,8 +25,8 @@ Management dashboard with calendar, notepad and quick links home tabs.
   - `@harry/personal`
   - `@harry/private`
   - `audio`
+  - `calendar-event-bookmarklet`
   - `chatbot`
-  - `common-browser`
   - `common-js`
   - `common-node`
   - `deployment`
@@ -36,16 +36,20 @@ Management dashboard with calendar, notepad and quick links home tabs.
   - `github-workspace-js`
   - `google-workspace`
   - `infrastructure`
+  - `job-application-bookmarklet`
   - `llm-schemas`
   - `manager`
   - `money-movement`
+  - `newspaper`
   - `private-infrastructure`
   - `public-links`
   - `react-lib`
   - `react-lib-auth`
   - `react-lib-calendar`
   - `react-lib-crud-list`
+  - `react-lib-email-signature`
   - `react-lib-higher-level`
+  - `react-lib-language-learning`
   - `react-lib-media`
   - `react-lib-quick-links`
   - `react-lib-speech`
@@ -53,12 +57,12 @@ Management dashboard with calendar, notepad and quick links home tabs.
   - `react-utility`
   - `realtime`
   - `resume`
-  - `security-news`
   - `sidebar`
   - `storage`
 - Cloud services
   - Cloudflare R2
   - GitHub REST API
+  - Gmail API
   - Google OAuth
   - Google Tasks & Calendar
   - MongoDB
@@ -73,6 +77,7 @@ Management dashboard with calendar, notepad and quick links home tabs.
 - [Cloud Services Next](../cloud-services-next) - embeds
 - [Context MD](../context-md) - embeds
 - [Docs MD](../docs-md) - embeds
+- [Feedback Service](../../api/feedback-service) - calls
 - [Job Hunt](../job-hunt-next) - embeds
 - [Local Services Next](../local-services-next) - embeds
 - [Music Next](../music-next) - embeds
@@ -88,3 +93,4 @@ Management dashboard with calendar, notepad and quick links home tabs.
 ## Environment
 
 - [.env.local.example](./.env.local.example)
+- [.env.demo](./.env.demo)

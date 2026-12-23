@@ -1,6 +1,7 @@
 {
   "name": "@vigilant-broccoli/github-workspace",
   "version": "0.0.4",
+  "license": "Apache-2.0",
   "type": "commonjs",
   "main": "./src/index.js",
   "types": "./src/index.d.ts",

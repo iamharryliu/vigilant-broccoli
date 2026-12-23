@@ -3,7 +3,7 @@ import { CAREER_FILE_KIND } from './constants/career';
 export const APP_TAB = {
   APPLICATIONS: {
     value: 'applications',
-    path: '/',
+    path: '/applications',
     titleKey: 'NAV.APPLICATIONS',
   },
   CAREER_EXPERIENCE: {

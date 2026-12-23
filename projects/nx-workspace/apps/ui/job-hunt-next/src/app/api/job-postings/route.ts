@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
 import {
-  HTTP_STATUS_CODES,
   JOB_POSTINGS_SKIP_REASON,
   type JobPostingsBookmarkletSkip,
-} from '@vigilant-broccoli/common-js';
+} from '@vigilant-broccoli/job-application-bookmarklet';
 import {
   listPostingsWithBriefs,
   purgeExpiredSavedPostings,
@@ -94,9 +94,10 @@ export async function POST(req: NextRequest) {
   skips.forEach(({ title, reason, detail }) =>
     console.warn(`${LOG_PREFIX} skipped (${reason}): ${title} | ${detail}`),
   );
+  let added: string[];
   try {
     saveCaptureSkips(skips);
-    saveSavedPostings(
+    added = saveSavedPostings(
       postings.map(
         (posting: {
           url: string;
@@ -133,7 +134,7 @@ export async function POST(req: NextRequest) {
       console.error(`${LOG_PREFIX} failed to start briefs`, error),
     );
   }
-  return NextResponse.json({ postings: listPostingsWithBriefs() });
+  return NextResponse.json({ postings: listPostingsWithBriefs(), added });
 }
 
 // Archives or restores the posting named by `url`; `applied` records that it

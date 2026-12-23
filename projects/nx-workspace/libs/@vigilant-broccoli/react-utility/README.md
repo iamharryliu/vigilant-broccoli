@@ -1,6 +1,6 @@
 # React Utility
 
-Everyday utility components for React apps: timers, converters and a weather clock.
+Everyday utility components for React apps: timers, converters, a weather clock and a geolocation hook.
 
 ## Table of Contents
 
@@ -15,7 +15,6 @@ Everyday utility components for React apps: timers, converters and a weather clo
 | Calculator | [View](https://components.vigilant-broccoli.app/calculator) |
 | Cooking Conversions | [View](https://components.vigilant-broccoli.app/cooking-conversions) |
 | Currency Converter | [View](https://components.vigilant-broccoli.app/currency-converter) |
-| Pomodoro | [View](https://components.vigilant-broccoli.app/pomodoro) |
 | QR Reader | [View](https://components.vigilant-broccoli.app/qr-reader) |
 | Stopwatch | [View](https://components.vigilant-broccoli.app/stopwatch) |
 | Timer | [View](https://components.vigilant-broccoli.app/timer) |
@@ -29,6 +28,5 @@ Everyday utility components for React apps: timers, converters and a weather clo
   - `jsqr`
   - `lucide-react`
 - Internal libs
-  - `common-browser`
   - `common-js`
   - `react-lib`

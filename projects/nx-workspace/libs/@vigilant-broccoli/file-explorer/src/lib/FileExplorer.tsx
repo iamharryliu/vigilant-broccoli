@@ -27,7 +27,6 @@ import {
   List,
   Loader2,
   RefreshCw,
-  Search,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -48,6 +47,7 @@ import {
   DialogDescription,
   DialogTitle,
   DropdownMenu,
+  SearchInput,
   Skeleton,
 } from '@vigilant-broccoli/react-lib';
 import {
@@ -1098,20 +1098,14 @@ export const FileExplorer = ({
               <Trash2 size={14} />
             </button>
           )}
-          <div className="relative w-[180px]">
-            <Search
-              size={12}
-              className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500"
-            />
-            <input
-              type="text"
-              aria-label="Search"
-              value={query}
-              onChange={event => setQuery(event.target.value)}
-              placeholder="Search..."
-              className="w-full rounded-md border border-gray-200 bg-white py-1 pl-7 pr-2 text-xs text-gray-700 placeholder:text-gray-400 focus:border-transparent focus:outline-none focus:ring-1 focus:ring-gray-400 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
-            />
-          </div>
+          <SearchInput
+            aria-label="Search"
+            value={query}
+            onChange={event => setQuery(event.target.value)}
+            onClear={() => setQuery('')}
+            placeholder="Search..."
+            containerClassName="w-[180px]"
+          />
           <button
             type="button"
             aria-label="List view"

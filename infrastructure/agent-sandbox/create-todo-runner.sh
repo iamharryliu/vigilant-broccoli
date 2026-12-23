@@ -14,6 +14,8 @@ cd "$REPO_DIR"
 SKILL_INSTRUCTIONS=$(cat "$REPO_DIR/setup/dotfiles/agent-skills/local-create-pr-todo/SKILL.md")
 # shellcheck source=no-changes.sh
 . "$REPO_DIR/infrastructure/agent-sandbox/no-changes.sh"
+# shellcheck source=sandbox-rules.sh
+. "$REPO_DIR/infrastructure/agent-sandbox/sandbox-rules.sh"
 
 git checkout -b "$BRANCH"
 BASE_SHA=$(git rev-parse HEAD)
@@ -30,6 +32,7 @@ $SKILL_INSTRUCTIONS
 
 Sandbox execution rules:
 - You are already inside the unattended sandbox mentioned in the skill; complete the task here without launching another sandbox.
+$SANDBOX_NETWORK_RULE
 - Only TODO.md may change inside the checkout.
 - Do not run any git or gh commands and do not commit — branching, committing, pushing, and opening the PR are handled by the calling script.
 - The only exception to the skill's output scope is $META_FILE, outside the checkout. When finished, write it containing only a JSON object with these string fields:

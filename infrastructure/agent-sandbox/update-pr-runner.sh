@@ -45,6 +45,8 @@ SKILL_INSTRUCTIONS=$(cat "$REPO_DIR/setup/dotfiles/agent-skills/$SKILL_DIR/SKILL
 . "$(dirname "${BASH_SOURCE[0]}")/publish-pr.sh"
 # shellcheck source=no-changes.sh
 . "$(dirname "${BASH_SOURCE[0]}")/no-changes.sh"
+# shellcheck source=sandbox-rules.sh
+. "$(dirname "${BASH_SOURCE[0]}")/sandbox-rules.sh"
 
 # Only a change instruction can resolve TODO rows; CI fixes and conflict
 # resolution never touch TODO.md.
@@ -193,6 +195,7 @@ $SKILL_INSTRUCTIONS
 
 Sandbox execution rules:
 - You are already inside the unattended sandbox mentioned in the skill; complete the task here without launching another sandbox.
+$SANDBOX_NETWORK_RULE
 - Do not run any git or gh commands — committing, pushing, and updating the PR body are handled by the calling script.
 ${TODO_RULES}
 - When finished, write $META_FILE containing only a JSON object with these fields (strings unless noted):

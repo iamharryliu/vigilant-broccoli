@@ -15,6 +15,7 @@
 - [Homemade Miso Soup](./homemade-miso-soup.md)
 - [I Can't Believe It's Not Chicken (Super-Savory Grated Tofu)](./i-can-t-believe-it-s-not-chicken-super-savory-grated-tofu.md)
 - [Karfiolleves - Ungersk Blomkålssoppa](./karfiolleves-ungersk-blomk-lssoppa.md)
+- [One-Pan Roasted Chicken and Potatoes](./one-pan-roasted-chicken-and-potatoes.md)
 - [Shish Andaz (Walnut and Aubergine Stew)](./shish-andaz-walnut-and-aubergine-stew.md)
 - [The Easiest Crispy Maple Glazed Tofu](./the-easiest-crispy-maple-glazed-tofu.md)
 - [Vegan Dal Makhani](./vegan-dal-makhani.md)

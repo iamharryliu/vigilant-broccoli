@@ -6,7 +6,7 @@ const EVENT_POPSTATE = 'popstate';
 const readSlug = () =>
   decodeURIComponent(window.location.pathname.replace(/^\/|\/$/g, ''));
 
-// Keeps the query (e.g. dev `?mock`) across in-app navigation.
+// Keeps the query string across in-app navigation.
 export const toAppHref = (path: string) => `${path}${window.location.search}`;
 
 export const albumPath = (slug: string) => `/${encodeURIComponent(slug)}`;

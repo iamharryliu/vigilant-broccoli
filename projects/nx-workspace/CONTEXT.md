@@ -4,12 +4,13 @@
 
 - [Nuances](#nuances)
   - [A `react-lib` component renders unstyled in an app that never scanned it](#a-react-lib-component-renders-unstyled-in-an-app-that-never-scanned-it)
-  - [The three link surfaces share one section structure and drift silently](#the-three-link-surfaces-share-one-section-structure-and-drift-silently)
+  - [The two link surfaces share one section structure and drift silently](#the-two-link-surfaces-share-one-section-structure-and-drift-silently)
   - [Nx formatting must not hand the agent symlinks to Prettier](#nx-formatting-must-not-hand-the-agent-symlinks-to-prettier)
   - [Next.js workspace-root inference warnings are accepted](#nextjs-workspace-root-inference-warnings-are-accepted)
   - [`fileReplacements` in a Vite app's `project.json` is ignored](#filereplacements-in-a-vite-apps-projectjson-is-ignored)
   - [Client fetches in a `basePath` zone app need the basePath prefix](#client-fetches-in-a-basepath-zone-app-need-the-basepath-prefix)
   - [Zone apps depend on `local-manager-next` for prefix, sign-in and deploy order](#zone-apps-depend-on-local-manager-next-for-prefix-sign-in-and-deploy-order)
+  - [Next.js `typecheck` fails with TS6053 when run beside its own `build`](#nextjs-typecheck-fails-with-ts6053-when-run-beside-its-own-build)
 
 ## Nuances
 
@@ -17,15 +18,14 @@
 
 When an app starts importing an internal UI lib, add its `src/**` glob to the app's Tailwind `content`. Classes used only by that lib otherwise disappear silently from the CSS; build and lint still pass.
 
-### The three link surfaces share one section structure and drift silently
+### The two link surfaces share one section structure and drift silently
 
-When editing one of these, check all three; their URLs are shared but their section structures are not:
+When editing one of these, check both; their URLs are shared but their section structures are not:
 
 - `apps/ui/personal-website-react/src/app/content/about.md` (also the GitHub profile README).
 - `apps/ui/personal-website-react/src/app/components/pages/link-tree.page.tsx` (`LINK_TREE_SECTIONS`).
-- `libs/@vigilant-broccoli/public-links/src/lib/pastebin.consts.ts` (`PASTEBIN_LINKS`, grouped by `subgroup` in array order).
 
-Keep matching links under the same headings and order: Personal, Contact, Address, Career, Software, Business, Community, Interests and Hobbies. Exceptions: Address is pastebin-only, Maps is `about.md`-only, and no surface links to itself.
+Keep matching links under the same headings and order: Personal, Contact, Address, Career, Software, Business, Community, Interests and Hobbies. Exceptions: Maps is `about.md`-only, and no surface links to itself.
 
 Use `libs/@harry/personal/src/index.ts` for URLs; manually check `about.md` against those consts because Markdown cannot import them.
 
@@ -52,3 +52,7 @@ Next prepends `basePath` to links and assets but not to `fetch('/api/...')`. In 
 Each zone app's `basePath` is rewritten by `local-manager-next` to its local port and iframed there; it has no hostname of its own and nothing is registered as a public URL. Keep the prefix identical in the zone's `next.config.js`, the manager's `next.config.js` path constant and the embedding page, and deploy through `pnpm deploy:local`, which reloads the zone before the manager.
 
 Sign-in happens in `local-manager-next`. The zone's `libs/auth.ts` builds a Supabase client on the same project, so it reads the session the manager stored in this origin's `localStorage`; opening a zone standalone without a session returns 401 from the `/api` routes `src/proxy.ts` guards.
+
+### Next.js `typecheck` fails with TS6053 when run beside its own `build`
+
+A Next app whose `tsconfig.json` includes `dist/apps/<app>/.next/types/**/*.ts` (e.g. `mobile-manager-next`) has no `dependsOn` from `typecheck` to `build`, so `nx run-many -t build,typecheck` can run both at once: `next build` rewrites `.next/types` mid-check and `tsc` reports `TS6053: File '.../.next/types/app/.../route.ts' not found`. It is a race, not a type error; rerun the app's `typecheck` alone after the build finishes.

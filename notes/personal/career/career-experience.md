@@ -151,6 +151,7 @@
 | Vercel | vigilant-broccoli |
 | Vite | ELVA11; Tillmobil; Tretton37; vigilant-broccoli |
 | Vitest | ELVA11; Tillmobil; Tretton37; vigilant-broccoli |
+| WebSockets | Tillmobil; vigilant-broccoli |
 | WordPress | Strandbadens Vägförening |
 
 ## Job Experience

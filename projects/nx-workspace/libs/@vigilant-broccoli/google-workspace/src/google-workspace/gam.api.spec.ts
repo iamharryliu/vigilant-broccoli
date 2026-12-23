@@ -147,7 +147,6 @@ describe('GamCommand.createCalendarEvent', () => {
     });
 
     it('should handle month boundary correctly', () => {
-      // Event ending on last day of month
       const { input, expected } = testCases.monthBoundary;
       const result = GamCommand.createCalendarEvent(
         input.email,
@@ -157,12 +156,10 @@ describe('GamCommand.createCalendarEvent', () => {
         input.attendees,
         input.allday,
       );
-      // Should roll over to next month
       expect(result).toBe(expected);
     });
 
     it('should handle year boundary correctly', () => {
-      // Event crossing year boundary
       const { input, expected } = testCases.yearBoundary;
       const result = GamCommand.createCalendarEvent(
         input.email,
@@ -172,7 +169,6 @@ describe('GamCommand.createCalendarEvent', () => {
         input.attendees,
         input.allday,
       );
-      // Should roll over to next year
       expect(result).toBe(expected);
     });
 

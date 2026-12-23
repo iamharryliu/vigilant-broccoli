@@ -1,5 +1,6 @@
 import { ChevronDown, Pencil, Plus, Trash2 } from 'lucide-react';
 import {
+  ComponentProps,
   ComponentType,
   Dispatch,
   ReactNode,
@@ -12,7 +13,6 @@ import { FORM_TYPE, FormType } from '@vigilant-broccoli/common-js';
 import {
   Button,
   Card,
-  ClearableInput,
   cn,
   Dialog,
   DialogContent,
@@ -24,6 +24,8 @@ import {
   FULL_SCREEN_ON_MOBILE_DIALOG_CLASS,
   Heading,
   IconButton,
+  SEARCH_INPUT_SIZE,
+  SearchInput,
   StackedImages,
 } from '@vigilant-broccoli/react-lib';
 
@@ -73,6 +75,12 @@ type CreateItem<T> = (item: T) => Promise<T>;
 // An update may resolve with the saved item so autosaving forms can adopt server-assigned fields.
 type UpdateItem<T> = (item: T) => Promise<T | void>;
 type DeleteItem = (id: string | number) => Promise<void>;
+// `label` renames the menu entry and its confirm button together.
+type DeleteConfirmation = {
+  title?: string;
+  description?: string;
+  label?: string;
+};
 
 type CRUDFormSubmitHandler<T> = (
   item: T,
@@ -122,9 +130,14 @@ export const CRUDItemList = <T extends CRUDItem>({
   getItemTitle,
   fullWidthImage = false,
   showDialogCloseButton,
+  dialogClassName,
   search,
   createLabel,
+  createButtonVariant,
+  createButtonSize,
+  createButtonClassName,
   compact,
+  outlined,
   chevronAfterActions = false,
 }: {
   items: T[];
@@ -147,14 +160,22 @@ export const CRUDItemList = <T extends CRUDItem>({
   itemActions?: (item: T) => EllipsisAction[];
   leadingItemActions?: (item: T) => EllipsisAction[];
   updateLabel?: string;
-  deleteConfirmation?: { title?: string; description?: string };
+  deleteConfirmation?: DeleteConfirmation;
   getItemImages?: (item: T) => string[] | undefined;
   getItemTitle?: (item: T) => string;
   fullWidthImage?: boolean;
   showDialogCloseButton?: boolean;
+  // Extra classes for the create and update dialog, e.g. a wider desktop max-width.
+  dialogClassName?: string;
   search?: ListSearch;
   createLabel?: string;
+  // Style the create button beside the search field.
+  createButtonVariant?: ComponentProps<typeof Button>['variant'];
+  createButtonSize?: ComponentProps<typeof Button>['size'];
+  createButtonClassName?: string;
   compact?: boolean;
+  // Draws a border around each row.
+  outlined?: boolean;
   // Puts the expand chevron at the far right, after the ellipsis menu.
   chevronAfterActions?: boolean;
 }) => {
@@ -213,6 +234,7 @@ export const CRUDItemList = <T extends CRUDItem>({
           updateLabel={updateLabel}
           deleteConfirmation={deleteConfirmation}
           showDialogCloseButton={showDialogCloseButton}
+          dialogClassName={dialogClassName}
         />
       </div>
     ) : itemActions ? (
@@ -249,10 +271,15 @@ export const CRUDItemList = <T extends CRUDItem>({
       </div>
     );
 
+    const rowClass = cn(
+      'rounded-lg hover:bg-muted transition-colors',
+      outlined && 'border',
+    );
+
     const row = (() => {
       if (fullWidthImage && imageUrls.length > 0) {
         return (
-          <div className="flex flex-col gap-2 p-2 rounded-lg hover:bg-muted transition-colors">
+          <div className={cn('flex flex-col gap-2 p-2', rowClass)}>
             <img
               src={imageUrls[0]}
               alt={title}
@@ -264,7 +291,9 @@ export const CRUDItemList = <T extends CRUDItem>({
       }
 
       return (
-        <div className="flex items-start sm:items-center gap-3 p-2 rounded-lg hover:bg-muted transition-colors">
+        <div
+          className={cn('flex items-start sm:items-center gap-3 p-2', rowClass)}
+        >
           {imageUrls.length > 0 && (
             <StackedImages urls={imageUrls} alt={title} />
           )}
@@ -302,7 +331,8 @@ export const CRUDItemList = <T extends CRUDItem>({
       <div className="flex justify-between items-center gap-2">
         {search ? (
           <div className="flex-1 min-w-0">
-            <ClearableInput
+            <SearchInput
+              inputSize={SEARCH_INPUT_SIZE.DEFAULT}
               value={search.value}
               placeholder={search.placeholder}
               onChange={e => search.onChange(e.target.value)}
@@ -320,7 +350,11 @@ export const CRUDItemList = <T extends CRUDItem>({
             submitHandler={submitHandler}
             copy={copy}
             showCloseButton={showDialogCloseButton}
+            dialogClassName={dialogClassName}
             createLabel={createLabel}
+            triggerVariant={createButtonVariant}
+            triggerSize={createButtonSize}
+            triggerClassName={createButtonClassName}
           />
         )}
       </div>
@@ -372,6 +406,7 @@ const EllipsisOptions = <T extends CRUDItem>({
   updateLabel = DEFAULT_UPDATE_LABEL,
   deleteConfirmation,
   showDialogCloseButton,
+  dialogClassName,
 }: {
   item: T;
   FormComponent: CRUDFormComponent<T>;
@@ -381,10 +416,13 @@ const EllipsisOptions = <T extends CRUDItem>({
   extraActions?: EllipsisAction[];
   leadingActions?: EllipsisAction[];
   updateLabel?: string;
-  deleteConfirmation?: { title?: string; description?: string };
+  deleteConfirmation?: DeleteConfirmation;
   showDialogCloseButton?: boolean;
+  // Extra classes for the create and update dialog, e.g. a wider desktop max-width.
+  dialogClassName?: string;
 }) => {
   const [updateOpen, setUpdateOpen] = useState(false);
+  const deleteLabel = deleteConfirmation?.label ?? DEFAULT_DELETE_LABEL;
   const hasExtraActions = Boolean(
     extraActions?.length || leadingActions?.length,
   );
@@ -399,13 +437,14 @@ const EllipsisOptions = <T extends CRUDItem>({
           },
           ...(extraActions ?? []),
           {
-            label: DEFAULT_DELETE_LABEL,
+            label: deleteLabel,
             icon: <Trash2 size={ACTION_ICON_SIZE} />,
             color: 'red' as const,
             onSelect: () => deleteItem(item.id),
             confirm: {
-              ...deleteConfirmation,
-              confirmLabel: DEFAULT_DELETE_LABEL,
+              title: deleteConfirmation?.title,
+              description: deleteConfirmation?.description,
+              confirmLabel: deleteLabel,
             },
           },
         ],
@@ -415,6 +454,7 @@ const EllipsisOptions = <T extends CRUDItem>({
         onDelete: () => deleteItem(item.id),
         confirmTitle: deleteConfirmation?.title,
         confirmDescription: deleteConfirmation?.description,
+        deleteLabel,
       };
   return (
     <>
@@ -428,6 +468,7 @@ const EllipsisOptions = <T extends CRUDItem>({
         submitHandler={formSubmitHandler}
         copy={copy}
         showCloseButton={showDialogCloseButton}
+        dialogClassName={dialogClassName}
       />
     </>
   );
@@ -447,7 +488,11 @@ export const CRUDItemFormDialog = <T,>({
   open,
   onOpenChange,
   showCloseButton = false,
+  dialogClassName,
   createLabel,
+  triggerVariant = 'ghost',
+  triggerSize,
+  triggerClassName,
 }: {
   formType: FormType;
   initialFormValues: T;
@@ -457,7 +502,12 @@ export const CRUDItemFormDialog = <T,>({
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   showCloseButton?: boolean;
+  dialogClassName?: string;
   createLabel?: string;
+  // Styles the uncontrolled trigger button.
+  triggerVariant?: ComponentProps<typeof Button>['variant'];
+  triggerSize?: ComponentProps<typeof Button>['size'];
+  triggerClassName?: string;
 }) => {
   const [internalOpen, setInternalOpen] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -493,7 +543,11 @@ export const CRUDItemFormDialog = <T,>({
     >
       {!isControlled && (
         <DialogTrigger asChild>
-          <Button variant="ghost">
+          <Button
+            variant={triggerVariant}
+            size={triggerSize}
+            className={triggerClassName}
+          >
             {formType === FORM_TYPE.CREATE ? (
               <>
                 <Plus />
@@ -510,6 +564,7 @@ export const CRUDItemFormDialog = <T,>({
         className={cn(
           'block w-[calc(100%-2rem)] max-w-[600px] max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto',
           FULL_SCREEN_ON_MOBILE_DIALOG_CLASS,
+          dialogClassName,
         )}
         onCloseAutoFocus={e => e.preventDefault()}
       >

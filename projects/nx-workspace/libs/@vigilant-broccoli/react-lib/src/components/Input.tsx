@@ -2,8 +2,6 @@ import * as React from 'react';
 import { cn } from '../utils/cn';
 import { Search, X } from 'lucide-react';
 
-const CLEAR_INPUT_LABEL = 'Clear search';
-
 export const Input = React.forwardRef<
   HTMLInputElement,
   React.ComponentProps<'input'>
@@ -80,19 +78,42 @@ export const InputGroupText = ({
   className?: string;
 }) => <span className={cn('text-sm', className)}>{children}</span>;
 
-export const ClearableInput = React.forwardRef<
-  HTMLInputElement,
-  React.ComponentProps<'input'> & {
-    onClear: () => void;
-    startAddon?: React.ReactNode;
-    clearLabel?: string;
-  }
->(
+export const CLEAR_INPUT_LABEL = 'Clear search';
+
+export const SEARCH_INPUT_SIZE = {
+  COMPACT: 'compact',
+  DEFAULT: 'default',
+} as const;
+export type SearchInputSize =
+  (typeof SEARCH_INPUT_SIZE)[keyof typeof SEARCH_INPUT_SIZE];
+
+const SEARCH_INPUT_SIZE_CLASS: Record<SearchInputSize, string> = {
+  [SEARCH_INPUT_SIZE.COMPACT]: 'h-7 text-xs',
+  [SEARCH_INPUT_SIZE.DEFAULT]: '',
+};
+const SEARCH_ICON_SIZE: Record<SearchInputSize, number> = {
+  [SEARCH_INPUT_SIZE.COMPACT]: 14,
+  [SEARCH_INPUT_SIZE.DEFAULT]: 16,
+};
+
+type AddonInputProps = React.ComponentProps<'input'> & {
+  onClear?: () => void;
+  startAddon?: React.ReactNode;
+  clearLabel?: string;
+  clearIconSize?: number;
+  // Layout classes (width, flex) belong on the wrapper so the clear button
+  // stays pinned to the input's right edge.
+  containerClassName?: string;
+};
+
+const AddonInput = React.forwardRef<HTMLInputElement, AddonInputProps>(
   (
     {
       onClear,
       startAddon,
       clearLabel = CLEAR_INPUT_LABEL,
+      clearIconSize = 16,
+      containerClassName,
       value,
       className,
       ...props
@@ -101,10 +122,11 @@ export const ClearableInput = React.forwardRef<
   ) => {
     const inputRef = React.useRef<HTMLInputElement>(null);
     React.useImperativeHandle(ref, () => inputRef.current as HTMLInputElement);
+    const isClearable = Boolean(onClear);
     const hasValue = String(value ?? '').length > 0;
 
     return (
-      <InputGroup>
+      <InputGroup className={containerClassName}>
         {startAddon && (
           <InputGroupAddon align="inline-start">{startAddon}</InputGroupAddon>
         )}
@@ -112,11 +134,16 @@ export const ClearableInput = React.forwardRef<
           ref={inputRef}
           value={value}
           hasStartAddon={Boolean(startAddon)}
-          hasEndAddon
-          className={className}
+          hasEndAddon={isClearable}
+          // Hides the browser's own clear button on type="search" so it never
+          // doubles up with ours.
+          className={cn(
+            isClearable && '[&::-webkit-search-cancel-button]:appearance-none',
+            className,
+          )}
           {...props}
         />
-        {hasValue && (
+        {onClear && hasValue && (
           <button
             type="button"
             aria-label={clearLabel}
@@ -127,29 +154,32 @@ export const ClearableInput = React.forwardRef<
             }}
             className="absolute inset-y-0 right-0 flex w-8 items-center justify-center text-muted-foreground hover:text-foreground"
           >
-            <X size={16} aria-hidden="true" />
+            <X size={clearIconSize} aria-hidden="true" />
           </button>
         )}
       </InputGroup>
     );
   },
 );
-ClearableInput.displayName = 'ClearableInput';
+AddonInput.displayName = 'AddonInput';
 
+// The shared search field: a leading search icon, plus a clear button when
+// `onClear` is given. Compact by default for toolbars; pass
+// `inputSize={SEARCH_INPUT_SIZE.DEFAULT}` for a full-height field.
 export const SearchInput = React.forwardRef<
   HTMLInputElement,
-  React.ComponentProps<'input'>
->(({ className, ...props }, ref) => (
-  <InputGroup>
-    <InputGroupAddon align="inline-start">
-      <Search size={14} />
-    </InputGroupAddon>
-    <InputGroupInput
-      ref={ref}
-      hasStartAddon
-      className={cn('h-7 text-xs', className)}
-      {...props}
-    />
-  </InputGroup>
+  Omit<AddonInputProps, 'startAddon' | 'clearIconSize'> & {
+    inputSize?: SearchInputSize;
+  }
+>(({ className, inputSize = SEARCH_INPUT_SIZE.COMPACT, ...props }, ref) => (
+  <AddonInput
+    ref={ref}
+    startAddon={
+      <Search size={SEARCH_ICON_SIZE[inputSize]} aria-hidden="true" />
+    }
+    clearIconSize={SEARCH_ICON_SIZE[inputSize]}
+    className={cn(SEARCH_INPUT_SIZE_CLASS[inputSize], className)}
+    {...props}
+  />
 ));
 SearchInput.displayName = 'SearchInput';

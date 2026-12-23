@@ -19,6 +19,9 @@ export default async function EmbedPage({
     <EmbeddedTasks
       parentSession={params[EMBED_SESSION.PARAM] === EMBED_SESSION.PARENT}
       storage={toEmbedStorage(params[EMBED_STORAGE.PARAM])}
+      showStorageSelect={
+        params[EMBED_STORAGE.SELECT_PARAM] === EMBED_STORAGE.SELECT_ENABLED
+      }
     />
   );
 }

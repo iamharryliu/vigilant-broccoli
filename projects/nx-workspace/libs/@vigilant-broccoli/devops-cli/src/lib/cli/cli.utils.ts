@@ -10,6 +10,8 @@ export interface CliResult {
 
 export interface CliOptions {
   timeoutMs?: number;
+  // Merged over the parent environment; keeps secrets out of argv.
+  env?: Record<string, string>;
 }
 
 // `docker ps` and `pm2 jlist` listings run past node's 1MB default.
@@ -25,11 +27,12 @@ const ANSI_ESCAPE_PATTERN = new RegExp(
 export const runCli = async (
   cli: string,
   args: readonly string[],
-  { timeoutMs }: CliOptions = {},
+  { timeoutMs, env }: CliOptions = {},
 ): Promise<CliResult> => {
   const { stdout, stderr } = await execFileAsync(cli, [...args], {
     maxBuffer: MAX_OUTPUT_BYTES,
     timeout: timeoutMs,
+    ...(env && { env: { ...process.env, ...env } }),
   });
   return { stdout, stderr };
 };

@@ -14,6 +14,7 @@ Shell aliases and functions from `setup/dotfiles/`, available in any shell. Brow
   codexauto [args...]         Run Codex with workspace-write sandbox and automatic approval review
   codexotp                   Open the Codex device authentication page
   codexyolo [args...]         Run Codex with approvals and sandbox disabled
+  qwencode [model] [args...]  Run Claude Code on a local Ollama model (default qwen3-coder:30b)
 
 📁 FILES & DIRS
   la / lt / ltr               List all / by newest / by oldest
@@ -100,11 +101,14 @@ Shell aliases and functions from `setup/dotfiles/`, available in any shell. Brow
   dockercleanup               Run docker_cleanup.sh
   localcleanup                Remove all Claude worktrees instantly by renaming them to hidden `.trash-*` directories that are deleted in the background, uncommitted changes included (`--keep-dirty` skips dirty ones), and delete local branches except main and any still checked out, prune Docker images/build cache, clear npm/Yarn/Cypress/pip caches (plus the pnpm store on Linux), then print per-item reclaimed sizes and free disk before/after (confirms)
 
+💾 BACKUP
+  runbackup [-n]              Pick a plugged-in drive under /Volumes (arrows or number) and rsync ~/resilio-sync/backup to <drive>/backup and backup-media to <drive>/backup-media (-n previews; never deletes)
+  vbbackup                    Back up secrets, the repo, the Gitea repos and the Spotify library
+
 ☁️  VB INFRA
-  sshocivm [cmd]              SSH into the OCI VM (IP from terraform output)
+  sshocivm [cmd]              SSH into the OCI VM (RabbitMQ) via its tunnel (Access login)
   vbvault                     Open the Vault UI
   cpvaulttoken                Copy the Vault root token to clipboard
-  vbbackup                    Back up secrets, the repo and the Spotify library
   awsprofiles                 Open ~/.aws/credentials
   vbactions / vbnpm           Open the repo's Actions / npm packages
 
@@ -137,7 +141,7 @@ Shell aliases and functions from `setup/dotfiles/`, available in any shell. Brow
 🍺 HOMEBREW & DEPS
   brewinit / brewup           Install from Brewfile / update + upgrade + cleanup
   brewsync / brewdump         Sync to Brewfile (uninstalls extras) / dump Brewfile
-  npminit / npmdump           Install from npmfile / dump npmfile
+  npminit / npmdump           Install npmfile's pinned versions / dump installed name@version pins
   npmsync                     Uninstall globals not listed in npmfile
   depsdump / pushdeps         Dump both / dump both, commit and push
   pushbrew / pushnpm          Commit and push Brewfile / npmfile

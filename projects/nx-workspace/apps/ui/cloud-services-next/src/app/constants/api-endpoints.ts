@@ -6,7 +6,8 @@ export const API_ENDPOINTS = {
   GCLOUD_PROJECTS: withBasePath('/api/gcloud/projects'),
   GCLOUD_SET_PROJECT: withBasePath('/api/gcloud/set-project'),
   GCLOUD_SET_ACCOUNT: withBasePath('/api/gcloud/set-account'),
-  GCLOUD_VAULT_TOKEN: withBasePath('/api/gcloud/vault-token'),
+
+  CLOUD_CREDENTIALS: withBasePath('/api/cloud-credentials'),
 
   RENDER_SERVICES: withBasePath('/api/render/services'),
   RENDER_AUTH_LOGIN: withBasePath('/api/render/auth/login'),

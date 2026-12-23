@@ -3,6 +3,7 @@ import {
   createServerClient,
   getBearerToken,
 } from '../../../../../libs/supabase-server';
+import { toTaskList } from '../../../../lib/task-lists';
 import {
   RECURRING_TASKS_TABLE,
   RECURRING_TASK_COMPLETIONS_TABLE,
@@ -33,13 +34,27 @@ const toCompletion = ({
 
 // Every completed occurrence stays listed, so the whole history is returned.
 export const GET = async (req: NextRequest) => {
-  const homeId = new URL(req.url).searchParams.get('homeId');
+  const { searchParams } = new URL(req.url);
+  const homeId = searchParams.get('homeId');
   if (!homeId) return badRequest('homeId is required');
+  const list = toTaskList(searchParams.get('list'));
 
-  const { data, error } = await getSupabase(req)
+  const supabase = getSupabase(req);
+  const { data: tasks, error: tasksError } = await supabase
+    .from(RECURRING_TASKS_TABLE)
+    .select('id')
+    .eq('home_id', homeId)
+    .eq('list', list);
+  if (tasksError) return serverError(tasksError.message);
+
+  const { data, error } = await supabase
     .from(RECURRING_TASK_COMPLETIONS_TABLE)
     .select(COMPLETION_COLUMNS)
     .eq('home_id', homeId)
+    .in(
+      'task_id',
+      (tasks ?? []).map(({ id }) => id),
+    )
     .order('date');
   if (error) return serverError(error.message);
 
@@ -113,4 +128,40 @@ export const PATCH = async (req: NextRequest) => {
   if (error) return serverError(error.message);
 
   return Response.json(toCompletion(data));
+};
+
+// Deleting a completed single-occurrence task removes the task with its
+// completion; otherwise it removes only the completion, which is history of a
+// task that is archived or keeps recurring.
+export const DELETE = async (req: NextRequest) => {
+  const { id } = await req.json();
+  if (!id) return badRequest('id is required');
+
+  const supabase = getSupabase(req);
+  const { data: completion, error: completionError } = await supabase
+    .from(RECURRING_TASK_COMPLETIONS_TABLE)
+    .select('task_id')
+    .eq('id', id)
+    .single();
+  if (completionError) return serverError(completionError.message);
+
+  const { data: task, error: taskError } = await supabase
+    .from(RECURRING_TASKS_TABLE)
+    .select('once_date')
+    .eq('id', completion.task_id)
+    .single();
+  if (taskError) return serverError(taskError.message);
+
+  const { error } = task.once_date
+    ? await supabase
+        .from(RECURRING_TASKS_TABLE)
+        .delete()
+        .eq('id', completion.task_id)
+    : await supabase
+        .from(RECURRING_TASK_COMPLETIONS_TABLE)
+        .delete()
+        .eq('id', id);
+  if (error) return serverError(error.message);
+
+  return Response.json({ success: true });
 };

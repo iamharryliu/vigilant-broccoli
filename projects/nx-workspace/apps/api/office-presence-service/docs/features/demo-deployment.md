@@ -5,6 +5,7 @@ How the single `demo` environment of Office Presence is deployed: one Fly servic
 ## Table of Contents
 
 - [Architecture](#architecture)
+- [Local Demo](#local-demo)
 - [Shared vs Per-Visitor State](#shared-vs-per-visitor-state)
 - [Fake and Real Members](#fake-and-real-members)
 - [Routes](#routes)
@@ -21,7 +22,15 @@ How the single `demo` environment of Office Presence is deployed: one Fly servic
 - the real Slack workspace through the Request URLs `/slack/events`, `/slack/interactivity` and `/slack/commands`;
 - the browser UI (`apps/ui/office-presence-ui` on Pages) through `/demo/*`.
 
-The Pages site never touches the database; it only calls the service over HTTPS. `registerOfficePresenceHandlers` is the one handler registration behind all of it, including the Socket Mode app and the local mock.
+The Pages site never touches the database; it only calls the service over HTTPS. `registerOfficePresenceHandlers` is the one handler registration behind all of it, including the Socket Mode app; how the demo runs it per visitor is in [demo-sessions.md](../../../../../libs/@vigilant-broccoli/slackbots/docs/features/demo-sessions.md).
+
+## Local Demo
+
+`pnpm serve:demo office-presence-ui` runs the same service and UI with no Vault, Slack credentials or network: `office-presence-service:serve:demo` (the service on port 3001, environment from the committed [`.env.demo`](../../.env.demo)) and the UI's vite dev server on port 3000, side by side through `concurrently`. The service target also runs alone.
+
+- `.env.demo` sets `SLACK_MODE`, `DEMO_MODE` and `REMINDER_TIMEZONE` to the values in the Fly config's `[env]` block; change them in both files together. `deploy:demo` does not read `.env.demo`.
+- Local-only values: `DEMO_UI_ORIGIN=http://localhost:3000`, `OFFICE_PRESENCE_DB=:memory:` (data resets on restart), a throwaway `OFFICE_PRESENCE_INTERNAL_TOKEN`, and dummy Slack tokens that only satisfy `validateSlackEnv`.
+- With the dummy token, listing workspace members fails (logged as `invalid_auth`, or a 3-second timeout offline) and backs off for 5 minutes, so the UI shows only the seeded team.
 
 ## Shared vs Per-Visitor State
 

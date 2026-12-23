@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/cron-backup.yml
       - .github/scripts/backup-storage.sh
+      - .github/actions/cloudflared-ssh/**
   schedule:
     - cron: '40 1 * * *'
   workflow_dispatch:
@@ -69,7 +70,18 @@ jobs:
           gcp_service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
           secrets: |
             kv/data/secrets OCI_VM_SSH_KEY | OCI_VM_SSH_KEY ;
-            kv/data/secrets GITEA_VM_IP | GITEA_VM_IP ;
+            kv/data/secrets GITEA_SSH_HOST | GITEA_SSH_HOST ;
+            kv/data/secrets GITEA_SSH_CF_ACCESS_CLIENT_ID | GITEA_SSH_CF_ACCESS_CLIENT_ID ;
+            kv/data/secrets GITEA_SSH_CF_ACCESS_CLIENT_SECRET | GITEA_SSH_CF_ACCESS_CLIENT_SECRET ;
+
+      # Port 22 is closed on the VM: SSH and the dump transfer ride its tunnel.
+      - name: Configure SSH through the Gitea tunnel
+        uses: ./.github/actions/cloudflared-ssh
+        with:
+          hostname: ${{ env.GITEA_SSH_HOST }}
+          service_token_id: ${{ env.GITEA_SSH_CF_ACCESS_CLIENT_ID }}
+          service_token_secret: ${{ env.GITEA_SSH_CF_ACCESS_CLIENT_SECRET }}
+          ssh_key_b64: ${{ env.OCI_VM_SSH_KEY }}
 
       # Non-fatal like backup-vb-repo's, so the GCS copy still runs without R2.
       - name: Import R2 backup credentials from Vault
@@ -94,24 +106,18 @@ jobs:
 
       - name: Dump Gitea and upload to GCS and R2
         env:
-          OCI_VM_SSH_KEY: ${{ env.OCI_VM_SSH_KEY }}
-          GITEA_VM_IP: ${{ env.GITEA_VM_IP }}
+          GITEA_SSH_HOST: ${{ env.GITEA_SSH_HOST }}
         run: |
           set -euo pipefail
-          # Ensure a trailing newline — the stored key lacks one and OpenSSL/libcrypto rejects it.
-          { printf '%s' "$OCI_VM_SSH_KEY" | base64 -d; echo; } > ssh_key
-          chmod 600 ssh_key
-          SSH="ssh -i ssh_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 ubuntu@${GITEA_VM_IP}"
           # gitea dump writes the archive inside the container; copy it out to the host, then pull it.
           # $(id -u) must expand on the VM, so the command stays single-quoted.
           # shellcheck disable=SC2016
-          $SSH 'sudo docker exec -u git -w /tmp gitea gitea dump -t /tmp -c /data/gitea/conf/app.ini --file gitea-dump.zip \
+          ssh "$GITEA_SSH_HOST" 'sudo docker exec -u git -w /tmp gitea gitea dump -t /tmp -c /data/gitea/conf/app.ini --file gitea-dump.zip \
             && sudo docker cp gitea:/tmp/gitea-dump.zip /tmp/gitea-dump.zip \
             && sudo chown "$(id -u):$(id -g)" /tmp/gitea-dump.zip \
             && sudo docker exec -u git gitea rm -f /tmp/gitea-dump.zip'
-          scp -i ssh_key -o StrictHostKeyChecking=accept-new "ubuntu@${GITEA_VM_IP}:/tmp/gitea-dump.zip" gitea-dump.zip
-          $SSH 'sudo rm -f /tmp/gitea-dump.zip'
-          rm -f ssh_key
+          scp "${GITEA_SSH_HOST}:/tmp/gitea-dump.zip" gitea-dump.zip
+          ssh "$GITEA_SSH_HOST" 'sudo rm -f /tmp/gitea-dump.zip'
           .github/scripts/backup-storage.sh upload gitea-dump.zip gitea-backup- .zip
           rm -f gitea-dump.zip
 
@@ -293,3 +299,93 @@ jobs:
           # Neon runs Postgres 18 and pg_dump refuses a newer server major; call the v18 binary directly.
           /usr/lib/postgresql/18/bin/pg_dump "$DATABASE_URL" --no-owner --no-privileges | gzip > "neon.sql.gz"
           .github/scripts/backup-storage.sh upload neon.sql.gz neon-backup- .sql.gz
+
+  # Copy of both Terraform roots' state outside the state bucket, so losing
+  # gs://vigilant-broccoli-tf-state (or GCP itself, through the R2 copy) never
+  # loses state with it.
+  backup-terraform-state:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # The read-only github-actions-tf-drift SA (its WIF provider also accepts
+      # this workflow on main), whose objectViewer grant on the state bucket the
+      # pull uses. The recipients are committed, so the pull needs no Vault.
+      - name: Authenticate to Google Cloud as the drift SA
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: ${{ vars.TF_DRIFT_WIF_PROVIDER }}
+          service_account: ${{ vars.TF_DRIFT_SERVICE_ACCOUNT }}
+
+      - name: Setup Terraform and age
+        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        with:
+          version: 2026.9.10
+          install_args: terraform age
+
+      # State holds every infra secret in plaintext and the repo is public:
+      # it stays under RUNNER_TEMP (removed on exit), is never printed, and
+      # only the age-encrypted archive leaves this step.
+      - name: Pull and encrypt Terraform state
+        run: |
+          set -euo pipefail
+          RECIPIENTS=infrastructure/terraform/tf-state-backup.recipients
+          if ! grep -q '^age1' "$RECIPIENTS"; then
+            echo "::error::$RECIPIENTS lists no age public key; generate a keypair with age-keygen and commit its public key there (docs/ci/terraform.md#restoring-state-from-backup)"
+            exit 1
+          fi
+          umask 077
+          STATE_DIR="$RUNNER_TEMP/terraform-state"
+          mkdir -p "$STATE_DIR"
+          trap 'rm -rf "$STATE_DIR"' EXIT
+          for root in infrastructure:infrastructure/terraform vault:infrastructure/terraform/vault; do
+            name=${root%%:*}
+            dir=${root#*:}
+            file="$STATE_DIR/$name.tfstate"
+            if ! terraform -chdir="$dir" init -input=false > /dev/null; then
+              echo "::error::terraform init failed in $dir"
+              exit 1
+            fi
+            if ! terraform -chdir="$dir" state pull > "$file"; then
+              echo "::error::terraform state pull failed in $dir"
+              exit 1
+            fi
+            if ! jq -e 'type == "object" and (.lineage | type) == "string" and (.serial | type) == "number" and (.resources | type) == "array"' "$file" > /dev/null 2>&1; then
+              echo "::error::terraform state pull in $dir returned empty or invalid state JSON"
+              exit 1
+            fi
+            # Serial and lineage carry no secrets and are what a restore checks against the backend.
+            jq -r --arg dir "$dir" '"\($dir): serial \(.serial), lineage \(.lineage), \(.resources | length) resources"' "$file"
+          done
+          tar -czf - -C "$STATE_DIR" infrastructure.tfstate vault.tfstate \
+            | age -R "$RECIPIENTS" -o terraform-state-backup.tar.gz.age
+
+      # Non-fatal like backup-vb-repo's, so the GCS copy still runs without R2.
+      - name: Import R2 backup credentials from Vault
+        continue-on-error: true
+        uses: ./.github/actions/vault-secrets
+        with:
+          gcp_workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          gcp_service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          secrets: |
+            kv/data/secrets CLOUDFLARE_ACCOUNT_ID | CLOUDFLARE_ACCOUNT_ID ;
+            kv/data/secrets BACKUP_R2_ACCESS_KEY_ID | BACKUP_R2_ACCESS_KEY_ID ;
+            kv/data/secrets BACKUP_R2_SECRET_ACCESS_KEY | BACKUP_R2_SECRET_ACCESS_KEY ;
+
+      # The drift SA is read-only, so the upload switches to the shared SA
+      # that writes gs://vigilant-broccoli-backup.
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Setup Cloud SDK
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
+
+      - name: Upload encrypted backup to GCS and R2
+        run: |
+          set -euo pipefail
+          .github/scripts/backup-storage.sh upload terraform-state-backup.tar.gz.age terraform-state-backup- .tar.gz.age

@@ -12,11 +12,11 @@ Public album gallery at photography.harryliu.dev. Albums are the subfolders of `
 ## Albums
 
 - Keys must be `photography/<album>/<image>`; anything shallower, deeper or not an image (`avif`, `gif`, `jpeg`, `jpg`, `png`, `webp`) is ignored
-- Routing is path-based (`usePathSlug`: `history.pushState` plus `popstate`), relying on Cloudflare Pages serving `index.html` for unknown paths because the project ships no `404.html`; adding one would break deep links. Plain left clicks navigate in-app, while modified clicks open a new tab. Old `#/<slug>` links are rewritten to `/<slug>` on load, and the query string (e.g. `?mock`) carries across navigation
+- Routing is path-based (`usePathSlug`: `history.pushState` plus `popstate`), relying on Cloudflare Pages serving `index.html` for unknown paths because the project ships no `404.html`; adding one would break deep links. Plain left clicks navigate in-app, while modified clicks open a new tab. Old `#/<slug>` links are rewritten to `/<slug>` on load, and the query string carries across navigation
 - The folder name is the album slug and URL path (`/<slug>`); its title is the slug title-cased with `-`/`_` as spaces
 - Photos sort by filename with numeric awareness, so `2.jpg` precedes `10.jpg`; the first is the album cover; albums are ordered by their newest upload
 - The album list shows only covers (the title stays in the link's accessible name). Covers and album photos render in `react-lib-media`'s `MasonryLayout` ([Image Gallery](../../../../../libs/@vigilant-broccoli/react-lib-media/docs/features/image-gallery.md)): staggered columns at natural height, no crop, order running down each column. Album tiles pass both `href` and `onSelect`, so plain clicks navigate in-app; photo tiles pass `onSelect` to open the viewer
-- In dev, `?mock` (e.g. `http://localhost:3000/?mock`) swaps the API for `photography.mock.ts`'s 14 generated albums of Picsum photos; `photoUrl` passes absolute URLs through unchanged
+- `pnpm serve:demo photography-react` (and the public `demo-photography-react.pages.dev`) swaps the API for 14 generated albums of Picsum photos; see [Demo Mode](./demo.md)
 - Photos render at their uploaded size with no thumbnails, so upload web-sized images (about 2000 px on the long edge)
 
 ## Public endpoints
@@ -33,4 +33,4 @@ Clicking a photo opens `ImageCarouselDialog` from `react-lib-media`: full-screen
 
 ## Environments
 
-`src/environments/environment.ts` points at `staging-vb-express.fly.dev`; `environment.production.ts` (used by `deploy:production` through the `production-env` mode) at `api.vigilant-broccoli.app`. There is no `:preview` trio, because preview origins are not in the public CORS allowlist.
+`src/environments/environment.ts` points at `staging-vb-express.fly.dev`; `environment.production.ts` (used by `deploy:production` through the `production-env` mode) at `api.vigilant-broccoli.app`. There is no `:preview` trio, because preview origins are not in the public CORS allowlist. The demo build (`deploy:demo`) calls no API.

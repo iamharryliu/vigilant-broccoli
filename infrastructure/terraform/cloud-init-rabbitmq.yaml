@@ -51,7 +51,9 @@ write_files:
     content: |
       services:
         rabbitmq:
-          image: rabbitmq:3-management-alpine
+          # Pinned: a VM replacement re-pulls every image, and a floating tag
+          # can jump a major version mid-apply.
+          image: rabbitmq:3.13.7-management-alpine
           container_name: rabbitmq
           restart: unless-stopped
           environment:
@@ -69,10 +71,15 @@ write_files:
             timeout: 5s
             retries: 5
         cloudflared:
-          image: cloudflare/cloudflared:latest
+          # Pinned like rabbitmq above.
+          image: cloudflare/cloudflared:2026.11.1
           container_name: cloudflared
           restart: unless-stopped
           command: tunnel run
+          # The tunnel's ssh:// ingress targets host.docker.internal:22, the
+          # host's sshd; see the matching note in cloud-init-grafana.yaml.
+          extra_hosts:
+            - host.docker.internal:host-gateway
           environment:
             TUNNEL_TOKEN: ${cloudflared_token}
           volumes:
@@ -102,7 +109,8 @@ write_files:
             timeout: 5s
             retries: 3
         caddy:
-          image: caddy:2-alpine
+          # Pinned like rabbitmq; Watchtower only updates socket-server-socketio.
+          image: caddy:2.11.9-alpine
           container_name: caddy
           restart: unless-stopped
           ports:
@@ -134,7 +142,7 @@ runcmd:
   - systemctl start docker
   - usermod -aG docker ubuntu
   - 'DOCKER_API=$(docker version --format "{{.Server.APIVersion}}") && sed -i "s/DOCKER_API_VERSION_PLACEHOLDER/$DOCKER_API/" /opt/socket-server/docker-compose.yml'
-  # rabbitmq:3-management-alpine drops to uid 100 (rabbitmq), which must own the 0600 key
+  # The rabbitmq management-alpine image drops to uid 100 (rabbitmq), which must own the 0600 key
   - chown 100:100 /opt/rabbitmq/certs/server.key
   - docker compose -f /opt/rabbitmq/docker-compose.yml up -d
   - docker compose -f /opt/socket-server/docker-compose.yml up -d

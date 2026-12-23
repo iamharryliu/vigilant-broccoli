@@ -23,9 +23,11 @@ export const API_ENDPOINTS = {
   LOCAL_SERVICES: withBasePath('/api/local-services'),
   LOCAL_CREDENTIALS: withBasePath('/api/local-credentials'),
 
+  NETWORK_AUDIT: withBasePath('/api/network-audit'),
+
   NETWORK_MONITOR_LAN_DEVICES: withBasePath('/api/network-monitor/lan-devices'),
-  NETWORK_MONITOR_OUTBOUND_CONNECTIONS: withBasePath(
-    '/api/network-monitor/outbound-connections',
+  NETWORK_MONITOR_LOCAL_CONNECTIONS: withBasePath(
+    '/api/network-monitor/local-connections',
   ),
   NETWORK_MONITOR_CONNECTION_MAP: withBasePath(
     '/api/network-monitor/connection-map',
