@@ -230,7 +230,8 @@
     "KITCHEN_PLANNER": "厨房计划",
     "ACTIVITY_PLANNER": "活动计划",
     "FIND_MEMBERS": "查找成员",
-    "HOME_SETTINGS": "家庭设置"
+    "HOME_SETTINGS": "家庭设置",
+    "SEND_FEEDBACK": "发送反馈"
   },
   "SETTINGS": {
     "PAGE_TITLE": "账户设置",

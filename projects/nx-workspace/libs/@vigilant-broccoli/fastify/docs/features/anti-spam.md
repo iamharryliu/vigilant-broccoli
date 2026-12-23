@@ -46,7 +46,7 @@ Give the route a `bodyLimit`, a body `schema` with `additionalProperties: false`
 
 - Render react-lib's `HoneypotField` and send its value under `HONEYPOT_FIELD_NAME`.
 - Send `RENDERED_AT_FIELD_NAME` (when the form opened) and `SUBMITTED_AT_FIELD_NAME` (on submit), both `Date.now()` from the browser. The plugin compares the two client timestamps, so clock skew against the server does not matter.
-- With Turnstile on, render the Cloudflare widget with the matching site key and send its token as `TURNSTILE_TOKEN_FIELD_NAME`; `FeedbackButton` does this when given `turnstileSiteKey`.
+- With Turnstile on, render the Cloudflare widget with the matching site key and send its token as `TURNSTILE_TOKEN_FIELD_NAME`; `FeedbackProvider` does this when given `turnstileSiteKey`.
 
 ## Nuances
 

@@ -1,7 +1,16 @@
 'use client';
 
-import { FormEvent, useEffect, useRef, useState } from 'react';
-import { Bug, Lightbulb, MessageSquareWarning, Palette } from 'lucide-react';
+import {
+  FormEvent,
+  ReactNode,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { Bug, Lightbulb, Palette } from 'lucide-react';
 import {
   FEEDBACK_LIMITS,
   FEEDBACK_SERVICE_ENDPOINT,
@@ -14,7 +23,6 @@ import {
   HTTP_METHOD,
   HTTP_STATUS_CODES,
 } from '@vigilant-broccoli/common-js';
-import { cn } from '../utils/cn';
 import { useRecentConsoleErrors } from '../hooks/useRecentConsoleErrors';
 import { Button } from './Button';
 import { Callout, CalloutText } from './Callout';
@@ -24,7 +32,6 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from './Dialog';
 import { DialogActions } from './DialogActions';
 import { HoneypotField } from './HoneypotField';
@@ -49,8 +56,9 @@ declare global {
   }
 }
 
-export const FEEDBACK_BUTTON_LABELS = {
-  trigger: 'Report an issue',
+export const FEEDBACK_DIALOG_LABELS = {
+  // For the app's own entry point, such as a sidebar row.
+  trigger: 'Send feedback',
   title: 'Send feedback',
   description:
     'Report a bug, a UI problem or an idea. The page address, your browser and recent console errors are attached.',
@@ -67,7 +75,7 @@ export const FEEDBACK_BUTTON_LABELS = {
   rateLimited: 'Too many reports. Wait a minute and try again.',
 };
 
-export type FeedbackButtonLabels = typeof FEEDBACK_BUTTON_LABELS;
+export type FeedbackDialogLabels = typeof FEEDBACK_DIALOG_LABELS;
 
 const SUBMIT_STATUS = {
   IDLE: 'idle',
@@ -129,26 +137,46 @@ const TurnstileChallenge = ({
   return <div ref={containerRef} />;
 };
 
-export interface FeedbackButtonProps {
-  // Base URL of feedback-service; the button posts to `<serviceUrl>/feedback`.
-  serviceUrl: string;
+// Undefined when no service URL is configured, so entry points can hide.
+const FeedbackDialogContext = createContext<(() => void) | undefined>(
+  undefined,
+);
+
+export const useOpenFeedback = () => useContext(FeedbackDialogContext);
+
+export interface FeedbackProviderProps {
+  // Base URL of feedback-service; the dialog posts to `<serviceUrl>/feedback`.
+  // Unset (e.g. demo builds) mounts no dialog and `useOpenFeedback` returns undefined.
+  serviceUrl?: string;
   // Must be one of the service's allowlisted apps.
   app: FeedbackApp;
   // Renders a Turnstile challenge; only needed when the service sets TURNSTILE_SECRET_KEY.
   turnstileSiteKey?: string;
-  labels?: Partial<FeedbackButtonLabels>;
-  // Positions the fixed trigger, which defaults to the bottom-right corner.
-  className?: string;
+  labels?: Partial<FeedbackDialogLabels>;
+  children: ReactNode;
 }
 
-export function FeedbackButton({
+export function FeedbackProvider({
+  serviceUrl,
+  children,
+  ...props
+}: FeedbackProviderProps) {
+  if (!serviceUrl) return <>{children}</>;
+  return (
+    <ConfiguredFeedbackProvider serviceUrl={serviceUrl} {...props}>
+      {children}
+    </ConfiguredFeedbackProvider>
+  );
+}
+
+function ConfiguredFeedbackProvider({
   serviceUrl,
   app,
   turnstileSiteKey,
   labels: labelOverrides,
-  className,
-}: FeedbackButtonProps) {
-  const labels = { ...FEEDBACK_BUTTON_LABELS, ...labelOverrides };
+  children,
+}: FeedbackProviderProps & { serviceUrl: string }) {
+  const labels = { ...FEEDBACK_DIALOG_LABELS, ...labelOverrides };
   const getConsoleErrors = useRecentConsoleErrors({
     maxCount: FEEDBACK_LIMITS.CONSOLE_ERRORS_MAX_COUNT,
     maxLength: FEEDBACK_LIMITS.CONSOLE_ERROR_MAX_LENGTH,
@@ -172,17 +200,17 @@ export function FeedbackButton({
     },
   ];
 
-  const handleOpenChange = (next: boolean) => {
+  // Stable so the context value does not re-render every entry point.
+  const handleOpenChange = useCallback((next: boolean) => {
     setOpen(next);
     if (!next) return;
     setRenderedAt(Date.now());
-    if (status === SUBMIT_STATUS.SUCCESS) {
-      setMessage('');
-      setType(FEEDBACK_TYPE.BUG);
-      setTurnstileToken(undefined);
-    }
     setStatus(SUBMIT_STATUS.IDLE);
-  };
+  }, []);
+  const openFeedback = useCallback(
+    () => handleOpenChange(true),
+    [handleOpenChange],
+  );
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -213,6 +241,11 @@ export function FeedbackButton({
         },
       );
       if (response.ok) {
+        // The success view hides the form, so clearing it now means the next
+        // open starts blank.
+        setMessage('');
+        setType(FEEDBACK_TYPE.BUG);
+        setTurnstileToken(undefined);
         setStatus(SUBMIT_STATUS.SUCCESS);
         return;
       }
@@ -231,79 +264,69 @@ export function FeedbackButton({
   const trimmedLength = message.trim().length;
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>
-        <button
-          type="button"
-          aria-label={labels.trigger}
-          title={labels.trigger}
-          className={cn(
-            'fixed bottom-4 right-4 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-md transition-colors hover:bg-accent hover:text-foreground sm:bottom-6 sm:right-6',
-            className,
-          )}
-        >
-          <MessageSquareWarning size={18} />
-        </button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{labels.title}</DialogTitle>
-          <DialogDescription>{labels.description}</DialogDescription>
-        </DialogHeader>
-        {isSuccess ? (
-          <>
-            <Callout color="green">
-              <CalloutText>{labels.success}</CalloutText>
-            </Callout>
-            <div className="flex justify-end">
-              <Button type="button" onClick={() => handleOpenChange(false)}>
-                {labels.close}
-              </Button>
-            </div>
-          </>
-        ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <SegmentedControl
-              label={labels.typeLabel}
-              value={type}
-              options={typeOptions}
-              onChange={setType}
-              fullWidth
-            />
-            <Textarea
-              aria-label={labels.title}
-              placeholder={labels.messagePlaceholder}
-              value={message}
-              onChange={event => setMessage(event.target.value)}
-              maxLength={FEEDBACK_LIMITS.MESSAGE_MAX_LENGTH}
-              rows={5}
-              required
-            />
-            <HoneypotField value={honeypot} onChange={setHoneypot} />
-            {turnstileSiteKey && (
-              <TurnstileChallenge
-                siteKey={turnstileSiteKey}
-                onToken={setTurnstileToken}
-              />
-            )}
-            {status === SUBMIT_STATUS.ERROR && (
-              <Callout color="red">
-                <CalloutText>{errorMessage}</CalloutText>
+    <FeedbackDialogContext.Provider value={openFeedback}>
+      {children}
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{labels.title}</DialogTitle>
+            <DialogDescription>{labels.description}</DialogDescription>
+          </DialogHeader>
+          {isSuccess ? (
+            <>
+              <Callout color="green">
+                <CalloutText>{labels.success}</CalloutText>
               </Callout>
-            )}
-            <DialogActions
-              onCancel={() => handleOpenChange(false)}
-              cancelLabel={labels.cancel}
-              submitLabel={labels.submit}
-              submitting={status === SUBMIT_STATUS.SUBMITTING}
-              submitDisabled={
-                trimmedLength < FEEDBACK_LIMITS.MESSAGE_MIN_LENGTH ||
-                (Boolean(turnstileSiteKey) && !turnstileToken)
-              }
-            />
-          </form>
-        )}
-      </DialogContent>
-    </Dialog>
+              <div className="flex justify-end">
+                <Button type="button" onClick={() => handleOpenChange(false)}>
+                  {labels.close}
+                </Button>
+              </div>
+            </>
+          ) : (
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <SegmentedControl
+                label={labels.typeLabel}
+                value={type}
+                options={typeOptions}
+                onChange={setType}
+                fullWidth
+              />
+              <Textarea
+                aria-label={labels.title}
+                placeholder={labels.messagePlaceholder}
+                value={message}
+                onChange={event => setMessage(event.target.value)}
+                maxLength={FEEDBACK_LIMITS.MESSAGE_MAX_LENGTH}
+                rows={5}
+                required
+              />
+              <HoneypotField value={honeypot} onChange={setHoneypot} />
+              {turnstileSiteKey && (
+                <TurnstileChallenge
+                  siteKey={turnstileSiteKey}
+                  onToken={setTurnstileToken}
+                />
+              )}
+              {status === SUBMIT_STATUS.ERROR && (
+                <Callout color="red">
+                  <CalloutText>{errorMessage}</CalloutText>
+                </Callout>
+              )}
+              <DialogActions
+                onCancel={() => handleOpenChange(false)}
+                cancelLabel={labels.cancel}
+                submitLabel={labels.submit}
+                submitting={status === SUBMIT_STATUS.SUBMITTING}
+                submitDisabled={
+                  trimmedLength < FEEDBACK_LIMITS.MESSAGE_MIN_LENGTH ||
+                  (Boolean(turnstileSiteKey) && !turnstileToken)
+                }
+              />
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
+    </FeedbackDialogContext.Provider>
   );
 }

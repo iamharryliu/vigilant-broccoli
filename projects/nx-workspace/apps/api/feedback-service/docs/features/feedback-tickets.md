@@ -1,6 +1,6 @@
 # Feedback Tickets
 
-How `POST /feedback` accepts, filters and stores tickets from `FeedbackButton`.
+How `POST /feedback` accepts, filters and stores tickets from react-lib's `FeedbackProvider` dialog.
 
 ## Table of Contents
 
@@ -11,7 +11,7 @@ How `POST /feedback` accepts, filters and stores tickets from `FeedbackButton`.
 
 ## Request
 
-- The widget ([feedback-button.md](../../../../../libs/@vigilant-broccoli/react-lib/docs/features/feedback-button.md)) posts JSON with `app`, `type` (`bug`, `ui` or `idea`), `message`, `url` (origin and path only), `userAgent`, optional `consoleErrors`, the honeypot field and the `renderedAt`/`submittedAt` timestamps. The shared contract is `FEEDBACK_*` in `@vigilant-broccoli/common-js` (`lib/feedback/feedback.consts.ts`).
+- The widget ([feedback-dialog.md](../../../../../libs/@vigilant-broccoli/react-lib/docs/features/feedback-dialog.md)) posts JSON with `app`, `type` (`bug`, `ui` or `idea`), `message`, `url` (origin and path only), `userAgent`, optional `consoleErrors`, the honeypot field and the `renderedAt`/`submittedAt` timestamps. The shared contract is `FEEDBACK_*` in `@vigilant-broccoli/common-js` (`lib/feedback/feedback.consts.ts`).
 - The route needs no API key or sign-in. It is filtered by the reusable [anti-spam pattern](../../../../../libs/@vigilant-broccoli/fastify/docs/features/anti-spam.md):
 
 | Check | Response |

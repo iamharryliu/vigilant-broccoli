@@ -373,7 +373,7 @@
       "DESCRIPTION": "Employee lifecycle automation UI built on Next.js."
     },
     "FEEDBACK_SERVICE": {
-      "DESCRIPTION": "Fastify service that stores bug, UI and idea tickets from the FeedbackButton widget."
+      "DESCRIPTION": "Fastify service that stores bug, UI and idea tickets from the in-app feedback dialog."
     },
     "JOB_HUNT_NEXT": {
       "DESCRIPTION": "Self-hostable Next.js app that tailors resumes and cover letters to job postings with Claude Code."

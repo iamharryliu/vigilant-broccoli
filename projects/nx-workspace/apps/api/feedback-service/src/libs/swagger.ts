@@ -7,7 +7,7 @@ import { FEEDBACK_RATE_LIMIT, feedbackBodySchema } from './feedback.schema';
 
 const SERVICE_TITLE = 'feedback-service';
 const SERVICE_DESCRIPTION =
-  'Public bug, UI and idea ticket intake for the FeedbackButton widget. No API key; protected by the anti-spam pattern (rate limit, honeypot, minimum time-to-submit, size limits, app allowlist and optional Turnstile).';
+  'Public bug, UI and idea ticket intake for the in-app feedback dialog. No API key; protected by the anti-spam pattern (rate limit, honeypot, minimum time-to-submit, size limits, app allowlist and optional Turnstile).';
 
 export const swaggerSpec = createSwaggerSpec({
   title: SERVICE_TITLE,

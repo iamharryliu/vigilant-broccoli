@@ -230,7 +230,8 @@
     "KITCHEN_PLANNER": "Planificateur de cuisine",
     "ACTIVITY_PLANNER": "Planificateur d'activités",
     "FIND_MEMBERS": "Trouver les membres",
-    "HOME_SETTINGS": "Réglages du foyer"
+    "HOME_SETTINGS": "Réglages du foyer",
+    "SEND_FEEDBACK": "Envoyer un commentaire"
   },
   "SETTINGS": {
     "PAGE_TITLE": "Paramètres du compte",

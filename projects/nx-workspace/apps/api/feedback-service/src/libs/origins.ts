@@ -1,4 +1,4 @@
-// Only the apps that mount FeedbackButton may call the service from a browser,
+// Only the apps that mount FeedbackProvider may call the service from a browser,
 // and each environment only accepts its own deploys of them. Staging also
 // accepts the loopback origins of `nx serve`, which posts to staging.
 const LOOPBACK_ORIGINS = ['http://localhost:3000', 'http://127.0.0.1:3000'];

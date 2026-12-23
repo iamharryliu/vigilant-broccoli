@@ -1,6 +1,6 @@
 # Feedback Service
 
-Public intake for bug, UI and idea tickets sent from the FeedbackButton widget.
+Public intake for bug, UI and idea tickets sent from the in-app feedback dialog.
 
 ## Table of Contents
 
