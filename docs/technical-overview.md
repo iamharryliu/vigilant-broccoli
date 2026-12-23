@@ -30,7 +30,7 @@
 | BFF (Backend for Frontend) / gateway | `local-manager-next` rewrites path prefixes to `cloud-services-next` and other Next.js apps |  |
 | Distributed system | Independently deployed services across Fly, Cloudflare Workers and Pages, an OCI VM and a LAN Pi, talking over HTTP, SSE and Socket.IO, with state split across Supabase Postgres, MongoDB, R2 and SQLite volumes | [repo-operations.md](./repo-operations.md) |
 | Edge proxy | `status-proxy` Cloudflare Worker fronting the project-overview build; Nx remote cache Worker |  |
-| Microservices | Fastify services on Fly: `bucket-service`, `email-service`, `email-subscription-service`, `llm-service`, `media-service`, `office-presence-service`, `vb-express` | [fly-service-pattern.md](./app-development/api/deployment/fly-service-pattern.md) |
+| Microservices | Fastify services on Fly: `bucket-service`, `email-service`, `email-subscription-service`, `feedback-service`, `llm-service`, `media-service`, `office-presence-service`, `vb-express` | [fly-service-pattern.md](./app-development/api/deployment/fly-service-pattern.md) |
 | Modular boundaries | Nx `@nx/enforce-module-boundaries` with `visibility:public` and `visibility:private` tags across apps and libs | [app-development.md](./app-development/app-development.md) |
 | Monorepo | Nx workspace under `projects/nx-workspace` holding every app and lib | [app-development.md](./app-development/app-development.md) |
 

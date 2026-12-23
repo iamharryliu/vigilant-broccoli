@@ -1,6 +1,6 @@
 # Fastify
 
-Fastify docs, API key, reCAPTCHA, honeypot, request logging and ping plugins.
+Fastify docs, API key, anti-spam (honeypot, rate limit, minimum time-to-submit, Turnstile, reCAPTCHA), request logging and ping plugins.
 
 ## Table of Contents
 
@@ -18,4 +18,5 @@ Fastify docs, API key, reCAPTCHA, honeypot, request logging and ping plugins.
   - `common-js`
   - `common-node`
 - Cloud services
+  - Cloudflare Turnstile
   - Google reCAPTCHA

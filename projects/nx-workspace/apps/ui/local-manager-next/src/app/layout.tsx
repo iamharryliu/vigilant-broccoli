@@ -5,6 +5,7 @@ import { ThemeProvider } from '@vigilant-broccoli/react-lib';
 import { Toaster } from '@vigilant-broccoli/react-lib/toaster';
 import { AuthProvider } from '../../libs/auth';
 import { APP_NAME, SIDEBAR_ROUTE } from './app.const';
+import { FeedbackWidget } from './components/feedback-widget.component';
 import { I18nProvider } from './i18n';
 
 const THEME_STORAGE_KEY = 'vb-manager-next-theme';
@@ -27,6 +28,7 @@ export default function RootLayout({
           >
             <I18nProvider>
               {children}
+              <FeedbackWidget />
               <Toaster richColors closeButton position="bottom-right" />
             </I18nProvider>
           </ThemeProvider>

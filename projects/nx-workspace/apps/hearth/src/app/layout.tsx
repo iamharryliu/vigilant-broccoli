@@ -6,6 +6,7 @@ import AppLayout from './components/AppLayout';
 import { RootThemeWrapper } from './components/RootThemeWrapper';
 import { I18nProvider } from './i18n';
 import DemoBanner from './components/DemoBanner';
+import FeedbackWidget from './components/FeedbackWidget';
 import { IS_DEMO } from '../../libs/demo/demo-mode';
 
 export const metadata = {
@@ -31,6 +32,7 @@ export default function RootLayout({
               <I18nProvider>
                 <AppLayout>{children}</AppLayout>
                 {IS_DEMO && <DemoBanner />}
+                <FeedbackWidget />
               </I18nProvider>
             </HomeProvider>
           </AuthProvider>

@@ -128,6 +128,11 @@ export const VB_APP_URL = {
     URL: 'https://production-media-service.fly.dev/',
     STAGING_URL: 'https://staging-media-service.fly.dev/',
   },
+  FEEDBACK_SERVICE: {
+    NAME: 'Feedback Service API',
+    URL: 'https://production-feedback-service.fly.dev/',
+    STAGING_URL: 'https://staging-feedback-service.fly.dev/',
+  },
   EMPLOYEE_HANDLER_DEMO: {
     NAME: 'Employee Handler Demo',
     URL: 'https://demo-employee-handler-ui.vercel.app/',

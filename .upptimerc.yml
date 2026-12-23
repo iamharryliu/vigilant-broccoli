@@ -55,6 +55,8 @@ sites:
     url: https://staging-api.vigilant-broccoli.app/
   - name: staging-media-service
     url: https://staging-media-service.fly.dev/
+  - name: staging-feedback-service
+    url: https://staging-feedback-service.fly.dev/
   - name: staging-component-library
     url: https://staging-components.vigilant-broccoli.app/
     maxRedirects: 0
@@ -143,6 +145,8 @@ sites:
     url: https://api.vigilant-broccoli.app/
   - name: production-media-service
     url: https://production-media-service.fly.dev/
+  - name: production-feedback-service
+    url: https://production-feedback-service.fly.dev/
   - name: production-component-library
     url: https://components.vigilant-broccoli.app/
   - name: production-notepad

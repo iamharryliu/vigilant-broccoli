@@ -3,6 +3,7 @@ import AuthProvider from './providers/auth-provider';
 import { AppShell } from './components/app-shell';
 import { ThemeWrapper } from './components/theme-wrapper';
 import { DemoBanner } from './components/demo-banner';
+import { FeedbackWidget } from './components/feedback-widget';
 import { IS_DEMO } from '../../libs/demo/demo-mode';
 import { APP_NAME, PAGE_TITLE } from './app.const';
 
@@ -32,6 +33,7 @@ export default function RootLayout({
           <ThemeWrapper>
             <AppShell>{children}</AppShell>
             {IS_DEMO && <DemoBanner />}
+            <FeedbackWidget />
           </ThemeWrapper>
         </AuthProvider>
       </body>

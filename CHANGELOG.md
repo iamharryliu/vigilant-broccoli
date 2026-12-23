@@ -58,6 +58,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### common-js
 
+- Exports the feedback ticket contract (`FEEDBACK_APP`, `FEEDBACK_TYPE`, `FEEDBACK_LIMITS`, `FeedbackPayload`) and the anti-spam field names shared by `FeedbackButton` and feedback-service. (PR: pending)
 - The job application bookmarklet, calendar event bookmarklet and mobile user-agent helpers moved out of `common-js` into the new `@vigilant-broccoli/job-application-bookmarklet`, `@vigilant-broccoli/calendar-event-bookmarklet` and `@vigilant-broccoli/user-agent` libs, so editing one redeploys only the one to three apps that use it instead of 35; `common-js` no longer exports `JOB_APPLICATION_BOOKMARKLET`, `CALENDAR_EVENT_BOOKMARKLET`, `isMobileUserAgent`, `isPhoneUserAgent` or their related types and guards. ([#1965](https://github.com/iamharryliu/vigilant-broccoli/pull/1965))
 
 ### context-md
@@ -88,8 +89,13 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### fastify
 
+- Public form endpoints get a reusable anti-spam pattern: `createMinSubmitTimePlugin` rejects submissions sent within 3 seconds of the form opening, `createTurnstilePlugin` checks a Cloudflare Turnstile token only when a secret is configured, and `sanitizeText` strips control and bidirectional-override characters, alongside the existing honeypot and rate limit. (PR: pending)
 - Fly service errors reach Loki at `level=error` as one line each: `console.error` calls (Better Auth included) become single-line JSON with `error` and `stack`, and a request that throws carries its `error` message on its request log line. ([#1961](https://github.com/iamharryliu/vigilant-broccoli/pull/1961))
 - Every Fly service request log line and `honeypot_triggered` warning now carries the client `ip` (Fly-Client-IP, shared with the rate limiter), so scanner probes and honeypot hits can be traced to a source; the Honeypot dashboard gains a Top client IPs table and Fastify services a Top client IPs by 4xx table. ([#1980](https://github.com/iamharryliu/vigilant-broccoli/pull/1980))
+
+### feedback-service
+
+- New public Fly service that stores bug, UI and idea tickets from `FeedbackButton` in the Supabase `feedback_tickets` table, open only to Hearth, Local Manager and Mobile Manager origins and guarded by a 5-per-minute IP rate limit, a honeypot, a minimum time-to-submit, size limits, an app allowlist, sanitizing and optional Turnstile. (PR: pending)
 
 ### file-explorer
 
@@ -97,6 +103,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
+- A round feedback button in the bottom-right corner lets anyone, signed in or not, report a bug, UI problem or idea; the ticket carries the page, browser and recent console errors. Hidden in the demo. (PR: pending)
 - Kitchen Planner now sits above Storage Manager in the sidebar, and Home Settings' General tab titles its Export Data, Import Data and Delete Home rows with a Data heading. ([#1911](https://github.com/iamharryliu/vigilant-broccoli/pull/1911))
 - Home Settings no longer has a Data tab: Export Data, Import Data and Delete Home are rows of one group on the General tab. Account Settings groups Language and Theme under App Settings, lists Display Name first as a smaller input, and `/admin` shows a spinner while it loads. ([#1910](https://github.com/iamharryliu/vigilant-broccoli/pull/1910))
 - The Kitchen Planner's task search button has an outline and matches the list select's height, the top bar's "Add new home" option no longer repeats its plus sign beside the plus icon, and the whiteboard shows loading lines instead of "Shared family notes..." while it loads. ([#1903](https://github.com/iamharryliu/vigilant-broccoli/pull/1903))
@@ -138,6 +145,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### local-manager-next
 
+- A feedback button in the bottom-right corner files bug, UI and idea tickets with the page, browser and recent console errors attached. (PR: pending)
 - The quick links include Google Takeout after Google Drive. ([#1856](https://github.com/iamharryliu/vigilant-broccoli/pull/1856))
 - The GitHub organization page's repository, member and team searches have an × that clears them. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - The Language Learning page is removed (use Language in mobile-manager-next), and the sidebar has a Notepad link. ([#1885](https://github.com/iamharryliu/vigilant-broccoli/pull/1885))
@@ -164,6 +172,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### mobile-manager-next
 
+- A feedback button above the bottom bar files bug, UI and idea tickets with the page, browser and recent console errors attached. (PR: pending)
 - Signing in with Google also asks for the Gmail settings permission, so it no longer replaces the token local-manager-next uses to set your Gmail signature with one that lacks it. ([#1989](https://github.com/iamharryliu/vigilant-broccoli/pull/1989))
 - `/apps` opens the Ente Auth and Jellyfin (Swiftfin) iOS apps instead of their web apps, adds Reddit and Shazam under Leisure, and starts Productivity with a Chrome tile, ordered Chrome, Gmail, Proton Mail, Ente Auth. ([#1964](https://github.com/iamharryliu/vigilant-broccoli/pull/1964))
 - Language Review sentences work in up to 3 of your review words only when they fit naturally (via `gpt-5.4`), instead of forcing in random ones, and Review goes through your words in a new random order on each visit. The Seen tab has a search box and a Newest / Oldest / A–Z sort, its Clear all button lives only in Settings, and the bottom bar is taller. ([#1962](https://github.com/iamharryliu/vigilant-broccoli/pull/1962))
@@ -213,6 +222,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib
 
+- New `FeedbackButton`: a fixed round button that opens a dialog to send a bug, UI or idea ticket to feedback-service, attaching the page, browser and recent console errors, with a honeypot, submit timing and optional Turnstile. (PR: pending)
 - `AnimatedHeight` no longer clips the bottom of its content when given padding, so the calendar create dialog's bookmarklet card and Gallery, Camera and Voice buttons show in full. ([#1987](https://github.com/iamharryliu/vigilant-broccoli/pull/1987))
 - `Spinner` takes `fill` to take a flex column's remaining height with the spinner a third of the way down, and a new `SPINNER_SIZE.XL` (48px). ([#1940](https://github.com/iamharryliu/vigilant-broccoli/pull/1940))
 - New `Spinner` is a rotating loading icon with a screen-reader label, sizes and a `centered` option, and `SettingsGroup` with `SettingsRow` is a bordered list of label and control rows for account and app settings; both have Component Library demos. ([#1910](https://github.com/iamharryliu/vigilant-broccoli/pull/1910))
