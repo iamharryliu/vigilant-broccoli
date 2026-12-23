@@ -68,6 +68,7 @@
 | to receive | att ta emot | recevoir | recibir |
 | to remember | att komma ihåg | souvenir | recordar |
 | to rent | att hyra | louer | alquilar |
+| to report (to authorities) | att anmäla | signaler | denunciar |
 | to research | att forska | rechercher |  |
 | to return | att återvända | revenir | devolver |
 | to save | att spara | sauvegarder | guardar |
@@ -79,6 +80,7 @@
 | to shower | att bada |  |  |
 | to sit | att sitta | s'asseoir |  |
 | to spend | att spendara | dépenser | gastar |
+| to spend (time) | att tillbringa | passer | pasar |
 | to stand | att stå |  |  |
 | to study | att studera/plugga | étudier |  |
 | to take | att ta | prendre | tomar |

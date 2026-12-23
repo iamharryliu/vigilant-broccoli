@@ -12,6 +12,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   cheatsheet:tmux-nvim        Print the tmux/nvim keybinding cheatsheet
   serve:demo <project>        Serve an app's demo mode from its .env.demo (bundled sample data, no Vault), the same flags its deploy:demo uses
   worktree:prep               Install dependencies and build generated files in a fresh git worktree
+  worktree:prune-merged  Remove .claude/worktrees/ worktrees, branches and tmux sessions of merged or closed PRs and kill orphaned vb-pr-* sessions, keeping open, dirty or unpushed ones (takes minutes)
   cheatsheet:aliases          Print the shell alias cheatsheet
   dockerhub:descriptions      Push every Docker Hub repo's description and overview from the project-overview image registry (Vault DOCKERHUB_TOKEN)
   repo-stats                  Regenerate the managed repo-stats line in README.md and about.md
@@ -54,9 +55,9 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   tf:state:bootstrap          Create or reconcile the GCS Terraform state bucket and its IAM
 
 ☁️  OCI
-  oci:vm:ssh                  SSH into OCI VM (RabbitMQ)
+  oci:vm:ssh                  SSH into OCI VM (RabbitMQ) via its tunnel (Access login)
   oci:vm:sync-socket-token    Sync socket-server SENDER_TOKEN with Vault (run after rotation)
-  gitea:ssh                   SSH into Gitea VM
+  gitea:ssh                   SSH into Gitea VM (through its tunnel)
   gitea:backup:local          Dump Gitea to a local zip
   gitea:backup:cloud          Dump Gitea straight to GCS (timestamped)
   gitea:restore [zip|gs://]   Restore Gitea from a local dump zip or GCS (default: latest GCS backup)
@@ -64,20 +65,20 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
 💻 CODE SERVER
   code-server:open            Open code.vigilant-broccoli.app
   code-server:password        Copy code-server password to clipboard
-  code-server:ssh             SSH into code-server VM
+  code-server:ssh             SSH into code-server VM via its tunnel (Access login)
   code-server:logs            Follow code-server container logs
   code-server:logs:cloud-init  Follow VM provisioning log
-  code-server:reset           Rebuild containers + volumes (fresh environment)
+  code-server:reset           Rebuild containers + volumes (fresh environment), keeping cloudflared up
   code-server:replace         Replace the VM via terraform (fresh host)
 
 📁 SEAFILE
   seafile:open                Open drive.harryliu.dev
   seafile:password            Copy Seafile admin password to clipboard
-  seafile:ssh                 SSH into Seafile VM
+  seafile:ssh                 SSH into Seafile VM via its tunnel (Access login)
   seafile:logs                Follow Seafile container logs
   seafile:logs:cloud-init     Follow VM provisioning log
   seafile:gc                  Run Seafile garbage collection now, then show its log and disk use
-  seafile:reset               Rebuild containers + volumes (fresh environment)
+  seafile:reset               Rebuild containers + volumes (fresh environment), keeping cloudflared up
   seafile:replace             Replace the VM via terraform (fresh host)
 
 📓 JOURNAL
@@ -91,21 +92,23 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
 
 🖼️  IMMICH
   immich:open                 Open images.harryliu.dev
-  immich:ssh                  SSH into Immich VM
+  immich:ssh                  SSH into Immich VM via its tunnel (Access login)
   immich:logs                 Follow Immich server container logs
   immich:logs:cloud-init      Follow VM provisioning log
-  immich:reset                Rebuild containers + volumes (fresh environment)
+  immich:reset                Rebuild containers + volumes (fresh environment), keeping cloudflared up
   immich:replace              Replace the VM via terraform (fresh host)
 
 📈 GRAFANA (observability VM)
   grafana:open                Open grafana.vigilant-broccoli.app
   grafana:password            Copy Grafana admin password to clipboard
-  grafana:ssh                 SSH into Grafana/Loki VM
+  grafana:ssh                 SSH into Grafana/Loki VM via its tunnel (Access login)
   grafana:dashboards:push     Sync grafana-dashboards/*.json to the VM
+  grafana:datasources:push    Upsert the Fly Prometheus data source
+  grafana:probes:push         Sync .upptimerc.yml URLs to Alloy's blackbox probes
   grafana:logs                Follow Grafana container logs
   grafana:logs:loki           Follow Loki container logs
   grafana:logs:cloud-init     Follow VM provisioning log
-  grafana:reset               Rebuild containers + volumes (fresh environment)
+  grafana:reset               Rebuild containers + volumes (fresh environment), keeping cloudflared up
   grafana:replace             Replace the VM via terraform (fresh host)
 
 🎬 JELLYFIN (homelab Pi)
@@ -146,8 +149,10 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   gcp:vm:vault:set-secrets    Set secrets in Vault
 
 🔑 SECRETS
-  secret-rotation:all         Run the local rotations, dispatch ci-rotate-secrets, rotate the OCI key, then back up Vault to Bitwarden
-  secret-rotation:flyio       Rotate Fly.io token
+  secret-rotation:all         Run the local rotations (incl. the log shipper token), dispatch ci-rotate-secrets, rotate the OCI key, verify Loki health, then back up Vault to Bitwarden
+  secret-rotation:flyio       Rotate Fly.io deploy token (revokes only vb-deploy-token), then the log shipper's
+  secret-rotation:fly-log-shipper  Rotate the log shipper's read-only Fly token, redeploy vb-log-shipper
+  secret-rotation:verify-observability  Fail unless loki.vigilant-broccoli.app/health is 200 (polls up to ~7 min)
   secret-rotation:gitea       Rotate Gitea CI token (scoped read:repository)
   secret-rotation:gitea-journal  Rotate the journal-only read token for journal-reader
   secret-rotation:profile-deploy-key  Rotate profile repo deploy key, store in Vault
@@ -155,6 +160,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   secret-rotation:rabbitmq    Rotate RabbitMQ password, push connection string to fly consumers
   secret-rotation:twilio      Rotate Twilio auth token (two-phase secondary-token promotion)
   secret-rotation:oci         Rotate the OCI API key (local-only); refreshes ~/.oci, ~5min propagation wait
+  secret-rotation:tf          Replace the Terraform-made credentials no VM reads (Access tokens, SA keys, nx cache, backup R2), sync Vault, reload local-manager-next, then deploy staging and production
   secret-rotation:calendar-sa  Replace the Google Calendar service-account key, sync it to Vault, reload local-manager-next
   rabbitmq:password           Copy RabbitMQ admin password to clipboard (login user: admin)
 

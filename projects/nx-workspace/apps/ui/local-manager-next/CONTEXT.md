@@ -7,6 +7,7 @@
   - [Lib-only class changes ship stale CSS from Next's build cache](#lib-only-class-changes-ship-stale-css-from-nexts-build-cache)
   - [Native server dependencies can fail under PM2's Node](#native-server-dependencies-can-fail-under-pm2s-node)
   - [`src/proxy.ts` must only match disallowed hosts](#srcproxyts-must-only-match-disallowed-hosts)
+  - [Server routes using isomorphic-dompurify need it external](#server-routes-using-isomorphic-dompurify-need-it-external)
 
 - Keyboard shortcuts cheatsheet (Settings page, see [docs/features/settings.md](./docs/features/settings.md)): when adding, changing, or removing a global keyboard shortcut in `src/app/(pages)/layout.tsx` (`processKeyboardInput` or `useFocusSearchShortcut`), update `KEYBOARD_SHORTCUTS_MARKDOWN` in `src/app/content/keyboard-shortcuts.md.ts` to match.
 
@@ -26,4 +27,8 @@ PM2 runs the app with `NODE_INTERPRETER` (`/opt/homebrew/bin/node`), which can b
 
 ### `src/proxy.ts` must only match disallowed hosts
 
-The Host allowlist in `src/proxy.ts` is a matcher `missing` condition, so the proxy runs only for rejected hosts. Next buffers the body of every request a proxy handles and truncates it at 10MB ("Request body exceeded 10MB"), so a matcher that also caught allowed hosts would break large `cms`, `knowledge-base` and `file-convert` uploads. A new way to reach the app (another port or hostname) needs adding to that regex, or every request from it returns 403 `Forbidden host`.
+The Host allowlist in `src/proxy.ts` is a matcher `missing` condition and the cross-origin `/api` block a `has` condition on `Sec-Fetch-Site`, so the proxy runs only for requests it rejects. Next buffers the body of every request a proxy handles and truncates it at 10MB ("Request body exceeded 10MB"), so a matcher that also caught allowed requests would break large `cms`, `knowledge-base` and `file-convert` uploads. A new way to reach the app (another port or hostname) needs adding to that regex, or every request from it returns 403 `Forbidden`. So does a page on another origin, including another `*.vigilant-broccoli.internal` host or loopback port, calling the manager's own `/api`: serve it from the manager's origin (a zone or rewrite) instead of widening the `Sec-Fetch-Site` match.
+
+### Server routes using isomorphic-dompurify need it external
+
+`next build` fails collecting page data for a route that imports `isomorphic-dompurify` (e.g. `/api/email-signatures/[id]/select` via `react-lib-email-signature/render`) with `ENOENT … .next/browser/default-stylesheet.css`: bundled jsdom reads that file relative to its own package. `next.config.js` lists `isomorphic-dompurify` in `serverExternalPackages`; keep it there, and add any other jsdom-backed server dependency the same way.

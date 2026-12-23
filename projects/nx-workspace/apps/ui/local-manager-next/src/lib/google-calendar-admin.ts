@@ -108,6 +108,34 @@ export const deleteGoogleCalendar = (
     if (error.code !== HTTP_NOT_FOUND) throw error;
   });
 
+// calendars.clear only works on primary calendars, so secondary ones are
+// emptied event by event. Deleting a recurring event's master removes the
+// whole series, so singleEvents stays off.
+export const clearGoogleCalendarEvents = async (
+  calendar: calendar_v3.Calendar,
+  calendarId: string,
+) => {
+  let removed = 0;
+  let pageToken: string | undefined;
+  do {
+    const { data } = await calendar.events.list({
+      calendarId,
+      maxResults: EVENTS_COUNT_MAX_RESULTS,
+      pageToken,
+    });
+    for (const event of data.items ?? []) {
+      await calendar.events
+        .delete({ calendarId, eventId: event.id as string })
+        .catch(error => {
+          if (error.code !== HTTP_NOT_FOUND) throw error;
+        });
+      removed++;
+    }
+    pageToken = data.nextPageToken ?? undefined;
+  } while (pageToken);
+  return removed;
+};
+
 // Calendars the service account owns that local-manager-next has no row for —
 // e.g. left behind by a deleted row, or created before this page existed.
 //

@@ -1,19 +1,13 @@
 # Observability VM (Grafana + Loki + Alloy) on AWS, exposed through an
-# outbound-only Cloudflare Tunnel like aws-immich.tf. Two hostnames ride the
-# same tunnel: the Grafana UI behind Cloudflare Access (owner email), and a
-# Loki push endpoint behind nginx basic auth so machine clients — the Fly
-# log shipper first — can post logs without an interactive Access login.
+# outbound-only Cloudflare Tunnel like aws-immich.tf. Three hostnames ride the
+# same tunnel: the Grafana UI behind Cloudflare Access (owner email), a Loki
+# push endpoint behind nginx basic auth so machine clients — the Fly log
+# shipper first — can post logs without an interactive Access login, and SSH
+# behind Access (`cloudflared access ssh`), so the VM has no inbound ports.
 
 resource "aws_security_group" "grafana" {
   name        = "grafana-sg"
-  description = "Observability VM: SSH only, Grafana and Loki are reachable solely through the outbound cloudflared tunnel, no inbound 80/443"
-
-  ingress {
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+  description = "Observability VM: egress only, Grafana, Loki and SSH are reachable solely through the outbound cloudflared tunnel"
 
   egress {
     from_port   = 0
@@ -86,9 +80,11 @@ resource "aws_instance" "grafana" {
   user_data_replace_on_change = true
 
   # base64gzip + user_data_base64, unlike the plain base64encode + user_data
-  # the other VMs use: this cloud-init is ~13KB, close to EC2's 16KB user_data
-  # ceiling (dashboards already moved out to grafana-dashboards/ for that
-  # reason; keep them out). cloud-init detects the gzip magic
+  # the other VMs use: this cloud-init renders to ~19KB, past EC2's 16KB
+  # user_data ceiling, which applies to the decoded bytes, here ~6KB of gzip.
+  # Keep bulky or often-edited files out anyway (dashboards live in
+  # grafana-dashboards/, probe targets come from push-grafana-probes.sh) so
+  # their edits don't replace the VM. cloud-init detects the gzip magic
   # bytes and decompresses, and `user_data_base64` is the documented attribute
   # for already-encoded binary payloads. base64gzip is deterministic (it zeroes
   # the gzip mtime), so this does not churn the VM on every apply.
@@ -117,6 +113,14 @@ resource "aws_eip" "grafana" {
   tags = {
     Name = "grafana-eip"
   }
+}
+
+# Lets test-security-cloudflare-access probe the origin directly (HTTPS and
+# port 22 must both be unreachable) without a Vault round trip.
+resource "github_actions_variable" "grafana_vm_ip" {
+  repository    = github_repository.vigilant_broccoli.name
+  variable_name = "GRAFANA_VM_IP"
+  value         = aws_eip.grafana.public_ip
 }
 
 resource "cloudflare_zero_trust_tunnel_cloudflared" "grafana" {
@@ -148,6 +152,13 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "grafana" {
         service = "http://loki-gateway:80"
       },
       {
+        hostname = var.grafana_ssh_domain
+        # The host's sshd, not the cloudflared container's own localhost:
+        # host.docker.internal maps to the Docker host via `extra_hosts`
+        # host-gateway in cloud-init-grafana.yaml.
+        service = "ssh://host.docker.internal:22"
+      },
+      {
         service = "http_status:404"
       }
     ]
@@ -172,6 +183,15 @@ resource "cloudflare_dns_record" "loki" {
   proxied = true
 }
 
+resource "cloudflare_dns_record" "grafana_ssh" {
+  zone_id = data.cloudflare_zones.vigilant_broccoli.result[0].id
+  name    = var.grafana_ssh_domain
+  content = "${cloudflare_zero_trust_tunnel_cloudflared.grafana.id}.cfargotunnel.com"
+  type    = "CNAME"
+  ttl     = 1
+  proxied = true
+}
+
 resource "cloudflare_zero_trust_access_policy" "grafana" {
   account_id = var.cloudflare_account_id
   name       = "grafana-allow-owner"
@@ -179,7 +199,7 @@ resource "cloudflare_zero_trust_access_policy" "grafana" {
   include    = [for email in var.grafana_allowed_emails : { email = { email = email } }]
 }
 
-# Only the Grafana hostname gets an Access application. The Loki hostname is
+# The Grafana and SSH hostnames get Access applications. The Loki hostname is
 # deliberately left out: its clients are non-interactive (the Fly log shipper
 # can send basic auth but not Access service-token headers), so nginx's
 # htpasswd is the gate there and the exposed surface is the push path alone.
@@ -187,6 +207,24 @@ resource "cloudflare_zero_trust_access_application" "grafana" {
   account_id       = var.cloudflare_account_id
   name             = "grafana"
   domain           = var.grafana_domain
+  type             = "self_hosted"
+  session_duration = "24h"
+
+  policies = [
+    {
+      id         = cloudflare_zero_trust_access_policy.grafana.id
+      precedence = 1
+    },
+  ]
+}
+
+# Owner-email only, no service token: nothing in CI SSHes into this VM. A VM
+# that later needs CI SSH adds a token the way `code_server_ci` does in
+# oci-code-server.tf (with create_before_destroy).
+resource "cloudflare_zero_trust_access_application" "grafana_ssh" {
+  account_id       = var.cloudflare_account_id
+  name             = "grafana-ssh"
+  domain           = var.grafana_ssh_domain
   type             = "self_hosted"
   session_duration = "24h"
 

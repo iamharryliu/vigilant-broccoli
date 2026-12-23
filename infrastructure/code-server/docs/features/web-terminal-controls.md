@@ -55,3 +55,4 @@ Buttons marked `On tap` type the command and press Enter; those marked `Takes pr
 | `/local-session-status` | Read-only status of agent sessions and jobs started in this conversation. | On tap |
 | `/local-update-pr-claude` | Researches a change to an existing PR, then runs Claude in a detached tmux session on a worktree of its branch and pushes to the PR. | Takes prompt |
 | `/local-update-pr` | Applies a requested change to an existing PR branch and verifies it. | Takes prompt |
+| `/ship-pr` | Commits, pushes and opens a PR for this session's changes. | On tap |

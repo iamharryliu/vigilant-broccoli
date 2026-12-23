@@ -35,6 +35,7 @@ Provisions the project's cloud resources — Cloudflare DNS/Pages/Tunnels/Access
   - MariaDB
   - Memcached
   - nginx
+  - Prometheus
   - RabbitMQ
   - Seafile
   - Watchtower

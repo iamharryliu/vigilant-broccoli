@@ -11,6 +11,7 @@ export const API_SERVICES: ApiServiceInfo[] = [
   { slug: 'llm-service', private: true },
   { slug: 'bucket-service', private: true },
   { slug: 'media-service', private: false },
+  { slug: 'feedback-service', private: false },
   { slug: 'employee-handler', private: true },
 ];
 

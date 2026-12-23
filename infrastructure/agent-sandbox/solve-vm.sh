@@ -13,7 +13,7 @@ PROMPT=$4
 shift 4
 IDS=("$@")
 OCI_SSH="$REPO_ROOT/scripts/shell/oci-ssh.sh"
-VM_IP_OUTPUT=oci_code_server_public_ip
+VM_SSH_OUTPUT=oci_code_server_ssh_host
 TOKEN_FILE=/opt/code-server/secrets/gh-token.json
 
 if [ -n "${GITHUB_ACTIONS:-}" ]; then
@@ -45,7 +45,7 @@ if [ -z "${GH_TOKEN:-}" ]; then
 fi
 echo "Delivering a fresh GitHub App token to the code-server VM..." >&2
 jq -n --arg token "$GH_TOKEN" --argjson expires_at "$(($(date +%s) + 3600))" '{token: $token, expires_at: $expires_at}' \
-  | "$OCI_SSH" "$VM_IP_OUTPUT" "sudo install -m 0600 -o 1000 -g 1000 /dev/stdin $TOKEN_FILE"
+  | "$OCI_SSH" "$VM_SSH_OUTPUT" "sudo install -m 0600 -o 1000 -g 1000 /dev/stdin $TOKEN_FILE"
 
 # Without a Vault token (or with --codex-signed-in) Codex falls back to the
 # login made in the VM's terminal, kept in the persistent /config volume. Fail
@@ -55,7 +55,7 @@ if [ "$AGENT" = codex ]; then
     SIGNED_IN=1
     echo "No AGENT_CODEX_ACCESS_TOKEN in Vault; falling back to the Codex login on the VM." >&2
   fi
-  if [ "$SIGNED_IN" = 1 ] && ! "$OCI_SSH" "$VM_IP_OUTPUT" \
+  if [ "$SIGNED_IN" = 1 ] && ! "$OCI_SSH" "$VM_SSH_OUTPUT" \
     "sudo docker exec -u abc -e HOME=/config code-server test -s /config/.codex/auth.json"; then
     echo "ERROR: no Codex login on the VM and no AGENT_CODEX_ACCESS_TOKEN in Vault. Open https://shell.vigilant-broccoli.app/, run 'codex login --device-auth' (device-code sign-in works headless), then retry." >&2
     exit 1
@@ -74,5 +74,5 @@ printf -v SESSION_ARGS '%q ' "$AGENT" "$MODEL" "$CODEX_MODEL" "$SIGNED_IN" "${RE
     printf 'VM_UPDATE_HELPER=%q\n' "$(cat "$SCRIPT_DIR/update-pr-vm-agent.sh")"
   fi
   cat "$SCRIPT_DIR/solve-vm-session.sh"
-} | "$OCI_SSH" "$VM_IP_OUTPUT" \
+} | "$OCI_SSH" "$VM_SSH_OUTPUT" \
   "sudo docker exec -i -u abc -e HOME=/config -w /config code-server bash -s -- $SESSION_ARGS"

@@ -16,7 +16,7 @@ write_files:
     content: |
       services:
         grafana:
-          image: grafana/grafana:latest
+          image: grafana/grafana:13.3.1
           container_name: grafana
           restart: unless-stopped
           environment:
@@ -31,16 +31,33 @@ write_files:
             - /opt/observability/grafana/provisioning:/etc/grafana/provisioning:ro
           depends_on:
             - loki
+            - prometheus
         loki:
-          image: grafana/loki:latest
+          image: grafana/loki:3.7.10
           container_name: loki
           restart: unless-stopped
           command: -config.file=/etc/loki/loki.yml
           volumes:
             - /opt/observability/loki/loki.yml:/etc/loki/loki.yml:ro
             - /mnt/observability/loki:/loki
+        # No published port: only Grafana queries it and only Alloy writes to
+        # it (remote write), both over the internal Compose network.
+        prometheus:
+          image: prom/prometheus:v3.17.0
+          container_name: prometheus
+          restart: unless-stopped
+          command:
+            - --config.file=/etc/prometheus/prometheus.yml
+            - --storage.tsdb.path=/prometheus
+            - --storage.tsdb.retention.time=15d
+            # ~2k series today needs well under 1GB; the cap keeps a cardinality
+            # mistake from eating the 20GB volume Loki and Grafana share.
+            - --storage.tsdb.retention.size=2GB
+            - --web.enable-remote-write-receiver
+          volumes:
+            - /mnt/observability/prometheus:/prometheus
         loki-gateway:
-          image: nginx:alpine
+          image: nginx:1.31.9-alpine
           container_name: loki-gateway
           restart: unless-stopped
           volumes:
@@ -50,7 +67,7 @@ write_files:
           depends_on:
             - loki
         alloy:
-          image: grafana/alloy:latest
+          image: grafana/alloy:v1.22.0
           container_name: alloy
           restart: unless-stopped
           user: root
@@ -60,13 +77,26 @@ write_files:
             - /var/run/docker.sock:/var/run/docker.sock:ro
             - /var/log:/var/log:ro
             - alloy-data:/var/lib/alloy/data
+            - /mnt/observability/alloy/probes:/etc/alloy/probes:ro
+            # Host views for prometheus.exporter.unix; rslave so the data volume
+            # mount shows up under /host/root.
+            - /proc:/host/proc:ro
+            - /sys:/host/sys:ro
+            - /:/host/root:ro,rslave
           depends_on:
             - loki
+            - prometheus
         cloudflared:
-          image: cloudflare/cloudflared:latest
+          image: cloudflare/cloudflared:2026.11.1
           container_name: cloudflared
           restart: unless-stopped
           command: tunnel run
+          # The tunnel's ssh:// ingress targets host.docker.internal:22, the
+          # host's sshd (listening on 0.0.0.0, so on the bridge gateway too).
+          # network_mode: host would also reach it but loses the Compose DNS
+          # names the HTTP ingresses use.
+          extra_hosts:
+            - host.docker.internal:host-gateway
           environment:
             TUNNEL_TOKEN: ${grafana_cloudflared_token}
           depends_on:
@@ -93,6 +123,9 @@ write_files:
 
       server:
         http_listen_port: 3100
+        # Info-level index and table housekeeping was ~89% of all stored lines,
+        # since Alloy ships Loki's own container logs back into Loki.
+        log_level: warn
 
       analytics:
         reporting_enabled: false
@@ -220,6 +253,79 @@ write_files:
         }
       }
 
+      prometheus.exporter.unix "host" {
+        procfs_path    = "/host/proc"
+        sysfs_path     = "/host/sys"
+        rootfs_path    = "/host/root"
+        set_collectors = ["cpu", "filesystem", "loadavg", "meminfo"]
+      }
+
+      prometheus.scrape "host" {
+        targets         = prometheus.exporter.unix.host.targets
+        forward_to      = [prometheus.remote_write.local.receiver]
+        scrape_interval = "1m"
+      }
+
+      // Generated from .upptimerc.yml by `pnpm grafana:probes:push` onto the
+      // data volume, so probe edits need no user_data change. No file yet
+      // just means no probes.
+      discovery.file "probes" {
+        files = ["/etc/alloy/probes/*.json"]
+      }
+
+      prometheus.exporter.blackbox "public_urls" {
+        config  = "{ modules: { http_2xx: { prober: http, timeout: 10s, http: { preferred_ip_protocol: ip4 } }, http_302: { prober: http, timeout: 10s, http: { preferred_ip_protocol: ip4, no_follow_redirects: true, valid_status_codes: [302] } } } }"
+        targets = discovery.file.probes.targets
+      }
+
+      // Fly-backed targets auto-suspend when idle; a 5m probe would keep
+      // them awake and billed, so they get the slow cadence.
+      discovery.relabel "probes_fast" {
+        targets = prometheus.exporter.blackbox.public_urls.targets
+        rule {
+          source_labels = ["cadence"]
+          regex         = "fast"
+          action        = "keep"
+        }
+        rule {
+          source_labels = ["__param_target"]
+          target_label  = "instance"
+        }
+      }
+
+      discovery.relabel "probes_slow" {
+        targets = prometheus.exporter.blackbox.public_urls.targets
+        rule {
+          source_labels = ["cadence"]
+          regex         = "slow"
+          action        = "keep"
+        }
+        rule {
+          source_labels = ["__param_target"]
+          target_label  = "instance"
+        }
+      }
+
+      prometheus.scrape "probes_fast" {
+        targets         = discovery.relabel.probes_fast.output
+        forward_to      = [prometheus.remote_write.local.receiver]
+        scrape_interval = "5m"
+        scrape_timeout  = "15s"
+      }
+
+      prometheus.scrape "probes_slow" {
+        targets         = discovery.relabel.probes_slow.output
+        forward_to      = [prometheus.remote_write.local.receiver]
+        scrape_interval = "30m"
+        scrape_timeout  = "15s"
+      }
+
+      prometheus.remote_write "local" {
+        endpoint {
+          url = "http://prometheus:9090/api/v1/write"
+        }
+      }
+
   - path: /opt/observability/grafana/provisioning/datasources/loki.yml
     permissions: '0644'
     content: |
@@ -232,6 +338,19 @@ write_files:
           access: proxy
           url: http://loki:3100
           isDefault: true
+          editable: false
+
+  - path: /opt/observability/grafana/provisioning/datasources/prometheus.yml
+    permissions: '0644'
+    content: |
+      apiVersion: 1
+
+      datasources:
+        - name: Prometheus
+          uid: prometheus
+          type: prometheus
+          access: proxy
+          url: http://prometheus:9090
           editable: false
 
   - path: /opt/observability/grafana/provisioning/dashboards/dashboards.yml
@@ -266,15 +385,17 @@ write_files:
       DISK_THRESHOLD_PCT=80
       HEALTH_DIR=/opt/observability/health
       LOG_FILE=/var/log/observability-health.log
-      CONTAINERS="grafana loki loki-gateway alloy cloudflared"
+      CONTAINERS="grafana loki prometheus loki-gateway alloy cloudflared"
       # Fly app logs arrive only through the vb-log-shipper Fly app, whose
       # failure is otherwise silent: a rejected token once stopped it for weeks
-      # unnoticed. Healthy traffic still has ~4.5h stretches with no Fly line
-      # at all, hence the 6h window. URL-encoded by hand because busybox wget
+      # unnoticed. The shipper prints a heartbeat every 5 minutes that rides the
+      # Fly log stream back through itself, so missing heartbeats mean the whole
+      # path is broken; app traffic alone has ~4.5h silent stretches. The 30m
+      # window tolerates a redeploy. URL-encoded by hand because busybox wget
       # in loki-gateway (the only container with a client and a route to Loki)
       # has no --data-urlencode:
-      # sum(count_over_time({fly_app_name=~".+"}[6h]))
-      FLY_LOGS_QUERY="sum%28count_over_time%28%7Bfly_app_name%3D~%22.%2B%22%7D%5B6h%5D%29%29"
+      # sum(count_over_time({fly_app_name="vb-log-shipper"} |= "log-shipper-heartbeat" [30m]))
+      FLY_LOGS_QUERY="sum%28count_over_time%28%7Bfly_app_name%3D%22vb-log-shipper%22%7D%20%7C%3D%20%22log-shipper-heartbeat%22%20%5B30m%5D%29%29"
 
       # df -P + awk rather than GNU-only --output=pcent, so the same script
       # can be exercised outside Ubuntu.
@@ -324,7 +445,7 @@ write_files:
         status=degraded
       fi
 
-      echo "ts=$(date -u +%Y-%m-%dT%H:%M:%SZ) status=$status root_used_pct=$root_pct data_used_pct=$data_pct fly_log_lines_6h=$${fly_lines:-0} problems=\"$problems\"" >> "$LOG_FILE"
+      echo "ts=$(date -u +%Y-%m-%dT%H:%M:%SZ) status=$status root_used_pct=$root_pct data_used_pct=$data_pct shipper_heartbeats_30m=$${fly_lines:-0} problems=\"$problems\"" >> "$LOG_FILE"
 
   - path: /etc/systemd/system/observability-health.service
     permissions: '0644'
@@ -388,10 +509,12 @@ write_files:
         exit 1
       fi
 
-      # Container uids: grafana runs as 472, loki as 10001.
-      mkdir -p /mnt/observability/grafana/dashboards /mnt/observability/loki
+      # Container uids: grafana runs as 472, loki as 10001, prometheus as
+      # nobody (65534). Alloy runs as root and only reads probes/.
+      mkdir -p /mnt/observability/grafana/dashboards /mnt/observability/loki /mnt/observability/prometheus /mnt/observability/alloy/probes
       chown -R 472:472 /mnt/observability/grafana
       chown -R 10001:10001 /mnt/observability/loki
+      chown -R 65534:65534 /mnt/observability/prometheus
 
       # htpasswd is derived here rather than in Terraform: a bcrypt() call in
       # HCL re-salts on every plan, which would churn user_data and replace

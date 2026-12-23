@@ -6,11 +6,19 @@ const LANGUAGES = [
   { id: 'go', label: 'Go', dir: 'go', ext: '.go' },
   { id: 'java', label: 'Java', dir: 'java', ext: '.java', isPascalCase: true },
   { id: 'python', label: 'Python', dir: 'python', ext: '.py' },
+  { id: 'rust', label: 'Rust', dir: 'rust', ext: '.rs' },
   { id: 'typescript', label: 'TypeScript', dir: 'typescript', ext: '.ts' },
 ];
 
 // Which language's category folder names a problem's category, first match wins.
-const CATEGORY_SOURCE_ORDER = ['python', 'go', 'typescript', 'java', 'csharp'];
+const CATEGORY_SOURCE_ORDER = [
+  'python',
+  'go',
+  'typescript',
+  'java',
+  'csharp',
+  'rust',
+];
 
 const PATH_SEP = '/';
 const NODE_TYPE_FILE = 'file';

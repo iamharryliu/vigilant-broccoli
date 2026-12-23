@@ -6,11 +6,11 @@ Where infrastructure-as-code lives, how it is applied, where its state is stored
 
 - [Applying](#applying)
 - [State backend](#state-backend)
+- [PR validation](#pr-validation)
 - [Drift detection](#drift-detection)
 - [State recovery](#state-recovery)
 - [Restoring state from backup](#restoring-state-from-backup)
-- [Migration from HCP Terraform](#migration-from-hcp-terraform)
-  - [Secrets to rotate after migration](#secrets-to-rotate-after-migration)
+- [Secret rotation](#secret-rotation)
 
 ## Applying
 
@@ -34,6 +34,13 @@ Where infrastructure-as-code lives, how it is applied, where its state is stored
 
 - Local runs authenticate to the bucket with Application Default Credentials (`pnpm gcp:login`); `load-vault-tf-env.sh` fails early when they are missing. `pnpm tf:init`/`tf:vault:init` need them too. CI uses the credentials that `google-github-actions/auth` writes inside the `vault-secrets` action; no GitHub Actions repo secret is involved.
 - Locking uses a `default.tflock` object next to the state. After an interrupted run, `pnpm tf:unlock <lock-id>` (the ID is printed in the lock error) releases the infrastructure lock; for Vault, run `terraform -chdir=infrastructure/terraform/vault force-unlock <lock-id>`.
+
+## PR validation
+
+- The `terraform-fmt` pre-commit hook runs `terraform fmt` on staged `.tf`/`.tfvars` files (offline, no credentials), locally, in the agent sandbox and in `ci-pr-check`'s `pre-commit` job.
+- `ci-pr-check`'s `terraform-validate` job runs `terraform fmt -check -recursive`, `terraform init -backend=false` and `terraform validate` in each root (a matrix over `infrastructure/terraform` and `infrastructure/terraform/vault`) when a PR changes `infrastructure/terraform/**` or `ci-pr-check.yml`; otherwise its steps skip. It is credential-free because `pull_request` runs the PR branch's YAML: no Vault, GCP identity or state, so it catches syntax, type and reference errors, not drift. It writes a placeholder `~/.oci/config` because `main.tf` reads the OCI tenancy with `file()` in `locals`, which validate evaluates. Providers are cached in `TF_PLUGIN_CACHE_DIR`, keyed on the root's `.terraform.lock.hcl`; GitHub scopes a cache saved by a `pull_request` run to that PR, so only later pushes to the same PR hit it.
+- Both lock files carry `h1:` hashes for `linux_amd64` and `darwin_arm64`. Terraform reuses a cached plugin only when the lock holds its platform's `h1:` hash, and with macOS-only hashes a cache hit fails `init` with `Error while importing … from the shared cache directory: … doesn't match any of the checksums recorded in the dependency lock file`; `TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE` does not get past it. After adding or upgrading a provider, refresh both platforms with `terraform providers lock -platform=linux_amd64 -platform=darwin_arm64` in that root, not just `terraform init`.
+- The agent sandbox cannot reach `registry.terraform.io`, so sandbox agents run only `terraform fmt` and leave validation to this job ([agent sandbox](../../infrastructure/agent-sandbox/README.md#shell-and-toolchain)).
 
 ## Drift detection
 
@@ -68,33 +75,28 @@ To restore:
 5. Push: `terraform -chdir=infrastructure/terraform state push "$RESTORE_DIR/infrastructure.tfstate"` and `terraform -chdir=infrastructure/terraform/vault state push "$RESTORE_DIR/vault.tfstate"`. `state push` refuses a lower serial or a different lineage on a backend with resources; only add `-force` after step 4 has shown that is intended.
 6. Run `pnpm tf:plan` and `pnpm tf:vault:plan` and expect only drift made since the backup, then `rm -rf "$RESTORE_DIR"`.
 
-## Migration from HCP Terraform
+## Secret rotation
 
-One-time runbook for the operator after the change moving state to GCS merges. HashiCorp suspended HCP Terraform on 2026-12-09 after unauthorized access to its hosted environment (HCSEC-2026-64), so this both removes the dependency and treats the state it held as exposed. Run the steps in order, from an up-to-date `main` checkout whose `.terraform/` directories were last initialized against HCP Terraform (that is where `-migrate-state` reads the old backend from), and do not run `pnpm tf:apply` until step 4 passes.
+State moved from HCP Terraform to this bucket on 2026-12-15 ([#1921](https://github.com/iamharryliu/vigilant-broccoli/pull/1921)), after HashiCorp disclosed unauthorized access to HCP Terraform (HCSEC-2026-64). Every value state held then is treated as exposed; the rows below marked "To do" still carry it.
 
-1. **Bootstrap the bucket.** `pnpm gcp:login`, then `pnpm tf:state:bootstrap`. Check its summary line lists the expected operator and both service accounts.
-2. **Migrate the infrastructure root.** `cd infrastructure/terraform && terraform init -migrate-state`, answer `yes` to copy the existing state, and if asked for a workspace name for the new backend, keep the state in `default`. `terraform workspace show` must print `default` and `gcloud storage ls gs://vigilant-broccoli-tf-state/infrastructure/` must list `default.tfstate`. The HCP Terraform login from `terraform login` must still be valid for this step. If HCP Terraform is still unavailable, the source cannot be read: wait for it to return, or, if you hold a recent `terraform state pull` copy, run `terraform init -reconfigure` and `terraform state push <file>` instead.
-3. **Migrate the Vault root.** The same in `infrastructure/terraform/vault` (prefix `vault`).
-4. **Verify.** `pnpm tf:plan` and `pnpm tf:vault:plan` must both report no changes. Changes here mean the wrong state was copied: stop and restore it (see [State recovery](#state-recovery)) rather than applying.
-5. **Confirm CI.** Dispatch `cron-terraform-drift` (`gh workflow run cron-terraform-drift`) and confirm it passes, which proves the drift SA can read both prefixes. `manual-replace-code-server` uses the same bucket through `github-actions@` but replaces a VM, so only run it when needed.
-6. **Retire HCP Terraform.** Once `gcloud storage ls --all-versions gs://vigilant-broccoli-tf-state/**` shows both state files and the plans above stayed clean: revoke the HCP Terraform user tokens (the CI `vb-ci-*` tokens and the personal `terraform login` token, then `terraform logout`), remove the `TF_CLOUD_TOKEN` key from Vault `kv/data/secrets` and rerun `backup-secrets.sh`, and delete the `vigilant-broccoli-infrastructure` and `vigilant-broccoli-vault` workspaces (and the organization, if nothing else uses it).
-7. **Rotate the secrets in state** listed below.
+`pnpm secret-rotation:tf` (`scripts/rotate-tf-secrets.sh`) rotates the Terraform-generated credentials that no VM's cloud-init reads, in one reviewed `terraform apply -replace=...`: it then runs post-apply, reloads `local-manager-next` and deploys staging then production so every app rereads Vault. `pnpm secret-rotation:all` runs it first with `SKIP_APP_REDEPLOY=1`, since its `ci-rotate-secrets` run ends with the same deploys. Replacing deletes the old credential immediately, so its consumers fail until those deploys finish.
 
-### Secrets to rotate after migration
+Everything else needs its own `terraform apply -replace=<address>` (with the `load-vault-tf-env.sh` env), then `pnpm tf:post-apply`. A value in a VM's cloud-init replaces that VM: review each plan before applying.
 
-State sat in HCP Terraform during the incident, so treat every value in it as exposed. Rotate Terraform-generated values with `terraform apply -replace=<address>` (with the `load-vault-tf-env.sh` env, as `pnpm secret-rotation:calendar-sa` does), then `pnpm tf:post-apply` to sync Vault. Several feed a VM's cloud-init, so replacing them replaces that VM: review each plan before applying.
-
-| Secret | Address or source | Rotation |
-| --- | --- | --- |
-| Backup R2 token (`BACKUP_R2_*`) | `cloudflare_account_token.backup_r2` | Replace, then post-apply |
-| Cloudflare Access service tokens | `cloudflare_zero_trust_access_service_token.vault_ci` (`VAULT_CF_ACCESS_CLIENT_*`), `.gitea_ci`, `.code_server_ci` | Replace; the Secret Manager versions update in the same apply |
-| Cloudflare tunnel tokens | `cloudflare_zero_trust_tunnel_cloudflared.{vault,rabbitmq,grafana,immich}` (`VB_VM_CLOUDFLARED_TUNNEL_TOKEN` and VM cloud-init) | Replace, then post-apply; the VMs pick up the new token |
-| Code-server password | `random_password.code_server_password` | `manual-replace-code-server` with `rotate_password` |
-| External values passed in as variables | `CLAUDE_CODE_OAUTH_TOKEN` (code-server cloud-init), `GOOGLE_AUTH_PROVIDER_CLIENT_SECRET` (Supabase settings) | Rotate at the source, update Vault, then `pnpm tf:apply` |
-| GCP service account keys | `google_service_account_key.gcs_manager`, `.google_calendar_manager` | `pnpm secret-rotation:calendar-sa`; replace `gcs_manager` the same way |
-| Grafana and Loki | `random_password.grafana_admin_password`, `.loki_push_password` (`LOKI_PUSH_PASSWORD`) | Replace, then post-apply and `pnpm logs:shipper:deploy` |
-| Immich and Seafile | `random_password.immich_db_password`, `random_password.seafile_*` | Replace; the VMs are rebuilt from cloud-init |
-| Nx cache tokens | `random_password.nx_cache_write_token`, `.nx_cache_read_token` | Replace, then post-apply |
-| Private keys | `tls_private_key.oci_vm_ci_ssh` (`OCI_VM_SSH_KEY`), `.rabbitmq_ca`, `.rabbitmq`, `.journal_deploy`, `.code_server_origin`, `.gitea_origin`, `.seafile_origin` | Replace, then post-apply |
-| RabbitMQ password | `random_password.rabbitmq_password` | Replace, then post-apply |
-| Shared app token | `random_password.shared_app_token` (RabbitMQ VM cloud-init) | Replace, then dispatch the `rotate-secrets` workflow so Vault and the apps agree |
+| Secret | Address or source | Rotation | Status |
+| --- | --- | --- | --- |
+| Backup R2 token (`BACKUP_R2_*`) | `cloudflare_account_token.backup_r2` | `secret-rotation:tf` | Rotated 2026-12-16 |
+| Cloudflare Access service tokens for CI | `cloudflare_zero_trust_access_service_token.vault_ci` (`VAULT_CF_ACCESS_CLIENT_*`), `.gitea_ci` | `secret-rotation:tf` | Rotated 2026-12-16 |
+| Cloudflare Access service tokens for code-server and CI tunnel SSH | `cloudflare_zero_trust_access_service_token.code_server_ci`, `.code_server_ssh_ci`, `.gitea_ssh_ci`, `.rabbitmq_ssh_ci` (`*_CF_ACCESS_CLIENT_*`, `*_SSH_CF_ACCESS_CLIENT_*`) | `secret-rotation:tf`; post-apply reads them from state, so no VM is rebuilt | To do |
+| Cloudflare tunnel-check API token (`CLOUDFLARE_TUNNEL_CHECK_API_TOKEN`) | `cloudflare_account_token.tunnel_check` | `secret-rotation:tf` | To do |
+| Cloudflare tunnel token for Vault | `cloudflare_zero_trust_tunnel_cloudflared.vault` (`VB_VM_CLOUDFLARED_TUNNEL_TOKEN`) | Replace, then post-apply, on its own: CI reaches Vault through this tunnel | To do |
+| Cloudflare tunnel tokens for the other VMs | `cloudflare_zero_trust_tunnel_cloudflared.{rabbitmq,grafana,immich}` | Replace, then post-apply; rebuilds each VM | To do |
+| CI SSH key | `tls_private_key.oci_vm_ci_ssh` (`OCI_VM_SSH_KEY`) | Replace, then post-apply, which authorizes the new key on the socket-server and Gitea VMs | To do |
+| Code-server password | `random_password.code_server_password` | `manual-replace-code-server` with `rotate_password` | To do |
+| External values passed in as variables | `CLAUDE_CODE_OAUTH_TOKEN` (code-server cloud-init), `GOOGLE_AUTH_PROVIDER_CLIENT_SECRET` (Supabase settings) | Rotate at the source, update Vault, then `pnpm tf:apply` | To do |
+| GCP service account keys | `google_service_account_key.gcs_manager`, `.google_calendar_manager` | `secret-rotation:tf` | Rotated 2026-12-16 |
+| Grafana and Loki | `random_password.grafana_admin_password`, `.loki_push_password` (`LOKI_PUSH_PASSWORD`) | Replace, then post-apply and `pnpm logs:shipper:deploy`; rebuilds the Grafana VM | To do |
+| Immich and Seafile | `random_password.immich_db_password`, `random_password.seafile_*` | Replace; rebuilds each VM from cloud-init | To do |
+| Nx cache tokens | `random_password.nx_cache_write_token`, `.nx_cache_read_token` | `secret-rotation:tf` | Rotated 2026-12-16 |
+| Origin and deploy keys | `tls_private_key.journal_deploy`, `.code_server_origin`, `.gitea_origin`, `.seafile_origin` | Replace, then post-apply; rebuilds the Seafile, code-server and Gitea VMs | To do |
+| RabbitMQ CA, server key, password and shared app token | `tls_private_key.rabbitmq_ca`, `.rabbitmq`, `random_password.rabbitmq_password`, `.shared_app_token` | Replace together (one socket-server VM rebuild), then post-apply and the `ci-rotate-secrets` workflow so Vault and the apps agree. `ci-rotate-secrets` alone changes only the live broker password and Vault, not the value cloud-init reapplies | To do |

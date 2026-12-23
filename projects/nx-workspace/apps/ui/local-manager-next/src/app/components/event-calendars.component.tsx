@@ -1,6 +1,7 @@
 'use client';
 import {
   BookmarkPlus,
+  Eraser,
   ExternalLink,
   Eye,
   EyeOff,
@@ -31,6 +32,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@vigilant-broccoli/react-lib';
+import { toast } from '@vigilant-broccoli/react-lib/toaster';
 import {
   CRUDFormProps,
   CRUDItemList,
@@ -64,6 +66,11 @@ const UPDATE_ERROR = 'Failed to update calendar';
 const DELETE_ERROR = 'Failed to delete calendar';
 const EMPTY_MESSAGE = 'No event calendars yet.';
 const SYNC_ERROR = 'Failed to start sync';
+const CLEAR_EVENTS_ERROR = 'Failed to clear events';
+const CLEAR_EVENTS_LABEL = 'Clear events';
+const CLEAR_EVENTS_CONFIRM = 'Clear events';
+const CLEAR_EVENTS_DESCRIPTION =
+  'Deletes every event, past and future, but keeps the calendar, its link and its sources. The next sync adds upcoming events back.';
 const UNTRACKED_FETCH_ERROR = 'Failed to load untracked calendars';
 const UNTRACKED_DELETE_ERROR = 'Failed to delete calendar';
 const OPEN_IN_GOOGLE_CALENDAR = 'Open in Google Calendar';
@@ -100,31 +107,10 @@ const SYNC_PHASE_LABELS: Record<string, string> = {
   [SYNC_PHASE.LOCALIZING]: 'Writing titles and descriptions',
   [SYNC_PHASE.WRITING]: 'Updating Google Calendar',
 };
-const DISMISS_LABEL = 'Dismiss';
-// The server keeps a finished sync's status in memory, so it comes back on
-// every reload; remembering which run was dismissed (per browser) keeps it
-// hidden. A new run has a new startedAt and shows again.
-const STORAGE_KEY_DISMISSED_SYNCS = 'event-calendar-dismissed-syncs';
-
-const readDismissedSyncs = (): Record<string, string> => {
-  try {
-    return JSON.parse(
-      localStorage.getItem(STORAGE_KEY_DISMISSED_SYNCS) ?? '{}',
-    );
-  } catch {
-    return {};
-  }
-};
-
-const writeDismissedSyncs = (dismissed: Record<string, string>) => {
-  try {
-    localStorage.setItem(
-      STORAGE_KEY_DISMISSED_SYNCS,
-      JSON.stringify(dismissed),
-    );
-  } catch {
-    // Storage can be blocked; the dismissal then lasts until reload.
-  }
+const SYNC_TOAST_TITLE = 'Calendar sync';
+const SYNC_OUTCOME_TOAST: Record<string, typeof toast.success> = {
+  [SYNC_SUCCEEDED]: toast.success,
+  [SYNC_FAILED]: toast.error,
 };
 const ELAPSED_TICK_MS = 1000;
 const MS_PER_SECOND = 1000;
@@ -199,65 +185,42 @@ const formatElapsed = (startedAt: string, now: number) => {
   return `${Math.floor(seconds / SECONDS_PER_MINUTE)}m ${String(seconds % SECONDS_PER_MINUTE).padStart(2, '0')}s`;
 };
 
-const SyncProgress = ({
-  status,
-  onDismiss,
-}: {
-  status: SyncStatusView;
-  onDismiss: () => void;
-}) => {
+const SyncProgress = ({ status }: { status: SyncStatusView }) => {
   const [now, setNow] = useState(() => Date.now());
-  const isRunning = status.state === SYNC_RUNNING;
 
   useEffect(() => {
-    if (!isRunning) return;
     const timer = setInterval(() => setNow(Date.now()), ELAPSED_TICK_MS);
     return () => clearInterval(timer);
-  }, [isRunning]);
+  }, []);
 
-  if (isRunning) {
-    const stepIndex = status.phase
-      ? SYNC_PHASE_ORDER.indexOf(status.phase)
-      : -1;
-    const hasProgress = !!status.total && status.done !== undefined;
-    return (
-      <div className="flex w-full flex-col gap-1">
-        <Text size="1" color="gray">
-          {stepIndex >= 0 &&
-            `Step ${stepIndex + 1} of ${SYNC_PHASE_ORDER.length} · ${SYNC_PHASE_LABELS[status.phase as SyncPhase]} · `}
-          {status.startedAt && formatElapsed(status.startedAt, now)}
-        </Text>
-        <Text size="1" color="gray">
-          {status.message}
-        </Text>
-        {hasProgress && (
-          <div
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={status.total}
-            aria-valuenow={status.done}
-            className="h-1.5 w-full overflow-hidden rounded bg-gray-200 dark:bg-gray-700"
-          >
-            <div
-              className="h-full bg-blue-600 transition-all"
-              style={{
-                width: `${Math.min(PERCENT, ((status.done as number) / (status.total as number)) * PERCENT)}%`,
-              }}
-            />
-          </div>
-        )}
-      </div>
-    );
-  }
-
+  const stepIndex = status.phase ? SYNC_PHASE_ORDER.indexOf(status.phase) : -1;
+  const hasProgress = !!status.total && status.done !== undefined;
   return (
-    <div className="flex w-full items-center gap-2">
-      <Text size="1" color={status.state === SYNC_FAILED ? 'red' : 'gray'}>
+    <div className="flex w-full flex-col gap-1">
+      <Text size="1" color="gray">
+        {stepIndex >= 0 &&
+          `Step ${stepIndex + 1} of ${SYNC_PHASE_ORDER.length} · ${SYNC_PHASE_LABELS[status.phase as SyncPhase]} · `}
+        {status.startedAt && formatElapsed(status.startedAt, now)}
+      </Text>
+      <Text size="1" color="gray">
         {status.message}
       </Text>
-      <Button variant="secondary" size="sm" onClick={onDismiss}>
-        {DISMISS_LABEL}
-      </Button>
+      {hasProgress && (
+        <div
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={status.total}
+          aria-valuenow={status.done}
+          className="h-1.5 w-full overflow-hidden rounded bg-gray-200 dark:bg-gray-700"
+        >
+          <div
+            className="h-full bg-blue-600 transition-all"
+            style={{
+              width: `${Math.min(PERCENT, ((status.done as number) / (status.total as number)) * PERCENT)}%`,
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 };
@@ -425,21 +388,22 @@ export const EventCalendarsComponent = () => {
   const [syncStatuses, setSyncStatuses] = useState<
     Record<string, SyncStatusView>
   >({});
-  const [dismissedSyncs, setDismissedSyncs] = useState<Record<string, string>>(
-    {},
-  );
+  const previousSyncStatuses = useRef(syncStatuses);
 
-  // Read after mount so server and client render the same first markup.
+  // The server keeps a finished sync's status in memory, so only a run seen
+  // going from running to finished toasts; a reload never replays old results.
   useEffect(() => {
-    setDismissedSyncs(current => ({ ...readDismissedSyncs(), ...current }));
-  }, []);
-
-  const dismissSync = (id: string, startedAt: string) =>
-    setDismissedSyncs(current => {
-      const next = { ...current, [id]: startedAt };
-      writeDismissedSyncs(next);
-      return next;
+    Object.entries(syncStatuses).forEach(([id, status]) => {
+      if (previousSyncStatuses.current[id]?.state !== SYNC_RUNNING) return;
+      const notify = SYNC_OUTCOME_TOAST[status.state];
+      if (!notify) return;
+      notify(items.find(item => item.id === id)?.name ?? SYNC_TOAST_TITLE, {
+        description: status.message,
+      });
     });
+    previousSyncStatuses.current = syncStatuses;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [syncStatuses]);
 
   const refreshSyncStatus = async (id: string) => {
     const response = await authFetch(
@@ -530,11 +494,25 @@ export const EventCalendarsComponent = () => {
     }
     const data = await response.json();
     refreshSyncRuns();
-    setDismissedSyncs(({ [id]: _removed, ...rest }) => rest);
     setSyncStatuses(current => ({
       ...current,
       [id]: { ...data.status, lastSyncedAt: current[id]?.lastSyncedAt },
     }));
+  };
+
+  const clearEvents = async (item: EventCalendar) => {
+    const response = await authFetch(
+      `${API_ENDPOINTS.EVENT_CALENDARS}/${item.id}/events`,
+      { method: 'DELETE' },
+    );
+    if (!response.ok) {
+      toast.error(await errorFromResponse(response, CLEAR_EVENTS_ERROR));
+      return;
+    }
+    const { removed } = await response.json();
+    toast.success(item.name, {
+      description: `Removed ${removed} event${removed === 1 ? '' : 's'}`,
+    });
   };
 
   const [untracked, setUntracked] = useState<UntrackedCalendar[]>([]);
@@ -631,18 +609,9 @@ export const EventCalendarsComponent = () => {
                 text={buildGoogleCalendarUrl(item.googleCalendarId)}
               />
             </div>
-            {syncStatus &&
-              (syncStatus.state === SYNC_RUNNING ||
-                ((syncStatus.state === SYNC_FAILED ||
-                  syncStatus.state === SYNC_SUCCEEDED) &&
-                  dismissedSyncs[item.id] !== syncStatus.startedAt)) && (
-                <SyncProgress
-                  status={syncStatus}
-                  onDismiss={() =>
-                    dismissSync(item.id, syncStatus.startedAt as string)
-                  }
-                />
-              )}
+            {syncStatus?.state === SYNC_RUNNING && (
+              <SyncProgress status={syncStatus} />
+            )}
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -733,6 +702,20 @@ export const EventCalendarsComponent = () => {
         updateItem={updateItem}
         updateLabel={DETAILS_LABEL}
         deleteItem={deleteItem}
+        itemActions={item => [
+          {
+            label: CLEAR_EVENTS_LABEL,
+            icon: <Eraser size={16} />,
+            color: 'red',
+            separatorBefore: true,
+            onSelect: () => clearEvents(item),
+            confirm: {
+              title: `Clear all events from "${item.name}"?`,
+              description: CLEAR_EVENTS_DESCRIPTION,
+              confirmLabel: CLEAR_EVENTS_CONFIRM,
+            },
+          },
+        ]}
         copy={LIST_COPY}
         isCards
       />

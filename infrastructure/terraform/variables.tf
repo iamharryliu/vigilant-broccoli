@@ -114,6 +114,14 @@ variable "gitea_ssh_domain" {
   default = "ssh.git.vigilant-broccoli.app"
 }
 
+# Host SSH (port 22, the ubuntu user) to gitea-vm through its tunnel
+# (`cloudflared access ssh`); port 22 is closed on the security list. Not
+# `gitea_ssh_domain`, which is git-over-SSH on :2222.
+variable "gitea_host_ssh_domain" {
+  type    = string
+  default = "ssh-gitea.vigilant-broccoli.app"
+}
+
 variable "gitea_allowed_emails" {
   type    = list(string)
   default = ["harryliu1995@gmail.com"]
@@ -132,6 +140,11 @@ variable "cloudflare_zone_id" {
 variable "code_server_domain" {
   type    = string
   default = "code.vigilant-broccoli.app"
+}
+
+variable "code_server_ssh_domain" {
+  type    = string
+  default = "ssh-code-server.vigilant-broccoli.app"
 }
 
 # Served by the web-terminal s6 service inside the code-server image, behind the
@@ -176,6 +189,13 @@ variable "seafile_domain" {
   default = "drive.harryliu.dev"
 }
 
+# SSH to seafile-vm through its tunnel (`cloudflared access ssh`); port 22 is
+# closed on the security group.
+variable "seafile_ssh_domain" {
+  type    = string
+  default = "ssh-seafile.vigilant-broccoli.app"
+}
+
 variable "seafile_allowed_emails" {
   type    = list(string)
   default = ["harryliu1995@gmail.com"]
@@ -206,6 +226,13 @@ variable "immich_domain" {
   default = "images.harryliu.dev"
 }
 
+# SSH to immich-vm through its tunnel (`cloudflared access ssh`); port 22 is
+# closed on the security group.
+variable "immich_ssh_domain" {
+  type    = string
+  default = "ssh-immich.vigilant-broccoli.app"
+}
+
 variable "immich_allowed_emails" {
   type    = list(string)
   default = ["harryliu1995@gmail.com"]
@@ -221,6 +248,13 @@ variable "grafana_domain" {
 variable "loki_domain" {
   type    = string
   default = "loki.vigilant-broccoli.app"
+}
+
+# SSH to grafana-vm through its tunnel (`cloudflared access ssh`); port 22 is
+# closed on the security group.
+variable "grafana_ssh_domain" {
+  type    = string
+  default = "ssh-grafana.vigilant-broccoli.app"
 }
 
 variable "loki_push_user" {
@@ -472,6 +506,13 @@ variable "harryliu_dev_pages_subdomain" {
 variable "rabbitmq_management_domain" {
   type    = string
   default = "queue.vigilant-broccoli.app"
+}
+
+# SSH to rabbitmq-vm through its tunnel (`cloudflared access ssh`); port 22 is
+# closed on the security list.
+variable "rabbitmq_ssh_domain" {
+  type    = string
+  default = "ssh-queue.vigilant-broccoli.app"
 }
 
 variable "rabbitmq_allowed_emails" {

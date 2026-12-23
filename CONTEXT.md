@@ -32,7 +32,7 @@ Read the relevant document before working on its subject. Before editing a direc
 | [database-migrations.md](./docs/ci/database-migrations.md) | Database migrations. |
 | [fork-identity-inventory.md](./docs/fork-identity-inventory.md) | Making the repo forkable; update when adding or removing a hardcoded account, domain or identity value. |
 | [free-tier-infrastructure.md](./docs/infrastructure/free-tier-infrastructure.md) | New cloud services or VM sizing; update the affected allowance row. |
-| [git-workflow.md](./docs/git-workflow.md) | Branching, staging, commits, PRs, fresh worktree prep and syncing main. |
+| [git-workflow.md](./docs/git-workflow.md) | Branching, staging, commits, PRs, fresh worktree prep, finished worktree cleanup and syncing main. |
 | [github-repo-protection.md](./docs/infrastructure/github-repo-protection.md) | GitHub protection, bypass actors or push rejections. |
 | [jellyfin-pi.md](./docs/infrastructure/jellyfin-pi.md) | LAN hardware provisioning via Ansible. |
 | [learning-timeline.md](./docs/learning-timeline.md) | Extend the current month when work introduces a new topic. |

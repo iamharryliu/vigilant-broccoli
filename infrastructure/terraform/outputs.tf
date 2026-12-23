@@ -12,12 +12,22 @@ output "oci_vm_public_ip" {
   value = oci_core_instance.rabbitmq.public_ip
 }
 
+# Outputs ending in `_ssh_host` make oci-ssh.sh connect through the VM's
+# Cloudflare tunnel instead of its public IP.
+output "oci_vm_ssh_host" {
+  value = var.rabbitmq_ssh_domain
+}
+
 output "oci_vm_socket_server_url" {
   value = "https://${var.socket_server_domain}"
 }
 
 output "oci_gitea_public_ip" {
   value = oci_core_instance.gitea.public_ip
+}
+
+output "oci_gitea_ssh_host" {
+  value = var.gitea_host_ssh_domain
 }
 
 output "oci_gitea_url" {
@@ -32,12 +42,24 @@ output "oci_code_server_public_ip" {
   value = oci_core_instance.code_server.public_ip
 }
 
+# Outputs ending in `_ssh_host` make oci-ssh.sh connect through the VM's
+# Cloudflare tunnel instead of its public IP.
+output "oci_code_server_ssh_host" {
+  value = var.code_server_ssh_domain
+}
+
 output "oci_code_server_url" {
   value = "https://${var.code_server_domain}"
 }
 
 output "aws_seafile_public_ip" {
   value = aws_eip.seafile.public_ip
+}
+
+# Outputs ending in `_ssh_host` make oci-ssh.sh connect through the VM's
+# Cloudflare tunnel instead of its public IP.
+output "aws_seafile_ssh_host" {
+  value = var.seafile_ssh_domain
 }
 
 output "aws_seafile_url" {
@@ -57,12 +79,20 @@ output "aws_immich_public_ip" {
   value = aws_eip.immich.public_ip
 }
 
+output "aws_immich_ssh_host" {
+  value = var.immich_ssh_domain
+}
+
 output "aws_immich_url" {
   value = "https://${var.immich_domain}"
 }
 
 output "aws_grafana_public_ip" {
   value = aws_eip.grafana.public_ip
+}
+
+output "aws_grafana_ssh_host" {
+  value = var.grafana_ssh_domain
 }
 
 output "aws_grafana_url" {

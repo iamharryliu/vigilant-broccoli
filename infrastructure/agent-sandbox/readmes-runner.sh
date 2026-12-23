@@ -18,6 +18,8 @@ cd "$REPO_DIR"
 SKILL_INSTRUCTIONS=$(cat "$REPO_DIR/setup/dotfiles/agent-skills/update-readmes/SKILL.md")
 # shellcheck source=no-changes.sh
 . "$REPO_DIR/infrastructure/agent-sandbox/no-changes.sh"
+# shellcheck source=sandbox-rules.sh
+. "$REPO_DIR/infrastructure/agent-sandbox/sandbox-rules.sh"
 
 git checkout -b "$BRANCH"
 BASE_SHA=$(git rev-parse HEAD)
@@ -32,6 +34,7 @@ $SKILL_INSTRUCTIONS
 
 Sandbox execution rules:
 - You are already inside the unattended sandbox mentioned in the skill; complete the task here without launching another sandbox.
+$SANDBOX_NETWORK_RULE
 - Branching, committing, pushing, and opening the PR are handled by the calling script. Do not run mutating git commands or any gh commands.
 - Edit at most $MAX_CHANGED_FILES files, only README.md files and the copies of the generated repo counts that `pnpm repo-stats` rewrites (run it, never hand-edit the counts). Never edit TODO.md. Prefer the most clearly drifted READMEs and list the rest as skipped candidates.
 - The calling script rejects the run if any other file changed or if more than $MAX_CHANGED_FILES files changed.

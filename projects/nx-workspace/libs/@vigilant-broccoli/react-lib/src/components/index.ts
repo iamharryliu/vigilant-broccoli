@@ -67,6 +67,7 @@ export * from './ThemeSettingCard';
 export * from './DarkModeIconButton';
 export * from './SignOutButton';
 export * from './HoneypotField';
+export * from './FeedbackDialog';
 export * from './VisuallyHidden';
 export * from './Skeleton';
 export * from './Spinner';

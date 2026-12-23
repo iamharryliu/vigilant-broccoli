@@ -5,7 +5,7 @@
 - [General](#general)
 - [People](#people)
 - [Body Parts](#body-parts)
-- [Housing](#housing)
+- [Housing and Neighborhood](#housing-and-neighborhood)
 - [Financial](#financial)
 - [Work](#work)
 - [Immigration](#immigration)
@@ -85,7 +85,7 @@
 | tooth | tand | dent | diente |
 | wrist | handled | poignet | muñeca |
 
-## Housing
+## Housing and Neighborhood
 
 | English | Swedish | French | Spanish |
 | :-- | :-- | :-- | :-- |
@@ -93,6 +93,7 @@
 | advance payment | förskott | paiement anticipé | pago por adelantado |
 | housing queue | bostadskö | file d'attente de logement | lista de espera de vivienda |
 | monthly rent | månadshyra | loyer mensuel | alquiler mensual |
+| neighborhood | grannskap | voisinage | vecindario |
 | rental apartment | hyresrätt | logement locatif | vivienda de alquiler |
 | security deposit | säkerhet | dépôt de garantie | fianza |
 | to rent out | att hyra ut | louer (mettre en location) | alquilar (dar en alquiler) |

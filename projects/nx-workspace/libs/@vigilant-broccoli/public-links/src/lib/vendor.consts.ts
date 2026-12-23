@@ -284,6 +284,10 @@ export const CLOUDFLARE_LINK = {
     NAME: 'Cloudflare Turnstile Docs',
     URL: 'https://www.cloudflare.com/application-services/products/turnstile/',
   },
+  TURNSTILE_KEYS: {
+    NAME: 'Cloudflare Turnstile Site Keys',
+    URL: 'https://dash.cloudflare.com/?to=/:account/turnstile',
+  },
 } as const;
 
 export const FLYIO_LINK = {

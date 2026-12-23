@@ -5,12 +5,14 @@ import csharp from 'highlight.js/lib/languages/csharp';
 import go from 'highlight.js/lib/languages/go';
 import java from 'highlight.js/lib/languages/java';
 import python from 'highlight.js/lib/languages/python';
+import rust from 'highlight.js/lib/languages/rust';
 import typescript from 'highlight.js/lib/languages/typescript';
 
 hljs.registerLanguage('csharp', csharp);
 hljs.registerLanguage('go', go);
 hljs.registerLanguage('java', java);
 hljs.registerLanguage('python', python);
+hljs.registerLanguage('rust', rust);
 hljs.registerLanguage('typescript', typescript);
 
 // DocsExplorer joins multi-selected contents with this separator.
