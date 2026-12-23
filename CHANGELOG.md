@@ -104,6 +104,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
+- Storage Manager moves to `/storage-manager` (old `/where-is` links, including printed QR labels, redirect) and each storage unit's menu has an Add note option: a note with an optional Low supply or Checked out category shows as a badge with a coloured dot beside the storage area; clicking it opens the note with a Remove button. Notes are included in export and import. (PR: pending)
 - A Send feedback row at the bottom of the sidebar, translated in every language, opens a dialog to report a bug, UI problem or idea; the ticket carries the page, browser and recent console errors. Hidden in the demo. ([#2014](https://github.com/iamharryliu/vigilant-broccoli/pull/2014))
 - Kitchen Planner now sits above Storage Manager in the sidebar, and Home Settings' General tab titles its Export Data, Import Data and Delete Home rows with a Data heading. ([#1911](https://github.com/iamharryliu/vigilant-broccoli/pull/1911))
 - Home Settings no longer has a Data tab: Export Data, Import Data and Delete Home are rows of one group on the General tab. Account Settings groups Language and Theme under App Settings, lists Display Name first as a smaller input, and `/admin` shows a spinner while it loads. ([#1910](https://github.com/iamharryliu/vigilant-broccoli/pull/1910))
@@ -226,6 +227,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib
 
+- New `ColorDot`, a small coloured circle for status and category colours, now used by the local-manager, local-services and cloud-services status dots, the network map, Whiteboard's presence list, the calendar lib and Balloono's key bindings editor. (PR: pending)
 - New `FeedbackProvider`: mounts one dialog per app, opened from the app's own entry point through `useOpenFeedback` (undefined when no service URL is set), to send a bug, UI or idea ticket to feedback-service, attaching the page, browser and recent console errors, with a honeypot, submit timing and optional Turnstile. ([#2014](https://github.com/iamharryliu/vigilant-broccoli/pull/2014))
 - `AnimatedHeight` no longer clips the bottom of its content when given padding, so the calendar create dialog's bookmarklet card and Gallery, Camera and Voice buttons show in full. ([#1987](https://github.com/iamharryliu/vigilant-broccoli/pull/1987))
 - `Spinner` takes `fill` to take a flex column's remaining height with the spinner a third of the way down, and a new `SPINNER_SIZE.XL` (48px). ([#1940](https://github.com/iamharryliu/vigilant-broccoli/pull/1940))

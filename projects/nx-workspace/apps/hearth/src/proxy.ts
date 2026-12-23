@@ -35,9 +35,9 @@ export const config = {
     '/api/price-tracker/analyze',
     '/api/receipts/analyze',
     '/api/receipts/upload-url',
-    '/api/where-is/analyze',
-    '/api/where-is/reanalyze',
-    '/api/where-is/upload-url',
+    '/api/storage-manager/analyze',
+    '/api/storage-manager/reanalyze',
+    '/api/storage-manager/upload-url',
     '/api/whiteboard/assistant',
   ],
 };

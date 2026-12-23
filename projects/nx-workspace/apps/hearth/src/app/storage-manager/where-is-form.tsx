@@ -41,7 +41,7 @@ import { ImagePlus, Sparkles, type LucideIcon } from 'lucide-react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { useAuth } from '../providers/auth-provider';
 import { WHERE_IS_ENDPOINT } from '../../lib/routes';
-import { WhereIsItem } from '../../lib/types';
+import { WhereIsItem, WhereIsNote } from '../../lib/types';
 import { sortTags } from './where-is-tags';
 import { WhereIsRoomField, usePinRoomWhileEditing } from './where-is-rooms';
 
@@ -52,8 +52,8 @@ const TAG_TRANSITION = { duration: 0.18, ease: 'easeOut' } as const;
 const AUTOSAVE_DEBOUNCE_MS = 800;
 
 const API = {
-  ANALYZE: '/api/where-is/analyze',
-  REANALYZE: '/api/where-is/reanalyze',
+  ANALYZE: '/api/storage-manager/analyze',
+  REANALYZE: '/api/storage-manager/reanalyze',
 } as const;
 
 const LABEL = {
@@ -103,6 +103,7 @@ export type WhereIsFormValues = {
   imageUrls?: string[];
   imageKeys?: string[];
   thumbnailUrl?: string | null;
+  notes?: WhereIsNote[];
 };
 
 type ExistingImage = { key: string; url: string };

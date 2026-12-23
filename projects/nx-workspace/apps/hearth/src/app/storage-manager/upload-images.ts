@@ -1,5 +1,5 @@
 import { PreviewImage } from './where-is-form';
-import { MAX_IMAGE_SIZE_BYTES } from '../api/where-is/limits';
+import { MAX_IMAGE_SIZE_BYTES } from '../api/storage-manager/limits';
 
 export interface StagedImageRef {
   key: string;
@@ -40,7 +40,7 @@ export const uploadPreviewImages = async (
     );
   }
 
-  const mintRes = await fetch('/api/where-is/upload-url', {
+  const mintRes = await fetch('/api/storage-manager/upload-url', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

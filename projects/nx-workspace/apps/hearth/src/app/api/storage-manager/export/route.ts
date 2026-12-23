@@ -15,6 +15,7 @@ interface ExportItem {
   room: string | null;
   createdAt: string;
   images: { base64: string; mimeType: string; sortOrder: number }[];
+  notes: { text: string; category: string | null; createdAt: string }[];
 }
 
 export interface WhereIsExport {
@@ -40,7 +41,7 @@ export async function GET(request: NextRequest) {
   const [{ data: items }, { data: rooms }] = await Promise.all([
     supabase
       .from('where_is_items')
-      .select('*, where_is_images(*)')
+      .select('*, where_is_images(*), where_is_notes(*)')
       .eq('home_id', homeId)
       .order('created_at', { ascending: false }),
     supabase
@@ -83,6 +84,19 @@ export async function GET(request: NextRequest) {
         room: roomNameById.get(item.room_id) ?? null,
         createdAt: item.created_at,
         images,
+        notes: (
+          item.where_is_notes as {
+            text: string;
+            category: string | null;
+            created_at: string;
+          }[]
+        )
+          .sort((a, b) => a.created_at.localeCompare(b.created_at))
+          .map(note => ({
+            text: note.text,
+            category: note.category,
+            createdAt: note.created_at,
+          })),
       };
     }),
   );
@@ -98,7 +112,7 @@ export async function GET(request: NextRequest) {
   return new Response(JSON.stringify(exportData), {
     headers: {
       'Content-Type': 'application/json',
-      'Content-Disposition': `attachment; filename="where-is-export-${homeId}-${Date.now()}.json"`,
+      'Content-Disposition': `attachment; filename="storage-manager-export-${homeId}-${Date.now()}.json"`,
     },
   });
 }
