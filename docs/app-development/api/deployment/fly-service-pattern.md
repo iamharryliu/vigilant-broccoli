@@ -44,7 +44,7 @@ Every service's `PORT` fallback (used when `nx serve` runs with no `PORT` set) d
 - **Bundled** (`@nx/esbuild:esbuild`, `bundle: true, thirdParty: true`): single `main.js`, no Dockerfile install.
 - **Pruned** (`@nx/esbuild:esbuild` without `thirdParty` + `prune-lockfile` + `copy-workspace-modules`): `main.js` + `package.json` + `pnpm-lock.yaml` + `workspace_modules/`, Dockerfile runs `pnpm install --frozen-lockfile --prod`. Pick only when bundling is impractical.
 
-**Image delivery:** every service uses the Docker Hub roundtrip: `deploy-container` runs `docker buildx ... --push iamharryliu/<svc>` (tags `latest` and `${COMMIT_SHA}`), then `deploy` runs `flyctl deploy --image iamharryliu/<svc>:${COMMIT_SHA}`.
+**Image delivery:** every service uses the Docker Hub roundtrip: `deploy-container` runs `docker buildx ... --push iamharryliu/<svc>` (tags `latest` and `${COMMIT_SHA}`), then `deploy` runs `flyctl deploy --image iamharryliu/<svc>:${COMMIT_SHA}`. A new service's image also needs its `dockerImages.json` entry, a `DOCKER_IMAGES_PAGE.<IMAGE>.DESCRIPTION` of at most 100 characters and a README `## Run from Registry` ([Containers](../../../app-readme-pattern.md#apps-and-publishable-libs)); the `dockerhub-descriptions` pre-commit hook rejects the commit otherwise, so run `pnpm --dir projects/nx-workspace exec tsx scripts/update-dockerhub-descriptions.ts --dry-run` before the final commit ([check](../../../code-quality-tools.md)).
 
 ## Transitive-dep gotcha (pruned only)
 
