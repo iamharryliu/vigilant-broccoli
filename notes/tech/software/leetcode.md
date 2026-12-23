@@ -14,11 +14,11 @@
 
 | Operation | Python | Typescript | Java | Go | C# | Rust |
 | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Infinity | math.inf | Infinity |  |  |  |  |
-| Min/Max | min(n1,n2), max(n1,n2) | Math.min(n1,n2), Math.max(n1,n2) |  |  |  |  |
+| Infinity | math.inf | Infinity | `Integer.MAX_VALUE` (`Double.POSITIVE_INFINITY` for doubles) | `math.MaxInt` (`math.Inf(1)` for float64) | `int.MaxValue` (`double.PositiveInfinity` for doubles) | `i32::MAX` (`f64::INFINITY` for floats) |
+| Min/Max | min(n1,n2), max(n1,n2) | Math.min(n1,n2), Math.max(n1,n2) | `Math.min(n1, n2)`, `Math.max(n1, n2)` | `min(n1, n2)`, `max(n1, n2)` (Go 1.21+ builtins) | `Math.Min(n1, n2)`, `Math.Max(n1, n2)` | `n1.min(n2)`, `n1.max(n2)` |
 | Abs | abs(n) | Math.abs(n) |  |  |  |  |
 | Floor | int(n) | Math.floor(n)/Math.trunc(n) |  |  |  |  |
-| Sorting | arr.sort() | arr.sort() |  |  |  |  |
+| Sorting | arr.sort() | arr.sort() | `Arrays.sort(arr)` | `sort.Ints(arr)` or `slices.Sort(arr)` | `Array.Sort(arr)` | `arr.sort()` (`Vec`, in place) |
 | Hashmap | hmap = {} | const hmap:{[key:string]:number} = {} |  |  |  |  |
 | Initialize Key Value | hmap[key] = hmap.get(key, 0) + 1 | hmap[key] = (hmap[key] \|\| 0) + 1 |  |  |  |  |
 | Hashmap Objects | hmap.items() | Object.entries(hmap) |  |  |  |  |
