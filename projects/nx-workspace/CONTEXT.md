@@ -11,6 +11,7 @@
   - [Client fetches in a `basePath` zone app need the basePath prefix](#client-fetches-in-a-basepath-zone-app-need-the-basepath-prefix)
   - [Zone apps depend on `local-manager-next` for prefix, sign-in and deploy order](#zone-apps-depend-on-local-manager-next-for-prefix-sign-in-and-deploy-order)
   - [Next.js `typecheck` fails with TS6053 when run beside its own `build`](#nextjs-typecheck-fails-with-ts6053-when-run-beside-its-own-build)
+  - [`pnpm update` silently exempts too-new releases from `minimumReleaseAge`](#pnpm-update-silently-exempts-too-new-releases-from-minimumreleaseage)
 
 ## Nuances
 
@@ -56,3 +57,7 @@ Sign-in happens in `local-manager-next`. The zone's `libs/auth.ts` builds a Supa
 ### Next.js `typecheck` fails with TS6053 when run beside its own `build`
 
 A Next app whose `tsconfig.json` includes `dist/apps/<app>/.next/types/**/*.ts` (e.g. `mobile-manager-next`) has no `dependsOn` from `typecheck` to `build`, so `nx run-many -t build,typecheck` can run both at once: `next build` rewrites `.next/types` mid-check and `tsc` reports `TS6053: File '.../.next/types/app/.../route.ts' not found`. It is a race, not a type error; rerun the app's `typecheck` alone after the build finishes.
+
+### `pnpm update` silently exempts too-new releases from `minimumReleaseAge`
+
+pnpm 11 refuses releases younger than its one-day `minimumReleaseAge` on `install`, but `pnpm update <pkg>@<range>` that lands on such a release appends each one (and its too-new dependencies) to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml` without failing. Check `git diff pnpm-workspace.yaml` after every update; on new excludes, revert the file, lower the specifier to a release older than a day and rerun `pnpm install` until it passes without them.
