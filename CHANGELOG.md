@@ -23,7 +23,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### cron-dependency-audit-fix
 
-- A new weekly workflow patches high and critical npm advisories in the root, grind-75, nx-workspace and web-terminal lockfiles with in-range bumps and opens one PR listing what was fixed and what still needs a major or an upstream release, so transitive advisories stop piling up between manual sweeps. (PR: pending)
+- A new weekly workflow patches high and critical npm advisories in the root, grind-75, nx-workspace and web-terminal lockfiles with in-range bumps and opens one PR listing what was fixed and what still needs a major or an upstream release, so transitive advisories stop piling up between manual sweeps. ([#2023](https://github.com/iamharryliu/vigilant-broccoli/pull/2023))
 
 ### cron-refresh-code-server-github-token
 
