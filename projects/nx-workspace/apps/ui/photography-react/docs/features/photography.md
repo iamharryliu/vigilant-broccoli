@@ -1,6 +1,6 @@
 # Photography
 
-Public album gallery at photography.harryliu.dev. Albums are the subfolders of `photography/` in the default Cloudflare R2 bucket, managed in `local-manager-next`'s `/cms` ([CMS](../../../local-manager-next/docs/features/cms.md)); the site holds no photos and needs no rebuild when they change.
+Public album gallery at photography.harryliu.dev. Albums are the subfolders of `photography/` in the default Cloudflare R2 bucket, managed in `local-manager-next`'s `/photography`, which converts HEIC uploads to JPEG ([CMS](../../../local-manager-next/docs/features/cms.md#photography)); the site holds no photos and needs no rebuild when they change.
 
 ## Table of Contents
 
@@ -17,7 +17,7 @@ Public album gallery at photography.harryliu.dev. Albums are the subfolders of `
 - Photos sort by filename with numeric awareness, so `2.jpg` precedes `10.jpg`; the first is the album cover; albums are ordered by their newest upload
 - The album list shows only covers (the title stays in the link's accessible name). Covers and album photos render in `react-lib-media`'s `MasonryLayout` ([Image Gallery](../../../../../libs/@vigilant-broccoli/react-lib-media/docs/features/image-gallery.md)): staggered columns at natural height, no crop, order running down each column. Album tiles pass both `href` and `onSelect`, so plain clicks navigate in-app; photo tiles pass `onSelect` to open the viewer
 - `pnpm serve:demo photography-react` (and the public `demo-photography-react.pages.dev`) swaps the API for 14 generated albums of Picsum photos; see [Demo Mode](./demo.md)
-- Photos render at their uploaded size with no thumbnails, so upload web-sized images (about 2000 px on the long edge)
+- Photos render at their stored size with no thumbnails; uploads through `/photography` in local-manager are capped at 2000 px on the long edge
 
 ## Public endpoints
 
