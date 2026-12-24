@@ -21,6 +21,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - A new daily check lists every Cloudflare tunnel's health and every Access service token's expiry through a read-only Terraform-minted token, keeping one Maintenance TODO row and a single bot PR in step with the result: a degraded tunnel or a token within 30 days of expiry adds the row at P2, a down or inactive tunnel or a token within 7 days raises it to P1, emails and fails the run, and a clean run closes the PR or removes the row, so a dead tunnel (no web app or SSH) or an expiring CI token is caught before something breaks. ([#2007](https://github.com/iamharryliu/vigilant-broccoli/pull/2007))
 
+### cron-dependency-audit-fix
+
+- A new weekly workflow patches high and critical npm advisories in the root, grind-75, nx-workspace and web-terminal lockfiles with in-range bumps and opens one PR listing what was fixed and what still needs a major or an upstream release, so transitive advisories stop piling up between manual sweeps. ([#2023](https://github.com/iamharryliu/vigilant-broccoli/pull/2023))
+
 ### cron-refresh-code-server-github-token
 
 - The code-server GitHub token refresh runs every 10 minutes instead of every 30, so several delayed or dropped scheduled runs no longer let the 1-hour token expire on the VM. ([#1857](https://github.com/iamharryliu/vigilant-broccoli/pull/1857))
@@ -48,6 +52,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### bookmarks-react
 
+- The Manage page's bookmarklet link is named "Bookmarks - Add page" instead of "Add to Bookmarks", so a dragged bookmark gets a descriptive name. ([#2022](https://github.com/iamharryliu/vigilant-broccoli/pull/2022))
 - Bookmarks, Manage Bookmarks and Settings share a page header, and below tablet width the title sits in the top bar. Add bookmark moves from Manage to the right of the Bookmarks title (outline button with a bookmark-plus icon), and an empty list keeps the search and view controls above an icon, the message and an Add bookmark button. ([#1905](https://github.com/iamharryliu/vigilant-broccoli/pull/1905))
 - Manage has a Bookmarklet card with a draggable "Add to Bookmarks" link: clicking it on any page opens the app with that page's URL and title ready to add. Export, Import JSON and Clear all bookmarks are now cards, the last in the danger tone. ([#1905](https://github.com/iamharryliu/vigilant-broccoli/pull/1905))
 - Settings shows the theme as a card, as in Job Hunt. ([#1905](https://github.com/iamharryliu/vigilant-broccoli/pull/1905))
@@ -103,6 +108,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
+- Storage Manager moves to `/storage-manager` (old `/where-is` links, including printed QR labels, redirect) and each storage unit's menu has an Add note option: a note with an optional Low supply or Checked out category shows as a badge with a coloured dot beside the storage area; clicking it opens the note with a Remove button. Notes are included in export and import. ([#2024](https://github.com/iamharryliu/vigilant-broccoli/pull/2024))
 - A Send feedback row at the bottom of the sidebar, translated in every language, opens a dialog to report a bug, UI problem or idea; the ticket carries the page, browser and recent console errors. Hidden in the demo. ([#2014](https://github.com/iamharryliu/vigilant-broccoli/pull/2014))
 - Kitchen Planner now sits above Storage Manager in the sidebar, and Home Settings' General tab titles its Export Data, Import Data and Delete Home rows with a Data heading. ([#1911](https://github.com/iamharryliu/vigilant-broccoli/pull/1911))
 - Home Settings no longer has a Data tab: Export Data, Import Data and Delete Home are rows of one group on the General tab. Account Settings groups Language and Theme under App Settings, lists Display Name first as a smaller input, and `/admin` shows a spinner while it loads. ([#1910](https://github.com/iamharryliu/vigilant-broccoli/pull/1910))
@@ -149,6 +155,9 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### local-manager-next
 
+- The Create calendar event and Calendar - Subscribe bookmarklet links are now named "Calendar - Add event" and "Calendar - Subscribe" instead of "Bookmarklet", so a dragged bookmark needs no renaming. ([#2022](https://github.com/iamharryliu/vigilant-broccoli/pull/2022))
+- Each ticket on the Tickets page has a Solve with agent button: you pick GitHub Actions, the local Docker sandbox, the code-server VM or a local Claude tmux session (unsandboxed, behind an extra confirmation), and the server starts it with the ticket quoted as untrusted data, moves the ticket to In progress and keeps the run, with Refresh and Link PR to attach the resulting PR. Nothing starts a solve automatically, and only the owner's account can start, refresh or link one. ([#2020](https://github.com/iamharryliu/vigilant-broccoli/pull/2020))
+- A Tickets page in the sidebar lists feedback tickets with app, status and type filters, collapsed console errors and a status control that persists and rolls back on failure. ([#2017](https://github.com/iamharryliu/vigilant-broccoli/pull/2017))
 - A Send feedback row in the right sidebar, above Settings, files bug, UI and idea tickets with the page, browser and recent console errors attached. ([#2014](https://github.com/iamharryliu/vigilant-broccoli/pull/2014))
 - The quick links include Google Takeout after Google Drive. ([#1856](https://github.com/iamharryliu/vigilant-broccoli/pull/1856))
 - The GitHub organization page's repository, member and team searches have an × that clears them. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
@@ -226,6 +235,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib
 
+- New `ColorDot`, a small coloured circle for status and category colours, now used by the local-manager, local-services and cloud-services status dots, the network map, Whiteboard's presence list, the calendar lib and Balloono's key bindings editor. ([#2024](https://github.com/iamharryliu/vigilant-broccoli/pull/2024))
 - New `FeedbackProvider`: mounts one dialog per app, opened from the app's own entry point through `useOpenFeedback` (undefined when no service URL is set), to send a bug, UI or idea ticket to feedback-service, attaching the page, browser and recent console errors, with a honeypot, submit timing and optional Turnstile. ([#2014](https://github.com/iamharryliu/vigilant-broccoli/pull/2014))
 - `AnimatedHeight` no longer clips the bottom of its content when given padding, so the calendar create dialog's bookmarklet card and Gallery, Camera and Voice buttons show in full. ([#1987](https://github.com/iamharryliu/vigilant-broccoli/pull/1987))
 - `Spinner` takes `fill` to take a flex column's remaining height with the spinner a third of the way down, and a new `SPINNER_SIZE.XL` (48px). ([#1940](https://github.com/iamharryliu/vigilant-broccoli/pull/1940))

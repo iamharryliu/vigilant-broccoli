@@ -2,6 +2,7 @@ import { CircleHelp } from 'lucide-react';
 import { useState } from 'react';
 import {
   BORDER_ACTIVE,
+  ColorDot,
   Dialog,
   DialogContent,
   DialogHeader,
@@ -14,14 +15,6 @@ export interface StatusLegendEntry {
   color: DotColor;
   label: string;
 }
-
-const DOT_COLOR: Record<DotColor, string> = {
-  green: '#22c55e',
-  yellow: '#eab308',
-  red: '#ef4444',
-  blue: '#3b82f6',
-  gray: '#9ca3af',
-};
 
 const BORDER_WARNING =
   'border-yellow-400 bg-yellow-50 dark:bg-yellow-950 dark:border-yellow-600';
@@ -44,13 +37,7 @@ export const StatusDot = ({
 }: {
   color: DotColor;
   title?: string;
-}) => (
-  <span
-    title={title}
-    className="inline-block h-3 w-3 shrink-0 rounded-full mt-0.5"
-    style={{ backgroundColor: DOT_COLOR[color] }}
-  />
-);
+}) => <ColorDot color={color} size="lg" title={title} className="mt-0.5" />;
 
 export const StatusLegendButton = ({
   entries,

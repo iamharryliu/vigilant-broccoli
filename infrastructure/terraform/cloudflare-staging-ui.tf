@@ -44,7 +44,7 @@ locals {
 variable "staging_ui_allowed_emails" {
   description = "Identities allowed to open staging Pages deployments."
   type        = list(string)
-  default     = ["harryliu1995@gmail.com"]
+  default     = ["iamharryliu@proton.me"]
 
   validation {
     condition     = length(var.staging_ui_allowed_emails) > 0

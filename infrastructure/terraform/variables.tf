@@ -124,7 +124,7 @@ variable "gitea_host_ssh_domain" {
 
 variable "gitea_allowed_emails" {
   type    = list(string)
-  default = ["harryliu1995@gmail.com"]
+  default = ["iamharryliu@proton.me"]
 }
 
 variable "acme_email" {
@@ -172,7 +172,7 @@ variable "code_server_image" {
 
 variable "code_server_allowed_emails" {
   type    = list(string)
-  default = ["harryliu1995@gmail.com"]
+  default = ["iamharryliu@proton.me"]
 }
 
 # The same `claude setup-token` OAuth token the agent sandbox uses, so Claude
@@ -198,7 +198,7 @@ variable "seafile_ssh_domain" {
 
 variable "seafile_allowed_emails" {
   type    = list(string)
-  default = ["harryliu1995@gmail.com"]
+  default = ["iamharryliu@proton.me"]
 }
 
 variable "seafile_admin_email" {
@@ -213,7 +213,7 @@ variable "journal_domain" {
 
 variable "journal_allowed_emails" {
   type    = list(string)
-  default = ["harryliu1995@gmail.com"]
+  default = ["iamharryliu@proton.me"]
 }
 
 variable "journal_git_url" {
@@ -235,7 +235,7 @@ variable "immich_ssh_domain" {
 
 variable "immich_allowed_emails" {
   type    = list(string)
-  default = ["harryliu1995@gmail.com"]
+  default = ["iamharryliu@proton.me"]
 }
 
 variable "grafana_domain" {
@@ -264,7 +264,7 @@ variable "loki_push_user" {
 
 variable "grafana_allowed_emails" {
   type    = list(string)
-  default = ["harryliu1995@gmail.com"]
+  default = ["iamharryliu@proton.me"]
 }
 
 # t3.small (2 GB) is the floor for Grafana + Loki + Alloy + cloudflared; a
@@ -475,7 +475,7 @@ variable "sandbox_pages_subdomain" {
 
 variable "sandbox_allowed_emails" {
   type    = list(string)
-  default = ["harryliu1995@gmail.com"]
+  default = ["iamharryliu@proton.me"]
 }
 
 variable "cloud8skate_domain" {
@@ -517,5 +517,5 @@ variable "rabbitmq_ssh_domain" {
 
 variable "rabbitmq_allowed_emails" {
   type    = list(string)
-  default = ["harryliu1995@gmail.com"]
+  default = ["iamharryliu@proton.me"]
 }

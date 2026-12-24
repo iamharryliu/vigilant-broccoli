@@ -1,7 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ThemeProvider, useDocumentTitle } from '@vigilant-broccoli/react-lib';
+import {
+  ColorDot,
+  ThemeProvider,
+  useDocumentTitle,
+} from '@vigilant-broccoli/react-lib';
 import { MarkdownPreviewPane } from '@vigilant-broccoli/react-lib-higher-level';
 import {
   cursorColor,
@@ -307,10 +311,7 @@ function Whiteboard() {
                 key={member.userId}
                 className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200"
               >
-                <span
-                  style={{ backgroundColor: cursorColor(member.userId) }}
-                  className="h-2 w-2 rounded-full"
-                />
+                <ColorDot color={cursorColor(member.userId)} size="sm" />
                 <span>
                   {member.userId === userId
                     ? t('USER.YOU_LABEL')

@@ -13,6 +13,12 @@ export const API_ENDPOINTS = {
 
   GOOGLE_TOKEN: '/api/auth/google-token',
 
+  FEEDBACK_TICKETS: '/api/feedback-tickets',
+  feedbackTicket: (id: string) => `/api/feedback-tickets/${id}`,
+  FEEDBACK_TICKET_SOLVE_OPTIONS: '/api/feedback-tickets/solve-options',
+  feedbackTicketSolve: (id: string) => `/api/feedback-tickets/${id}/solve`,
+  feedbackTicketRefresh: (id: string) => `/api/feedback-tickets/${id}/refresh`,
+
   TASKS: '/api/tasks',
   TASKS_LISTS: '/api/tasks/lists',
   TASKS_MOVE: '/api/tasks/move',

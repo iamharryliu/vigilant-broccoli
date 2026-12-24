@@ -7,6 +7,7 @@ import {
   Badge,
   CardContainer,
   CardSkeleton,
+  ColorDot,
   SegmentedControl,
   SegmentedControlOption,
   Select,
@@ -115,12 +116,7 @@ const FlowRow = ({
     )}
   >
     <div className="flex items-center gap-2 min-w-0">
-      <span
-        className={cn(
-          'h-2 w-2 shrink-0 rounded-full',
-          flow.sockets > 0 ? 'bg-green-500' : 'bg-gray-400 dark:bg-gray-500',
-        )}
-      />
+      <ColorDot color={flow.sockets > 0 ? 'green' : 'gray'} size="sm" />
       <Text size="2" className="truncate font-medium">
         {flow.process}
       </Text>

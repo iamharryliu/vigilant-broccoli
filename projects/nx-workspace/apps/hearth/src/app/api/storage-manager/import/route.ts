@@ -15,6 +15,12 @@ interface ImportImage {
   sortOrder: number;
 }
 
+interface ImportNote {
+  text: string;
+  category: string | null;
+  createdAt: string;
+}
+
 interface ImportItem {
   title: string;
   description: string;
@@ -22,9 +28,10 @@ interface ImportItem {
   room?: string | null;
   createdAt: string;
   images: ImportImage[];
+  notes?: ImportNote[];
 }
 
-// `rooms` and `room` are optional so exports made before rooms still import.
+// `rooms`, `room` and `notes` are optional so exports made before they existed still import.
 interface WhereIsImport {
   version: number;
   rooms?: string[];
@@ -136,6 +143,19 @@ export async function POST(request: NextRequest) {
         mime_type: img.mimeType,
         sort_order: img.sortOrder ?? i,
       });
+    }
+
+    if (item.notes?.length) {
+      await supabase.from('where_is_notes').insert(
+        item.notes.map(note => ({
+          item_id: inserted.id,
+          home_id: homeId,
+          user_id: userId,
+          text: note.text,
+          category: note.category,
+          created_at: note.createdAt,
+        })),
+      );
     }
 
     imported++;

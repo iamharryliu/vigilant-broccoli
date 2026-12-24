@@ -369,6 +369,7 @@
     "CREATE": "Unidad",
     "VIEW_DETAILS": "Ver detalles",
     "SHARE": "Compartir",
+    "ADD_NOTE": "Añadir nota",
     "PRINT": "Imprimir",
     "PRINT_ALL_TITLE": "Imprimir etiquetas QR",
     "PRINT_ALL_DESCRIPTION": "Imprime el código QR y el nombre de cada unidad de almacenamiento en filas, con líneas discontinuas para recortar.",

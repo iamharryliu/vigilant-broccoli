@@ -2,7 +2,7 @@
 
 import { ReactNode, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Button, cn, Text } from '@vigilant-broccoli/react-lib';
+import { Button, cn, ColorDot, Text } from '@vigilant-broccoli/react-lib';
 import { CalendarListSkeleton } from './CalendarListSkeleton';
 import { CalendarEventInput } from './calendar.types';
 import {
@@ -51,11 +51,7 @@ function EventRow({
         clickable && 'hover:bg-accent cursor-pointer',
       )}
     >
-      <span
-        aria-hidden
-        className="h-2.5 w-2.5 shrink-0 rounded-full"
-        style={{ backgroundColor: color }}
-      />
+      <ColorDot color={color} />
       <Text size="1" color="gray" className="w-20 shrink-0 tabular-nums">
         {time}
       </Text>
