@@ -62,14 +62,14 @@ export const createCmsHandlers = ({
   POST: async (req: NextRequest) => {
     const path = readPath(req);
     if (!isValidCmsPath(path)) return invalidPath();
-    const files = await req
+    const entries = await req
       .formData()
       .then(form => form.getAll(FILES_FIELD))
       .catch(() => []);
-    if (
-      files.length === 0 ||
-      !files.every((file): file is File => file instanceof File)
-    ) {
+    const files = entries.filter(
+      (entry): entry is File => entry instanceof File,
+    );
+    if (files.length === 0 || files.length !== entries.length) {
       return NextResponse.json(
         { error: ERROR_NO_FILES },
         { status: HTTP_STATUS_CODES.BAD_REQUEST },
