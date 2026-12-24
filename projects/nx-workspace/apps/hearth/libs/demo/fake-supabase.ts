@@ -32,6 +32,11 @@ const EMBEDS: Record<string, Record<string, Embed>> = {
       fk: 'item_id',
       kind: 'child',
     },
+    where_is_notes: {
+      table: 'where_is_notes',
+      fk: 'item_id',
+      kind: 'child',
+    },
   },
   home_docs: {
     home_doc_files: { table: 'home_doc_files', fk: 'doc_id', kind: 'child' },

@@ -369,6 +369,7 @@
     "CREATE": "Enhet",
     "VIEW_DETAILS": "Visa detaljer",
     "SHARE": "Dela",
+    "ADD_NOTE": "Lägg till anteckning",
     "PRINT": "Skriv ut",
     "PRINT_ALL_TITLE": "Skriv ut QR-etiketter",
     "PRINT_ALL_DESCRIPTION": "Skriver ut varje förvaringsenhets QR-kod och namn i rader, med streckade linjer att klippa längs.",

@@ -9,7 +9,8 @@ import { buildCalendarEventBookmarklet } from '@vigilant-broccoli/react-lib-cale
 const TITLE = 'Calendar - Subscribe';
 const DESCRIPTION =
   'Drag it to your bookmarks bar. On a page with events, it adds the page to an event calendar (or creates one) so the calendar keeps syncing from it. The Create calendar event bookmarklet imports events once instead.';
-const LINK_LABEL = 'Bookmarklet';
+// The link text becomes the bookmark's name when dragged to the bookmarks bar.
+const LINK_LABEL = TITLE;
 const ICON_SIZE = 14;
 
 // The managed-calendar twin of the Create calendar event dialog's bookmarklet:

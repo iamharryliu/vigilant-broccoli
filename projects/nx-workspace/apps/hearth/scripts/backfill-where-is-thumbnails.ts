@@ -50,7 +50,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SECRET_KEY, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
-// Must match toThumbnailKey in src/app/api/where-is/r2.ts.
+// Must match toThumbnailKey in src/app/api/storage-manager/r2.ts.
 const toThumbnailKey = (key: string) => key.replace(/\.jpg$/, '.thumb.jpg');
 
 const assertOk = async (res: Response, label: string) => {

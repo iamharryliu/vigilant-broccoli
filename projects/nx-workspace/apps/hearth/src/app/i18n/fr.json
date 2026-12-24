@@ -369,6 +369,7 @@
     "CREATE": "Unité",
     "VIEW_DETAILS": "Voir les détails",
     "SHARE": "Partager",
+    "ADD_NOTE": "Ajouter une note",
     "PRINT": "Imprimer",
     "PRINT_ALL_TITLE": "Imprimer les étiquettes QR",
     "PRINT_ALL_DESCRIPTION": "Imprime le code QR et le nom de chaque unité de rangement en lignes, avec des pointillés pour découper.",

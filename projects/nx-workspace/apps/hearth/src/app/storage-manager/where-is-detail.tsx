@@ -2,7 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, DoorOpen, Pencil, Share2, Trash2 } from 'lucide-react';
+import {
+  ChevronRight,
+  DoorOpen,
+  Pencil,
+  Share2,
+  StickyNote,
+  Trash2,
+} from 'lucide-react';
 import { Badge, Text, EllipsisCTA } from '@vigilant-broccoli/react-lib';
 import {
   IMAGE_GALLERY_LAYOUT,
@@ -12,10 +19,16 @@ import {
 import { CRUDItemFormDialog } from '@vigilant-broccoli/react-lib-crud-list';
 import { FORM_TYPE } from '@vigilant-broccoli/common-js';
 import { useAuth } from '../providers/auth-provider';
-import { WhereIsItem } from '../../lib/types';
+import { WhereIsItem, WhereIsNoteCategory } from '../../lib/types';
 import { ROUTES, WHERE_IS_ENDPOINT } from '../../lib/routes';
 import { WhereIsFormComponent, WhereIsFormValues } from './where-is-form';
 import { WhereIsShareDialog } from './where-is-share-dialog';
+import {
+  WhereIsAddNoteDialog,
+  WhereIsNoteBadges,
+  createWhereIsNote,
+  deleteWhereIsNote,
+} from './where-is-notes';
 import { sortTags } from './where-is-tags';
 import { saveWhereIsUpdate, toWhereIsFormValues } from './save-where-is';
 import {
@@ -45,6 +58,7 @@ export const WhereIsDetail = ({ id, variant, onUpdated, onDeleted }: Props) => {
   const [item, setItem] = useState<WhereIsItem | null>(null);
   const [updateOpen, setUpdateOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
   const [carouselIndex, setCarouselIndex] = useState<number | null>(null);
   const roomsContext = useWhereIsRoomsOrFetch(item?.homeId);
 
@@ -67,6 +81,34 @@ export const WhereIsDetail = ({ id, variant, onUpdated, onDeleted }: Props) => {
     setItem(updated);
     onUpdated?.(updated);
     return toWhereIsFormValues(updated);
+  };
+
+  const updateNotes = (notes: WhereIsItem['notes']) => {
+    if (!item) return;
+    const updated = { ...item, notes };
+    setItem(updated);
+    onUpdated?.(updated);
+  };
+
+  const handleAddNote = async (
+    text: string,
+    category: WhereIsNoteCategory | null,
+  ) => {
+    if (!item) return;
+    const note = await createWhereIsNote(session?.access_token ?? '', {
+      itemId: item.id,
+      homeId: item.homeId,
+      userId: session?.user.id ?? '',
+      text,
+      category,
+    });
+    updateNotes([...item.notes, note]);
+  };
+
+  const handleDeleteNote = async (noteId: string) => {
+    if (!item) return;
+    await deleteWhereIsNote(session?.access_token ?? '', noteId);
+    updateNotes(item.notes.filter(note => note.id !== noteId));
   };
 
   const handleDelete = async () => {
@@ -115,6 +157,11 @@ export const WhereIsDetail = ({ id, variant, onUpdated, onDeleted }: Props) => {
                   onSelect: () => setShareOpen(true),
                 },
                 {
+                  label: 'Add note',
+                  icon: <StickyNote size={16} />,
+                  onSelect: () => setNoteOpen(true),
+                },
+                {
                   label: 'Update',
                   icon: <Pencil size={16} />,
                   onSelect: () => setUpdateOpen(true),
@@ -144,12 +191,21 @@ export const WhereIsDetail = ({ id, variant, onUpdated, onDeleted }: Props) => {
           />
         </WhereIsRoomsContext.Provider>
 
-        {roomName && (
-          <div className="flex items-center gap-1.5 text-[var(--gray-11)]">
-            <DoorOpen size={16} aria-hidden />
-            <Text size="2" color="gray">
-              {roomName}
-            </Text>
+        {(roomName || item.notes.length > 0) && (
+          <div className="flex flex-wrap items-center gap-2">
+            {roomName && (
+              <div className="flex items-center gap-1.5 text-[var(--gray-11)]">
+                <DoorOpen size={16} aria-hidden />
+                <Text size="2" color="gray">
+                  {roomName}
+                </Text>
+              </div>
+            )}
+            <WhereIsNoteBadges
+              itemTitle={item.title}
+              notes={item.notes}
+              onDelete={handleDeleteNote}
+            />
           </div>
         )}
 
@@ -197,6 +253,14 @@ export const WhereIsDetail = ({ id, variant, onUpdated, onDeleted }: Props) => {
           })}
         </Text>
       </div>
+
+      {noteOpen && (
+        <WhereIsAddNoteDialog
+          itemTitle={item.title}
+          onSubmit={handleAddNote}
+          onClose={() => setNoteOpen(false)}
+        />
+      )}
 
       <WhereIsShareDialog
         itemId={item.id}

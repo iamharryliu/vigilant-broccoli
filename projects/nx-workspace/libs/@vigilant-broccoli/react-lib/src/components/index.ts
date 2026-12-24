@@ -3,6 +3,7 @@ export * from './DeleteItemConfirmationDialog';
 export * from './Avatar';
 export * from './AvatarBadge';
 export * from './Badge';
+export * from './ColorDot';
 export * from './AvatarPrimitive';
 export * from './AvatarUploadHandler';
 export * from './Dialog';
