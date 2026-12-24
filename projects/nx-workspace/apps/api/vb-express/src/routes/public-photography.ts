@@ -77,7 +77,12 @@ const toAlbums = (files: BucketFile[]) => {
         ),
     }))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-    .map(({ slug, title, photos }) => ({ slug, title, photos }));
+    .map(({ slug, title, updatedAt, photos }) => ({
+      slug,
+      title,
+      updatedAt,
+      photos,
+    }));
 };
 
 const publicPhotographyRoutes: FastifyPluginAsync = async app => {

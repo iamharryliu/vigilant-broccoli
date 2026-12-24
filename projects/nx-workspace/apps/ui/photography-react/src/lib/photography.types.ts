@@ -7,6 +7,8 @@ export type Photo = {
 export type Album = {
   slug: string;
   title: string;
+  // Newest upload; absent from older API deployments and empty without a bucket timestamp.
+  updatedAt?: string;
   photos: Photo[];
 };
 
