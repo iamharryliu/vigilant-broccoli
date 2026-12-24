@@ -141,6 +141,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The Terraform card shows whether Application Default Credentials can reach the GCS state bucket and links to it, instead of the HCP Terraform login. ([#1921](https://github.com/iamharryliu/vigilant-broccoli/pull/1921))
 - A new Cloud Credentials card on the Cloud Services tab copies the Vault root token (moved out of GCP Management) and the RabbitMQ admin password, each fetched when you click copy, and every Cloud Services API route now answers only to the owner's account (other signed-in users get 403). ([#1900](https://github.com/iamharryliu/vigilant-broccoli/pull/1900))
 
+### component-library
+
+- The Component Library has a Diagram entry to try building workflow charts: add, edit and delete notes and connections, see them as curved arrows left to right or top to bottom (phones start vertical) or grouped by level, with edits kept in this browser and a Reset sample action. ([#2010](https://github.com/iamharryliu/vigilant-broccoli/pull/2010))
+
 ### job-hunt-next
 
 - `/` redirects to the Workflow page and Applications moves to `/applications`. The Workflow page now shows the application and interview process diagram with a stage table linking each stage to its Job Hunt page, and Settings shows theme and language as cards. The capture banners also say how many postings a scan stored for the first time and how many of them fit the current filters. ([#1904](https://github.com/iamharryliu/vigilant-broccoli/pull/1904))
@@ -269,6 +273,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### employee-handler-ui
 
 - The Signatures page uses the shared email signature manager, so creating, editing and deleting a signature updates the list immediately and rolls back on failure. ([#1989](https://github.com/iamharryliu/vigilant-broccoli/pull/1989))
+
+### react-lib-diagram
+
+- New lib: `DiagramEditor` edits notes and directed connections as a controlled component and draws them as a leveled chart with curved arrows, hover and selection highlights, a horizontal / vertical toggle and a Levels list. Each note's level is its longest path from the roots; connections closing a cycle are drawn dashed, ignored for levels and counted in a notice, and self or duplicate connections are refused. The graph model, leveling and layout are also exported React-free from `@vigilant-broccoli/react-lib-diagram/model`. ([#2010](https://github.com/iamharryliu/vigilant-broccoli/pull/2010))
 
 ### react-lib-email-signature
 
