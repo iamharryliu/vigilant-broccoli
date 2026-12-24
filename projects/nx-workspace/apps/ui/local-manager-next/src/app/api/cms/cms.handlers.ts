@@ -62,7 +62,10 @@ export const createCmsHandlers = ({
   POST: async (req: NextRequest) => {
     const path = readPath(req);
     if (!isValidCmsPath(path)) return invalidPath();
-    const files = (await req.formData()).getAll(FILES_FIELD);
+    const files = await req
+      .formData()
+      .then(form => form.getAll(FILES_FIELD))
+      .catch(() => []);
     if (
       files.length === 0 ||
       !files.every((file): file is File => file instanceof File)
