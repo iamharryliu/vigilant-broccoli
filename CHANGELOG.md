@@ -151,7 +151,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### leetcode-react
 
-- Grind 75 is renamed LeetCode: the solutions browser moves to `leetcode.vigilant-broccoli.app` (staging at `staging-leetcode.vigilant-broccoli.app`) and the solutions to `projects/leetcode`; the old hosts are dropped with no redirect. (PR: pending)
+- Grind 75 is renamed LeetCode: the solutions browser moves to `leetcode.vigilant-broccoli.app` (staging at `staging-leetcode.vigilant-broccoli.app`) and the solutions to `projects/leetcode`; the old hosts are dropped with no redirect. ([#2038](https://github.com/iamharryliu/vigilant-broccoli/pull/2038))
 
 ### local-manager-next
 
