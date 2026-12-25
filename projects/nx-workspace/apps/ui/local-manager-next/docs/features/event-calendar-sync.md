@@ -22,7 +22,7 @@
 
 ## Sharing
 
-- Creating a calendar adds the signed-in user as owner with `sendNotifications: false`, so Google sends no invite email; the owner opens it through the Google Calendar link.
+- Creating a calendar adds the signed-in user as owner with `sendNotifications: false`, so Google sends no invite email; the owner opens it through the Google Calendar link. The list's open link adds `ctz=<browser time zone>` (`UTC` fallback, resolved after mount) so events show in the viewer's zone rather than the calendar's Stockholm zone; the copied link omits it so each recipient gets their own zone.
 - The Share action in each card's ellipsis menu opens a dialog taking comma-, space- or newline-separated emails and a role (`reader`: See all event details, `writer`: Make changes to events). `POST /api/event-calendars/[id]/share` adds an ACL rule per address with `sendNotifications: true` (Google's accept-invitation email), accepts 1-20 addresses and returns per-address `shared` or error results.
 
 ## Autosync and Log

@@ -151,6 +151,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### local-manager-next
 
+- Opening an event calendar from the list now shows events in your browser's time zone instead of the calendar's Stockholm zone; the copied link stays zone-free. (PR: pending)
 - Creating an event calendar no longer emails you an invite, and each event calendar's menu has a Share action that invites email addresses as viewers or editors and reports the result per address. ([#2018](https://github.com/iamharryliu/vigilant-broccoli/pull/2018))
 - A Photography page in the sidebar manages the public photography albums in their own file manager. Uploads there turn HEIC photos into JPEG and shrink every JPEG, PNG and WebP to at most 2000 px on the long edge, so iPhone photos show up in every browser at web size. ([#2025](https://github.com/iamharryliu/vigilant-broccoli/pull/2025))
 - The Create calendar event and Calendar - Subscribe bookmarklet links are now named "Calendar - Add event" and "Calendar - Subscribe" instead of "Bookmarklet", so a dragged bookmark needs no renaming. ([#2022](https://github.com/iamharryliu/vigilant-broccoli/pull/2022))
