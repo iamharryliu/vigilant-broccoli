@@ -432,6 +432,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
 
   const changeUserLanguage = (next: Language) => {
     updateUserLanguage(next);
+    setSentences({});
     if (result && hasMissingLanguage(result, visibleLanguages, next))
       loadWord(wordTab, result.entry[LANGUAGE.ENGLISH].word);
   };
@@ -553,6 +554,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
           word,
           english,
           type: shown.type,
+          userLanguage: userLanguageRef.current,
           // Review sentences work some words not yet mastered in this language
           // in, so the learner meets them in context.
           reviewWords:
@@ -895,9 +897,9 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
                       {sentence.pinyin && (
                         <span className="block text-xs">{sentence.pinyin}</span>
                       )}
-                      {language !== LANGUAGE.ENGLISH && (
+                      {language !== userLanguage && (
                         <span className="block text-xs">
-                          {sentence.english}
+                          {sentence.translation}
                         </span>
                       )}
                     </p>

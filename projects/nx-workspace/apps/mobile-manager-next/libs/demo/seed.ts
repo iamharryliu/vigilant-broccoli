@@ -254,7 +254,7 @@ export type DemoWord = {
 
 const sentence = (text: string, english: string, pinyin = '') => ({
   sentence: text,
-  english,
+  translation: english,
   pinyin,
 });
 
