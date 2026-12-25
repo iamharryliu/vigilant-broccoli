@@ -52,7 +52,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### text-tools-ui
 
-- The Text Tools tab in local-manager-next's Dev Dashboard now renders on `localhost` and `127.0.0.1` (ports 1337 and 3000) as well as the internal manager host, because `frame-ancestors` allows those origins. (PR: pending)
+- The Text Tools tab in local-manager-next's Dev Dashboard now renders on `localhost` and `127.0.0.1` (ports 1337 and 3000) as well as the internal manager host, because `frame-ancestors` allows those origins. ([#2035](https://github.com/iamharryliu/vigilant-broccoli/pull/2035))
 
 ### bookmarks-react
 
