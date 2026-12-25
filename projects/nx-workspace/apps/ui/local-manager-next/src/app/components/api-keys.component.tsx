@@ -13,7 +13,8 @@ import {
 } from '@vigilant-broccoli/react-lib';
 import {
   CRUDFormProps,
-  CRUDItemList,
+  CRUDItemTable,
+  CRUDTableColumn,
 } from '@vigilant-broccoli/react-lib-crud-list';
 import { FORM_TYPE, VB_EXPRESS_SERVICE } from '@vigilant-broccoli/common-js';
 import { useEffect, useState } from 'react';
@@ -22,7 +23,6 @@ import { authFetch } from '../../../libs/auth';
 
 const ALL_SERVICES = Object.values(VB_EXPRESS_SERVICE);
 const DEFAULT_EMAIL = 'harryliu1995@gmail.com';
-const SEED_KEY_NAME = 'legacy-shared';
 const KEY_START_LENGTH = 6;
 const NEVER = 'never';
 const FETCH_ERROR = 'Failed to fetch API keys';
@@ -70,8 +70,16 @@ const CREATE_FORM_DEFAULT_VALUES: ApiKeyItem = {
   lastRequest: null,
 };
 
+const SHORT_DATE_FORMAT: Intl.DateTimeFormatOptions = {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+};
+
 const formatDate = (value: string | null) =>
-  value ? new Date(value).toLocaleString() : NEVER;
+  value
+    ? new Date(value).toLocaleDateString('en-US', SHORT_DATE_FORMAT)
+    : NEVER;
 
 export const ApiKeysComponent = () => {
   const [items, setItems] = useState<ApiKeyItem[]>([]);
@@ -158,16 +166,30 @@ export const ApiKeysComponent = () => {
     );
   };
 
-  const ApiKeyListItem = ({ item }: { item: ApiKeyItem }) => (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <Text weight="medium">{item.name}</Text>
-          <Code size="1">{item.start}…</Code>
-          <Text size="1" color="gray">
-            {item.email}
-          </Text>
-        </div>
+  const columns: CRUDTableColumn<ApiKeyItem>[] = [
+    {
+      key: 'name',
+      header: 'Name',
+      cell: item => <Text weight="medium">{item.name}</Text>,
+    },
+    {
+      key: 'start',
+      header: 'Key',
+      cell: item => <Code size="1">{item.start}…</Code>,
+    },
+    {
+      key: 'email',
+      header: 'Email',
+      cell: item => (
+        <Text size="1" color="gray">
+          {item.email}
+        </Text>
+      ),
+    },
+    {
+      key: 'services',
+      header: 'Services',
+      cell: item => (
         <div className="flex flex-wrap gap-1">
           {item.services.length === ALL_SERVICES.length ? (
             <Badge color="blue" size="1">
@@ -181,17 +203,36 @@ export const ApiKeysComponent = () => {
             ))
           )}
         </div>
-        <Text size="1" color="gray">
-          Last used: {formatDate(item.lastRequest)} · Created:{' '}
-          {formatDate(item.createdAt)}
+      ),
+    },
+    {
+      key: 'lastRequest',
+      header: 'Last used',
+      cell: item => formatDate(item.lastRequest),
+      className: 'whitespace-nowrap',
+    },
+    {
+      key: 'createdAt',
+      header: 'Created',
+      cell: item => formatDate(item.createdAt),
+      className: 'whitespace-nowrap',
+    },
+    {
+      key: 'enabled',
+      header: 'Enabled',
+      cell: item => (
+        <Text size="1" as="label">
+          <div className="flex items-center gap-2">
+            <Switch
+              checked={item.enabled}
+              onCheckedChange={checked => toggleEnabled(item.id, checked)}
+            />
+            {item.enabled ? 'Enabled' : 'Disabled'}
+          </div>
         </Text>
-      </div>
-      <Switch
-        checked={item.enabled}
-        onCheckedChange={checked => toggleEnabled(item.id, checked)}
-      />
-    </div>
-  );
+      ),
+    },
+  ];
 
   return (
     <div className="flex flex-col gap-4">
@@ -210,16 +251,15 @@ export const ApiKeysComponent = () => {
           </CalloutText>
         </Callout>
       )}
-      <CRUDItemList
+      <CRUDItemTable
         items={items}
         setItems={setItems}
-        ListItemComponent={ApiKeyListItem}
+        columns={columns}
         FormComponent={ApiKeyForm}
         createItem={createItem}
         createItemFormDefaultValues={CREATE_FORM_DEFAULT_VALUES}
         updateItem={updateItem}
         deleteItem={deleteItem}
-        canShowEllipsis={item => item.name !== SEED_KEY_NAME}
         copy={{
           ...LIST_COPY,
           LIST: {
@@ -227,7 +267,6 @@ export const ApiKeysComponent = () => {
             EMPTY_MESSAGE: loading ? '' : EMPTY_MESSAGE,
           },
         }}
-        isCards
       />
     </div>
   );
@@ -282,7 +321,7 @@ const ApiKeyForm = ({
           onChange={event => setItem({ ...item, email: event.target.value })}
         />
       )}
-      <div className="flex flex-wrap gap-3">
+      <div className="grid grid-cols-3 gap-2">
         {ALL_SERVICES.map(service => (
           <Text key={service} size="1" as="label">
             <div className="flex items-center gap-1">
