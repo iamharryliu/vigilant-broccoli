@@ -4,7 +4,7 @@ import { getEnvironmentVariable } from '@vigilant-broccoli/common-node';
 const CONTENT_TYPE_JSON = 'application/json';
 
 export const getVbExpressApiKey = () =>
-  getEnvironmentVariable('VB_EXPRESS_API_KEY');
+  getEnvironmentVariable('VB_EXPRESS_API_KEY_MOBILE_MANAGER');
 
 export const proxyToExpress = async (endpoint: string, body: unknown) => {
   const res = await fetch(

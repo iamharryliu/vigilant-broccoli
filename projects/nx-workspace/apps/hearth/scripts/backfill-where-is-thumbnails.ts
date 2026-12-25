@@ -20,7 +20,7 @@ const SUPABASE_URL =
     .url;
 const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY;
 const VB_EXPRESS_URL = process.env.VB_EXPRESS_URL;
-const VB_EXPRESS_API_KEY = process.env.VB_EXPRESS_API_KEY;
+const VB_EXPRESS_API_KEY_HEARTH = process.env.VB_EXPRESS_API_KEY_HEARTH;
 const MEDIA_SERVICE_URL = process.env.MEDIA_SERVICE_URL;
 const SHARED_APP_TOKEN = process.env.SHARED_APP_TOKEN;
 
@@ -28,12 +28,12 @@ if (
   !SUPABASE_URL ||
   !SUPABASE_SECRET_KEY ||
   !VB_EXPRESS_URL ||
-  !VB_EXPRESS_API_KEY ||
+  !VB_EXPRESS_API_KEY_HEARTH ||
   !MEDIA_SERVICE_URL ||
   !SHARED_APP_TOKEN
 ) {
   console.error(
-    'Required: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, VB_EXPRESS_URL, VB_EXPRESS_API_KEY, MEDIA_SERVICE_URL, SHARED_APP_TOKEN',
+    'Required: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, VB_EXPRESS_URL, VB_EXPRESS_API_KEY_HEARTH, MEDIA_SERVICE_URL, SHARED_APP_TOKEN',
   );
   process.exit(1);
 }
@@ -69,7 +69,7 @@ const presign = async (
     ...(contentType && { contentType }),
   });
   const res = await fetch(`${VB_EXPRESS_URL}/api/storage/${path}?${params}`, {
-    headers: { [API_KEY_HEADER]: VB_EXPRESS_API_KEY },
+    headers: { [API_KEY_HEADER]: VB_EXPRESS_API_KEY_HEARTH },
   });
   await assertOk(res, path);
   return ((await res.json()) as { url: string }).url;

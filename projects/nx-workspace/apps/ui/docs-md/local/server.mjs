@@ -31,10 +31,10 @@ const HOST = env('HOST', '127.0.0.1');
 const FRAME_ANCESTORS = env('DOCS_MD_FRAME_ANCESTORS', "'self'");
 // Same OpenAI model and vb-express LLM gateway as Hearth's whiteboard assistant.
 const VB_EXPRESS_URL = env('VB_EXPRESS_URL', '').replace(/\/+$/, '');
-const VB_EXPRESS_API_KEY = env('VB_EXPRESS_API_KEY', '');
+const VB_EXPRESS_API_KEY_DOCS_MD = env('VB_EXPRESS_API_KEY_DOCS_MD', '');
 const MODEL = env('DOCS_MD_MODEL', 'gpt-4o-mini');
 const LLM_ENDPOINT = 'api/llm';
-const AI_ENABLED = Boolean(VB_EXPRESS_URL && VB_EXPRESS_API_KEY);
+const AI_ENABLED = Boolean(VB_EXPRESS_URL && VB_EXPRESS_API_KEY_DOCS_MD);
 // The journal container runs this same server and client over its own folder.
 const SITE_NAME = env('SITE_NAME', 'Docs (editing)');
 
@@ -297,7 +297,8 @@ const CONVERT_SYSTEM_PROMPT =
   'Convert the supplied file to clean Markdown. Preserve headings, lists and ' +
   'tables; start with a single # title. Reply with only the Markdown.';
 const MAX_DOCUMENT_LENGTH = 100_000;
-const AI_UNAVAILABLE = 'AI is off: set VB_EXPRESS_URL and VB_EXPRESS_API_KEY.';
+const AI_UNAVAILABLE =
+  'AI is off: set VB_EXPRESS_URL and VB_EXPRESS_API_KEY_DOCS_MD.';
 
 const toPrompt = (document, messages) =>
   `Current document:\n<<<DOCUMENT\n${document}\nDOCUMENT>>>\n\nConversation:\n` +
@@ -312,7 +313,7 @@ const callGateway = async body => {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'x-api-key': VB_EXPRESS_API_KEY,
+      'x-api-key': VB_EXPRESS_API_KEY_DOCS_MD,
     },
     body: JSON.stringify({ model: MODEL, ...body }),
   }).catch(() => null);

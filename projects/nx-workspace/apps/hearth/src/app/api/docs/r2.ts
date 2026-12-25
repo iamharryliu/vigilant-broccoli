@@ -8,7 +8,7 @@ import { FileValidationError } from './file-processor';
 
 const BUCKET_API = `${getEnvironmentVariable('VB_EXPRESS_URL')}/api/storage`;
 const API_HEADERS = {
-  [API_KEY_HEADER]: getEnvironmentVariable('VB_EXPRESS_API_KEY'),
+  [API_KEY_HEADER]: getEnvironmentVariable('VB_EXPRESS_API_KEY_HEARTH'),
 };
 
 const PROVIDER = 'cloudflare-r2';

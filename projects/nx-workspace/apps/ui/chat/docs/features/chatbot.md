@@ -33,7 +33,7 @@ Private OpenAI chatbot for the owner, a trimmed port of local-manager-next's [ch
 | Variable | Source |
 | --- | --- |
 | `VB_EXPRESS_URL` | The deploy environment, set by `deploy-vercel.ts` to that environment's `vb-express` on Fly. |
-| `VB_EXPRESS_API_KEY` | Vault. |
+| `VB_EXPRESS_API_KEY_CHAT` | Vault. |
 | `OPENAI_API_KEY` | Vault. |
 | `SUPABASE_SECRET_KEY` | Vault. |
 
