@@ -65,7 +65,7 @@ export const createCmsHandlers = ({
     const entries = await req
       .formData()
       .then(form => form.getAll(FILES_FIELD))
-      .catch(() => []);
+      .catch((): FormDataEntryValue[] => []);
     const files = entries.filter(
       (entry): entry is File => entry instanceof File,
     );
