@@ -29,7 +29,7 @@ import {
   StackedImages,
 } from '@vigilant-broccoli/react-lib';
 
-type ListSearch = {
+export type ListSearch = {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
@@ -37,11 +37,11 @@ type ListSearch = {
 
 const FULL_WIDTH_IMAGE_CLASS = 'w-full h-48 object-cover rounded';
 
-type CRUDItem = {
+export type CRUDItem = {
   id: string | number;
 };
 
-interface ListManagementCopy {
+export interface ListManagementCopy {
   LIST: {
     TITLE: string;
     EMPTY_MESSAGE: string;
@@ -56,7 +56,7 @@ interface ListManagementCopy {
   };
 }
 
-const DEFAULT_COPY = {
+export const DEFAULT_COPY = {
   LIST: {
     TITLE: 'CRUD List Management Title',
     EMPTY_MESSAGE: 'No items.',
@@ -71,12 +71,12 @@ const DEFAULT_COPY = {
   },
 };
 
-type CreateItem<T> = (item: T) => Promise<T>;
+export type CreateItem<T> = (item: T) => Promise<T>;
 // An update may resolve with the saved item so autosaving forms can adopt server-assigned fields.
-type UpdateItem<T> = (item: T) => Promise<T | void>;
-type DeleteItem = (id: string | number) => Promise<void>;
+export type UpdateItem<T> = (item: T) => Promise<T | void>;
+export type DeleteItem = (id: string | number) => Promise<void>;
 // `label` renames the menu entry and its confirm button together.
-type DeleteConfirmation = {
+export type DeleteConfirmation = {
   title?: string;
   description?: string;
   label?: string;
@@ -97,7 +97,7 @@ export type CRUDFormProps<T> = {
   onCancel?: () => void;
 };
 type CloseGuard = () => Promise<boolean>;
-type CRUDFormComponent<T> = ComponentType<CRUDFormProps<T>>;
+export type CRUDFormComponent<T> = ComponentType<CRUDFormProps<T>>;
 
 type ListItemComponentProps<T> = ComponentType<{
   item: T;
@@ -395,7 +395,7 @@ export const CRUDItemList = <T extends CRUDItem>({
   );
 };
 
-const EllipsisOptions = <T extends CRUDItem>({
+export const EllipsisOptions = <T extends CRUDItem>({
   item,
   FormComponent: UpdateFormComponent,
   submitHandler: formSubmitHandler,
