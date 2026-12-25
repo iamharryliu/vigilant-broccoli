@@ -78,9 +78,11 @@ Better Auth's `user`, `session`, `account`, `verification` and `apikey` tables l
 | `legacy-shared` | `VB_EXPRESS_API_KEY` | every service, plus the admin routes | local-manager-next |
 | `mobile-manager` | `VB_EXPRESS_API_KEY_MOBILE_MANAGER` | `calendar`, `llm`, `speech-to-text`, `tasks`, `text-to-speech` | mobile-manager-next |
 
+Every client still reads `VB_EXPRESS_API_KEY`; its deploy and local serve remap its own Vault key onto that name (`secretAliases` in `scripts/deploy-vercel.ts`, `--map VB_EXPRESS_API_KEY_<APP>:VB_EXPRESS_API_KEY` on `scripts/fetch-secrets.ts`).
+
 A client calling a service outside its list gets 401. When a client starts calling a new service, add it to the entry's `services`; the next boot widens the key.
 
-Rollout of a new entry: merge, then run the `rotate-secrets` workflow, which writes the value to Vault (`ROTATE_KEYS` in `scripts/rotate-vault-secrets.ts`) and redeploys staging then production, so vb-express seeds the key and the client receives it. Until the var is in Vault the client sends an empty key and gets 401.
+Rollout of a new entry: merge, then run the `rotate-secrets` workflow, which writes the value to Vault (`ROTATE_KEYS` in `scripts/rotate-vault-secrets.ts`) and redeploys staging then production, so vb-express seeds the key and the client receives it. Until the var is in Vault the remap warns and falls back to the admin `VB_EXPRESS_API_KEY`, so the client keeps working with the all-service key.
 
 ## Supabase Table
 

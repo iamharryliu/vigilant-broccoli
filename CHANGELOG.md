@@ -36,6 +36,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### deploy
 
 - Each push to `main` now gets one Claude security review before anything deploys: a high or critical verdict stops every staging deploy (so it never reaches production) and emails the findings, while any other outcome deploys as before with a note in the run summary. It replaces the advisory per-PR `ci-pr-security-review`, and `gh workflow run deploy -f skip_security_gate=true` deploys a blocked commit after review. The review starts from the last commit the gate cleared, so a push whose run was cancelled or failed open, or a flagged commit under a later clean push, is still reviewed, and pushes touching only workflows, scripts, infrastructure or dependency manifests now run `deploy` too. ([#1864](https://github.com/iamharryliu/vigilant-broccoli/pull/1864))
+- Vercel deploys can push another Vault key under an app's env name (`secretAliases` in `deploy-vercel.ts`); when that key is not in Vault yet the deploy warns and pushes the app's usual value instead of an empty one. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
 
 ### agent-sandbox
 
@@ -59,7 +60,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### chat
 
-- Speech calls vb-express with its own `VB_EXPRESS_API_KEY_CHAT`, limited to speech-to-text and text-to-speech, instead of the shared all-service key. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
+- Speech calls vb-express with chat's own key, limited to speech-to-text and text-to-speech, instead of the shared all-service key: deploys and `serve` put Vault's `VB_EXPRESS_API_KEY_CHAT` in the app's `VB_EXPRESS_API_KEY`. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
 
 ### chatbot
 
@@ -84,7 +85,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### docs-md
 
-- The editable server's AI edit uses its own LLM-only `VB_EXPRESS_API_KEY_DOCS_MD` instead of the shared all-service key. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
+- The editable server's AI edit uses its own LLM-only key instead of the shared all-service key: `docs-md:docker:up` and `serve-editable` put Vault's `VB_EXPRESS_API_KEY_DOCS_MD` in `VB_EXPRESS_API_KEY`. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
 
 ### dotfiles
 
@@ -116,7 +117,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
-- Calls vb-express with its own `VB_EXPRESS_API_KEY_HEARTH`, limited to LLM, messaging, price tracker, storage and Where Is, instead of the shared all-service key. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
+- Calls vb-express with its own key, limited to LLM, messaging, price tracker, storage and Where Is, instead of the shared all-service key: deploys and `serve:local` put Vault's `VB_EXPRESS_API_KEY_HEARTH` in the app's `VB_EXPRESS_API_KEY`. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
 - Storage Manager moves to `/storage-manager` (old `/where-is` links, including printed QR labels, redirect) and each storage unit's menu has an Add note option: a note with an optional Low supply or Checked out category shows as a badge with a coloured dot beside the storage area; clicking it opens the note with a Remove button. Notes are included in export and import. ([#2024](https://github.com/iamharryliu/vigilant-broccoli/pull/2024))
 - A Send feedback row at the bottom of the sidebar, translated in every language, opens a dialog to report a bug, UI problem or idea; the ticket carries the page, browser and recent console errors. Hidden in the demo. ([#2014](https://github.com/iamharryliu/vigilant-broccoli/pull/2014))
 - Kitchen Planner now sits above Storage Manager in the sidebar, and Home Settings' General tab titles its Export Data, Import Data and Delete Home rows with a Data heading. ([#1911](https://github.com/iamharryliu/vigilant-broccoli/pull/1911))
@@ -192,7 +193,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### mobile-manager-next
 
-- Calls vb-express with its own `VB_EXPRESS_API_KEY_MOBILE_MANAGER`, limited to calendar, LLM, speech, tasks and text-to-speech, instead of the shared all-service key. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
+- Calls vb-express with its own key, limited to calendar, LLM, speech, tasks and text-to-speech, instead of the shared all-service key: deploys and `serve` put Vault's `VB_EXPRESS_API_KEY_MOBILE_MANAGER` in the app's `VB_EXPRESS_API_KEY`. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
 - A Send feedback row in the sidebar footer, above Sign out, files bug, UI and idea tickets with the page, browser and recent console errors attached; on phones it closes the drawer first. Hidden in the demo. ([#2014](https://github.com/iamharryliu/vigilant-broccoli/pull/2014))
 - Signing in with Google also asks for the Gmail settings permission, so it no longer replaces the token local-manager-next uses to set your Gmail signature with one that lacks it. ([#1989](https://github.com/iamharryliu/vigilant-broccoli/pull/1989))
 - `/apps` opens the Ente Auth and Jellyfin (Swiftfin) iOS apps instead of their web apps, adds Reddit and Shazam under Leisure, and starts Productivity with a Chrome tile, ordered Chrome, Gmail, Proton Mail, Ente Auth. ([#1964](https://github.com/iamharryliu/vigilant-broccoli/pull/1964))
@@ -351,7 +352,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### vb-express
 
-- Seeds one API key per client app at boot (`chat`, `docs-md`, `hearth`, `mobile-manager`), each limited to the services that app calls, so a leaked app key no longer reaches every service or the API key admin routes; `legacy-shared` stays the admin key for local-manager-next. The `rotate-secrets` workflow fills the new keys in Vault. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
+- Seeds one API key per client app at boot (`chat`, `docs-md`, `hearth`, `mobile-manager`), each limited to the services that app calls, so a leaked app key no longer reaches every service or the API key admin routes; `legacy-shared` stays the admin key for local-manager-next. The `rotate-secrets` workflow fills the new keys in Vault; until it runs, the apps keep the admin key. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
 - Sign-in data moves from the shared Supabase project to Neon Postgres (set by `DATABASE_URL`), and the nightly Neon backup and weekly restore check cover it. ([#1636](https://github.com/iamharryliu/vigilant-broccoli/pull/1636))
 - The public photography albums list now includes each album's last upload time (`updatedAt`) so the gallery can show a date under each album. ([#2030](https://github.com/iamharryliu/vigilant-broccoli/pull/2030))
 

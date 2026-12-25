@@ -8,7 +8,7 @@ import { ImageValidationError } from './image-processor';
 
 const BUCKET_API = `${getEnvironmentVariable('VB_EXPRESS_URL')}/api/storage`;
 const API_HEADERS = {
-  [API_KEY_HEADER]: getEnvironmentVariable('VB_EXPRESS_API_KEY_HEARTH'),
+  [API_KEY_HEADER]: getEnvironmentVariable('VB_EXPRESS_API_KEY'),
 };
 
 const PROVIDER = 'cloudflare-r2';

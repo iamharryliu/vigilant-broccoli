@@ -1,5 +1,5 @@
 # Started by `nx run docs-md:docker:up`, which builds the editing client and
-# pulls VB_EXPRESS_API_KEY_DOCS_MD from Vault first. The local k3s ingress serves it at
+# pulls VB_EXPRESS_API_KEY from Vault first. The local k3s ingress serves it at
 # docs.vigilant-broccoli.internal, and local-manager-next embeds that.
 services:
   docs-md:
@@ -12,7 +12,7 @@ services:
     init: true
     environment:
       - VB_EXPRESS_URL
-      - VB_EXPRESS_API_KEY_DOCS_MD
+      - VB_EXPRESS_API_KEY
       - DOCS_MD_MODEL
       - DOCS_MD_ALLOWED_HOSTNAMES=docs.vigilant-broccoli.internal
       - DOCS_MD_FRAME_ANCESTORS=${DOCS_MD_FRAME_ANCESTORS:-'self' https://manager.vigilant-broccoli.internal}

@@ -6,5 +6,5 @@ export const vbExpressUrl = (endpoint: string) =>
   `${getEnvironmentVariable('VB_EXPRESS_URL')}/${endpoint}`;
 
 export const vbExpressAuthHeaders = () => ({
-  [API_KEY_HEADER]: getEnvironmentVariable('VB_EXPRESS_API_KEY_CHAT'),
+  [API_KEY_HEADER]: getEnvironmentVariable('VB_EXPRESS_API_KEY'),
 });
