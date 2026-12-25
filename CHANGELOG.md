@@ -149,6 +149,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The local k3s cluster serves an editable journal at `journal.vigilant-broccoli.internal`: the Docs MD editor over your `~/journal` clone, started with `pnpm journal:docker:up` (also part of `deploy:local`, alongside Docs MD). Edits change the working tree only, so commit and push them to Gitea; the deployed journal stays read-only. ([#1944](https://github.com/iamharryliu/vigilant-broccoli/pull/1944))
 
+### leetcode-react
+
+- Grind 75 is renamed LeetCode: the solutions browser moves to `leetcode.vigilant-broccoli.app` (staging at `staging-leetcode.vigilant-broccoli.app`) and the solutions to `projects/leetcode`; the old hosts are dropped with no redirect. ([#2038](https://github.com/iamharryliu/vigilant-broccoli/pull/2038))
+
 ### local-manager-next
 
 - The API Keys tab is now a table with Name, Key, Email, Services, Last used, Created and a labelled Enabled switch, dates read like "Dec 25, 2026", the create and edit dialogs list services in three columns, and every key, including `legacy-shared`, can be edited or deleted from its row menu. ([#2036](https://github.com/iamharryliu/vigilant-broccoli/pull/2036))

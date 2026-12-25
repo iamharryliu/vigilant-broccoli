@@ -1,0 +1,6 @@
+{
+  "root": "../../../../leetcode",
+  "outDir": "public",
+  "questionTable": "notes/tech/software/leetcode.md",
+  "rootNotes": ["notes/tech/software/leetcode.md"]
+}
