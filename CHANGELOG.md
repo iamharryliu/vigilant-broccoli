@@ -152,6 +152,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### local-manager-next
 
 - Creating an event calendar no longer emails you an invite, and each event calendar's menu has a Share action that invites email addresses as viewers or editors and reports the result per address. ([#2018](https://github.com/iamharryliu/vigilant-broccoli/pull/2018))
+- A Photography page in the sidebar manages the public photography albums in their own file manager. Uploads there turn HEIC photos into JPEG and shrink every JPEG, PNG and WebP to at most 2000 px on the long edge, so iPhone photos show up in every browser at web size. ([#2025](https://github.com/iamharryliu/vigilant-broccoli/pull/2025))
 - The Create calendar event and Calendar - Subscribe bookmarklet links are now named "Calendar - Add event" and "Calendar - Subscribe" instead of "Bookmarklet", so a dragged bookmark needs no renaming. ([#2022](https://github.com/iamharryliu/vigilant-broccoli/pull/2022))
 - Each ticket on the Tickets page has a Solve with agent button: you pick GitHub Actions, the local Docker sandbox, the code-server VM or a local Claude tmux session (unsandboxed, behind an extra confirmation), and the server starts it with the ticket quoted as untrusted data, moves the ticket to In progress and keeps the run, with Refresh and Link PR to attach the resulting PR. Nothing starts a solve automatically, and only the owner's account can start, refresh or link one. ([#2020](https://github.com/iamharryliu/vigilant-broccoli/pull/2020))
 - A Tickets page in the sidebar lists feedback tickets with app, status and type filters, collapsed console errors and a status control that persists and rolls back on failure. ([#2017](https://github.com/iamharryliu/vigilant-broccoli/pull/2017))
@@ -218,6 +219,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### photography-react
 
 - A public demo at `demo-photography-react.pages.dev`, also run locally with `pnpm serve:demo photography-react`, shows the gallery on sample albums with no backend; it replaces the dev-only `?mock` query. ([#1924](https://github.com/iamharryliu/vigilant-broccoli/pull/1924))
+- The home page opens on every photo in one grid, with a floating switcher at the bottom right to go back to album covers, which now show each album's name and last upload date; album pages replace the back link and heading with an "Albums › name" breadcrumb. ([#2030](https://github.com/iamharryliu/vigilant-broccoli/pull/2030))
 
 ### pomodoro-react
 
@@ -235,6 +237,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - New `ColorDot`, a small coloured circle for status and category colours, now used by the local-manager, local-services and cloud-services status dots, the network map, Whiteboard's presence list, the calendar lib and Balloono's key bindings editor. ([#2024](https://github.com/iamharryliu/vigilant-broccoli/pull/2024))
 - New `FeedbackProvider`: mounts one dialog per app, opened from the app's own entry point through `useOpenFeedback` (undefined when no service URL is set), to send a bug, UI or idea ticket to feedback-service, attaching the page, browser and recent console errors, with a honeypot, submit timing and optional Turnstile. ([#2014](https://github.com/iamharryliu/vigilant-broccoli/pull/2014))
 - `AnimatedHeight` no longer clips the bottom of its content when given padding, so the calendar create dialog's bookmarklet card and Gallery, Camera and Voice buttons show in full. ([#1987](https://github.com/iamharryliu/vigilant-broccoli/pull/1987))
+- New `Breadcrumb`, a trail of ancestor links ending in the current page, now used by the photography gallery's album page and every project-overview page header. ([#2030](https://github.com/iamharryliu/vigilant-broccoli/pull/2030))
 - `Spinner` takes `fill` to take a flex column's remaining height with the spinner a third of the way down, and a new `SPINNER_SIZE.XL` (48px). ([#1940](https://github.com/iamharryliu/vigilant-broccoli/pull/1940))
 - New `Spinner` is a rotating loading icon with a screen-reader label, sizes and a `centered` option, and `SettingsGroup` with `SettingsRow` is a bordered list of label and control rows for account and app settings; both have Component Library demos. ([#1910](https://github.com/iamharryliu/vigilant-broccoli/pull/1910))
 - New `ThemeSettingCard` is the settings row for the System, Light and Dark theme choice, with icon-only options on mobile; Job Hunt and Bookmarks use it. ([#1905](https://github.com/iamharryliu/vigilant-broccoli/pull/1905))
@@ -289,6 +292,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### react-lib-media
 
 - The image gallery's Stack layout flips images with a tap on its left or right half or a horizontal swipe, has arrow-shaped previous and next buttons, and an open button that replaces click-to-open. ([#1863](https://github.com/iamharryliu/vigilant-broccoli/pull/1863))
+- The image gallery's Masonry layout can show an optional caption under each image, used for album names and dates on the photography gallery's album list. ([#2030](https://github.com/iamharryliu/vigilant-broccoli/pull/2030))
 
 ### react-lib-tasks
 
@@ -337,6 +341,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### vb-express
 
 - Sign-in data moves from the shared Supabase project to Neon Postgres (set by `DATABASE_URL`), and the nightly Neon backup and weekly restore check cover it. ([#1636](https://github.com/iamharryliu/vigilant-broccoli/pull/1636))
+- The public photography albums list now includes each album's last upload time (`updatedAt`) so the gallery can show a date under each album. ([#2030](https://github.com/iamharryliu/vigilant-broccoli/pull/2030))
 
 ### observability
 
