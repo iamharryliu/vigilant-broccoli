@@ -50,6 +50,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The weekly Neon restore check restores into Postgres 18 with a v18 `psql`, matching the server the dump comes from. ([#1853](https://github.com/iamharryliu/vigilant-broccoli/pull/1853))
 
+### text-tools-ui
+
+- The Text Tools tab in local-manager-next's Dev Dashboard now renders on `localhost` and `127.0.0.1` (ports 1337 and 3000) as well as the internal manager host, because `frame-ancestors` allows those origins. (PR: pending)
+
 ### bookmarks-react
 
 - The Manage page's bookmarklet link is named "Bookmarks - Add page" instead of "Add to Bookmarks", so a dragged bookmark gets a descriptive name. ([#2022](https://github.com/iamharryliu/vigilant-broccoli/pull/2022))

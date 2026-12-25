@@ -1,2 +1,2 @@
 /*
-  Content-Security-Policy: frame-ancestors 'self' https://manager.vigilant-broccoli.internal
+  Content-Security-Policy: frame-ancestors 'self' https://manager.vigilant-broccoli.internal http://localhost:1337 http://localhost:3000 http://127.0.0.1:1337 http://127.0.0.1:3000
