@@ -371,6 +371,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### code-server
 
 - The code-server VM no longer accepts SSH from the internet: `pnpm code-server:ssh`, the other `code-server:*` scripts and `agentic-pr-create --vm` connect through a new Cloudflare tunnel at `ssh-code-server.vigilant-broccoli.app` behind an owner-only Access login, the 10-minute GitHub token refresh reaches it with its own Access service token, and its Caddy image is pinned to `2.11.9-alpine`. ([#1998](https://github.com/iamharryliu/vigilant-broccoli/pull/1998))
+- The code-server container no longer has a sudo password, so a leaked web login password cannot escalate to root in the container; this applies once the VM is rebuilt with `manual-replace-code-server`. (PR: pending)
 
 ### gitea
 
