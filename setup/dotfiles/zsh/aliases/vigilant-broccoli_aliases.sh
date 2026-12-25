@@ -10,16 +10,16 @@ alias pulljournal="cdjournal && gpull"
 
 # VB
 PROJECTS_DIR="$REPO_DIR/projects"
-GRIND75_DIR="$PROJECTS_DIR/grind-75"
+LEETCODE_DIR="$PROJECTS_DIR/leetcode"
 export NX_DIR="$PROJECTS_DIR/nx-workspace"
 # Directory
 alias cdvb="cd $REPO_DIR"
 alias cdprojects="cd $PROJECTS_DIR"
-alias cdgrind75="cd $GRIND75_DIR"
-alias cdgrind75ts="cdgrind75 && cd typescript"
-alias cdgrind75py="cdgrind75 && cd python"
-alias cdgrind75go="cdgrind75 && cd go"
-alias pushleetcode="git add $GRIND75_DIR && gc feat leetcode 'Update leetcode.' && gpush"
+alias cdleetcode="cd $LEETCODE_DIR"
+alias cdleetcodets="cdleetcode && cd typescript"
+alias cdleetcodepy="cdleetcode && cd python"
+alias cdleetcodego="cdleetcode && cd go"
+alias pushleetcode="git add $LEETCODE_DIR && gc feat leetcode 'Update leetcode.' && gpush"
 alias cdnx="cd $NX_DIR"
 
 # Github
@@ -41,11 +41,11 @@ alias pushsnippets="cdvb && git add $SNIPPETS_DIR && gc docs snippets 'Update sn
 alias pushactions="cdvb && git add $GIT_WORKFLOWS_DIR && gc ci github-actions 'Update Github actions.' && gpush"
 alias pushsetup="cdvb && git add $SETUP_DIR && gc feat setup 'Update setup scripts.' && gpush"
 alias pushdotfiles="cdvb && git add $DOTFILES_DIR && gc feat dotfiles 'Update dotfiles.' && gpush"
-# Grind 75
-alias testgrind75py="python -m unittest discover -s $GRIND75_DIR/python"
-alias testgrind75ts="cdgrind75ts && npx jest $GRIND75_DIR/typescript"
-alias testgrind75go="go test $GRIND75_DIR/..."
-alias testgrind75="testgrind75py && testgrind75ts && testgrind75go"
+# LeetCode
+alias testleetcodepy="python -m unittest discover -s $LEETCODE_DIR/python"
+alias testleetcodets="cdleetcodets && npx jest $LEETCODE_DIR/typescript"
+alias testleetcodego="go test $LEETCODE_DIR/..."
+alias testleetcode="testleetcodepy && testleetcodets && testleetcodego"
 
 # OCI VM
 # Port 22 is closed; oci-ssh.sh goes through the VM's tunnel (Access login).

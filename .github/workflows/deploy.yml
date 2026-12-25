@@ -14,7 +14,7 @@ on:
       - 'docs/**'
       - 'setup/dotfiles/agent-skills/**'
       - '**/CONTEXT.md'
-      - 'projects/grind-75/**'
+      - 'projects/leetcode/**'
       # security-gate's high-risk paths (deploy-security-gate.sh
       # HIGH_RISK_PATTERNS), so a push touching only these is still reviewed.
       - '.github/**'
@@ -424,8 +424,8 @@ jobs:
             if echo "$CHANGED_FILES" | grep -q "^notes/"; then
               AFFECTED_COMMA+=",docs-md"
             fi
-            if echo "$CHANGED_FILES" | grep -qE "^projects/grind-75/|^notes/tech/software/leetcode\.md$"; then
-              AFFECTED_COMMA+=",grind-75-react"
+            if echo "$CHANGED_FILES" | grep -qE "^projects/leetcode/|^notes/tech/software/leetcode\.md$"; then
+              AFFECTED_COMMA+=",leetcode-react"
             fi
             if echo "$CHANGED_FILES" | grep -q "^notes/personal/career/resume\.json$"; then
               AFFECTED_COMMA+=",personal-website-react"

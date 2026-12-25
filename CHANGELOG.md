@@ -149,6 +149,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The local k3s cluster serves an editable journal at `journal.vigilant-broccoli.internal`: the Docs MD editor over your `~/journal` clone, started with `pnpm journal:docker:up` (also part of `deploy:local`, alongside Docs MD). Edits change the working tree only, so commit and push them to Gitea; the deployed journal stays read-only. ([#1944](https://github.com/iamharryliu/vigilant-broccoli/pull/1944))
 
+### leetcode-react
+
+- Grind 75 is renamed LeetCode: the solutions browser moves to `leetcode.vigilant-broccoli.app` (staging at `staging-leetcode.vigilant-broccoli.app`) and the solutions to `projects/leetcode`; the old hosts are dropped with no redirect. (PR: pending)
+
 ### local-manager-next
 
 - Creating an event calendar no longer emails you an invite, and each event calendar's menu has a Share action that invites email addresses as viewers or editors and reports the result per address. ([#2018](https://github.com/iamharryliu/vigilant-broccoli/pull/2018))

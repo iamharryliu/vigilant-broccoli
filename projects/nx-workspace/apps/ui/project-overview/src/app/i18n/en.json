@@ -145,9 +145,9 @@
       "TITLE": "Docs (Markdown)",
       "DESCRIPTION": "Browse markdown notes from the repo."
     },
-    "GRIND_75_REACT": {
-      "TITLE": "Grind 75",
-      "DESCRIPTION": "Browse Grind 75 solutions in Go, Python and TypeScript side by side."
+    "LEETCODE_REACT": {
+      "TITLE": "LeetCode",
+      "DESCRIPTION": "Browse LeetCode solutions in Go, Python and TypeScript side by side."
     },
     "FIND_ME": {
       "TITLE": "FindMe",

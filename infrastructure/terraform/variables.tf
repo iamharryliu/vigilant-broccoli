@@ -313,16 +313,16 @@ variable "docs_pages_subdomain" {
   default = "production-docs-md.pages.dev"
 }
 
-variable "grind_75_pages_project" {
+variable "leetcode_pages_project" {
   type    = string
-  default = "production-grind-75-react"
+  default = "production-leetcode-react"
 }
 
 # Kept separate from the project name: Cloudflare appends a suffix when
 # <project>.pages.dev is taken globally.
-variable "grind_75_pages_subdomain" {
+variable "leetcode_pages_subdomain" {
   type    = string
-  default = "production-grind-75-react.pages.dev"
+  default = "production-leetcode-react.pages.dev"
 }
 
 variable "context_pages_project" {
