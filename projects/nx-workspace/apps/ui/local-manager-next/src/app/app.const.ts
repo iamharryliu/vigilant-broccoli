@@ -33,6 +33,10 @@ export const SIDEBAR_ROUTE = {
     title: 'CMS',
     path: '/cms',
   },
+  PHOTOGRAPHY: {
+    title: 'Photography',
+    path: '/photography',
+  },
   KNOWLEDGE_BASE: {
     title: 'Knowledge Base',
     path: '/knowledge-base',
