@@ -14,7 +14,7 @@ on:
       - 'docs/**'
       - 'setup/dotfiles/agent-skills/**'
       - '**/CONTEXT.md'
-      - 'projects/grind-75/**'
+      - 'projects/leetcode/**'
       # security-gate's high-risk paths (deploy-security-gate.sh
       # HIGH_RISK_PATTERNS), so a push touching only these is still reviewed.
       - '.github/**'
@@ -424,8 +424,8 @@ jobs:
             if echo "$CHANGED_FILES" | grep -q "^notes/"; then
               AFFECTED_COMMA+=",docs-md"
             fi
-            if echo "$CHANGED_FILES" | grep -qE "^projects/grind-75/|^notes/tech/software/leetcode\.md$"; then
-              AFFECTED_COMMA+=",grind-75-react"
+            if echo "$CHANGED_FILES" | grep -qE "^projects/leetcode/|^notes/tech/software/leetcode\.md$"; then
+              AFFECTED_COMMA+=",leetcode-react"
             fi
             if echo "$CHANGED_FILES" | grep -q "^notes/personal/career/resume\.json$"; then
               AFFECTED_COMMA+=",personal-website-react"
@@ -623,7 +623,7 @@ jobs:
 
       - name: Upload artifact
         if: steps.check.outputs.has_deployments == 'true'
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: 'projects/nx-workspace/_site'
           name: github-pages-${{ github.run_attempt }}

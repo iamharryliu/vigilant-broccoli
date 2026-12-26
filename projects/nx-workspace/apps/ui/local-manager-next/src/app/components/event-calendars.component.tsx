@@ -43,6 +43,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ShareEventCalendarDialog } from './share-event-calendar-dialog.component';
 import { ManagedCalendarBookmarkletLink } from './managed-calendar-bookmarklet-link.component';
 import { API_ENDPOINTS } from '../constants/api-endpoints';
+import { useBrowserTimeZone } from '../hooks/useBrowserTimeZone';
 import { useCalendarViewEventCalendars } from '../hooks/useCalendarViewEventCalendars';
 import { authFetch } from '../../../libs/auth';
 import { supabase } from '../../lib/supabase';
@@ -388,6 +389,7 @@ export const EventCalendarsComponent = () => {
   };
 
   const { hiddenIds, setShown } = useCalendarViewEventCalendars();
+  const timeZone = useBrowserTimeZone();
   const [syncStatuses, setSyncStatuses] = useState<
     Record<string, SyncStatusView>
   >({});
@@ -597,7 +599,7 @@ export const EventCalendarsComponent = () => {
           <div className="flex flex-wrap items-center gap-2">
             <div className="contents">
               <a
-                href={buildGoogleCalendarUrl(item.googleCalendarId)}
+                href={buildGoogleCalendarUrl(item.googleCalendarId, timeZone)}
                 target="_blank"
                 rel="noreferrer"
                 title={OPEN_IN_GOOGLE_CALENDAR}
@@ -745,7 +747,10 @@ export const EventCalendarsComponent = () => {
                 <div className="flex flex-col gap-1">
                   <Text weight="medium">{calendar.name}</Text>
                   <a
-                    href={buildGoogleCalendarUrl(calendar.googleCalendarId)}
+                    href={buildGoogleCalendarUrl(
+                      calendar.googleCalendarId,
+                      timeZone,
+                    )}
                     target="_blank"
                     rel="noreferrer"
                     title={OPEN_IN_GOOGLE_CALENDAR}

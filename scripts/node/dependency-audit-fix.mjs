@@ -29,7 +29,7 @@ const NPM = 'npm';
 const TARGETS = [
   { dir: '.', manager: PNPM },
   { dir: 'infrastructure/code-server/web-terminal', manager: NPM },
-  { dir: 'projects/grind-75/typescript', manager: PNPM },
+  { dir: 'projects/leetcode/typescript', manager: PNPM },
   { dir: 'projects/nx-workspace', manager: PNPM },
 ];
 const SEVERITIES = new Set(['high', 'critical']);
