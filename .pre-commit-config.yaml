@@ -87,6 +87,14 @@ repos:
         always_run: true
   - repo: local
     hooks:
+      - id: recipe-tags
+        name: Validate recipe tags and regenerate the recipes by-tag index.
+        entry: node scripts/node/recipe-tags.mjs --write
+        language: system
+        pass_filenames: false
+        files: ^(notes/hobbies/cooking/recipes/.*\.md|scripts/node/recipe-tags\.mjs)$
+  - repo: local
+    hooks:
       - id: resume-pdf-fit
         name: Check the resume still renders as a one-page PDF.
         entry: pnpm --dir projects/nx-workspace exec node --import tsx apps/ui/personal-website-react/scripts/generate-resume.ts

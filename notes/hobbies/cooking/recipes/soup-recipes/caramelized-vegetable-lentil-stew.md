@@ -1,3 +1,8 @@
+---
+serving-temp: hot
+methods: [sear, bake, caramelize, deglaze, simmer]
+---
+
 # Caramelized Vegetable Lentil Stew
 
 ## Ingredients

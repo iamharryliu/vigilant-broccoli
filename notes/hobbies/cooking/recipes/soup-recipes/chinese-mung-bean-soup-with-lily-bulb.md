@@ -1,3 +1,10 @@
+---
+serving-temp: warm
+textures: [thick]
+methods: [blanch, simmer]
+cook-min: 120
+---
+
 # Chinese Mung Bean Soup with Lily Bulb
 
 Makes about 4–5 servings

@@ -211,6 +211,8 @@
     "dockerhub:descriptions": "cd projects/nx-workspace && env -u GITHUB_TOKEN NODE_EXTRA_CA_CERTS=./scripts/vault-ca.crt tsx scripts/fetch-secrets.ts --env-file scripts/.env.dockerhub.example 'tsx scripts/update-dockerhub-descriptions.ts'",
     "repo-stats": "node scripts/node/repo-stats.mjs",
     "repo-stats:check": "node scripts/node/repo-stats.mjs --check",
+    "recipes:lint": "node scripts/node/recipe-tags.mjs --check",
+    "recipes:index": "node scripts/node/recipe-tags.mjs --write",
     "deps:align-pins": "node scripts/node/align-dependency-pins.mjs",
     "deps:align-pins:check": "node scripts/node/align-dependency-pins.mjs --check",
     "deps:audit-fix": "node scripts/node/dependency-audit-fix.mjs",
