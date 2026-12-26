@@ -1,6 +1,6 @@
 # Chat
 
-Private OpenAI chatbot for the owner, gated by Vercel Authentication.
+Private OpenAI chatbot for the owner, gated by Vercel Authentication, also run locally at `chat.vigilant-broccoli.internal` with tools that add tasks to the owner's task lists.
 
 ## Table of Contents
 

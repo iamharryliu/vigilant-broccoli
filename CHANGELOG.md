@@ -64,6 +64,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### chat
 
+- The local chat at `chat.vigilant-broccoli.internal` can add and remove items on request: your personal tasks (main list or a named list) and Hearth's grocery list, kitchen tasks and home tasks (default home `238 Galloway Rd`, or one you name). ([#1966](https://github.com/iamharryliu/vigilant-broccoli/pull/1966))
 - Speech calls vb-express with chat's own key, limited to speech-to-text and text-to-speech, instead of the shared all-service key: deploys and `serve` put Vault's `VB_EXPRESS_API_KEY_CHAT` in the app's `VB_EXPRESS_API_KEY`. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
 - A missing or empty `VB_EXPRESS_API_KEY_CHAT` in Vault now fails the deploy and `serve` instead of silently using the all-service admin key. ([#2042](https://github.com/iamharryliu/vigilant-broccoli/pull/2042))
 
