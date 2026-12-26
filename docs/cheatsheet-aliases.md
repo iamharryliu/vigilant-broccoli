@@ -114,7 +114,7 @@ Shell aliases and functions from `setup/dotfiles/`, available in any shell. Brow
 
 📂 VB DIRECTORIES
   cdvb / cdprojects / cdnx    cd to repo root / projects / nx-workspace
-  cdgrind75[ts|py|go]         cd to grind-75 (optionally a language dir)
+  cdleetcode[ts|py|go]        cd to leetcode (optionally a language dir)
   cdjournal                   cd to ~/journal
 
 ⬆️  VB PUSH
@@ -129,12 +129,12 @@ Shell aliases and functions from `setup/dotfiles/`, available in any shell. Brow
   pushvbtodo / pushsnippets   Commit and push TODO.md / snippets
   pushactions / pushsetup     Commit and push workflows / setup scripts
   pushdotfiles / pushbruno    Commit and push dotfiles / bruno/
-  pushleetcode                Commit and push grind-75
+  pushleetcode                Commit and push leetcode
   pushjournal / pulljournal   Push / pull the journal repo
 
 🧪 VB PROJECTS
-  testgrind75                 Run grind-75 tests (py + ts + go)
-  testgrind75py|ts|go         Run grind-75 tests for one language
+  testleetcode                Run leetcode tests (py + ts + go)
+  testleetcodepy|ts|go        Run leetcode tests for one language
   dldjmusic                   Download DJ music from Spotify playlists
   syncbooks                   Copy Apple Books (iCloud) into Resilio media/books (rsync, never deletes)
 

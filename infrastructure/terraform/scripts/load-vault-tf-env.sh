@@ -70,6 +70,9 @@ fi
 
 KEY_MAP=(
   "CLOUDFLARE_API_TOKEN:CLOUDFLARE_API_TOKEN"
+  # Only wrangler reads it (ensure-pages-projects.sh): without it, a token that
+  # can see several accounts makes non-interactive wrangler commands fail.
+  "CLOUDFLARE_ACCOUNT_ID:CLOUDFLARE_ACCOUNT_ID"
   "TF_GITHUB_TOKEN:GITHUB_TOKEN"
   "SUPABASE_ACCESS_TOKEN:SUPABASE_ACCESS_TOKEN"
   "GOOGLE_AUTH_PROVIDER_CLIENT_SECRET:TF_VAR_supabase_google_client_secret"

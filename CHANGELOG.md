@@ -36,6 +36,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### deploy
 
 - Each push to `main` now gets one Claude security review before anything deploys: a high or critical verdict stops every staging deploy (so it never reaches production) and emails the findings, while any other outcome deploys as before with a note in the run summary. It replaces the advisory per-PR `ci-pr-security-review`, and `gh workflow run deploy -f skip_security_gate=true` deploys a blocked commit after review. The review starts from the last commit the gate cleared, so a push whose run was cancelled or failed open, or a flagged commit under a later clean push, is still reviewed, and pushes touching only workflows, scripts, infrastructure or dependency manifests now run `deploy` too. ([#1864](https://github.com/iamharryliu/vigilant-broccoli/pull/1864))
+- Vercel deploys can push another Vault key under an app's env name (`secretAliases` in `deploy-vercel.ts`); when that key is not in Vault yet the deploy warns and pushes the app's usual value instead of an empty one. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
 
 ### agent-sandbox
 
@@ -57,6 +58,15 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - Manage has a Bookmarklet card with a draggable "Add to Bookmarks" link: clicking it on any page opens the app with that page's URL and title ready to add. Export, Import JSON and Clear all bookmarks are now cards, the last in the danger tone. ([#1905](https://github.com/iamharryliu/vigilant-broccoli/pull/1905))
 - Settings shows the theme as a card, as in Job Hunt. ([#1905](https://github.com/iamharryliu/vigilant-broccoli/pull/1905))
 
+### calendars
+
+- Opening an event calendar or its Schedule, Week or Month view now shows events in your browser's time zone instead of the calendar's Stockholm zone; the copied link stays zone-free. ([#2039](https://github.com/iamharryliu/vigilant-broccoli/pull/2039))
+
+### chat
+
+- Speech calls vb-express with chat's own key, limited to speech-to-text and text-to-speech, instead of the shared all-service key: deploys and `serve` put Vault's `VB_EXPRESS_API_KEY_CHAT` in the app's `VB_EXPRESS_API_KEY`. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
+- A missing or empty `VB_EXPRESS_API_KEY_CHAT` in Vault now fails the deploy and `serve` instead of silently using the all-service admin key. ([#2042](https://github.com/iamharryliu/vigilant-broccoli/pull/2042))
+
 ### chatbot
 
 - The chat history search has an × that clears it. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
@@ -77,6 +87,11 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - `DocsViewer` shows the Checklist view mode only with the new `enableChecklist` option (off by default; `docs-md` turns it on). ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
 - The docs search and the dependency graph filter both show a search icon and an × that clears them. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - The Edit / Preview toggle keeps the selected option's label on narrow screens. ([#1915](https://github.com/iamharryliu/vigilant-broccoli/pull/1915))
+
+### docs-md
+
+- The editable server's AI edit uses its own LLM-only key instead of the shared all-service key: `docs-md:docker:up` and `serve-editable` put Vault's `VB_EXPRESS_API_KEY_DOCS_MD` in `VB_EXPRESS_API_KEY`. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
+- A missing or empty `VB_EXPRESS_API_KEY_DOCS_MD` in Vault now fails `docs-md:docker:up` and `serve-editable` instead of silently using the all-service admin key. ([#2042](https://github.com/iamharryliu/vigilant-broccoli/pull/2042))
 
 ### dotfiles
 
@@ -108,6 +123,8 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
+- A missing or empty `VB_EXPRESS_API_KEY_HEARTH` in Vault now fails the deploy and `serve:local` instead of silently using the all-service admin key. ([#2042](https://github.com/iamharryliu/vigilant-broccoli/pull/2042))
+- Calls vb-express with its own key, limited to LLM, messaging, price tracker, storage and Where Is, instead of the shared all-service key: deploys and `serve:local` put Vault's `VB_EXPRESS_API_KEY_HEARTH` in the app's `VB_EXPRESS_API_KEY`. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
 - Storage Manager moves to `/storage-manager` (old `/where-is` links, including printed QR labels, redirect) and each storage unit's menu has an Add note option: a note with an optional Low supply or Checked out category shows as a badge with a coloured dot beside the storage area; clicking it opens the note with a Remove button. Notes are included in export and import. ([#2024](https://github.com/iamharryliu/vigilant-broccoli/pull/2024))
 - A Send feedback row at the bottom of the sidebar, translated in every language, opens a dialog to report a bug, UI problem or idea; the ticket carries the page, browser and recent console errors. Hidden in the demo. ([#2014](https://github.com/iamharryliu/vigilant-broccoli/pull/2014))
 - Kitchen Planner now sits above Storage Manager in the sidebar, and Home Settings' General tab titles its Export Data, Import Data and Delete Home rows with a Data heading. ([#1911](https://github.com/iamharryliu/vigilant-broccoli/pull/1911))
@@ -129,6 +146,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### infrastructure
 
+- `pnpm tf:apply` now creates any missing Cloudflare Pages project before Terraform runs (`pnpm tf:plan` only lists them), so a new or renamed Pages hostname can be applied from its PR branch before merging, with no manual wrangler commands or failed deploy re-run; `verify-staging` points at a missing apply when a hostname does not resolve. ([#2041](https://github.com/iamharryliu/vigilant-broccoli/pull/2041))
 - `pnpm jellyfin:local:up` starts a local Jellyfin on port 8096 with the movies folder mounted read-only, with `down`, `logs` and `open` scripts beside it. ([#1886](https://github.com/iamharryliu/vigilant-broccoli/pull/1886))
 - Terraform state for both roots moves from HCP Terraform to the versioned GCS bucket `vigilant-broccoli-tf-state`, created by the new `pnpm tf:state:bootstrap` with access limited to the operator and the two CI service accounts; the HCP token, its rotation script and `secret-rotation:tf-cloud` are gone, and `pnpm tf:unlock` now takes the lock ID. ([#1921](https://github.com/iamharryliu/vigilant-broccoli/pull/1921))
 - A read-only journal viewer, reachable only by the owner through Cloudflare Access, rebuilds every 15 minutes from the journal repo, so it can be read from any device. ([#1916](https://github.com/iamharryliu/vigilant-broccoli/pull/1916))
@@ -149,8 +167,14 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The local k3s cluster serves an editable journal at `journal.vigilant-broccoli.internal`: the Docs MD editor over your `~/journal` clone, started with `pnpm journal:docker:up` (also part of `deploy:local`, alongside Docs MD). Edits change the working tree only, so commit and push them to Gitea; the deployed journal stays read-only. ([#1944](https://github.com/iamharryliu/vigilant-broccoli/pull/1944))
 
+### leetcode-react
+
+- Grind 75 is renamed LeetCode: the solutions browser moves to `leetcode.vigilant-broccoli.app` (staging at `staging-leetcode.vigilant-broccoli.app`) and the solutions to `projects/leetcode`; the old hosts are dropped with no redirect. ([#2038](https://github.com/iamharryliu/vigilant-broccoli/pull/2038))
+
 ### local-manager-next
 
+- Opening a tracked or untracked event calendar from the list now shows events in your browser's time zone instead of the calendar's Stockholm zone; the copied link stays zone-free. New calendars are created in UTC instead of Stockholm time. ([#2039](https://github.com/iamharryliu/vigilant-broccoli/pull/2039))
+- The API Keys tab is now a table with Name, Key, Email, Services, Last used, Created and a labelled Enabled switch, dates read like "Dec 25, 2026", the create and edit dialogs list services in three columns, and every key, including `legacy-shared`, can be edited or deleted from its row menu. ([#2036](https://github.com/iamharryliu/vigilant-broccoli/pull/2036))
 - Creating an event calendar no longer emails you an invite, and each event calendar's menu has a Share action that invites email addresses as viewers or editors and reports the result per address. ([#2018](https://github.com/iamharryliu/vigilant-broccoli/pull/2018))
 - A Photography page in the sidebar manages the public photography albums in their own file manager. Uploads there turn HEIC photos into JPEG and shrink every JPEG, PNG and WebP to at most 2000 px on the long edge, so iPhone photos show up in every browser at web size. ([#2025](https://github.com/iamharryliu/vigilant-broccoli/pull/2025))
 - The Create calendar event and Calendar - Subscribe bookmarklet links are now named "Calendar - Add event" and "Calendar - Subscribe" instead of "Bookmarklet", so a dragged bookmark needs no renaming. ([#2022](https://github.com/iamharryliu/vigilant-broccoli/pull/2022))
@@ -183,6 +207,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### mobile-manager-next
 
+- A missing or empty `VB_EXPRESS_API_KEY_MOBILE_MANAGER` in Vault now fails the deploy and `serve` instead of silently using the all-service admin key. ([#2042](https://github.com/iamharryliu/vigilant-broccoli/pull/2042))
+
+- Opening an event calendar or its Schedule, Week or Month view from the Event Calendars tab now shows events in your browser's time zone instead of the calendar's Stockholm zone; the copied link stays zone-free. ([#2039](https://github.com/iamharryliu/vigilant-broccoli/pull/2039))
+- Calls vb-express with its own key, limited to calendar, LLM, speech, tasks and text-to-speech, instead of the shared all-service key: deploys and `serve` put Vault's `VB_EXPRESS_API_KEY_MOBILE_MANAGER` in the app's `VB_EXPRESS_API_KEY`. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
 - A Send feedback row in the sidebar footer, above Sign out, files bug, UI and idea tickets with the page, browser and recent console errors attached; on phones it closes the drawer first. Hidden in the demo. ([#2014](https://github.com/iamharryliu/vigilant-broccoli/pull/2014))
 - Signing in with Google also asks for the Gmail settings permission, so it no longer replaces the token local-manager-next uses to set your Gmail signature with one that lacks it. ([#1989](https://github.com/iamharryliu/vigilant-broccoli/pull/1989))
 - `/apps` opens the Ente Auth and Jellyfin (Swiftfin) iOS apps instead of their web apps, adds Reddit and Shazam under Leisure, and starts Productivity with a Chrome tile, ordered Chrome, Gmail, Proton Mail, Ente Auth. ([#1964](https://github.com/iamharryliu/vigilant-broccoli/pull/1964))
@@ -266,6 +294,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib-crud-list
 
+- `CRUDItemTable` renders the same create, update and delete flow as a table: rows are described with `columns`, and the row menu sits in a fixed last column. ([#2036](https://github.com/iamharryliu/vigilant-broccoli/pull/2036))
 - `deleteConfirmation` takes a `label` that renames the Delete menu entry and its confirm button. ([#1898](https://github.com/iamharryliu/vigilant-broccoli/pull/1898))
 - The `search` field shows a search icon beside its ×. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - `CRUDItemList` can draw an outline around each row (`outlined`) and style its create button (`createButtonVariant`, `createButtonSize`, `createButtonClassName`), and `CRUDItemFormDialog` takes `triggerVariant`, `triggerSize` and `triggerClassName`. ([#1863](https://github.com/iamharryliu/vigilant-broccoli/pull/1863))
@@ -286,6 +315,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - New lib holding the Language view (learn, review, seen and settings tabs, mastered words, first-load spinner) and the word and sentence route handlers (`@vigilant-broccoli/react-lib-language-learning/server`) that mobile-manager-next and local-manager-next share; it replaces mobile-manager-next's own copies. ([#1932](https://github.com/iamharryliu/vigilant-broccoli/pull/1932))
 - Mastered words are per language: each language row has its own check button, Review shows a word until it is mastered in every shown language, and the Seen list flags the languages mastered so far. Example sentences use the English meaning being learned, Review sentences work in words you have seen but not mastered, the next button turns into a spinner while loading, and tapping a sentence word offers Mastered beside Learn. Mastered words turn green in a sentence as soon as you mark them, matched by spelling on your device, so no mastered words go to the model. ([#1936](https://github.com/iamharryliu/vigilant-broccoli/pull/1936))
+- Settings has a Your language choice (English by default): the word in your language heads Learn and Review above the other languages, and it is left out of the studied rows, mastery and Review. Example sentence translations are written in that language too. ([#2034](https://github.com/iamharryliu/vigilant-broccoli/pull/2034))
 - The dialog that opens when you tap a word in an example sentence shows a short English definition of the word, and Mastered reuses the lookup that produced it. ([#1938](https://github.com/iamharryliu/vigilant-broccoli/pull/1938))
 - Review has a Focus select (All or a shown language): with a language focused, a word mastered in it leaves Review whatever the other languages say. All, the default, keeps needing every shown language mastered. ([#1952](https://github.com/iamharryliu/vigilant-broccoli/pull/1952))
 
@@ -340,6 +370,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### vb-express
 
+- Seeds one API key per client app at boot (`chat`, `docs-md`, `hearth`, `mobile-manager`), each limited to the services that app calls, so a leaked app key no longer reaches every service or the API key admin routes; `legacy-shared` stays the admin key for local-manager-next. The `rotate-secrets` workflow fills the new keys in Vault; until it runs, the apps keep the admin key. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
 - Sign-in data moves from the shared Supabase project to Neon Postgres (set by `DATABASE_URL`), and the nightly Neon backup and weekly restore check cover it. ([#1636](https://github.com/iamharryliu/vigilant-broccoli/pull/1636))
 - The public photography albums list now includes each album's last upload time (`updatedAt`) so the gallery can show a date under each album. ([#2030](https://github.com/iamharryliu/vigilant-broccoli/pull/2030))
 

@@ -1,7 +1,14 @@
 import { randomBytes } from 'crypto';
 import { createVaultClient, VAULT_SECRET_PATH } from './vault-client';
 
-const ROTATE_KEYS = ['SHARED_APP_TOKEN', 'VB_EXPRESS_API_KEY'] as const;
+const ROTATE_KEYS = [
+  'SHARED_APP_TOKEN',
+  'VB_EXPRESS_API_KEY',
+  'VB_EXPRESS_API_KEY_CHAT',
+  'VB_EXPRESS_API_KEY_DOCS_MD',
+  'VB_EXPRESS_API_KEY_HEARTH',
+  'VB_EXPRESS_API_KEY_MOBILE_MANAGER',
+] as const;
 const TOKEN_BYTES = 32;
 
 function generateToken(): string {

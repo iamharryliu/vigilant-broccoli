@@ -43,9 +43,10 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
 
 🏗️  TERRAFORM
   tf:init                     Run terraform init in infrastructure/terraform
-  tf:plan                     Load vault env and run terraform plan
+  tf:plan                     Load vault env, list missing Pages projects (dry run), run terraform plan
   tf:import                   Load vault env and run terraform import <address> <id>
-  tf:apply                    Load vault env, apply terraform, run post-apply, then tf:vault:apply
+  tf:apply                    Load vault env, create missing Pages projects, apply terraform, run post-apply, then tf:vault:apply
+  tf:ensure-pages-projects    Load vault env and create Pages projects missing from the ensure-cf-project targets
   tf:post-apply               Run post-apply script
   tf:vault:init               Init the Vault roles/policies workspace (infrastructure/terraform/vault)
   tf:vault:plan               Load Vault provider env and plan Vault's JWT roles and policies
