@@ -58,6 +58,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - Manage has a Bookmarklet card with a draggable "Add to Bookmarks" link: clicking it on any page opens the app with that page's URL and title ready to add. Export, Import JSON and Clear all bookmarks are now cards, the last in the danger tone. ([#1905](https://github.com/iamharryliu/vigilant-broccoli/pull/1905))
 - Settings shows the theme as a card, as in Job Hunt. ([#1905](https://github.com/iamharryliu/vigilant-broccoli/pull/1905))
 
+### calendars
+
+- Opening an event calendar or its Schedule, Week or Month view now shows events in your browser's time zone instead of the calendar's Stockholm zone; the copied link stays zone-free. ([#2039](https://github.com/iamharryliu/vigilant-broccoli/pull/2039))
+
 ### chat
 
 - Speech calls vb-express with chat's own key, limited to speech-to-text and text-to-speech, instead of the shared all-service key: deploys and `serve` put Vault's `VB_EXPRESS_API_KEY_CHAT` in the app's `VB_EXPRESS_API_KEY`. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
@@ -166,6 +170,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### local-manager-next
 
+- Opening a tracked or untracked event calendar from the list now shows events in your browser's time zone instead of the calendar's Stockholm zone; the copied link stays zone-free. New calendars are created in UTC instead of Stockholm time. ([#2039](https://github.com/iamharryliu/vigilant-broccoli/pull/2039))
 - The API Keys tab is now a table with Name, Key, Email, Services, Last used, Created and a labelled Enabled switch, dates read like "Dec 25, 2026", the create and edit dialogs list services in three columns, and every key, including `legacy-shared`, can be edited or deleted from its row menu. ([#2036](https://github.com/iamharryliu/vigilant-broccoli/pull/2036))
 - Creating an event calendar no longer emails you an invite, and each event calendar's menu has a Share action that invites email addresses as viewers or editors and reports the result per address. ([#2018](https://github.com/iamharryliu/vigilant-broccoli/pull/2018))
 - A Photography page in the sidebar manages the public photography albums in their own file manager. Uploads there turn HEIC photos into JPEG and shrink every JPEG, PNG and WebP to at most 2000 px on the long edge, so iPhone photos show up in every browser at web size. ([#2025](https://github.com/iamharryliu/vigilant-broccoli/pull/2025))
@@ -199,6 +204,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### mobile-manager-next
 
+- Opening an event calendar or its Schedule, Week or Month view from the Event Calendars tab now shows events in your browser's time zone instead of the calendar's Stockholm zone; the copied link stays zone-free. ([#2039](https://github.com/iamharryliu/vigilant-broccoli/pull/2039))
 - Calls vb-express with its own key, limited to calendar, LLM, speech, tasks and text-to-speech, instead of the shared all-service key: deploys and `serve` put Vault's `VB_EXPRESS_API_KEY_MOBILE_MANAGER` in the app's `VB_EXPRESS_API_KEY`. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
 - A Send feedback row in the sidebar footer, above Sign out, files bug, UI and idea tickets with the page, browser and recent console errors attached; on phones it closes the drawer first. Hidden in the demo. ([#2014](https://github.com/iamharryliu/vigilant-broccoli/pull/2014))
 - Signing in with Google also asks for the Gmail settings permission, so it no longer replaces the token local-manager-next uses to set your Gmail signature with one that lacks it. ([#1989](https://github.com/iamharryliu/vigilant-broccoli/pull/1989))

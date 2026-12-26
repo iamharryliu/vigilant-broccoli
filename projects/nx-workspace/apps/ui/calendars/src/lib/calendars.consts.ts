@@ -3,6 +3,9 @@ import { PERSONAL_GOOGLE_CALENDAR } from '@harry/personal';
 export const GOOGLE_CALENDAR_EMBED_URL =
   'https://calendar.google.com/calendar/embed';
 
+export const TIME_ZONE_PARAM = 'ctz';
+export const DEFAULT_TIME_ZONE = 'UTC';
+
 export const CALENDAR_VIEW_MODE = {
   AGENDA: 'AGENDA',
   WEEK: 'WEEK',
