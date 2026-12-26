@@ -29,6 +29,9 @@ write_files:
           volumes:
             - /mnt/observability/grafana:/var/lib/grafana
             - /opt/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+            # Alert rules from `pnpm grafana:alerts:push`, kept on the data
+            # volume like dashboards so rule edits don't replace the VM.
+            - /mnt/observability/grafana/alerting:/etc/grafana/provisioning/alerting:ro
           depends_on:
             - loki
             - prometheus
@@ -197,9 +200,10 @@ write_files:
         }
 
         # Liveness for the whole VM, written by observability-health.sh:
-        # 200 while disk headroom is fine, every container is running and Fly
-        # logs arrived in the last 6h, 503 otherwise. Unauthenticated so Upptime can poll it; it exposes
-        # only that one bit.
+        # 200 while disk headroom is fine, every container is running, the
+        # log shipper's heartbeat reached Loki in the last 30m and no Grafana
+        # alert rule is firing, 503 otherwise. Unauthenticated so Upptime can
+        # poll it; it exposes only that one bit.
         location = /health {
           root /var/www/health;
           default_type text/plain;
@@ -436,6 +440,20 @@ write_files:
         problems="$problems fly-logs-unreadable"
       fi
 
+      # Grafana alert rules (grafana-alerting/) have no contact point; firing
+      # ones surface here so Upptime notifies. curl inside the grafana
+      # container: Grafana has no published port, loki-gateway's busybox wget
+      # cannot send basic auth without the password in its argv, and the admin
+      # credentials stay in that container's environment instead of this file.
+      # Fails closed like the Loki query.
+      firing=""
+      if alerts_resp=$(docker exec grafana sh -c 'curl -fsS -m 20 -u "$GF_SECURITY_ADMIN_USER:$GF_SECURITY_ADMIN_PASSWORD" "http://localhost:3000/api/alertmanager/grafana/api/v2/alerts?active=true&silenced=false&inhibited=false"' 2>/dev/null); then
+        firing=$(printf '%s' "$alerts_resp" | grep -o '"alertname":"[^"]*"' | cut -d'"' -f4 | sort -u | tr '\n' ' ')
+        for a in $firing; do problems="$problems grafana-alert-$a"; done
+      else
+        problems="$problems grafana-alerts-unreadable"
+      fi
+
       mkdir -p "$HEALTH_DIR"
       if [ -z "$problems" ]; then
         echo ok > "$HEALTH_DIR/ok"
@@ -445,7 +463,7 @@ write_files:
         status=degraded
       fi
 
-      echo "ts=$(date -u +%Y-%m-%dT%H:%M:%SZ) status=$status root_used_pct=$root_pct data_used_pct=$data_pct shipper_heartbeats_30m=$${fly_lines:-0} problems=\"$problems\"" >> "$LOG_FILE"
+      echo "ts=$(date -u +%Y-%m-%dT%H:%M:%SZ) status=$status root_used_pct=$root_pct data_used_pct=$data_pct shipper_heartbeats_30m=$${fly_lines:-0} grafana_alerts=\"$${firing% }\" problems=\"$problems\"" >> "$LOG_FILE"
 
   - path: /etc/systemd/system/observability-health.service
     permissions: '0644'
@@ -511,7 +529,10 @@ write_files:
 
       # Container uids: grafana runs as 472, loki as 10001, prometheus as
       # nobody (65534). Alloy runs as root and only reads probes/.
-      mkdir -p /mnt/observability/grafana/dashboards /mnt/observability/loki /mnt/observability/prometheus /mnt/observability/alloy/probes
+      # Both alerting dirs must exist before compose up: Docker cannot create
+      # a nested mountpoint inside the read-only provisioning bind mount.
+      mkdir -p /opt/observability/grafana/provisioning/alerting
+      mkdir -p /mnt/observability/grafana/dashboards /mnt/observability/grafana/alerting /mnt/observability/loki /mnt/observability/prometheus /mnt/observability/alloy/probes
       chown -R 472:472 /mnt/observability/grafana
       chown -R 10001:10001 /mnt/observability/loki
       chown -R 65534:65534 /mnt/observability/prometheus
