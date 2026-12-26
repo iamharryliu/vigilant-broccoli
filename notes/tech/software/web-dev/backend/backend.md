@@ -114,21 +114,7 @@ A lot of REST API design is subjected and really depends on how the APIs are imp
 
 #### HTTP Method Status Codes
 
-HTTP methods return different response status codes depending on the outcome of the request.
-
-- **200 - Okay**
-
-- **201 - Create**
-
-- **400 - Bad Request**: User has attempted to make a request using insufficient or bad data
-
-- **401 - Unauthorized**: Unauthenticated user has attempted to make a request to an endpoint that requires credentials.
-
-- **403 - Forbidden**: Authenticated user has attempted to make a request to an endpoint that requires credentials but **does not have permission** to access the requested endpoint.
-
-- **404 - Not Found**: User has attempted to make a request to a non-existent endpoint.
-
-- **500 - Internal Server Error**
+HTTP methods return different response status codes depending on the outcome of the request; see [Status Codes](../networking/protocols.md#status-codes).
 
 ### GraphQL API Design
 
