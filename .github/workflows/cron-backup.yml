@@ -42,7 +42,7 @@ jobs:
             kv/data/secrets BACKUP_R2_SECRET_ACCESS_KEY | BACKUP_R2_SECRET_ACCESS_KEY ;
 
       - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
@@ -96,7 +96,7 @@ jobs:
             kv/data/secrets BACKUP_R2_SECRET_ACCESS_KEY | BACKUP_R2_SECRET_ACCESS_KEY ;
 
       - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
@@ -149,7 +149,7 @@ jobs:
             kv/data/secrets BACKUP_R2_SECRET_ACCESS_KEY | BACKUP_R2_SECRET_ACCESS_KEY ;
 
       - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
@@ -206,7 +206,7 @@ jobs:
             kv/data/secrets BACKUP_R2_SECRET_ACCESS_KEY | BACKUP_R2_SECRET_ACCESS_KEY ;
 
       - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
@@ -270,7 +270,7 @@ jobs:
             kv/data/secrets BACKUP_R2_SECRET_ACCESS_KEY | BACKUP_R2_SECRET_ACCESS_KEY ;
 
       - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
@@ -314,7 +314,7 @@ jobs:
       # this workflow on main), whose objectViewer grant on the state bucket the
       # pull uses. The recipients are committed, so the pull needs no Vault.
       - name: Authenticate to Google Cloud as the drift SA
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
         with:
           workload_identity_provider: ${{ vars.TF_DRIFT_WIF_PROVIDER }}
           service_account: ${{ vars.TF_DRIFT_SERVICE_ACCOUNT }}
@@ -377,7 +377,7 @@ jobs:
       # The drift SA is read-only, so the upload switches to the shared SA
       # that writes gs://vigilant-broccoli-backup.
       - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
