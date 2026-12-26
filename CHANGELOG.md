@@ -129,6 +129,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### infrastructure
 
+- `pnpm tf:apply` now creates any missing Cloudflare Pages project before Terraform runs (`pnpm tf:plan` only lists them), so a new or renamed Pages hostname can be applied from its PR branch before merging, with no manual wrangler commands or failed deploy re-run; `verify-staging` points at a missing apply when a hostname does not resolve. ([#2041](https://github.com/iamharryliu/vigilant-broccoli/pull/2041))
 - `pnpm jellyfin:local:up` starts a local Jellyfin on port 8096 with the movies folder mounted read-only, with `down`, `logs` and `open` scripts beside it. ([#1886](https://github.com/iamharryliu/vigilant-broccoli/pull/1886))
 - Terraform state for both roots moves from HCP Terraform to the versioned GCS bucket `vigilant-broccoli-tf-state`, created by the new `pnpm tf:state:bootstrap` with access limited to the operator and the two CI service accounts; the HCP token, its rotation script and `secret-rotation:tf-cloud` are gone, and `pnpm tf:unlock` now takes the lock ID. ([#1921](https://github.com/iamharryliu/vigilant-broccoli/pull/1921))
 - A read-only journal viewer, reachable only by the owner through Cloudflare Access, rebuilds every 15 minutes from the journal repo, so it can be read from any device. ([#1916](https://github.com/iamharryliu/vigilant-broccoli/pull/1916))
