@@ -49,7 +49,7 @@
       "executor": "nx:run-commands",
       "dependsOn": ["build-editable"],
       "options": {
-        "command": "VB_EXPRESS_URL=https://staging-vb-express.fly.dev env -u GITHUB_TOKEN NODE_EXTRA_CA_CERTS=./scripts/vault-ca.crt node --import tsx scripts/fetch-secrets.ts --env-file apps/ui/docs-md/.env.local.example --map VB_EXPRESS_API_KEY_DOCS_MD:VB_EXPRESS_API_KEY 'docker compose -f apps/ui/docs-md/local/docker-compose.yml up -d --build'"
+        "command": "VB_EXPRESS_URL=https://staging-vb-express.fly.dev env -u GITHUB_TOKEN NODE_EXTRA_CA_CERTS=./scripts/vault-ca.crt node --import tsx scripts/fetch-secrets.ts --env-file apps/ui/docs-md/.env.local.example --map-required VB_EXPRESS_API_KEY_DOCS_MD:VB_EXPRESS_API_KEY 'docker compose -f apps/ui/docs-md/local/docker-compose.yml up -d --build'"
       }
     },
     "docker:down": {
@@ -62,7 +62,7 @@
       "executor": "nx:run-commands",
       "dependsOn": ["build-editable"],
       "options": {
-        "command": "VB_EXPRESS_URL=https://staging-vb-express.fly.dev env -u GITHUB_TOKEN NODE_EXTRA_CA_CERTS=./scripts/vault-ca.crt node --import tsx scripts/fetch-secrets.ts --env-file apps/ui/docs-md/.env.local.example --map VB_EXPRESS_API_KEY_DOCS_MD:VB_EXPRESS_API_KEY 'node apps/ui/docs-md/local/server.mjs'"
+        "command": "VB_EXPRESS_URL=https://staging-vb-express.fly.dev env -u GITHUB_TOKEN NODE_EXTRA_CA_CERTS=./scripts/vault-ca.crt node --import tsx scripts/fetch-secrets.ts --env-file apps/ui/docs-md/.env.local.example --map-required VB_EXPRESS_API_KEY_DOCS_MD:VB_EXPRESS_API_KEY 'node apps/ui/docs-md/local/server.mjs'"
       }
     },
     "serve": {

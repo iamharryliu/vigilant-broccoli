@@ -36,7 +36,7 @@
     "serve": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "NODE_EXTRA_CA_CERTS=./scripts/vault-ca.crt node --import tsx scripts/fetch-secrets.ts --env-file apps/ui/chat/.env.example --map VB_EXPRESS_API_KEY_CHAT:VB_EXPRESS_API_KEY 'cd apps/ui/chat && next dev --webpack'",
+        "command": "NODE_EXTRA_CA_CERTS=./scripts/vault-ca.crt node --import tsx scripts/fetch-secrets.ts --env-file apps/ui/chat/.env.example --map-required VB_EXPRESS_API_KEY_CHAT:VB_EXPRESS_API_KEY 'cd apps/ui/chat && next dev --webpack'",
         "env": {
           "VB_EXPRESS_URL": "https://staging-vb-express.fly.dev"
         }
