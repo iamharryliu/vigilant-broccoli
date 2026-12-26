@@ -97,7 +97,7 @@
 | Generated repo stats | `repo-stats` pre-commit hook keeps the app, service, image and package counts in the README current | [code-quality-tools.md](./code-quality-tools.md) |
 | Root scripts and cheatsheets | Root `package.json` scripts documented in `docs/cheatsheet.md` and browsed through `scripts/node/cheatsheet.mjs`; shell aliases under `setup/dotfiles` | [cheatsheet.md](./cheatsheet.md) |
 | Static analysis and secret scanning | ESLint (including `import/no-cycle` and `require-dark-variant`), CodeQL, Gitleaks and the deploy security gate | [code-quality-tools.md](./code-quality-tools.md) |
-| Testing | Vitest for Nx projects, Playwright end-to-end tests for `component-library` and `local-manager-next`, `unittest` for Grind 75 | [code-quality-tools.md](./code-quality-tools.md) |
+| Testing | Vitest for Nx projects, Playwright end-to-end tests for `component-library` and `local-manager-next`, `unittest` for LeetCode | [code-quality-tools.md](./code-quality-tools.md) |
 | Toolchain pinning | `mise.toml` for tool versions and `.nvmrc` for Node |  |
 
 ## Reliability

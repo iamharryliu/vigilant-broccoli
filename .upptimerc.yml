@@ -6,8 +6,8 @@ sites:
     url: https://staging-docs.harryliu.dev/
     maxRedirects: 0
     expectedStatusCodes: [302]
-  - name: staging-grind-75
-    url: https://staging-grind-75.vigilant-broccoli.app/
+  - name: staging-leetcode
+    url: https://staging-leetcode.vigilant-broccoli.app/
     maxRedirects: 0
     expectedStatusCodes: [302]
   - name: staging-context
@@ -192,8 +192,8 @@ sites:
     url: https://uptime.vigilant-broccoli.app/
   - name: production-docs
     url: https://docs.harryliu.dev/
-  - name: production-grind-75
-    url: https://grind-75.vigilant-broccoli.app/
+  - name: production-leetcode
+    url: https://leetcode.vigilant-broccoli.app/
   - name: production-context
     url: https://context.vigilant-broccoli.app/
   - name: production-bookmarks

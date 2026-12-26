@@ -10,6 +10,7 @@ set -uo pipefail
 CONFIG=${1:-.upptimerc.yml}
 ATTEMPTS=${ATTEMPTS:-4}
 RETRY_DELAY=${RETRY_DELAY:-15}
+CURL_COULDNT_RESOLVE_HOST=6
 
 sites=$(awk '
   function flush() { if (name ~ /^staging-/) print name "\t" url "\t" expected }
@@ -23,8 +24,9 @@ probe() {
   local url=$1 expected=$2 auth=()
   [[ -n "${CF_ACCESS_CLIENT_ID:-}" && "$expected" == 302 ]] &&
     auth=(-H "CF-Access-Client-Id: ${CF_ACCESS_CLIENT_ID}" -H "CF-Access-Client-Secret: ${CF_ACCESS_CLIENT_SECRET}")
-  local out status location
-  out=$(curl -sS -o /dev/null -m 20 -w '%{http_code} %{redirect_url}' "${auth[@]}" "$url") || return 1
+  local out status location rc=0
+  out=$(curl -sS -o /dev/null -m 20 -w '%{http_code} %{redirect_url}' "${auth[@]}" "$url") || rc=$?
+  ((rc == 0)) || { curl_rc=$rc; return 1; }
   status=${out%% *}
   location=${out#* }
 
@@ -43,10 +45,18 @@ failed=()
 while IFS=$'\t' read -r name url expected; do
   ok=false
   for ((i = 1; i <= ATTEMPTS; i++)); do
+    curl_rc=0
     if probe "$url" "$expected"; then ok=true; break; fi
     sleep "$RETRY_DELAY"
   done
-  if $ok; then echo "ok    $name $url"; else echo "FAIL  $name $url"; failed+=("$name"); fi
+  if $ok; then
+    echo "ok    $name $url"
+  else
+    hint=""
+    ((curl_rc == CURL_COULDNT_RESOLVE_HOST)) && hint=" (DNS not found: was pnpm tf:apply run for this hostname?)"
+    echo "FAIL  $name $url$hint"
+    failed+=("$name")
+  fi
 done <<<"$sites"
 
 if ((${#failed[@]})); then

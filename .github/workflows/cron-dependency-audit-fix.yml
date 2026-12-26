@@ -2,7 +2,7 @@ name: cron-dependency-audit-fix
 
 # Weekly deterministic patch of high and critical npm advisories with in-range
 # lockfile bumps. No agent runs: `scripts/node/dependency-audit-fix.mjs` audits
-# the repo root, grind-75, nx-workspace (pnpm) and the code-server web terminal
+# the repo root, leetcode, nx-workspace (pnpm) and the code-server web terminal
 # (npm), updates only the alerted packages inside their existing ranges, and
 # fails on any pnpm-workspace.yaml, `overrides`, major or pin-drift change.
 # Advisories needing a major or an upstream release are listed, never forced.
@@ -66,7 +66,7 @@ jobs:
             echo "$unexpected"
             exit 1
           fi
-          for dir in . projects/grind-75/typescript projects/nx-workspace; do
+          for dir in . projects/leetcode/typescript projects/nx-workspace; do
             pnpm -C "$dir" install --frozen-lockfile --ignore-scripts
           done
           echo "changed=true" >> "$GITHUB_OUTPUT"

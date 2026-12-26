@@ -60,7 +60,8 @@ async function fetchSecrets(
   if (mappings && mappings.length > 0) {
     for (const { from, to } of mappings) {
       const value = (secrets as Record<string, unknown>)[from];
-      if (typeof value !== 'string') {
+      // An empty source would clobber the target's own value, which callers rely on as the fallback.
+      if (typeof value !== 'string' || !value) {
         console.warn(`⚠ --map skipped: "${from}" not found in secrets`);
         continue;
       }
