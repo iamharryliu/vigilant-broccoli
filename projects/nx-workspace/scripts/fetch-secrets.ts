@@ -14,21 +14,28 @@ function parseEnvFileKeys(filePath: string): Set<string> {
   return keys;
 }
 
+const MAP_FLAG = '--map';
+const MAP_REQUIRED_FLAG = '--map-required';
+
+type Mapping = { from: string; to: string; required: boolean };
+
 function parseArgs(argv: string[]) {
   const envFiles: string[] = [];
-  const mappings: Array<{ from: string; to: string }> = [];
+  const mappings: Mapping[] = [];
   const rest: string[] = [];
 
   for (let i = 0; i < argv.length; i++) {
+    const isMapFlag = argv[i] === MAP_FLAG || argv[i] === MAP_REQUIRED_FLAG;
     if (argv[i] === '--env-file' && i + 1 < argv.length) {
       envFiles.push(argv[++i]);
-    } else if (argv[i] === '--map' && i + 1 < argv.length) {
+    } else if (isMapFlag && i + 1 < argv.length) {
+      const flag = argv[i];
       const [from, to] = argv[++i].split(':');
       if (!from || !to) {
-        console.error(`Error: --map expects SOURCE:TARGET, got "${argv[i]}"`);
+        console.error(`Error: ${flag} expects SOURCE:TARGET, got "${argv[i]}"`);
         process.exit(1);
       }
-      mappings.push({ from, to });
+      mappings.push({ from, to, required: flag === MAP_REQUIRED_FLAG });
     } else {
       rest.push(argv[i]);
     }
@@ -40,7 +47,7 @@ function parseArgs(argv: string[]) {
 async function fetchSecrets(
   secretPath: string,
   allowedKeys?: Set<string>,
-  mappings?: Array<{ from: string; to: string }>,
+  mappings?: Mapping[],
 ) {
   const vault = await createVaultClient();
 
@@ -58,11 +65,17 @@ async function fetchSecrets(
   }
 
   if (mappings && mappings.length > 0) {
-    for (const { from, to } of mappings) {
+    for (const { from, to, required } of mappings) {
       const value = (secrets as Record<string, unknown>)[from];
-      // An empty source would clobber the target's own value, which callers rely on as the fallback.
+      // An empty source would clobber the target's own value, which plain --map callers rely on as the fallback.
       if (typeof value !== 'string' || !value) {
-        console.warn(`⚠ --map skipped: "${from}" not found in secrets`);
+        if (required) {
+          console.error(
+            `Error: ${MAP_REQUIRED_FLAG} source "${from}" is missing or empty in secrets; refusing to leave "${to}" at its fallback value. Run the rotate-secrets workflow or add ${from} to Vault kv/data/secrets`,
+          );
+          process.exit(1);
+        }
+        console.warn(`⚠ ${MAP_FLAG} skipped: "${from}" not found in secrets`);
         continue;
       }
       process.env[to] = value;

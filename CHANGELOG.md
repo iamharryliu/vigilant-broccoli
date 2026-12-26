@@ -65,6 +65,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### chat
 
 - Speech calls vb-express with chat's own key, limited to speech-to-text and text-to-speech, instead of the shared all-service key: deploys and `serve` put Vault's `VB_EXPRESS_API_KEY_CHAT` in the app's `VB_EXPRESS_API_KEY`. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
+- A missing or empty `VB_EXPRESS_API_KEY_CHAT` in Vault now fails the deploy and `serve` instead of silently using the all-service admin key. ([#2042](https://github.com/iamharryliu/vigilant-broccoli/pull/2042))
 
 ### chatbot
 
@@ -90,6 +91,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### docs-md
 
 - The editable server's AI edit uses its own LLM-only key instead of the shared all-service key: `docs-md:docker:up` and `serve-editable` put Vault's `VB_EXPRESS_API_KEY_DOCS_MD` in `VB_EXPRESS_API_KEY`. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
+- A missing or empty `VB_EXPRESS_API_KEY_DOCS_MD` in Vault now fails `docs-md:docker:up` and `serve-editable` instead of silently using the all-service admin key. ([#2042](https://github.com/iamharryliu/vigilant-broccoli/pull/2042))
 
 ### dotfiles
 
@@ -121,6 +123,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
+- A missing or empty `VB_EXPRESS_API_KEY_HEARTH` in Vault now fails the deploy and `serve:local` instead of silently using the all-service admin key. ([#2042](https://github.com/iamharryliu/vigilant-broccoli/pull/2042))
 - Calls vb-express with its own key, limited to LLM, messaging, price tracker, storage and Where Is, instead of the shared all-service key: deploys and `serve:local` put Vault's `VB_EXPRESS_API_KEY_HEARTH` in the app's `VB_EXPRESS_API_KEY`. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
 - Storage Manager moves to `/storage-manager` (old `/where-is` links, including printed QR labels, redirect) and each storage unit's menu has an Add note option: a note with an optional Low supply or Checked out category shows as a badge with a coloured dot beside the storage area; clicking it opens the note with a Remove button. Notes are included in export and import. ([#2024](https://github.com/iamharryliu/vigilant-broccoli/pull/2024))
 - A Send feedback row at the bottom of the sidebar, translated in every language, opens a dialog to report a bug, UI problem or idea; the ticket carries the page, browser and recent console errors. Hidden in the demo. ([#2014](https://github.com/iamharryliu/vigilant-broccoli/pull/2014))
@@ -203,6 +206,8 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The Local and Network pages are one page that fits the frame's height: IP, disk and speed (with icons), Local Credentials (now also copying the public SSH key and generating secrets), WireGuard, Tailscale and Network Audit in the first column, and This Machine (listening services full height, Docker and PM2 half height each), LAN and Connection Map tabs beside it. The map shows its connection list below it, every card scrolls inside itself, and `next dev` no longer fails to compile the instrumentation hook. ([#1931](https://github.com/iamharryliu/vigilant-broccoli/pull/1931))
 
 ### mobile-manager-next
+
+- A missing or empty `VB_EXPRESS_API_KEY_MOBILE_MANAGER` in Vault now fails the deploy and `serve` instead of silently using the all-service admin key. ([#2042](https://github.com/iamharryliu/vigilant-broccoli/pull/2042))
 
 - Opening an event calendar or its Schedule, Week or Month view from the Event Calendars tab now shows events in your browser's time zone instead of the calendar's Stockholm zone; the copied link stays zone-free. ([#2039](https://github.com/iamharryliu/vigilant-broccoli/pull/2039))
 - Calls vb-express with its own key, limited to calendar, LLM, speech, tasks and text-to-speech, instead of the shared all-service key: deploys and `serve` put Vault's `VB_EXPRESS_API_KEY_MOBILE_MANAGER` in the app's `VB_EXPRESS_API_KEY`. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))

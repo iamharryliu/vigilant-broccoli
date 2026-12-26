@@ -12,7 +12,7 @@ The deployed Docs MD sites are read-only snapshots. A separate local container s
 
 ## Run it
 
-Both targets build the client with `vite build --mode editable` and pull `VB_EXPRESS_API_KEY` from Vault through `fetch-secrets.ts` (keys listed in [`.env.local.example`](../../.env.local.example), `VB_EXPRESS_URL` set to the staging gateway like Hearth's local serve). `--map VB_EXPRESS_API_KEY_DOCS_MD:VB_EXPRESS_API_KEY` replaces it with the llm-only Docs MD key; while that key is not in Vault the map warns and the admin key stays.
+Both targets build the client with `vite build --mode editable` and pull `VB_EXPRESS_API_KEY` from Vault through `fetch-secrets.ts` (keys listed in [`.env.local.example`](../../.env.local.example), `VB_EXPRESS_URL` set to the staging gateway like Hearth's local serve). `--map-required VB_EXPRESS_API_KEY_DOCS_MD:VB_EXPRESS_API_KEY` replaces it with the llm-only Docs MD key; if that key is missing or empty in Vault the serve exits non-zero instead of keeping the admin key.
 
 - `pnpm docs-md:docker:up` starts the `docs-md-local` container on `127.0.0.1:4400` with this repo's `notes/` mounted read-write. The local k3s ingress serves it at `https://docs.vigilant-broccoli.internal` (needs the `hosts` entry and the cluster manifests from `main`), local-manager-next embeds it on its [Docs page](../../../local-manager-next/docs/features/docs.md), and "Docs (Local)" is a Home quick link. `docs-md:docker:down` and `docs-md:docker:logs` stop and tail it.
 - `pnpm docs-md:serve-editable` runs the same server on the host at `http://localhost:3000` (`PORT` overrides it), editing `notes/` directly.

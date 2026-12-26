@@ -78,7 +78,7 @@ Better Auth's `user`, `session`, `account`, `verification` and `apikey` tables l
 | `legacy-shared` | `VB_EXPRESS_API_KEY` | every service, plus the admin routes | local-manager-next |
 | `mobile-manager` | `VB_EXPRESS_API_KEY_MOBILE_MANAGER` | `calendar`, `llm`, `speech-to-text`, `tasks`, `text-to-speech` | mobile-manager-next |
 
-Every client still reads `VB_EXPRESS_API_KEY`; its deploy and local serve remap its own Vault key onto that name (`secretAliases` in `scripts/deploy-vercel.ts`, `--map VB_EXPRESS_API_KEY_<APP>:VB_EXPRESS_API_KEY` on `scripts/fetch-secrets.ts`).
+Every client still reads `VB_EXPRESS_API_KEY`; its deploy and local serve remap its own Vault key onto that name (`secretAliases` in `scripts/deploy-vercel.ts`, `--map-required VB_EXPRESS_API_KEY_<APP>:VB_EXPRESS_API_KEY` on `scripts/fetch-secrets.ts`). A missing or empty per-app key fails the deploy or serve rather than shipping the admin key.
 
 A client calling a service outside its list gets 401. When a client starts calling a new service, add it to the entry's `services`; the next boot widens the key.
 

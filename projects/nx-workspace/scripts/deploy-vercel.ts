@@ -73,8 +73,8 @@ async function fetchSecretsFromVault(): Promise<VaultSecrets> {
 
 const VB_EXPRESS_API_KEY = 'VB_EXPRESS_API_KEY';
 
-// Falls back to the target's own Vault value (for VB_EXPRESS_API_KEY, the admin
-// key) so a deploy before rotate-secrets fills the alias never ships an empty key.
+// A configured alias must exist in Vault: falling back to the target's own value
+// would silently ship the all-service admin key (VB_EXPRESS_API_KEY) to a client.
 const readVaultSecret = (
   vaultSecrets: VaultSecrets,
   key: string,
@@ -82,14 +82,13 @@ const readVaultSecret = (
 ) => {
   const alias = secretAliases[key];
   if (!alias) return vaultSecrets[key];
-  if (vaultSecrets[alias]) {
-    console.log(`✓ ${key}: using ${alias}`);
-    return vaultSecrets[alias];
+  if (!vaultSecrets[alias]) {
+    throw new Error(
+      `${key}: alias ${alias} is missing or empty in Vault; run the rotate-secrets workflow or add ${alias} to Vault kv/data/secrets`,
+    );
   }
-  console.warn(
-    `⚠ ${key}: alias ${alias} not found in vault, falling back to ${key}`,
-  );
-  return vaultSecrets[key];
+  console.log(`✓ ${key}: using ${alias}`);
+  return vaultSecrets[alias];
 };
 
 const vercelEnv = { ...process.env };
