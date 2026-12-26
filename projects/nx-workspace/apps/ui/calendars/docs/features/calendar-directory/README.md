@@ -35,7 +35,7 @@ The app is a static bundle: no credential, API key or database snapshot is in it
 
 ## Link construction
 
-`https://calendar.google.com/calendar/embed?src=<encodeURIComponent(calendarId)>`, plus `&mode=AGENDA|WEEK|MONTH` for the Schedule, Week and Month links. The copy control copies the base link.
+`https://calendar.google.com/calendar/embed?src=<encodeURIComponent(calendarId)>`. Opened links (the name, Schedule, Week and Month) add `&ctz=<browser IANA zone>` (`withTimeZone`, falling back to `UTC`) so events show in the viewer's zone instead of the calendar's, and the view links add `&mode=AGENDA|WEEK|MONTH`. The copy control copies the base link without `ctz`, so each recipient gets their own zone, and `getGoogleCalendarId` reads `src` from that base link.
 
 ## Browser storage
 

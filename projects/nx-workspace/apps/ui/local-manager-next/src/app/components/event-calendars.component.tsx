@@ -747,7 +747,10 @@ export const EventCalendarsComponent = () => {
                 <div className="flex flex-col gap-1">
                   <Text weight="medium">{calendar.name}</Text>
                   <a
-                    href={buildGoogleCalendarUrl(calendar.googleCalendarId)}
+                    href={buildGoogleCalendarUrl(
+                      calendar.googleCalendarId,
+                      timeZone,
+                    )}
                     target="_blank"
                     rel="noreferrer"
                     title={OPEN_IN_GOOGLE_CALENDAR}
