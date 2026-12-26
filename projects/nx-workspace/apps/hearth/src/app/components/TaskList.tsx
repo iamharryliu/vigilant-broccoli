@@ -269,6 +269,7 @@ export function TaskList({
               <Button
                 variant="outline"
                 size="icon"
+                className="min-w-9 shrink-0"
                 aria-label={t('TASKS.MANAGE_ARIA')}
                 onClick={() => setManagerOpen(true)}
               >

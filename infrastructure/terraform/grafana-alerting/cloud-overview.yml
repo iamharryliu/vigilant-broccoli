@@ -1,0 +1,162 @@
+# Grafana alert rules for the Cloud overview signals. Synced onto grafana-vm's
+# data volume by `pnpm grafana:alerts:push`, not user_data, so edits never
+# replace the VM. No contact point: observability-health.sh reads firing
+# alerts from Grafana's Alertmanager API and turns /health 503, which Upptime
+# notifies on. Titles become `grafana-alert-<title>` in /health's problems, so
+# keep them kebab-case. Deleting a rule needs a `deleteRules` entry here
+# (removing it from this file only stops provisioning it).
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: cloud-overview
+    folder: Cloud overview
+    interval: 1m
+    rules:
+      # Probe series are sparse (5m or 30m scrapes, past Prometheus's 5m
+      # lookback), so every query reads the latest sample via last_over_time.
+      - uid: public-url-failing
+        title: public-url-failing
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: last_over_time(probe_success{cadence="fast"}[10m])
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              datasource:
+                type: __expr__
+                uid: __expr__
+              conditions:
+                - evaluator:
+                    type: lt
+                    params: [1]
+        noDataState: OK
+        execErrState: Error
+        # Two to three consecutive 5m probes.
+        for: 10m
+        annotations:
+          summary: '{{ $labels.name }} ({{ $labels.instance }}) has failed its probe for 10 minutes.'
+        labels:
+          signal: probe
+        isPaused: false
+
+      - uid: public-url-failing-fly
+        title: public-url-failing-fly
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 2100
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: last_over_time(probe_success{cadence="slow"}[35m])
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              datasource:
+                type: __expr__
+                uid: __expr__
+              conditions:
+                - evaluator:
+                    type: lt
+                    params: [1]
+        noDataState: OK
+        execErrState: Error
+        # Fly targets are probed every 30m and may miss once while a suspended
+        # machine cold-starts; one failed sample holds for 30m, so pending
+        # must outlast it and fire only on two consecutive misses.
+        for: 40m
+        annotations:
+          summary: '{{ $labels.name }} ({{ $labels.instance }}) has failed two consecutive 30-minute probes.'
+        labels:
+          signal: probe
+        isPaused: false
+
+      - uid: certificate-expiring
+        title: certificate-expiring
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 2100
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: (last_over_time(probe_ssl_earliest_cert_expiry[35m]) - time()) / 86400
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              datasource:
+                type: __expr__
+                uid: __expr__
+              conditions:
+                - evaluator:
+                    type: lt
+                    params: [14]
+        noDataState: OK
+        execErrState: Error
+        for: 1h
+        annotations:
+          summary: 'The certificate for {{ $labels.instance }} expires in {{ humanize $values.A.Value }} days.'
+        labels:
+          signal: certificate
+        isPaused: false
+
+      # Complements observability-health.sh's DISK_THRESHOLD_PCT=80 check,
+      # which works even when a full disk has taken Grafana down.
+      - uid: disk-filling
+        title: disk-filling
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 21600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: predict_linear(node_filesystem_avail_bytes{mountpoint=~"/|/mnt/observability"}[6h], 3 * 86400)
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              datasource:
+                type: __expr__
+                uid: __expr__
+              conditions:
+                - evaluator:
+                    type: lt
+                    params: [0]
+        noDataState: OK
+        execErrState: Error
+        for: 1h
+        annotations:
+          summary: '{{ $labels.mountpoint }} is on track to fill within 3 days.'
+        labels:
+          signal: disk
+        isPaused: false
