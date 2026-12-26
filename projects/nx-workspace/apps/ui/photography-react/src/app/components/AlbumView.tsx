@@ -1,7 +1,7 @@
 import { useState } from 'react';
+import { Breadcrumb } from '@vigilant-broccoli/react-lib';
 import {
   ImageCarouselDialog,
-  interceptPlainClick,
   MasonryLayout,
 } from '@vigilant-broccoli/react-lib-media';
 import { photoUrl } from '../../lib/photography.api';
@@ -24,16 +24,16 @@ export const AlbumView = ({
 
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <a
-          href={toAppHref(HOME_PATH)}
-          onClick={interceptPlainClick(() => onNavigate(HOME_PATH))}
-          className="text-sm text-muted-foreground hover:underline"
-        >
-          ← {t('ACTIONS.BACK')}
-        </a>
-        <h1 className="text-2xl font-semibold">{album.title}</h1>
-      </div>
+      <Breadcrumb
+        current={album.title}
+        ancestors={[
+          {
+            label: t('ALBUMS.TITLE'),
+            href: toAppHref(HOME_PATH),
+            onSelect: () => onNavigate(HOME_PATH),
+          },
+        ]}
+      />
       <MasonryLayout
         items={urls.map((url, index) => ({
           id: url,

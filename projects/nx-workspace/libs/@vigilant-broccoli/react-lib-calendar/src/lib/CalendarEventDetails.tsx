@@ -11,6 +11,7 @@ import {
   Video,
 } from 'lucide-react';
 import {
+  ColorDot,
   Dialog,
   DialogContent,
   DialogTitle,
@@ -215,10 +216,7 @@ const SheetHeader = ({
   <div className="shrink-0 px-4 pb-3 pr-12 pt-4 sm:px-6 sm:pr-12 sm:pt-6">
     {calendarName && (
       <p className="mb-1 flex items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400">
-        <span
-          className="h-2.5 w-2.5 shrink-0 rounded-full"
-          style={{ backgroundColor: calendarColor }}
-        />
+        <ColorDot color={calendarColor} />
         <span className="truncate">{calendarName}</span>
       </p>
     )}

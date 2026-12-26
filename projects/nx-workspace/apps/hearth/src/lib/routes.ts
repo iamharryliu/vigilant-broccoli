@@ -5,8 +5,9 @@ import { KITCHEN_PLANNER_TAB_PARAM } from './kitchen-planner-tabs';
 import { WHERE_IS_TAB_PARAM } from './where-is-tabs';
 
 export const WHERE_IS_ITEM_PARAM = 'item';
-export const WHERE_IS_ENDPOINT = '/api/where-is';
-export const WHERE_IS_ROOMS_ENDPOINT = '/api/where-is/rooms';
+export const WHERE_IS_ENDPOINT = '/api/storage-manager';
+export const WHERE_IS_ROOMS_ENDPOINT = '/api/storage-manager/rooms';
+export const WHERE_IS_NOTES_ENDPOINT = '/api/storage-manager/notes';
 
 export const ROUTES = {
   HOME: '/',
@@ -17,11 +18,12 @@ export const ROUTES = {
   HOMES: '/homes',
   HOME_DETAIL: (id: string | number) => `/homes/${id}`,
   JOIN: (token: string) => `/join/${encodeURIComponent(token)}`,
-  WHERE_IS: '/where-is',
-  WHERE_IS_DETAIL: (id: string) => `/where-is/${id}`,
-  WHERE_IS_TAB: (tab: string) => `/where-is?${WHERE_IS_TAB_PARAM}=${tab}`,
+  WHERE_IS: '/storage-manager',
+  WHERE_IS_DETAIL: (id: string) => `/storage-manager/${id}`,
+  WHERE_IS_TAB: (tab: string) =>
+    `/storage-manager?${WHERE_IS_TAB_PARAM}=${tab}`,
   WHERE_IS_DASHBOARD_ITEM: (id: string) =>
-    `/where-is?${WHERE_IS_ITEM_PARAM}=${id}`,
+    `/storage-manager?${WHERE_IS_ITEM_PARAM}=${id}`,
   LOCATOR: '/locator',
   AUTH_CALLBACK: '/auth/callback',
   CALENDAR: '/calendar',

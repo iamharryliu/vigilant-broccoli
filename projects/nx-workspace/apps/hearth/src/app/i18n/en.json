@@ -369,6 +369,7 @@
     "CREATE": "Unit",
     "VIEW_DETAILS": "View details",
     "SHARE": "Share",
+    "ADD_NOTE": "Add note",
     "PRINT": "Print",
     "PRINT_ALL_TITLE": "Print QR labels",
     "PRINT_ALL_DESCRIPTION": "Prints every storage unit's QR code and name in rows, with dashed lines to cut along.",

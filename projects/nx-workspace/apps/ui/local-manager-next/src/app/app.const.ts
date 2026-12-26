@@ -33,6 +33,10 @@ export const SIDEBAR_ROUTE = {
     title: 'CMS',
     path: '/cms',
   },
+  PHOTOGRAPHY: {
+    title: 'Photography',
+    path: '/photography',
+  },
   KNOWLEDGE_BASE: {
     title: 'Knowledge Base',
     path: '/knowledge-base',
@@ -68,6 +72,10 @@ export const SIDEBAR_ROUTE = {
   BACKGROUND_TASKS: {
     title: 'Background Tasks',
     path: '/background-tasks',
+  },
+  TICKETS: {
+    title: 'Tickets',
+    path: '/tickets',
   },
   NOTEPAD: {
     title: 'Notepad',

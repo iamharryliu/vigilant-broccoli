@@ -314,9 +314,24 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
   },
 };
 
+const EVENT_CALENDAR_SHARE_PATH = /^\/api\/event-calendars\/[^/]+\/share$/;
+
+const demoShare = async (request: Request) => {
+  const { emails = [] } = await readJson(request);
+  return Response.json({
+    results: (emails as string[]).map(email => ({ email, result: 'shared' })),
+  });
+};
+
 // `pathname` is the path the client called, before the demo rewrite.
 export const handleDemoApiRequest = (request: Request, pathname: string) => {
   const url = new URL(request.url);
+  if (
+    request.method === HTTP_METHOD.POST &&
+    EVENT_CALENDAR_SHARE_PATH.test(pathname)
+  ) {
+    return demoShare(request);
+  }
   const handler = ROUTES[pathname]?.[request.method];
   return handler ? handler(request, url) : disabled();
 };

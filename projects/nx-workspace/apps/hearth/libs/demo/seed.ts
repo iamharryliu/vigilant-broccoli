@@ -384,4 +384,16 @@ export const createSeed = (): Store => ({
     ...inHome,
     ...timestamps,
   })),
+  where_is_notes: [
+    [0, 'Only two bulbs left', 'low_supply'],
+    [2, 'Borrowed by the neighbours', 'checked_out'],
+  ].map(([item, text, category], index) => ({
+    id: id(170 + index),
+    item_id: id(160 + (item as number)),
+    text,
+    category,
+    user_id: DEMO_USER.id,
+    ...inHome,
+    ...timestamps,
+  })),
 });

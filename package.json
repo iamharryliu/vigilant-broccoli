@@ -16,9 +16,10 @@
     "fly:login": "flyctl auth login",
     "oracle:config": "vim ~/.oci/config",
     "tf:init": "cd infrastructure/terraform && terraform init",
-    "tf:plan": "eval $(./infrastructure/terraform/scripts/load-vault-tf-env.sh) && cd infrastructure/terraform && terraform plan",
+    "tf:plan": "eval $(./infrastructure/terraform/scripts/load-vault-tf-env.sh) && ./infrastructure/terraform/scripts/ensure-pages-projects.sh --dry-run && cd infrastructure/terraform && terraform plan",
     "tf:import": "eval $(./infrastructure/terraform/scripts/load-vault-tf-env.sh) && cd infrastructure/terraform && terraform import",
-    "tf:apply": "eval $(./infrastructure/terraform/scripts/load-vault-tf-env.sh) && cd infrastructure/terraform && terraform apply && cd ../.. && ./infrastructure/terraform/scripts/post-apply.sh && pnpm tf:vault:apply",
+    "tf:apply": "eval $(./infrastructure/terraform/scripts/load-vault-tf-env.sh) && ./infrastructure/terraform/scripts/ensure-pages-projects.sh && cd infrastructure/terraform && terraform apply && cd ../.. && ./infrastructure/terraform/scripts/post-apply.sh && pnpm tf:vault:apply",
+    "tf:ensure-pages-projects": "eval $(./infrastructure/terraform/scripts/load-vault-tf-env.sh) && ./infrastructure/terraform/scripts/ensure-pages-projects.sh",
     "tf:post-apply": "./infrastructure/terraform/scripts/post-apply.sh",
     "tf:vault:init": "cd infrastructure/terraform/vault && terraform init",
     "tf:vault:plan": "eval $(./infrastructure/terraform/vault/scripts/load-vault-provider-env.sh) && cd infrastructure/terraform/vault && terraform plan",
@@ -212,6 +213,7 @@
     "repo-stats:check": "node scripts/node/repo-stats.mjs --check",
     "deps:align-pins": "node scripts/node/align-dependency-pins.mjs",
     "deps:align-pins:check": "node scripts/node/align-dependency-pins.mjs --check",
+    "deps:audit-fix": "node scripts/node/dependency-audit-fix.mjs",
     "audit": "python3 scripts/python/vuln_tree.py .",
     "nx": "pnpm -C projects/nx-workspace exec nx",
     "nx:migrate": "cd projects/nx-workspace && nx migrate latest",
@@ -231,7 +233,7 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
-    "lint-staged": "^17.7.0",
+    "lint-staged": "^17.7.1",
     "prettier": "^3.10.3"
   },
   "lint-staged": {

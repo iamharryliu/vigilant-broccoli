@@ -1,6 +1,10 @@
 import { CalendarDays, CalendarRange, Eye, EyeOff, List } from 'lucide-react';
 import { CopyButton } from '@vigilant-broccoli/react-lib';
-import { withViewMode } from '../../lib/calendar-links';
+import {
+  getBrowserTimeZone,
+  withTimeZone,
+  withViewMode,
+} from '../../lib/calendar-links';
 import { CALENDAR_VIEW_MODE } from '../../lib/calendars.consts';
 import { CalendarLink, CalendarViewMode } from '../../lib/calendars.types';
 import { useTranslation } from '../i18n';
@@ -24,6 +28,8 @@ export const CalendarRow = ({
 }) => {
   const { t } = useTranslation();
   const VisibilityIcon = hidden ? EyeOff : Eye;
+  // The copied link stays zone-free so each recipient gets their own zone.
+  const openUrl = withTimeZone(calendar.url, getBrowserTimeZone());
   const visibilityLabel = t(hidden ? 'ACTIONS.SHOW' : 'ACTIONS.HIDE', {
     name: calendar.name,
   });
@@ -31,7 +37,7 @@ export const CalendarRow = ({
   return (
     <li className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-900">
       <a
-        href={calendar.url}
+        href={openUrl}
         target="_blank"
         rel="noreferrer"
         className="min-w-0 break-words text-sm font-medium text-blue-600 hover:underline dark:text-blue-400"
@@ -56,7 +62,7 @@ export const CalendarRow = ({
           return (
             <a
               key={mode}
-              href={withViewMode(calendar.url, mode)}
+              href={withViewMode(openUrl, mode)}
               target="_blank"
               rel="noreferrer"
               title={view}

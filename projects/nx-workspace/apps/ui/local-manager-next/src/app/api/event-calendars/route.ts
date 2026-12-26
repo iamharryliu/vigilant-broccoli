@@ -17,7 +17,7 @@ import { startSync } from '../../../lib/event-scraper/sync-runner';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const CALENDAR_TIME_ZONE = 'Europe/Stockholm';
+const CALENDAR_TIME_ZONE = 'UTC';
 const NAME_REQUIRED_ERROR = 'Calendar name is required';
 const UNSUPPORTED_LANGUAGE_ERROR = `Language must be one of: ${EVENT_LANGUAGES.join(', ')}`;
 
@@ -84,7 +84,6 @@ export async function POST(request: NextRequest) {
       name: name.trim(),
       timeZone: CALENDAR_TIME_ZONE,
       shareWithEmail: userEmail,
-      isPublic,
     });
 
     if (isPublic) {

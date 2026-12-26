@@ -187,6 +187,21 @@ export interface WhereIsRoom {
   name: string;
 }
 
+export const WHERE_IS_NOTE_CATEGORY = {
+  LOW_SUPPLY: 'low_supply',
+  CHECKED_OUT: 'checked_out',
+} as const;
+
+export type WhereIsNoteCategory =
+  (typeof WHERE_IS_NOTE_CATEGORY)[keyof typeof WHERE_IS_NOTE_CATEGORY];
+
+export interface WhereIsNote {
+  id: string;
+  text: string;
+  category: WhereIsNoteCategory | null;
+  createdAt: string;
+}
+
 export interface WhereIsItem {
   id: string;
   title: string;
@@ -197,6 +212,7 @@ export interface WhereIsItem {
   imageUrls: string[];
   imageKeys: string[];
   thumbnailUrl: string | null;
+  notes: WhereIsNote[];
   createdAt: string;
 }
 

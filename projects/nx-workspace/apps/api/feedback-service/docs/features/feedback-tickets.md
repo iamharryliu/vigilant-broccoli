@@ -31,7 +31,8 @@ How `POST /feedback` accepts, filters and stores tickets from react-lib's `Feedb
 - Table `feedback_tickets` in the shared Supabase project, created by `supabase/migrations/20261222100000_create_feedback_tickets.sql`, which `deploy.yml` and `nx serve feedback-service` apply ([database-migrations.md](../../../../../../docs/ci/database-migrations.md)).
 - RLS is enabled with no policies: only the service-role key (`SUPABASE_SECRET_KEY`) reads or writes it, never the browser.
 - Text is sanitized (control and bidirectional-override characters stripped, trimmed, capped) but stays untrusted visitor input: render it as text, and never pass it to an agent as instructions without a person reviewing it.
-- `screenshot`, `agent_run_id` and `pr_url` are nullable columns reserved for later triage and agent solves; the service never writes them.
+- local-manager-next's `/tickets` page lists the tickets, changes their `status` and lets the owner start an agent solve per ticket through server routes using the service-role key: [feedback-tickets.md](../../../../ui/local-manager-next/docs/features/feedback-tickets.md), with the [Solve with agent](../../../../ui/local-manager-next/docs/features/feedback-tickets.md#solve-with-agent) prompt frame that quotes the ticket as untrusted data.
+- `screenshot` is a nullable column reserved for later triage. `solve_option` (added by `20261223100000_add_feedback_tickets_solve_option.sql`, CHECK-limited to the `AGENT_SOLVE_OPTION` values), `agent_run_id` and `pr_url` are written only by that page's owner-started solves; the service never accepts or writes them and never starts a solve.
 
 ## Allowed Apps and Origins
 

@@ -7,8 +7,8 @@ locals {
     "staging-context-md",
     "staging-docs-md",
     "staging-findme",
-    "staging-grind-75-react",
     "staging-harryliu-dev-react",
+    "staging-leetcode-react",
     # Superseded by staging-project-overview; keep its Access gate until the old
     # Pages project is deleted.
     "staging-pages-index",
@@ -28,8 +28,8 @@ locals {
     staging-context-md         = "staging-context.${var.vigilant_broccoli_domain}"
     staging-docs-md            = "staging-docs.${var.harryliu_dev_domain}"
     staging-findme             = "staging-findme.${var.vigilant_broccoli_domain}"
-    staging-grind-75-react     = "staging-grind-75.${var.vigilant_broccoli_domain}"
     staging-harryliu-dev-react = "staging.${var.harryliu_dev_domain}"
+    staging-leetcode-react     = "staging-leetcode.${var.vigilant_broccoli_domain}"
     staging-photography-react  = "staging-photography.${var.harryliu_dev_domain}"
     staging-notepad-react      = "staging-notepad.${var.vigilant_broccoli_domain}"
     staging-pomodoro-react     = "staging-pomodoro.${var.vigilant_broccoli_domain}"
@@ -44,7 +44,7 @@ locals {
 variable "staging_ui_allowed_emails" {
   description = "Identities allowed to open staging Pages deployments."
   type        = list(string)
-  default     = ["harryliu1995@gmail.com"]
+  default     = ["iamharryliu@proton.me"]
 
   validation {
     condition     = length(var.staging_ui_allowed_emails) > 0
