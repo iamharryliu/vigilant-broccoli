@@ -666,7 +666,7 @@ export const KanbanBoards = ({
       }
     };
     fetchTaskLists();
-  }, [status]);
+  }, [status, authFetch, setTaskLists]);
 
   // Counting costs one Google Tasks call per list, so it runs only while the dialog is open.
   useEffect(() => {
@@ -686,7 +686,7 @@ export const KanbanBoards = ({
       }
     };
     fetchActiveTaskCounts();
-  }, [showManageLists]);
+  }, [showManageLists, authFetch]);
 
   // Only lists with a lane can be shown, so search covers those; each list is
   // attributed to the active board first, then to the first board holding it.

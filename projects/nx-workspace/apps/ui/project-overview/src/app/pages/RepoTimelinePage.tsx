@@ -123,18 +123,21 @@ function useTimelineParams() {
   };
 
   const serialized = JSON.stringify(values);
+  // Keyed on the serialized values because `values` is a new object each render.
   useEffect(() => {
     const next = new URLSearchParams(searchParams);
     let changed = false;
-    Object.entries(values).forEach(([param, value]) => {
-      writeSession(param, value);
-      if (next.get(param) !== value) {
-        next.set(param, value);
-        changed = true;
-      }
-    });
+    Object.entries(JSON.parse(serialized) as Record<string, string>).forEach(
+      ([param, value]) => {
+        writeSession(param, value);
+        if (next.get(param) !== value) {
+          next.set(param, value);
+          changed = true;
+        }
+      },
+    );
     if (changed) setSearchParams(next, { replace: true });
-  }, [serialized]);
+  }, [serialized, searchParams, setSearchParams]);
 
   const setParam = (param: string) => (value: string) => {
     const next = new URLSearchParams(searchParams);
@@ -632,16 +635,12 @@ export function RepoTimelinePage() {
       try {
         const res = await fetch(REPO_TIMELINE_URL);
         if (!res.ok) {
-          setError(t('REPO_TIMELINE_PAGE.ERROR', { message: res.status }));
+          setError(String(res.status));
           return;
         }
         setData(await res.json());
       } catch (err) {
-        setError(
-          t('REPO_TIMELINE_PAGE.ERROR', {
-            message: err instanceof Error ? err.message : String(err),
-          }),
-        );
+        setError(err instanceof Error ? err.message : String(err));
       }
     })();
   }, []);
@@ -664,7 +663,11 @@ export function RepoTimelinePage() {
     <main className={FULL_HEIGHT_PAGE_CLASS}>
       <PageHeader title={t('REPO_TIMELINE_PAGE.TITLE')} />
 
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && (
+        <p className="text-sm text-red-500">
+          {t('REPO_TIMELINE_PAGE.ERROR', { message: error })}
+        </p>
+      )}
       {!error && !data && (
         <p className="text-sm text-muted-foreground">
           {t('REPO_TIMELINE_PAGE.LOADING')}

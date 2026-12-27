@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import {
   Button,
   DeleteItemConfirmationDialog,
@@ -29,7 +29,7 @@ export function StorageDemo() {
   const [provider, setProvider] = useState<Provider>('local');
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
 
-  const fetchFiles = async () => {
+  const fetchFiles = useCallback(async () => {
     setLoading(true);
     try {
       const response = await authFetch(`/api/bucket?provider=${provider}`);
@@ -40,7 +40,7 @@ export function StorageDemo() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [provider]);
 
   useEffect(() => {
     setMounted(true);
@@ -48,7 +48,7 @@ export function StorageDemo() {
 
   useEffect(() => {
     if (mounted) fetchFiles();
-  }, [provider, mounted]);
+  }, [mounted, fetchFiles]);
 
   const handleUpload = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

@@ -16,13 +16,12 @@ function getSocketApp(
 
 type SlackUserSource = SlackViewAction | AppHomeOpenedEvent | BlockAction;
 function extractUserId(source: SlackUserSource): string {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  if (typeof (source as any).user?.id === 'string') {
-    return (source as SlackViewAction).user.id;
+  const { user } = source as { user?: string | { id?: unknown } };
+  if (typeof user === 'object' && typeof user?.id === 'string') {
+    return user.id;
   }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  if (typeof (source as any).user === 'string') {
-    return (source as AppHomeOpenedEvent).user;
+  if (typeof user === 'string') {
+    return user;
   }
   throw new Error('Unable to extract user ID from source');
 }

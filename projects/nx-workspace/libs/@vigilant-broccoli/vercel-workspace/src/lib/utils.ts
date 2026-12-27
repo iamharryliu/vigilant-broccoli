@@ -21,8 +21,7 @@ export async function inviteVercelUser(
     );
   } catch (error) {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const body = JSON.parse((error as any).body);
+      const body = JSON.parse((error as { body: string }).body);
       const code = body?.error?.code;
       if (code === 'member_exists') {
         console.warn(`⚠️ ${user.email} is already a team member — skipping.`);

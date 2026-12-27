@@ -73,7 +73,7 @@ function HomeSettings() {
   useEffect(() => {
     if (HOME_SETTINGS_TABS.some(({ id }) => id === tabParam))
       setTab(tabParam as string);
-  }, [tabParam]);
+  }, [tabParam, setTab]);
 
   // Drop the link's param so searching for the same tab again is a URL
   // change and re-applies it.

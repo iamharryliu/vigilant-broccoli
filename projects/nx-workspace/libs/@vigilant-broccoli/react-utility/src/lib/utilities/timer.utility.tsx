@@ -192,7 +192,7 @@ export const TimerEngine = () => {
       stopSound();
       window.removeEventListener(TIMER_COMMAND_EVENT, onCommand);
     };
-  }, []);
+  }, [startSound, stopSound]);
 
   return null;
 };
