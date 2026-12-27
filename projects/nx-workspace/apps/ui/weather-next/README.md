@@ -16,6 +16,7 @@ Current weather for the browser's location.
 - Internal libs
   - `common-js`
   - `common-node`
+  - `infrastructure`
   - `react-lib`
   - `react-utility`
 - Cloud services

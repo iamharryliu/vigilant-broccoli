@@ -21,6 +21,7 @@ Supabase auth provider factory and Google sign-in page for React apps.
   - `@supabase/supabase-js`
 - Internal libs
   - `common-js`
+  - `google-workspace`
   - `react-lib`
 - Cloud services
   - Supabase

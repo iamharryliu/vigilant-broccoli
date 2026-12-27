@@ -12,4 +12,3 @@ Generic vendor links, and public quick links.
 - Internal libs
   - `common-js`
   - `infrastructure`
-  - `personal`
