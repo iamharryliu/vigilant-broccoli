@@ -2,7 +2,7 @@
 
 One collapsible section per month, newest first. Agentic pull requests add their own bullet when they change behavior, and `cron-agentic-pr-create-changelog` folds each week's merged pull requests into the current month, tidying those bullets and covering the rest; review entries in its PR and never edit the markers. Months before 2026-07 were reconstructed from commit history, from before work landed through pull requests.
 
-<!-- changelog-through: 8aae5867f21a0e4218dcfc2e72444c6d75baeac4 -->
+<!-- changelog-through: 8a2e7ddb464bc29461f3eca7994a4a34af698ae7 -->
 <!-- changelog-entries -->
 
 <details>
@@ -11,6 +11,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### ci-pr-check
 
 - Pull requests that change Terraform are now checked before merge: a credential-free `terraform-validate` job formats, initializes and validates both Terraform roots, and a `terraform fmt` pre-commit hook rewrites unformatted `.tf`/`.tfvars` files. ([#2003](https://github.com/iamharryliu/vigilant-broccoli/pull/2003))
+- Pull requests that open SSH to the internet now fail the `no-public-ssh` pre-commit hook in `ci-pr-check`, and a daily probe checks that the Grafana and Immich VMs' port 22 stays closed, so the tunnel-only SSH cannot regress. ([#1994](https://github.com/iamharryliu/vigilant-broccoli/pull/1994))
 
 ### cron-backup
 
@@ -155,6 +156,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - Terraform state for both roots moves from HCP Terraform to the versioned GCS bucket `vigilant-broccoli-tf-state`, created by the new `pnpm tf:state:bootstrap` with access limited to the operator and the two CI service accounts; the HCP token, its rotation script and `secret-rotation:tf-cloud` are gone, and `pnpm tf:unlock` now takes the lock ID. ([#1921](https://github.com/iamharryliu/vigilant-broccoli/pull/1921))
 - A read-only journal viewer, reachable only by the owner through Cloudflare Access, rebuilds every 15 minutes from the journal repo, so it can be read from any device. ([#1916](https://github.com/iamharryliu/vigilant-broccoli/pull/1916))
 - `pnpm secret-rotation:tf` replaces the Terraform credentials that HCP Terraform exposed, and `secret-rotation:all` runs it first. ([#1967](https://github.com/iamharryliu/vigilant-broccoli/pull/1967))
+- The `<vm>:reset` scripts for grafana, immich, seafile and code-server rebuild every container except cloudflared, so the SSH session that runs a reset can no longer cut itself off before the containers come back up. ([#2005](https://github.com/iamharryliu/vigilant-broccoli/pull/2005))
 - `secret-rotation:flyio` no longer revokes the log shipper's Fly token: `secret-rotation:fly-log-shipper` rotates that token on its own, and `secret-rotation:verify-observability` checks Loki health afterwards. ([#1675](https://github.com/iamharryliu/vigilant-broccoli/pull/1675))
 
 ### cloud-services-next
