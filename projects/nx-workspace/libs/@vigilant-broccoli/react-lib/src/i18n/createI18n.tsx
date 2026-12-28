@@ -61,8 +61,7 @@ export function createI18n<T extends Dictionary>(
       if (initialLocale) return;
       const stored = readStoredLocale();
       if (stored) setLocaleState(stored);
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [initialLocale]);
 
     const setLocale = useCallback((next: Locale) => {
       setLocaleState(next);

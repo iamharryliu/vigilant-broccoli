@@ -54,8 +54,8 @@ function createModalHandlerWithActionValue<T extends object>(
 ): Middleware<SlackActionMiddlewareArgs<BlockAction<BlockElementAction>>> {
   return async function ({ ack, body, client }) {
     await ack();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const rawValue = (body.actions?.[0] as any)?.value ?? '{}';
+    const action = body.actions?.[0] as { value?: string } | undefined;
+    const rawValue = action?.value ?? '{}';
     const parsed: T = safeJsonParse<T>(rawValue, {} as T);
     const view = modalFactory(parsed);
     await client.views.open({

@@ -77,8 +77,7 @@ export default function AbsencesPage() {
       .then(json => setAbsences((json.absences ?? []) as EmployeeAbsence[]))
       .catch(() => toast.error(t('ABSENCES.ERROR.LOAD_FAILED')))
       .finally(() => setLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [t]);
 
   const groups = useMemo(() => groupByEmployee(absences), [absences]);
   const today = useMemo(() => parseDate(fmtDate(new Date())), []);
