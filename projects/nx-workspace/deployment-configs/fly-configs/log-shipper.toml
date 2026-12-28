@@ -25,7 +25,9 @@ primary_region = 'yyz'
 
 # The heartbeat line comes back through the org log stream as this app's own
 # log, so it reaches Loki only while the shipper is subscribed and pushing.
-# observability-health.sh on grafana-vm alerts when none arrive for 30 minutes.
+# observability-health.sh on grafana-vm no longer reads it (it checks the VM
+# shipper instead); while this app ships, check
+# {fly_app_name="vb-log-shipper"} |= "log-shipper-heartbeat" in Grafana Explore.
 # `exec` keeps Vector as the main process, so the machine still stops when it
 # exits.
 [processes]

@@ -256,9 +256,9 @@ write_files:
         }
 
         # Liveness for the whole VM, written by observability-health.sh:
-        # 200 while disk headroom is fine, every container is running, a log
-        # shipper heartbeat reached Loki in the last 30m and no Grafana
-        # alert rule is firing, 503 otherwise. Unauthenticated so Upptime can
+        # 200 while disk headroom is fine, every container is running, the
+        # Fly log shipper authenticates to NATS and its metrics are healthy,
+        # and no Grafana alert rule is firing, 503 otherwise. Unauthenticated so Upptime can
         # poll it; it exposes only that one bit.
         location = /health {
           root /var/www/health;
@@ -328,9 +328,9 @@ write_files:
 
       // Vector's internal metrics from the image's exporter in fly-log-shipper
       // (fly-6pn's network namespace, hence the address), e.g.
-      // vector_component_sent_events_total{component_id="loki"} and
-      // vector_component_errors_total. Diagnostics only: the health check's
-      // heartbeat is the fail-closed signal.
+      // vector_component_received_events_total{component_id="nats"} and
+      // vector_component_errors_total. observability-health.sh queries them
+      // (with this job's `up`) for fly-logs-stale and fly-shipper-errors.
       prometheus.scrape "fly_log_shipper" {
         targets         = [{ __address__ = "fly-6pn:9598" }]
         job_name        = "fly-log-shipper"
@@ -491,8 +491,7 @@ write_files:
     content: |
       #!/bin/bash
       # Loads the secrets `pnpm grafana:log-shipper:push` put on the data
-      # volume, adds vm-shipper.toml beside the image's sink templates, then
-      # hands over to the image's own start script.
+      # volume, then hands over to the image's own start script.
       set -euo pipefail
 
       SECRETS=/run/fly-log-shipper
@@ -508,46 +507,7 @@ write_files:
       NETWORK=$(cat "$SECRETS/network")
       export ACCESS_TOKEN NETWORK
 
-      # The image's script renders every file in /etc/vector/sinks as a shell
-      # heredoc and deletes any that references an unset variable, so this
-      # file must stay free of `$` other than the variables exported above.
-      cp /opt/fly-log-shipper/vm-shipper.toml /etc/vector/sinks/vm-shipper.toml
       exec bash /start-fly-log-transporter.sh
-
-  - path: /opt/observability/fly-log-shipper/vm-shipper.toml
-    permissions: '0644'
-    content: |
-      # Self-monitoring heartbeat. On Fly, vb-log-shipper's [processes] command
-      # echoed one into its own app log, which came back through Fly's log
-      # stream. A VM-side echo never enters that stream, so this publishes the
-      # heartbeat into the org's NATS log subject instead. The image's nats
-      # source receives it like any app log line and its loki sink pushes it,
-      # so it lands in Loki only while the WireGuard tunnel, the NATS
-      # subscription and the Loki push all work, independent of app traffic.
-      # It does not prove Fly's own collection of app logs into NATS.
-      [sources.heartbeat_tick]
-      type = "demo_logs"
-      format = "shuffle"
-      lines = ["log-shipper-heartbeat"]
-      interval = 300.0
-
-      [transforms.heartbeat_event]
-      type = "remap"
-      inputs = ["heartbeat_tick"]
-      source = '''
-      . = {"message": "log-shipper-heartbeat", "event": {"provider": "app"}, "fly": {"app": {"name": "grafana-vm-log-shipper", "instance": "grafana-vm"}, "region": "yyz"}, "host": "grafana-vm", "log": {"level": "info"}}
-      '''
-
-      [sinks.heartbeat_nats]
-      type = "nats"
-      inputs = ["heartbeat_event"]
-      url = "nats://[$${NETWORK}::3]:4223"
-      subject = "logs.grafana-vm-log-shipper.yyz.heartbeat"
-      connection_name = "grafana-vm log-shipper heartbeat"
-      auth.strategy = "user_password"
-      auth.user_password.user = "$${ORG}"
-      auth.user_password.password = "$${ACCESS_TOKEN}"
-      encoding.codec = "json"
 
   - path: /opt/observability/observability-health.sh
     permissions: '0755'
@@ -556,28 +516,62 @@ write_files:
       # Liveness for the whole stack, surfaced by nginx at /health and polled
       # by Upptime. The disk and container checks are deliberately independent
       # of Grafana and Loki: a full disk is exactly what breaks those two, so an
-      # alert that queries them would go quiet at the moment it matters. The
-      # one Loki query below fails closed, so a broken Loki still reads degraded.
+      # alert that queries them would go quiet at the moment it matters. Every
+      # query below fails closed, so a broken dependency still reads degraded.
       set -uo pipefail
 
       DISK_THRESHOLD_PCT=80
       HEALTH_DIR=/opt/observability/health
       LOG_FILE=/var/log/observability-health.log
       CONTAINERS="grafana loki prometheus loki-gateway alloy cloudflared fly-6pn fly-log-shipper"
-      # Fly app logs arrive only through a log shipper, whose failure is
-      # otherwise silent: a rejected token once stopped it for weeks unnoticed.
-      # App traffic alone has ~4.5h silent stretches, so each shipper sends a
-      # heartbeat every 5 minutes that comes back through Fly's NATS log
-      # stream: fly-log-shipper on this VM publishes one into the stream
-      # (grafana-vm-log-shipper, see vm-shipper.toml), and the vb-log-shipper
-      # Fly app, kept for rollback, echoes one into its own app log. Either
-      # reaching Loki proves a subscribe-and-push path works; with the Fly app
-      # scaled to 0 only this VM's path can deliver one. The 30m window
-      # tolerates a redeploy. URL-encoded by hand because busybox wget in
-      # loki-gateway (the only container with a client and a route to Loki)
-      # has no --data-urlencode:
-      # sum(count_over_time({fly_app_name=~"vb-log-shipper|grafana-vm-log-shipper"} |= "log-shipper-heartbeat" [30m]))
-      FLY_LOGS_QUERY="sum%28count_over_time%28%7Bfly_app_name%3D~%22vb-log-shipper%7Cgrafana-vm-log-shipper%22%7D%20%7C%3D%20%22log-shipper-heartbeat%22%20%5B30m%5D%29%29"
+
+      # Fly app logs arrive only through fly-log-shipper, whose failure is
+      # otherwise silent: a rejected token once stopped a shipper for weeks
+      # unnoticed. Fly's NATS log stream is subscribe-only from a WireGuard
+      # peer (a PUB gets "Parser Error"), so no heartbeat can travel the
+      # stream from here; the vb-log-shipper Fly app's own echo is not
+      # checked, so these pass on the VM path alone. Instead:
+      # 1. NATS_PROBE logs in to Fly's NATS through the tunnel every run
+      #    (tunnel, gateway and token; fly-nats-unreachable).
+      # 2. Vector's metrics, scraped by Alloy into Prometheus: any nats or loki
+      #    component error in 30m (fly-shipper-errors), and no event received
+      #    from NATS in 24h (fly-logs-stale). 24h, not 30m, because app
+      #    traffic has ~4.5h silent stretches and nothing else enters the
+      #    stream; so a live subscription that silently stops delivering is
+      #    caught only by this rule, up to a day late.
+      # Both queries also require the scrape target to be up, so a missing
+      # series or a down target is fly-shipper-metrics-unreadable rather than
+      # healthy. URL-encoded by hand because busybox wget in loki-gateway (the
+      # only container with a client and a route to Prometheus) has no
+      # --data-urlencode:
+      # sum(increase(vector_component_received_events_total{component_id="nats"}[24h])) and on() (max(up{job="fly-log-shipper"}) == 1)
+      RECEIVED_QUERY="sum%28increase%28vector_component_received_events_total%7Bcomponent_id%3D%22nats%22%7D%5B24h%5D%29%29%20and%20on%28%29%20%28max%28up%7Bjob%3D%22fly-log-shipper%22%7D%29%20%3D%3D%201%29"
+      # (sum(increase(vector_component_errors_total{component_id=~"nats|loki"}[30m])) or vector(0)) and on() (max(up{job="fly-log-shipper"}) == 1)
+      # `or vector(0)`: Vector creates an error series only on its first error.
+      ERRORS_QUERY="%28sum%28increase%28vector_component_errors_total%7Bcomponent_id%3D~%22nats%7Cloki%22%7D%5B30m%5D%29%29%20or%20vector%280%29%29%20and%20on%28%29%20%28max%28up%7Bjob%3D%22fly-log-shipper%22%7D%29%20%3D%3D%201%29"
+
+      # Runs inside fly-log-shipper, which shares fly-6pn's network namespace
+      # and has bash, and prints one word: ok or the failure. NATS greets with
+      # INFO; CONNECT then PING must get PONG, while a rejected token gets
+      # -ERR. The token is read from the mounted secret inside the container
+      # and only written to the socket by the printf builtin, so it never
+      # appears in any argv or in this script's output.
+      # shellcheck disable=SC2016 # expands inside the container, not here
+      NATS_PROBE='
+        network=$(cat /run/fly-log-shipper/network 2>/dev/null) || { echo no-secrets; exit; }
+        token=$(cat /run/fly-log-shipper/access-token 2>/dev/null) || { echo no-secrets; exit; }
+        exec 3<>"/dev/tcp/$network::3/4223" || { echo connect-failed; exit; }
+        IFS= read -r -t 5 line <&3 || { echo no-info; exit; }
+        case "$line" in INFO*) ;; *) echo no-info; exit ;; esac
+        printf "CONNECT {\"user\":\"%s\",\"pass\":\"%s\",\"verbose\":false,\"pedantic\":false}\r\nPING\r\n" "$ORG" "$token" >&3
+        while IFS= read -r -t 5 line <&3; do
+          case "$line" in
+            PONG*) echo ok; exit ;;
+            -ERR*) echo rejected; exit ;;
+          esac
+        done
+        echo no-pong
+      '
 
       # df -P + awk rather than GNU-only --output=pcent, so the same script
       # can be exercised outside Ubuntu.
@@ -608,14 +602,37 @@ write_files:
         [ "$running" = "true" ] || problems="$problems $c-down"
       done
 
-      # An empty result means zero lines in the window, so it counts as stale;
-      # a failed request (Loki down or still starting) counts as unreadable.
-      fly_lines=""
-      if fly_resp=$(docker exec loki-gateway wget -qO- -T 20 "http://loki:3100/loki/api/v1/query?query=$FLY_LOGS_QUERY" 2>/dev/null); then
-        fly_lines=$(printf '%s' "$fly_resp" | grep -o '"value":\[[^]]*\]' | grep -o '"[0-9]*"' | tr -d '"')
-        [ "$${fly_lines:-0}" -gt 0 ] || problems="$problems fly-logs-stale"
+      # The host-side timeout bounds a connect that hangs on a dead tunnel; a
+      # stopped container or missing tunnel prints nothing.
+      nats_probe=$(timeout 20 docker exec fly-log-shipper bash -c "$NATS_PROBE" 2>/dev/null)
+      nats_probe=$${nats_probe:-unreachable}
+      if [ "$nats_probe" = ok ]; then
+        nats_ok=1
       else
-        problems="$problems fly-logs-unreadable"
+        nats_ok=0
+        problems="$problems fly-nats-unreachable"
+      fi
+
+      # Prints the single value of an instant query, nothing when the request
+      # fails or the result is empty.
+      prom_value() {
+        docker exec loki-gateway wget -qO- -T 20 "http://prometheus:9090/api/v1/query?query=$1" 2>/dev/null \
+          | grep -o '"value":\[[^]]*\]' | head -1 | sed -n 's/.*,"\([^"]*\)"\]$/\1/p'
+      }
+      is_number() {
+        case "$1" in ''|*[!0-9.e+-]*) return 1 ;; esac
+      }
+      gt_zero() {
+        awk -v v="$1" 'BEGIN { exit !(v > 0) }'
+      }
+
+      received_24h=$(prom_value "$RECEIVED_QUERY")
+      shipper_errors_30m=$(prom_value "$ERRORS_QUERY")
+      if is_number "$received_24h" && is_number "$shipper_errors_30m"; then
+        gt_zero "$received_24h" || problems="$problems fly-logs-stale"
+        gt_zero "$shipper_errors_30m" && problems="$problems fly-shipper-errors"
+      else
+        problems="$problems fly-shipper-metrics-unreadable"
       fi
 
       # Grafana alert rules (grafana-alerting/) have no contact point; firing
@@ -641,7 +658,7 @@ write_files:
         status=degraded
       fi
 
-      echo "ts=$(date -u +%Y-%m-%dT%H:%M:%SZ) status=$status root_used_pct=$root_pct data_used_pct=$data_pct shipper_heartbeats_30m=$${fly_lines:-0} grafana_alerts=\"$${firing% }\" problems=\"$problems\"" >> "$LOG_FILE"
+      echo "ts=$(date -u +%Y-%m-%dT%H:%M:%SZ) status=$status root_used_pct=$root_pct data_used_pct=$data_pct nats_ok=$nats_ok nats_probe=$nats_probe received_24h=$${received_24h:-NA} shipper_errors_30m=$${shipper_errors_30m:-NA} grafana_alerts=\"$${firing% }\" problems=\"$problems\"" >> "$LOG_FILE"
 
   - path: /etc/systemd/system/observability-health.service
     permissions: '0644'

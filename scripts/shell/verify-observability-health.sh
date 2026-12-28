@@ -19,5 +19,5 @@ for i in $(seq 1 "$ATTEMPTS"); do
   sleep "$INTERVAL"
 done
 
-echo "ERROR: $URL still unhealthy. Check \`pnpm grafana:logs:shipper\` (or \`pnpm logs:shipper:logs\` if the Fly app is shipping) (Authorization Violation = rejected ACCESS_TOKEN; fix with \`pnpm secret-rotation:fly-log-shipper\`)." >&2
+echo "ERROR: $URL still unhealthy. \`pnpm grafana:ssh\`, then \`tail -1 /var/log/observability-health.log\` lists the problems: fly-nats-unreachable with nats_probe=rejected means a rejected ACCESS_TOKEN (fix with \`pnpm secret-rotation:fly-log-shipper\`); other nats_probe values point at the tunnel (\`pnpm grafana:log-shipper:push\` recreates it). fly-shipper-errors, fly-logs-stale and fly-shipper-metrics-unreadable come from Vector's metrics: check \`pnpm grafana:logs:shipper\`." >&2
 exit 1

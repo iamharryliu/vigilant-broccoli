@@ -73,4 +73,4 @@ sleep "$SETTLE_SECS"
     fi
   "
 
-echo "✓ fly-log-shipper is running on grafana-vm over the Fly 6PN tunnel. Its heartbeat reaches Loki within 5 minutes: {fly_app_name=\"grafana-vm-log-shipper\"} in Grafana Explore."
+echo "✓ fly-log-shipper is running on grafana-vm over the Fly 6PN tunnel. Within 5 minutes the health log (pnpm grafana:ssh, then tail -1 /var/log/observability-health.log) shows nats_ok=1."
