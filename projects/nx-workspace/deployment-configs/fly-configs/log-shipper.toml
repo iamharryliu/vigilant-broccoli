@@ -1,3 +1,7 @@
+# Standby since grafana-vm runs the same shipper (fly-log-shipper in
+# cloud-init-grafana.yaml): scaled to 0 after that cutover and kept only for
+# rollback (`flyctl scale count 1 --app vb-log-shipper`).
+#
 # Org-wide log forwarder: superfly/fly-log-shipper (Vector) subscribes to the
 # Fly NATS log stream for every app in the org and pushes to Loki on the
 # observability VM (aws-grafana.tf). One app covers staging and production;

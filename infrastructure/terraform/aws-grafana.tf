@@ -4,6 +4,9 @@
 # push endpoint behind nginx basic auth so machine clients — the Fly log
 # shipper first — can post logs without an interactive Access login, and SSH
 # behind Access (`cloudflared access ssh`), so the VM has no inbound ports.
+# The VM also runs the Fly log shipper, which reaches Fly's private network
+# through an outbound WireGuard peer (fly-6pn in cloud-init-grafana.yaml), so
+# that adds no ingress rule either.
 
 resource "aws_security_group" "grafana" {
   name        = "grafana-sg"

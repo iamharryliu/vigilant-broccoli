@@ -1,7 +1,7 @@
 #!/bin/bash
 # Fails unless https://loki.vigilant-broccoli.app/health reports 200. The VM's health
 # marker refreshes every 5 minutes, so it polls for up to ~7 minutes. Run after
-# secret rotation: an expired Fly token stops vb-log-shipper silently and only
+# secret rotation: an expired Fly token stops the log shipper silently and only
 # this endpoint (also polled by Upptime) shows it.
 set -u
 
@@ -19,5 +19,5 @@ for i in $(seq 1 "$ATTEMPTS"); do
   sleep "$INTERVAL"
 done
 
-echo "ERROR: $URL still unhealthy. Check \`pnpm logs:shipper:status\` / \`pnpm logs:shipper:logs\` (Authorization Violation = rejected ACCESS_TOKEN; fix with \`pnpm secret-rotation:fly-log-shipper\`)." >&2
+echo "ERROR: $URL still unhealthy. Check \`pnpm grafana:logs:shipper\` (or \`pnpm logs:shipper:logs\` if the Fly app is shipping) (Authorization Violation = rejected ACCESS_TOKEN; fix with \`pnpm secret-rotation:fly-log-shipper\`)." >&2
 exit 1

@@ -1,10 +1,11 @@
 #!/bin/bash
-# Rotates the read-only Fly org token vb-log-shipper uses to subscribe to the
-# org NATS log stream. rotate-fly-token.sh leaves it alone (it only revokes
+# Rotates the read-only Fly org token the log shippers (grafana-vm's
+# fly-log-shipper and the vb-log-shipper Fly app) use to subscribe to the org
+# NATS log stream. rotate-fly-token.sh leaves it alone (it only revokes
 # vb-deploy-token), so it is rotated here: mint, verify, write to Vault,
-# redeploy the shipper (which fails unless Vector stays up on the new token),
-# and only then revoke the previous ones, so a failed step keeps the old token
-# working.
+# update every consumer (each step fails unless Vector stays up on the new
+# token), and only then revoke the previous ones, so a failed step keeps the
+# old token working.
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -50,8 +51,19 @@ export VAULT_CACERT=/etc/vault/tls/vault.crt
 vault kv patch '"${VAULT_KV_PATH}"'/secrets FLY_LOG_SHIPPER_ACCESS_TOKEN="$NEW_TOKEN" >/dev/null
 ' VAULT_TOKEN "$VAULT_TOKEN" NEW_TOKEN "$NEW_TOKEN"
 
-echo "Redeploying vb-log-shipper with the new token..."
-(cd "$REPO_ROOT" && pnpm logs:shipper:deploy)
+# Once cut over to grafana-vm the Fly app is scaled to 0, and a deploy would
+# boot it again and double-ship. Rolling back later runs `pnpm
+# logs:shipper:deploy`, which stages the current token from Vault.
+if [ "$(fly machines list --app vb-log-shipper --json | jq length)" -gt 0 ]; then
+  echo "Redeploying vb-log-shipper with the new token..."
+  (cd "$REPO_ROOT" && pnpm logs:shipper:deploy)
+else
+  echo "vb-log-shipper has no machines (shipping from grafana-vm); skipping its redeploy."
+fi
+
+# Fails unless the VM shipper's Vector stays up on the new token.
+echo "Updating grafana-vm's fly-log-shipper..."
+(cd "$REPO_ROOT" && pnpm grafana:log-shipper:push)
 
 # Grafana's Fly Prometheus data source holds this token too; revoking the old one
 # without repointing it would leave the data source unauthorised.

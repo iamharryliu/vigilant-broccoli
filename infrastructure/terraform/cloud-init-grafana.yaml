@@ -105,6 +105,56 @@ write_files:
           depends_on:
             - grafana
             - loki-gateway
+        # WireGuard peer on the Fly `personal` org's private network (6PN),
+        # created once by hand with `flyctl wireguard create` and written to the
+        # data volume by `pnpm grafana:log-shipper:push`, never user_data. It
+        # only dials out to Fly's gateway (UDP 51820), so the VM opens no inbound
+        # port. The interface lives in this container's network namespace, which
+        # fly-log-shipper shares: the rest of the stack stays off 6PN, and the
+        # shipper keeps Compose DNS (`loki`) because the config's DNS line is
+        # dropped before wg-quick sees it.
+        fly-6pn:
+          image: lscr.io/linuxserver/wireguard:1.0.20260223-r0-ls135
+          container_name: fly-6pn
+          restart: unless-stopped
+          entrypoint: ["/bin/bash", "/opt/fly-6pn/fly-6pn.sh"]
+          cap_add:
+            - NET_ADMIN
+          # 6PN is IPv6-only, and Docker disables IPv6 in containers on an
+          # IPv4-only network. Vector's API (8686) and metrics (9598) bind [::]
+          # too, so they listen on the Compose network and, as on Fly, on 6PN.
+          sysctls:
+            - net.ipv6.conf.all.disable_ipv6=0
+            # `all` reaches existing interfaces; wg-quick's comes later.
+            - net.ipv6.conf.default.disable_ipv6=0
+          volumes:
+            - /opt/observability/fly-6pn/fly-6pn.sh:/opt/fly-6pn/fly-6pn.sh:ro
+            - /mnt/observability/fly-6pn:/etc/fly-6pn:ro
+        # The same Vector image vb-log-shipper runs on Fly. It subscribes to the
+        # org log stream over the fly-6pn tunnel and pushes straight to Loki on
+        # the Compose network. Restarting fly-6pn orphans this container's
+        # network namespace, so recreate both together (the push script does).
+        fly-log-shipper:
+          image: flyio/log-shipper:v0.0.8
+          container_name: fly-log-shipper
+          restart: unless-stopped
+          network_mode: service:fly-6pn
+          entrypoint: ["/bin/bash", "/opt/fly-log-shipper/start.sh"]
+          environment:
+            ORG: personal
+            SUBJECT: "logs.>"
+            LOKI_URL: http://loki:3100
+            # The image's Loki sink always sends basic auth; Loki itself runs
+            # with auth_enabled: false and ignores it. Only the public
+            # loki-gateway path checks LOKI_PUSH_PASSWORD.
+            LOKI_USERNAME: fly-log-shipper
+            LOKI_PASSWORD: ""
+          volumes:
+            - /opt/observability/fly-log-shipper:/opt/fly-log-shipper:ro
+            - /mnt/observability/fly-log-shipper:/run/fly-log-shipper:ro
+          depends_on:
+            - fly-6pn
+            - loki
       volumes:
         alloy-data:
 
@@ -118,6 +168,12 @@ write_files:
           "max-file": "3"
         }
       }
+
+  # mount-data-and-start.sh's modprobe covers first boot; this covers reboots.
+  - path: /etc/modules-load.d/wireguard.conf
+    permissions: '0644'
+    content: |
+      wireguard
 
   - path: /opt/observability/loki/loki.yml
     permissions: '0644'
@@ -200,8 +256,8 @@ write_files:
         }
 
         # Liveness for the whole VM, written by observability-health.sh:
-        # 200 while disk headroom is fine, every container is running, the
-        # log shipper's heartbeat reached Loki in the last 30m and no Grafana
+        # 200 while disk headroom is fine, every container is running, a log
+        # shipper heartbeat reached Loki in the last 30m and no Grafana
         # alert rule is firing, 503 otherwise. Unauthenticated so Upptime can
         # poll it; it exposes only that one bit.
         location = /health {
@@ -266,6 +322,18 @@ write_files:
 
       prometheus.scrape "host" {
         targets         = prometheus.exporter.unix.host.targets
+        forward_to      = [prometheus.remote_write.local.receiver]
+        scrape_interval = "1m"
+      }
+
+      // Vector's internal metrics from the image's exporter in fly-log-shipper
+      // (fly-6pn's network namespace, hence the address), e.g.
+      // vector_component_sent_events_total{component_id="loki"} and
+      // vector_component_errors_total. Diagnostics only: the health check's
+      // heartbeat is the fail-closed signal.
+      prometheus.scrape "fly_log_shipper" {
+        targets         = [{ __address__ = "fly-6pn:9598" }]
+        job_name        = "fly-log-shipper"
         forward_to      = [prometheus.remote_write.local.receiver]
         scrape_interval = "1m"
       }
@@ -375,6 +443,112 @@ write_files:
           options:
             path: /var/lib/grafana/dashboards
 
+  - path: /opt/observability/fly-6pn/fly-6pn.sh
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      # Brings up the Fly 6PN WireGuard peer and keeps it connected. WireGuard
+      # has no session to drop, but wg resolves the gateway hostname only once,
+      # so a handshake older than STALE_SECS (keepalives rekey about every 2
+      # minutes) re-sets the endpoint, which resolves it again. The loop never
+      # exits on purpose: a container restart would orphan fly-log-shipper's
+      # shared network namespace.
+      set -uo pipefail
+
+      SOURCE=/etc/fly-6pn/fly6pn.conf
+      IFACE=fly6pn
+      CONF=/run/$IFACE.conf
+      STALE_SECS=300
+
+      until [ -s "$SOURCE" ]; do
+        echo "fly-6pn: waiting for $SOURCE (run pnpm grafana:log-shipper:push)"
+        sleep 60
+      done
+
+      # Without the DNS line wg-quick leaves resolv.conf alone, so Docker's
+      # embedded DNS keeps resolving the Compose service names.
+      grep -v '^DNS' "$SOURCE" > "$CONF"
+      chmod 600 "$CONF"
+      until wg-quick up "$CONF"; do
+        echo "fly-6pn: wg-quick up failed, retrying in 60s"
+        ip link delete "$IFACE" 2>/dev/null || true
+        sleep 60
+      done
+
+      endpoint=$(sed -n 's/^Endpoint *= *//p' "$CONF")
+      peer=$(wg show "$IFACE" peers | head -1)
+      while sleep 60; do
+        last=$(wg show "$IFACE" latest-handshakes | awk '{print $2}')
+        age=$(( $(date +%s) - $${last:-0} ))
+        if [ "$age" -gt "$STALE_SECS" ]; then
+          echo "fly-6pn: last handshake $${age}s ago, re-resolving $endpoint"
+          wg set "$IFACE" peer "$peer" endpoint "$endpoint" || true
+        fi
+      done
+
+  - path: /opt/observability/fly-log-shipper/start.sh
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      # Loads the secrets `pnpm grafana:log-shipper:push` put on the data
+      # volume, adds vm-shipper.toml beside the image's sink templates, then
+      # hands over to the image's own start script.
+      set -euo pipefail
+
+      SECRETS=/run/fly-log-shipper
+      until [ -s "$SECRETS/access-token" ] && [ -s "$SECRETS/network" ]; do
+        echo "fly-log-shipper: waiting for $SECRETS (run pnpm grafana:log-shipper:push)"
+        sleep 60
+      done
+
+      # NETWORK is the org's 6PN prefix: inside Fly the image dials
+      # nats://[fdaa::3]:4223, but over WireGuard the NATS address is
+      # [<prefix>::3], the peer config's DNS address.
+      ACCESS_TOKEN=$(cat "$SECRETS/access-token")
+      NETWORK=$(cat "$SECRETS/network")
+      export ACCESS_TOKEN NETWORK
+
+      # The image's script renders every file in /etc/vector/sinks as a shell
+      # heredoc and deletes any that references an unset variable, so this
+      # file must stay free of `$` other than the variables exported above.
+      cp /opt/fly-log-shipper/vm-shipper.toml /etc/vector/sinks/vm-shipper.toml
+      exec bash /start-fly-log-transporter.sh
+
+  - path: /opt/observability/fly-log-shipper/vm-shipper.toml
+    permissions: '0644'
+    content: |
+      # Self-monitoring heartbeat. On Fly, vb-log-shipper's [processes] command
+      # echoed one into its own app log, which came back through Fly's log
+      # stream. A VM-side echo never enters that stream, so this publishes the
+      # heartbeat into the org's NATS log subject instead. The image's nats
+      # source receives it like any app log line and its loki sink pushes it,
+      # so it lands in Loki only while the WireGuard tunnel, the NATS
+      # subscription and the Loki push all work, independent of app traffic.
+      # It does not prove Fly's own collection of app logs into NATS.
+      [sources.heartbeat_tick]
+      type = "demo_logs"
+      format = "shuffle"
+      lines = ["log-shipper-heartbeat"]
+      interval = 300.0
+
+      [transforms.heartbeat_event]
+      type = "remap"
+      inputs = ["heartbeat_tick"]
+      source = '''
+      . = {"message": "log-shipper-heartbeat", "event": {"provider": "app"}, "fly": {"app": {"name": "grafana-vm-log-shipper", "instance": "grafana-vm"}, "region": "yyz"}, "host": "grafana-vm", "log": {"level": "info"}}
+      '''
+
+      [sinks.heartbeat_nats]
+      type = "nats"
+      inputs = ["heartbeat_event"]
+      url = "nats://[$${NETWORK}::3]:4223"
+      subject = "logs.grafana-vm-log-shipper.yyz.heartbeat"
+      connection_name = "grafana-vm log-shipper heartbeat"
+      auth.strategy = "user_password"
+      auth.user_password.user = "$${ORG}"
+      auth.user_password.password = "$${ACCESS_TOKEN}"
+      encoding.codec = "json"
+
   - path: /opt/observability/observability-health.sh
     permissions: '0755'
     content: |
@@ -389,17 +563,21 @@ write_files:
       DISK_THRESHOLD_PCT=80
       HEALTH_DIR=/opt/observability/health
       LOG_FILE=/var/log/observability-health.log
-      CONTAINERS="grafana loki prometheus loki-gateway alloy cloudflared"
-      # Fly app logs arrive only through the vb-log-shipper Fly app, whose
-      # failure is otherwise silent: a rejected token once stopped it for weeks
-      # unnoticed. The shipper prints a heartbeat every 5 minutes that rides the
-      # Fly log stream back through itself, so missing heartbeats mean the whole
-      # path is broken; app traffic alone has ~4.5h silent stretches. The 30m
-      # window tolerates a redeploy. URL-encoded by hand because busybox wget
-      # in loki-gateway (the only container with a client and a route to Loki)
+      CONTAINERS="grafana loki prometheus loki-gateway alloy cloudflared fly-6pn fly-log-shipper"
+      # Fly app logs arrive only through a log shipper, whose failure is
+      # otherwise silent: a rejected token once stopped it for weeks unnoticed.
+      # App traffic alone has ~4.5h silent stretches, so each shipper sends a
+      # heartbeat every 5 minutes that comes back through Fly's NATS log
+      # stream: fly-log-shipper on this VM publishes one into the stream
+      # (grafana-vm-log-shipper, see vm-shipper.toml), and the vb-log-shipper
+      # Fly app, kept for rollback, echoes one into its own app log. Either
+      # reaching Loki proves a subscribe-and-push path works; with the Fly app
+      # scaled to 0 only this VM's path can deliver one. The 30m window
+      # tolerates a redeploy. URL-encoded by hand because busybox wget in
+      # loki-gateway (the only container with a client and a route to Loki)
       # has no --data-urlencode:
-      # sum(count_over_time({fly_app_name="vb-log-shipper"} |= "log-shipper-heartbeat" [30m]))
-      FLY_LOGS_QUERY="sum%28count_over_time%28%7Bfly_app_name%3D%22vb-log-shipper%22%7D%20%7C%3D%20%22log-shipper-heartbeat%22%20%5B30m%5D%29%29"
+      # sum(count_over_time({fly_app_name=~"vb-log-shipper|grafana-vm-log-shipper"} |= "log-shipper-heartbeat" [30m]))
+      FLY_LOGS_QUERY="sum%28count_over_time%28%7Bfly_app_name%3D~%22vb-log-shipper%7Cgrafana-vm-log-shipper%22%7D%20%7C%3D%20%22log-shipper-heartbeat%22%20%5B30m%5D%29%29"
 
       # df -P + awk rather than GNU-only --output=pcent, so the same script
       # can be exercised outside Ubuntu.
@@ -536,6 +714,13 @@ write_files:
       chown -R 472:472 /mnt/observability/grafana
       chown -R 10001:10001 /mnt/observability/loki
       chown -R 65534:65534 /mnt/observability/prometheus
+      # Filled by `pnpm grafana:log-shipper:push`; both containers wait for it.
+      install -d -m 700 /mnt/observability/fly-6pn /mnt/observability/fly-log-shipper
+
+      # fly-6pn creates its interface from inside a container, which cannot
+      # load modules itself. A failure only stalls the shipper, which the
+      # health check reports, so it must not abort the rest of the stack.
+      modprobe wireguard || echo "observability: modprobe wireguard failed; fly-6pn will retry" >&2
 
       # htpasswd is derived here rather than in Terraform: a bcrypt() call in
       # HCL re-salts on every plan, which would churn user_data and replace
