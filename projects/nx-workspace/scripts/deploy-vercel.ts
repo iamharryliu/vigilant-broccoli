@@ -71,6 +71,26 @@ async function fetchSecretsFromVault(): Promise<VaultSecrets> {
   ) as VaultSecrets;
 }
 
+const VB_EXPRESS_API_KEY = 'VB_EXPRESS_API_KEY';
+
+// A configured alias must exist in Vault: falling back to the target's own value
+// would silently ship the all-service admin key (VB_EXPRESS_API_KEY) to a client.
+const readVaultSecret = (
+  vaultSecrets: VaultSecrets,
+  key: string,
+  secretAliases: Record<string, string> = {},
+) => {
+  const alias = secretAliases[key];
+  if (!alias) return vaultSecrets[key];
+  if (!vaultSecrets[alias]) {
+    throw new Error(
+      `${key}: alias ${alias} is missing or empty in Vault; run the rotate-secrets workflow or add ${alias} to Vault kv/data/secrets`,
+    );
+  }
+  console.log(`✓ ${key}: using ${alias}`);
+  return vaultSecrets[alias];
+};
+
 const vercelEnv = { ...process.env };
 delete vercelEnv.NODE_EXTRA_CA_CERTS;
 delete vercelEnv.FORCE_COLOR;
@@ -319,6 +339,8 @@ async function main() {
     settings?: Record<string, unknown>;
     // Gates every environment behind Vercel Authentication, not just staging.
     privateApp?: boolean;
+    // Target env name → Vault key read in its place.
+    secretAliases?: Record<string, string>;
   }
 
   const SUPABASE_PUBLIC_SECRETS = {
@@ -364,6 +386,10 @@ async function main() {
       // needs nothing from Vault.
       envExamplePath:
         environment === DEMO ? undefined : 'apps/hearth/.env.local.example',
+      secretAliases:
+        environment === DEMO
+          ? undefined
+          : { [VB_EXPRESS_API_KEY]: 'VB_EXPRESS_API_KEY_HEARTH' },
       settings: NX_VERCEL_SETTINGS('hearth', 'dist/apps/hearth/.next'),
     },
     'employee-handler-ui': {
@@ -429,6 +455,9 @@ async function main() {
         NEXT_PUBLIC_FEEDBACK_SERVICE_URL: `https://${environment}-feedback-service.fly.dev`,
       },
       envExamplePath: 'apps/mobile-manager-next/.env.example',
+      secretAliases: {
+        [VB_EXPRESS_API_KEY]: 'VB_EXPRESS_API_KEY_MOBILE_MANAGER',
+      },
       privateApp: true,
       settings: NX_VERCEL_SETTINGS(
         'mobile-manager-next',
@@ -440,6 +469,7 @@ async function main() {
         VB_EXPRESS_URL: `https://${environment}-vb-express.fly.dev`,
       },
       envExamplePath: 'apps/ui/chat/.env.example',
+      secretAliases: { [VB_EXPRESS_API_KEY]: 'VB_EXPRESS_API_KEY_CHAT' },
       privateApp: true,
       settings: NX_VERCEL_SETTINGS('chat', 'dist/apps/ui/chat/.next'),
     },
@@ -456,7 +486,13 @@ async function main() {
     process.exit(1);
   }
 
-  const { hardcodedSecrets, envExamplePath, settings, privateApp } = config;
+  const {
+    hardcodedSecrets,
+    envExamplePath,
+    settings,
+    privateApp,
+    secretAliases,
+  } = config;
   const envKeys = envExamplePath ? parseEnvKeys(resolve(envExamplePath)) : [];
   const allKeys = envKeys.map(({ key }) => key);
   const entriesFromVault = envKeys.filter(
@@ -480,7 +516,7 @@ async function main() {
 
     const missingRequired: string[] = [];
     for (const { key, optional } of entriesFromVault) {
-      const value = vaultSecrets[key];
+      const value = readVaultSecret(vaultSecrets, key, secretAliases);
       if (value) {
         allSecrets[key] = value;
       } else if (optional) {

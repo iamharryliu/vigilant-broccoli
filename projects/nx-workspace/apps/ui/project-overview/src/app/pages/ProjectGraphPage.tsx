@@ -153,16 +153,12 @@ export function ProjectGraphPage() {
       try {
         const res = await fetch(PROJECT_GRAPH_URL);
         if (!res.ok) {
-          setError(t('PROJECT_GRAPH_PAGE.ERROR', { message: res.status }));
+          setError(String(res.status));
           return;
         }
         setData(await res.json());
       } catch (err) {
-        setError(
-          t('PROJECT_GRAPH_PAGE.ERROR', {
-            message: err instanceof Error ? err.message : String(err),
-          }),
-        );
+        setError(err instanceof Error ? err.message : String(err));
       }
     })();
   }, []);
@@ -194,7 +190,7 @@ export function ProjectGraphPage() {
         color: GRAPH_PALETTE[appearance].lib,
       },
     ],
-    [appColor, appearance],
+    [appColor, appearance, t],
   );
 
   // Lib edges stay unstyled so the canvas default color and focus highlight
@@ -207,7 +203,7 @@ export function ProjectGraphPage() {
       ...styles[kind],
       isDefaultStyle: kind === DEPENDENCY_KIND.LIB,
     }));
-  }, [appearance]);
+  }, [appearance, t]);
 
   const detailSections = useMemo<DependencyGraphDetailSection[]>(
     () => [
@@ -236,7 +232,7 @@ export function ProjectGraphPage() {
         showKind: true,
       },
     ],
-    [],
+    [t],
   );
 
   // Site pages go through the router; the href keeps the basename so a
@@ -259,7 +255,7 @@ export function ProjectGraphPage() {
         onNavigate: () => navigate(route),
       };
     },
-    [projectsByName, basePath, navigate],
+    [projectsByName, basePath, navigate, t],
   );
 
   const labels = useMemo<DependencyGraphLabels>(
@@ -277,14 +273,18 @@ export function ProjectGraphPage() {
       none: t('PROJECT_GRAPH_PAGE.NONE'),
       empty: t('PROJECT_GRAPH_PAGE.EMPTY'),
     }),
-    [],
+    [t],
   );
 
   return (
     <main className={FULL_HEIGHT_PAGE_CLASS}>
       <PageHeader title={t('PROJECT_GRAPH_PAGE.TITLE')} />
 
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && (
+        <p className="text-sm text-red-500">
+          {t('PROJECT_GRAPH_PAGE.ERROR', { message: error })}
+        </p>
+      )}
       {!error && !data && (
         <p className="text-sm text-muted-foreground">
           {t('PROJECT_GRAPH_PAGE.LOADING')}

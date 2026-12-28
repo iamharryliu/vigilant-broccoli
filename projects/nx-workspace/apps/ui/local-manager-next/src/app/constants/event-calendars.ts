@@ -80,8 +80,17 @@ export interface UntrackedCalendar {
 // owner — and for public ones the same link is shareable as-is.
 const GOOGLE_CALENDAR_EMBED_URL = 'https://calendar.google.com/calendar/embed';
 
-export const buildGoogleCalendarUrl = (googleCalendarId: string) =>
-  `${GOOGLE_CALENDAR_EMBED_URL}?src=${encodeURIComponent(googleCalendarId)}`;
+const TIME_ZONE_PARAM = 'ctz';
+export const DEFAULT_TIME_ZONE = 'UTC';
+
+// Without a time zone the embed renders in the calendar's own zone.
+export const buildGoogleCalendarUrl = (
+  googleCalendarId: string,
+  timeZone?: string,
+) =>
+  `${GOOGLE_CALENDAR_EMBED_URL}?src=${encodeURIComponent(googleCalendarId)}${
+    timeZone ? `&${TIME_ZONE_PARAM}=${encodeURIComponent(timeZone)}` : ''
+  }`;
 
 // Order is the step order shown while a sync runs.
 export const SYNC_PHASE = {

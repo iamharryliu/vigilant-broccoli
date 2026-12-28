@@ -14,6 +14,13 @@ const CALENDAR_SCOPES = ['https://www.googleapis.com/auth/calendar'];
 const PUBLIC_ACL_SCOPE_TYPE = 'default';
 const PUBLIC_ACL_ROLE = 'reader';
 const OWNER_ACL_ROLE = 'owner';
+export const SHARE_ROLE = {
+  READER: 'reader',
+  WRITER: 'writer',
+} as const;
+export type ShareRole = (typeof SHARE_ROLE)[keyof typeof SHARE_ROLE];
+export const SHARE_ROLES: readonly string[] = Object.values(SHARE_ROLE);
+export const SHARE_RESULT_OK = 'shared';
 const USER_ACL_SCOPE_TYPE = 'user';
 const HTTP_NOT_FOUND = 404;
 const EVENTS_COUNT_MAX_RESULTS = 2500;
@@ -40,12 +47,10 @@ export const createGoogleCalendar = async (
     name,
     timeZone,
     shareWithEmail,
-    isPublic,
   }: {
     name: string;
     timeZone: string;
     shareWithEmail: string;
-    isPublic: boolean;
   },
 ): Promise<string> => {
   const { data } = await calendar.calendars.insert({
@@ -54,12 +59,12 @@ export const createGoogleCalendar = async (
 
   const calendarId = data.id as string;
 
-  // A public calendar is already world-readable, so the owner-share ACL
-  // below is just for edit access — skip the invite email that Google
-  // sends by default, since the calendar isn't private in that case.
+  // Silent on purpose: the owner reaches the calendar through the embed link
+  // (buildGoogleCalendarUrl), so Google's "Accept your invitation" email is
+  // noise. Invites go out on demand through shareGoogleCalendar.
   await calendar.acl.insert({
     calendarId,
-    sendNotifications: !isPublic,
+    sendNotifications: false,
     requestBody: {
       role: OWNER_ACL_ROLE,
       scope: { type: USER_ACL_SCOPE_TYPE, value: shareWithEmail },
@@ -68,6 +73,35 @@ export const createGoogleCalendar = async (
 
   return calendarId;
 };
+
+// Each address is attempted independently so one bad address does not hide
+// the others; the result is SHARE_RESULT_OK or the error message.
+export const shareGoogleCalendar = (
+  calendar: calendar_v3.Calendar,
+  calendarId: string,
+  emails: string[],
+  role: ShareRole,
+) =>
+  Promise.all(
+    emails.map(async email => {
+      try {
+        await calendar.acl.insert({
+          calendarId,
+          sendNotifications: true,
+          requestBody: {
+            role,
+            scope: { type: USER_ACL_SCOPE_TYPE, value: email },
+          },
+        });
+        return { email, result: SHARE_RESULT_OK };
+      } catch (error) {
+        return {
+          email,
+          result: error instanceof Error ? error.message : 'Unexpected error',
+        };
+      }
+    }),
+  );
 
 export const renameGoogleCalendar = (
   calendar: calendar_v3.Calendar,

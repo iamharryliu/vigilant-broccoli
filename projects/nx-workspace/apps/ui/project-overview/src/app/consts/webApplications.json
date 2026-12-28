@@ -57,12 +57,12 @@
       "stagingHref": "https://staging-findme.vigilant-broccoli.app/"
     },
     {
-      "id": "grind-75-react",
-      "href": "https://grind-75.vigilant-broccoli.app/",
-      "titleKey": "WEB_APPLICATIONS_PAGE.GRIND_75_REACT.TITLE",
-      "descriptionKey": "WEB_APPLICATIONS_PAGE.GRIND_75_REACT.DESCRIPTION",
-      "readmePath": "projects/nx-workspace/apps/ui/grind-75-react/README.md",
-      "stagingHref": "https://staging-grind-75.vigilant-broccoli.app/"
+      "id": "leetcode-react",
+      "href": "https://leetcode.vigilant-broccoli.app/",
+      "titleKey": "WEB_APPLICATIONS_PAGE.LEETCODE_REACT.TITLE",
+      "descriptionKey": "WEB_APPLICATIONS_PAGE.LEETCODE_REACT.DESCRIPTION",
+      "readmePath": "projects/nx-workspace/apps/ui/leetcode-react/README.md",
+      "stagingHref": "https://staging-leetcode.vigilant-broccoli.app/"
     },
     {
       "id": "gravity-guy",

@@ -60,7 +60,8 @@ export type WordResult = {
 
 export type SentenceResult = {
   sentence: string;
-  english: string;
+  // The sentence in the user's language.
+  translation: string;
   // Empty for every language except Chinese.
   pinyin: string;
 };

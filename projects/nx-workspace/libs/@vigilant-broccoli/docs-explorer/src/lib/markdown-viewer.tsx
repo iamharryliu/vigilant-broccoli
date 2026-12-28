@@ -122,15 +122,26 @@ export function MarkdownViewer({
 }: MarkdownViewerProps) {
   const [segments, setSegments] = useState<Segment[]>([]);
   const [sections, setSections] = useState<HtmlSection[]>([]);
+  // Callers build `repoLinkBase` inline, so the effect keys on its string
+  // fields and reads the object through a ref instead of re-rendering the
+  // Markdown on every parent render.
+  const repoLinkBaseRef = useRef(repoLinkBase);
+  repoLinkBaseRef.current = repoLinkBase;
+  const repoLinkKey = repoLinkBase
+    ? [repoLinkBase.filePath, repoLinkBase.blobBase, repoLinkBase.rawBase].join(
+        '|',
+      )
+    : '';
 
   useEffect(() => {
+    const linkBase = repoLinkBaseRef.current;
     const render = async (markdown: string) => {
       const raw = await marked.parse(markdown, {
         renderer: createHeadingRenderer(),
         async: true,
       });
       const safe = DOMPurify.sanitize(raw);
-      return repoLinkBase ? rewriteRepoRelativeLinks(safe, repoLinkBase) : safe;
+      return linkBase ? rewriteRepoRelativeLinks(safe, linkBase) : safe;
     };
     const split = collapsibleHeadingLevel
       ? splitMarkdownSections(content, collapsibleHeadingLevel)
@@ -153,7 +164,7 @@ export function MarkdownViewer({
       );
       setSections(sectionHtml);
     });
-  }, [content, repoLinkBase?.filePath, collapsibleHeadingLevel]);
+  }, [content, repoLinkKey, collapsibleHeadingLevel, defaultOpenSections]);
 
   const proseRef = useRef<HTMLDivElement>(null);
 

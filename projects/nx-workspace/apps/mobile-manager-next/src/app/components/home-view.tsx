@@ -53,6 +53,7 @@ import {
 } from '../app.const';
 import { API_ENDPOINTS } from '../constants/api-endpoints';
 import { QUICK_LINKS } from '../constants/quick-links';
+import { useBrowserTimeZone } from '../hooks/use-browser-time-zone';
 import { DEMO_CALENDAR_SOURCES, IS_DEMO } from '../../../libs/demo/demo-mode';
 import {
   authFetch,
@@ -187,6 +188,7 @@ export const HomeView = () => {
   const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [eventCalendars, setEventCalendars] = useState<EventCalendarLink[]>([]);
+  const timeZone = useBrowserTimeZone();
   // Gates the agenda fetch below so it waits for this list once, instead of
   // firing twice — once without event calendars, once with them as soon as
   // they arrive.
@@ -387,6 +389,7 @@ export const HomeView = () => {
           error={eventCalendarsError}
           hiddenIds={hiddenIds}
           onToggleHidden={toggleHidden}
+          timeZone={timeZone}
         />
       ),
     },

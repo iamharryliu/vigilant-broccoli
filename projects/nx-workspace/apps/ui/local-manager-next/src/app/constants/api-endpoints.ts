@@ -26,6 +26,7 @@ export const API_ENDPOINTS = {
 
   CALENDAR_EVENTS: '/api/calendar/events',
   EVENT_CALENDARS: '/api/event-calendars',
+  eventCalendarShare: (id: string) => `/api/event-calendars/${id}/share`,
 
   EMAIL_SIGNATURES: '/api/email-signatures',
   EMAIL_SIGNATURE_PROFILE: '/api/email-signature-profile',
@@ -58,6 +59,9 @@ export const API_ENDPOINTS = {
   CMS: '/api/cms',
   CMS_FILE: '/api/cms/file',
   CMS_FOLDER: '/api/cms/folder',
+  PHOTOGRAPHY: '/api/photography',
+  PHOTOGRAPHY_FILE: '/api/photography/file',
+  PHOTOGRAPHY_FOLDER: '/api/photography/folder',
   KNOWLEDGE_BASE: '/api/knowledge-base',
   KNOWLEDGE_BASE_FILE: '/api/knowledge-base/file',
   KNOWLEDGE_BASE_SEARCH: '/api/knowledge-base/search',

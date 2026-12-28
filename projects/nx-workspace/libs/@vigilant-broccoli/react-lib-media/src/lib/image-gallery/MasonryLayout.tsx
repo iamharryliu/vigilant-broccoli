@@ -13,6 +13,7 @@ export const MasonryLayout = ({ items }: { items: ImageGalleryItem[] }) => (
         >
           <ImageGalleryImage src={item.imageUrl} className="h-auto w-full" />
         </ImageGalleryTile>
+        {item.caption && <div className="mt-1.5">{item.caption}</div>}
       </li>
     ))}
   </ul>

@@ -157,7 +157,7 @@ const SENTENCE_SYSTEM_PROMPT = `You write example sentences for a beginner langu
 Write one short, natural, everyday sentence (at most 12 words) in the requested language that uses the given word, so the learner sees how it is used. Vary the situation each time; use simple vocabulary.
 A word can have several meanings (Swedish "ren" is both "clean" and "reindeer"). When an English meaning is given, use the word only in that sense, never another one.
 When candidate review words are given, first pick up to ${MAX_USED_REVIEW_WORDS} of them that belong together with the given word in one realistic everyday situation, and list the chosen English candidates in "reviewWordsUsed". Use them in the sense of their listed part of speech, as their equivalents in the requested language. They are optional: pick fewer, or none (an empty list), rather than write a sentence a native speaker would not actually say. You may go up to 14 words to fit them; the given word and its sense still come first.
-Also give its English translation (for English, repeat the sentence). For Chinese only, fill "pinyin" with Hanyu Pinyin using tone marks; otherwise set "pinyin" to an empty string "".`;
+Also give its translation into the learner's language, named in the request (when that is the same language as the sentence, repeat the sentence). For Chinese only, fill "pinyin" with Hanyu Pinyin using tone marks; otherwise set "pinyin" to an empty string "".`;
 
 // `reviewWordsUsed` comes first so the model settles on words that fit before
 // writing the sentence, rather than forcing in words it already started with.
@@ -166,11 +166,11 @@ const SENTENCE_SCHEMA = {
   schema: {
     type: 'object',
     additionalProperties: false,
-    required: ['reviewWordsUsed', 'sentence', 'english', 'pinyin'],
+    required: ['reviewWordsUsed', 'sentence', 'translation', 'pinyin'],
     properties: {
       reviewWordsUsed: { type: 'array', items: { type: 'string' } },
       sentence: { type: 'string' },
-      english: { type: 'string' },
+      translation: { type: 'string' },
       pinyin: { type: 'string' },
     },
   },
@@ -183,6 +183,8 @@ type SentenceRequest = {
   // the sentence must use.
   english?: string;
   type?: WordType;
+  // The learner's own language, which the translation is written in.
+  userLanguage?: Language;
   // English words still being reviewed, for a review sentence to work in.
   reviewWords?: string[];
 };
@@ -233,7 +235,11 @@ const buildSentencePrompt = (
   const reviewNote = review.length
     ? ` Candidate review words (optional, up to ${MAX_USED_REVIEW_WORDS}, only those that fit naturally): ${review.map(describeReviewWord).join(', ')}.`
     : '';
-  return `Language: ${language}. Word: ${word}.${describeMeaning(body)}${reviewNote}`;
+  const translateTo =
+    body.userLanguage && LANGUAGE_ORDER.includes(body.userLanguage)
+      ? body.userLanguage
+      : LANGUAGE.ENGLISH;
+  return `Language: ${language}. Word: ${word}.${describeMeaning(body)} Translate into: ${translateTo}.${reviewNote}`;
 };
 
 // Answers `POST /api/language-learning/sentence`; the app checks sign-in first.
@@ -259,6 +265,10 @@ export const handleSentenceRequest = async (
   if (!res.ok) return res;
 
   const { outputs } = (await res.json()) as { outputs: SentenceResult[] };
-  const { sentence, english, pinyin } = outputs[0];
-  return Response.json({ sentence, english, pinyin } satisfies SentenceResult);
+  const { sentence, translation, pinyin } = outputs[0];
+  return Response.json({
+    sentence,
+    translation,
+    pinyin,
+  } satisfies SentenceResult);
 };

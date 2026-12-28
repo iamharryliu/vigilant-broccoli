@@ -64,8 +64,7 @@ const SignaturesTabs = () => {
       })
       .catch(() => toast.error(t('SIGNATURES.ERROR.LOAD_FAILED')))
       .finally(() => setTemplatesLoaded(true));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (
@@ -77,7 +76,14 @@ const SignaturesTabs = () => {
       params.set(TAB_QUERY_KEY, TAB_MANAGER);
       router.replace(`?${params.toString()}`);
     }
-  }, [templatesLoaded, tab, templates.length, selectedId]);
+  }, [
+    templatesLoaded,
+    tab,
+    templates.length,
+    selectedId,
+    router,
+    searchParams,
+  ]);
 
   const selectTemplate = (template: SignatureTemplate) =>
     run(

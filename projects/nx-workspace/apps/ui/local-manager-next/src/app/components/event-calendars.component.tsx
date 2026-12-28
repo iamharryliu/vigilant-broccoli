@@ -8,6 +8,7 @@ import {
   Link2,
   Lock,
   RefreshCw,
+  Share2,
   Unlock,
 } from 'lucide-react';
 import {
@@ -39,8 +40,10 @@ import {
 } from '@vigilant-broccoli/react-lib-crud-list';
 import { FORM_TYPE, HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ShareEventCalendarDialog } from './share-event-calendar-dialog.component';
 import { ManagedCalendarBookmarkletLink } from './managed-calendar-bookmarklet-link.component';
 import { API_ENDPOINTS } from '../constants/api-endpoints';
+import { useBrowserTimeZone } from '../hooks/useBrowserTimeZone';
 import { useCalendarViewEventCalendars } from '../hooks/useCalendarViewEventCalendars';
 import { authFetch } from '../../../libs/auth';
 import { supabase } from '../../lib/supabase';
@@ -67,6 +70,7 @@ const DELETE_ERROR = 'Failed to delete calendar';
 const EMPTY_MESSAGE = 'No event calendars yet.';
 const SYNC_ERROR = 'Failed to start sync';
 const CLEAR_EVENTS_ERROR = 'Failed to clear events';
+const SHARE_LABEL = 'Share';
 const CLEAR_EVENTS_LABEL = 'Clear events';
 const CLEAR_EVENTS_CONFIRM = 'Clear events';
 const CLEAR_EVENTS_DESCRIPTION =
@@ -144,7 +148,7 @@ const LIST_COPY = {
   [FORM_TYPE.CREATE]: {
     TITLE: 'Create Event Calendar',
     DESCRIPTION:
-      'Creates a new Google Calendar owned by the calendar service account and shares it with you.',
+      'Creates a new Google Calendar owned by the calendar service account and shares it with you. Open it from the Google link without accepting an invite.',
   },
   [FORM_TYPE.UPDATE]: {
     TITLE: 'Event Calendar Details',
@@ -385,6 +389,7 @@ export const EventCalendarsComponent = () => {
   };
 
   const { hiddenIds, setShown } = useCalendarViewEventCalendars();
+  const timeZone = useBrowserTimeZone();
   const [syncStatuses, setSyncStatuses] = useState<
     Record<string, SyncStatusView>
   >({});
@@ -520,6 +525,7 @@ export const EventCalendarsComponent = () => {
   const [pendingDelete, setPendingDelete] = useState<UntrackedCalendar | null>(
     null,
   );
+  const [sharing, setSharing] = useState<EventCalendar | null>(null);
   const [pendingPublic, setPendingPublic] = useState<EventCalendar | null>(
     null,
   );
@@ -593,7 +599,7 @@ export const EventCalendarsComponent = () => {
           <div className="flex flex-wrap items-center gap-2">
             <div className="contents">
               <a
-                href={buildGoogleCalendarUrl(item.googleCalendarId)}
+                href={buildGoogleCalendarUrl(item.googleCalendarId, timeZone)}
                 target="_blank"
                 rel="noreferrer"
                 title={OPEN_IN_GOOGLE_CALENDAR}
@@ -704,6 +710,11 @@ export const EventCalendarsComponent = () => {
         deleteItem={deleteItem}
         itemActions={item => [
           {
+            label: SHARE_LABEL,
+            icon: <Share2 size={16} />,
+            onSelect: () => setSharing(item),
+          },
+          {
             label: CLEAR_EVENTS_LABEL,
             icon: <Eraser size={16} />,
             color: 'red',
@@ -736,7 +747,10 @@ export const EventCalendarsComponent = () => {
                 <div className="flex flex-col gap-1">
                   <Text weight="medium">{calendar.name}</Text>
                   <a
-                    href={buildGoogleCalendarUrl(calendar.googleCalendarId)}
+                    href={buildGoogleCalendarUrl(
+                      calendar.googleCalendarId,
+                      timeZone,
+                    )}
                     target="_blank"
                     rel="noreferrer"
                     title={OPEN_IN_GOOGLE_CALENDAR}
@@ -774,6 +788,12 @@ export const EventCalendarsComponent = () => {
             await deleteUntracked(pendingDelete);
             setPendingDelete(null);
           }}
+        />
+      )}
+      {sharing && (
+        <ShareEventCalendarDialog
+          calendar={sharing}
+          onClose={() => setSharing(null)}
         />
       )}
       {pendingPublic && (

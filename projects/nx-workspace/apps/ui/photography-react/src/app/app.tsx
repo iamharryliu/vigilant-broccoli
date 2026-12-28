@@ -1,9 +1,15 @@
+import { useState } from 'react';
 import { ThemeProvider } from '@vigilant-broccoli/react-lib';
-import { PHOTOGRAPHY_STATE } from '../lib/photography.consts';
+import {
+  ALBUM_VIEW,
+  GalleryView,
+  PHOTOGRAPHY_STATE,
+} from '../lib/photography.consts';
 import { Album, PhotographyState } from '../lib/photography.types';
 import { AlbumList } from './components/AlbumList';
 import { AlbumView } from './components/AlbumView';
 import { DemoNotice } from './components/DemoNotice';
+import { ViewSwitcher } from './components/ViewSwitcher';
 import { useAlbums } from './hooks/useAlbums';
 import { usePathSlug } from './hooks/usePathSlug';
 import { usePageTitle } from './hooks/usePageTitle';
@@ -23,15 +29,24 @@ const AlbumIndex = ({
   onNavigate: (path: string) => void;
 }) => {
   const { t } = useTranslation();
+  const [view, setView] = useState<GalleryView>(ALBUM_VIEW.FLAT);
   usePageTitle(t('ALBUMS.TITLE'));
 
   return (
     <section className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">{t('ALBUMS.TITLE')}</h1>
       {missingSlug && (
         <p className="text-muted-foreground">{t('ALBUM.NOT_FOUND')}</p>
       )}
-      <AlbumList state={state} albums={albums} onNavigate={onNavigate} />
+      {/* Keyed on the view so each switch remounts and replays the fade-in. */}
+      <div key={view} className="view-fade-in">
+        <AlbumList
+          state={state}
+          albums={albums}
+          view={view}
+          onNavigate={onNavigate}
+        />
+      </div>
+      <ViewSwitcher value={view} onChange={setView} />
     </section>
   );
 };

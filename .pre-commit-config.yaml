@@ -15,12 +15,12 @@ repos:
       - id: black
   - repo: local
     hooks:
-      - id: grind-75-tests
-        name: Run Grind 75 Python tests.
-        entry: python -m unittest discover -s ./projects/grind-75/python
+      - id: leetcode-tests
+        name: Run LeetCode Python tests.
+        entry: python -m unittest discover -s ./projects/leetcode/python
         language: python
         pass_filenames: false
-        files: ^projects/grind-75/python/
+        files: ^projects/leetcode/python/
   - repo: local
     hooks:
       - id: no-public-ssh

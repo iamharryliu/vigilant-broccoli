@@ -28,6 +28,8 @@ const DEMO_SIZES = [
   '900/1600',
   '1600/600',
 ];
+const DEMO_LATEST_UPLOAD = Date.UTC(2026, 5, 14);
+const DEMO_ALBUM_GAP_MS = 23 * 24 * 60 * 60 * 1000;
 const DEMO_MIN_PHOTOS = 6;
 const DEMO_PHOTO_SPREAD = 18;
 
@@ -40,6 +42,9 @@ export const DEMO_ALBUMS: Album[] = DEMO_ALBUM_NAMES.map((title, album) => {
   return {
     slug,
     title,
+    updatedAt: new Date(
+      DEMO_LATEST_UPLOAD - album * DEMO_ALBUM_GAP_MS,
+    ).toISOString(),
     photos: Array.from({ length: count }, (_, photo) => ({
       path: `https://picsum.photos/seed/${slug}-${photo}/${
         DEMO_SIZES[(album + photo) % DEMO_SIZES.length]

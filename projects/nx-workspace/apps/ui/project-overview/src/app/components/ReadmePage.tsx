@@ -64,18 +64,22 @@ export function ReadmePage({
   const [content, setContent] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // `source` is rebuilt by callers each render, so the effect keys on its fields.
+  const sourceUrl = source?.url;
+  const parseKind = source?.parseKind;
+
   useEffect(() => {
-    if (!source) return;
+    if (!sourceUrl || !parseKind) return;
     let cancelled = false;
     setContent(null);
     setError(null);
     fetch(
-      source.url,
-      source.parseKind === PARSE_KIND.GITHUB_README
+      sourceUrl,
+      parseKind === PARSE_KIND.GITHUB_README
         ? { headers: { Accept: 'application/vnd.github.raw+json' } }
         : undefined,
     )
-      .then(res => parseResponse(res, source.parseKind))
+      .then(res => parseResponse(res, parseKind))
       .then(text => {
         if (!cancelled) setContent(text);
       })
@@ -87,8 +91,7 @@ export function ReadmePage({
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [source?.url, source?.parseKind]);
+  }, [sourceUrl, parseKind]);
 
   return (
     <main className={PAGE_CLASS}>

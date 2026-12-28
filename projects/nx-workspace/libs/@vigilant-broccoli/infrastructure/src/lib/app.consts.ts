@@ -88,10 +88,10 @@ export const VB_APP_URL = {
     URL: `https://docs.${HARRYLIU_DOMAIN}/`,
     STAGING_URL: `https://staging-docs.${HARRYLIU_DOMAIN}/`,
   },
-  GRIND_75: {
-    NAME: 'Grind 75',
-    URL: `https://grind-75.${VB_APP_DOMAIN}/`,
-    STAGING_URL: `https://staging-grind-75.${VB_APP_DOMAIN}/`,
+  LEETCODE: {
+    NAME: 'LeetCode',
+    URL: `https://leetcode.${VB_APP_DOMAIN}/`,
+    STAGING_URL: `https://staging-leetcode.${VB_APP_DOMAIN}/`,
   },
   CONTEXT: {
     NAME: 'Agent Context',

@@ -20,6 +20,11 @@
 - `GET /api/event-calendars/sync-runs` returns the 10 most recent runs. The Event Calendars page marks the calendar a live run is on as syncing (so CLI runs show too) and refetches every 30 seconds (every 3 seconds while a sync runs). The run history itself is shown on [Background Tasks](./background-tasks.md).
 - A calendar with sources gets a Stale badge when `last_synced_at` is missing or older than 36 hours.
 
+## Sharing
+
+- Creating a calendar adds the signed-in user as owner with `sendNotifications: false`, so Google sends no invite email; the owner opens it through the Google Calendar link. The open links of tracked and untracked calendars add `ctz=<browser time zone>` (`UTC` fallback, resolved after mount) so events show in the viewer's zone rather than the calendar's own zone. New calendars are created in UTC (calendars created before this keep `Europe/Stockholm`); the copied link omits `ctz`, so it opens in the calendar's zone. Scraped event times without a zone of their own are still read as `Europe/Stockholm` (`lib/event-scraper/event-time.ts`).
+- The Share action in each card's ellipsis menu opens a dialog taking comma-, space- or newline-separated emails and a role (`reader`: See all event details, `writer`: Make changes to events). `POST /api/event-calendars/[id]/share` adds an ACL rule per address with `sendNotifications: true` (Google's accept-invitation email), accepts 1-20 addresses and returns per-address `shared` or error results.
+
 ## Autosync and Log
 
 - A zsh hook (`setup/dotfiles/zsh/scripts/event_calendars_autosync.zsh`) starts the CLI in the background on a new interactive shell, once per local day (`event-calendars-sync.stamp`), at most once per hour (`event-calendars-sync.attempt`) and not while a live sync holds the lock.

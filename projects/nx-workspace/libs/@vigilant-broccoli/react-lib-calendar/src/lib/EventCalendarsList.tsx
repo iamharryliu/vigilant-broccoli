@@ -25,14 +25,23 @@ const CALENDAR_VIEWS: {
   { mode: 'MONTH', label: 'Month', Icon: CalendarDays },
 ];
 
+const TIME_ZONE_PARAM = 'ctz';
+
 const withViewMode = (url: string, mode: CalendarViewMode) =>
   `${url}&mode=${mode}`;
+
+// Without a time zone the embed renders in the calendar's own zone.
+const withTimeZone = (url: string, timeZone?: string) =>
+  timeZone ? `${url}&${TIME_ZONE_PARAM}=${encodeURIComponent(timeZone)}` : url;
 
 interface EventCalendarsListProps {
   calendars: EventCalendarLink[] | null;
   error: boolean;
   hiddenIds: Set<string>;
   onToggleHidden: (googleCalendarId: string) => void;
+  // Added to opened links only; the copied link stays zone-free so each
+  // recipient gets their own zone.
+  timeZone?: string;
 }
 
 export const EventCalendarsList = ({
@@ -40,6 +49,7 @@ export const EventCalendarsList = ({
   error,
   hiddenIds,
   onToggleHidden,
+  timeZone,
 }: EventCalendarsListProps) => {
   if (error)
     return (
@@ -56,13 +66,14 @@ export const EventCalendarsList = ({
         const hidden = hiddenIds.has(calendar.googleCalendarId);
         const VisibilityIcon = hidden ? EyeOff : Eye;
         const visibilityLabel = `${hidden ? 'Show' : 'Hide'} ${calendar.name} in calendar`;
+        const openUrl = withTimeZone(calendar.url, timeZone);
         return (
           <li
             key={calendar.id}
             className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3"
           >
             <a
-              href={calendar.url}
+              href={openUrl}
               target="_blank"
               rel="noreferrer"
               className="text-sm font-medium text-blue-600 hover:underline dark:text-blue-400"
@@ -83,7 +94,7 @@ export const EventCalendarsList = ({
               {CALENDAR_VIEWS.map(({ mode, label, Icon }) => (
                 <a
                   key={mode}
-                  href={withViewMode(calendar.url, mode)}
+                  href={withViewMode(openUrl, mode)}
                   target="_blank"
                   rel="noreferrer"
                   title={label}

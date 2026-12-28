@@ -6,6 +6,7 @@ import { SEEN_SORT_OPTIONS, sortSeen, useSeenSort } from './use-seen-sort';
 import { useAutoplayLanguages } from './use-autoplay-languages';
 import { SPEECH_SPEEDS, useSpeechSpeed } from './use-speech-speed';
 import { useVisibleLanguages } from './use-visible-languages';
+import { useUserLanguage } from './use-user-language';
 import { formsOf, isMastered, useMasteredWords } from './use-mastered-words';
 import {
   needsReview,
@@ -56,6 +57,7 @@ import {
 import {
   LANGUAGE,
   LANGUAGE_META,
+  LANGUAGE_ORDER,
   WORD_TYPE,
   type Language,
   type SentenceResult,
@@ -143,6 +145,8 @@ const NOTHING_TO_REVIEW =
 
 const SPEED_LABEL = 'Speech speed';
 const LANGUAGES_LABEL = 'Languages shown';
+const USER_LANGUAGE_LABEL = 'Your language';
+const USER_LANGUAGE_SELECT_ID = 'user-language-select';
 const REVIEW_FOCUS_LABEL = 'Focus';
 const REVIEW_FOCUS_SELECT_ID = 'review-focus-select';
 
@@ -157,6 +161,11 @@ const TYPE_LABELS: Record<WordTab, string> = {
   [WORD_TYPE.PHRASE]: 'Phrases',
 };
 const TYPE_OPTIONS = Object.keys(TYPE_LABELS) as WordTab[];
+
+// The studied rows: every shown language except the learner's own, which heads
+// the view instead and is never marked mastered or autoplayed.
+const studyLanguagesOf = (visible: Language[], userLanguage: Language) =>
+  visible.filter(language => language !== userLanguage);
 
 export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
   const [results, setResults] = useState<Record<StudyMode, WordResult | null>>({
@@ -213,6 +222,17 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     update: updateLanguages,
   } = useVisibleLanguages();
   const {
+    userLanguage,
+    userLanguageRef,
+    hydrate: hydrateUserLanguage,
+    update: updateUserLanguage,
+  } = useUserLanguage();
+  const studyLanguages = studyLanguagesOf(visibleLanguages, userLanguage);
+  const currentStudyLanguages = useCallback(
+    () => studyLanguagesOf(visibleRef.current, userLanguageRef.current),
+    [userLanguageRef, visibleRef],
+  );
+  const {
     focus: reviewFocus,
     focusRef: reviewFocusRef,
     hydrate: hydrateReviewFocus,
@@ -261,7 +281,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
             exclude: seenRef.current.slice(-EXCLUDE_LIMIT),
             word,
             wordLanguage,
-            languages: visibleRef.current,
+            languages: [userLanguageRef.current, ...visibleRef.current],
           }),
         });
         if (!res.ok) throw new Error(String(res.status));
@@ -279,7 +299,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
         if (id === requestId.current) setIsLoading(false);
       }
     },
-    [add, authFetch, seenRef, visibleRef],
+    [add, authFetch, seenRef, userLanguageRef, visibleRef],
   );
 
   // Hydrate before the first load so the stored list reaches the LLM.
@@ -287,6 +307,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     hydrate();
     hydrateMastered();
     hydrateLanguages();
+    hydrateUserLanguage();
     hydrateReviewFocus();
     hydrateAutoplay();
     hydrateSpeed();
@@ -295,6 +316,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     hydrate,
     hydrateMastered,
     hydrateLanguages,
+    hydrateUserLanguage,
     hydrateReviewFocus,
     hydrateAutoplay,
     hydrateSpeed,
@@ -311,7 +333,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     const next = nextReviewWord(
       reviewOrder.current,
       masteredRef.current,
-      reviewLanguages(reviewFocusRef.current, visibleRef.current),
+      reviewLanguages(reviewFocusRef.current, currentStudyLanguages()),
       reviewCurrent.current,
     );
     if (!next) {
@@ -320,10 +342,14 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     }
     reviewCurrent.current = next;
     loadWord(TYPE_ALL, next, undefined, STUDY_MODE.REVIEW);
-  }, [loadWord, masteredRef, reviewFocusRef, seenRef, visibleRef]);
+  }, [currentStudyLanguages, loadWord, masteredRef, reviewFocusRef, seenRef]);
 
-  const hasMissingLanguage = (shown: WordResult, languages: Language[]) =>
-    languages.some(language => !shown.entry[language].word);
+  // Counts the learner's own language too: it heads the view.
+  const hasMissingLanguage = (
+    shown: WordResult,
+    languages: Language[],
+    own: Language = userLanguageRef.current,
+  ) => [own, ...languages].some(language => !shown.entry[language].word);
 
   // Review loads its first word when it opens. A language turned on since its
   // word loaded needs that same word loaded again.
@@ -404,15 +430,22 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
       loadWord(wordTab, result.entry[LANGUAGE.ENGLISH].word);
   };
 
+  const changeUserLanguage = (next: Language) => {
+    updateUserLanguage(next);
+    setSentences({});
+    if (result && hasMissingLanguage(result, visibleLanguages, next))
+      loadWord(wordTab, result.entry[LANGUAGE.ENGLISH].word);
+  };
+
   const loadNextWord = () =>
     mode === STUDY_MODE.REVIEW ? loadReviewWord() : loadWord(wordTab);
 
   const englishWord = result?.entry[LANGUAGE.ENGLISH].word;
   const reviewCount = seen.filter(word =>
-    needsReview(word, mastered, visibleLanguages),
+    needsReview(word, mastered, studyLanguages),
   ).length;
   const focusedReviewCount = seen.filter(word =>
-    needsReview(word, mastered, reviewLanguages(reviewFocus, visibleLanguages)),
+    needsReview(word, mastered, reviewLanguages(reviewFocus, studyLanguages)),
   ).length;
   // In the chosen order, narrowed to the English headwords containing the query.
   const normalizedSeenQuery = seenQuery.trim().toLowerCase();
@@ -435,20 +468,20 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
       !needsReview(
         englishWord,
         masteredRef.current,
-        reviewLanguages(reviewFocusRef.current, visibleRef.current),
+        reviewLanguages(reviewFocusRef.current, currentStudyLanguages()),
       )
     )
       loadReviewWord();
   };
 
-  // A seen word's mark: a check once every shown language is mastered, else the
-  // flags of the languages that are.
+  // A seen word's mark: a check once every studied language is mastered, else
+  // the flags of the languages that are.
   const masteredMark = (word: string) => {
-    const done = visibleLanguages.filter(language =>
+    const done = studyLanguages.filter(language =>
       isMastered(mastered, language, word),
     );
     if (done.length === 0) return undefined;
-    if (done.length === visibleLanguages.length)
+    if (done.length === studyLanguages.length)
       return (
         <CircleCheck size={14} className="text-green-600 dark:text-green-500" />
       );
@@ -521,6 +554,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
           word,
           english,
           type: shown.type,
+          userLanguage: userLanguageRef.current,
           // Review sentences work some words not yet mastered in this language
           // in, so the learner meets them in context.
           reviewWords:
@@ -585,7 +619,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
   };
   playRef.current = async (word, isCurrent) => {
     let isFirst = true;
-    for (const language of visibleLanguages) {
+    for (const language of studyLanguages) {
       if (!autoplayRef.current.includes(language)) continue;
       if (!isFirst) await wait(SPEECH_GAP_MS);
       isFirst = false;
@@ -648,12 +682,12 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
               <Select
                 id={REVIEW_FOCUS_SELECT_ID}
                 value={
-                  visibleLanguages.includes(reviewFocus as Language)
+                  studyLanguages.includes(reviewFocus as Language)
                     ? reviewFocus
                     : REVIEW_FOCUS_ALL
                 }
                 onValueChange={changeReviewFocus}
-                options={[REVIEW_FOCUS_ALL, ...visibleLanguages]}
+                options={[REVIEW_FOCUS_ALL, ...studyLanguages]}
               />
               <span className="shrink-0">{focusedReviewCount} to review</span>
             </div>
@@ -693,7 +727,51 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
           ref={listRef}
           className={`flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pb-[env(safe-area-inset-bottom)] transition-opacity ${isLoading ? 'opacity-40' : ''}`}
         >
-          {visibleLanguages.map(language => {
+          {result.entry[userLanguage].word && (
+            <li
+              className="flex items-baseline gap-2 border-b border-gray-200 pb-4 dark:border-gray-700"
+              {...{ [SPEECH_LANGUAGE_ATTRIBUTE]: userLanguage }}
+            >
+              <span
+                role="img"
+                aria-label={userLanguage}
+                className="shrink-0 text-lg"
+              >
+                {LANGUAGE_META[userLanguage].flag}
+              </span>
+              <p className="min-w-0 flex-1 text-gray-500 dark:text-gray-400">
+                <button
+                  type="button"
+                  onClick={() =>
+                    copyWord(userLanguage, result.entry[userLanguage].word)
+                  }
+                  title={COPY_LABEL}
+                  className="text-left text-2xl font-bold text-gray-900 dark:text-gray-100"
+                >
+                  {result.entry[userLanguage].word}
+                </button>
+                <span className="ml-1 inline-block align-middle">
+                  <AudioButton
+                    text={result.entry[userLanguage].word}
+                    id={userLanguage}
+                    activeId={activeId}
+                    onSpeak={speakManually}
+                  />
+                </span>
+                {copiedLanguage === userLanguage && (
+                  <span role="status" className="ml-2 text-xs">
+                    {COPIED_LABEL}
+                  </span>
+                )}
+                {result.entry[userLanguage].pinyin && (
+                  <span className="ml-2 text-sm">
+                    {result.entry[userLanguage].pinyin}
+                  </span>
+                )}
+              </p>
+            </li>
+          )}
+          {studyLanguages.map(language => {
             const { word, pinyin, synonyms } = result.entry[language];
             if (!word) return null;
             const sentence = sentences[language];
@@ -819,9 +897,9 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
                       {sentence.pinyin && (
                         <span className="block text-xs">{sentence.pinyin}</span>
                       )}
-                      {language !== LANGUAGE.ENGLISH && (
+                      {language !== userLanguage && (
                         <span className="block text-xs">
-                          {sentence.english}
+                          {sentence.translation}
                         </span>
                       )}
                     </p>
@@ -851,6 +929,14 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
       )}
       {tab === TAB.SETTINGS && (
         <section className="flex flex-col gap-3 text-sm text-gray-500 dark:text-gray-400">
+          <label htmlFor={USER_LANGUAGE_SELECT_ID}>{USER_LANGUAGE_LABEL}</label>
+          <Select
+            id={USER_LANGUAGE_SELECT_ID}
+            className="self-start"
+            value={userLanguage}
+            onValueChange={changeUserLanguage}
+            options={LANGUAGE_ORDER}
+          />
           <span>{LANGUAGES_LABEL}</span>
           <LanguagePicker
             selected={visibleLanguages}

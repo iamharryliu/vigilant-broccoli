@@ -16,9 +16,10 @@
     "fly:login": "flyctl auth login",
     "oracle:config": "vim ~/.oci/config",
     "tf:init": "cd infrastructure/terraform && terraform init",
-    "tf:plan": "eval $(./infrastructure/terraform/scripts/load-vault-tf-env.sh) && cd infrastructure/terraform && terraform plan",
+    "tf:plan": "eval $(./infrastructure/terraform/scripts/load-vault-tf-env.sh) && ./infrastructure/terraform/scripts/ensure-pages-projects.sh --dry-run && cd infrastructure/terraform && terraform plan",
     "tf:import": "eval $(./infrastructure/terraform/scripts/load-vault-tf-env.sh) && cd infrastructure/terraform && terraform import",
-    "tf:apply": "eval $(./infrastructure/terraform/scripts/load-vault-tf-env.sh) && cd infrastructure/terraform && terraform apply && cd ../.. && ./infrastructure/terraform/scripts/post-apply.sh && pnpm tf:vault:apply",
+    "tf:apply": "eval $(./infrastructure/terraform/scripts/load-vault-tf-env.sh) && ./infrastructure/terraform/scripts/ensure-pages-projects.sh && cd infrastructure/terraform && terraform apply && cd ../.. && ./infrastructure/terraform/scripts/post-apply.sh && pnpm tf:vault:apply",
+    "tf:ensure-pages-projects": "eval $(./infrastructure/terraform/scripts/load-vault-tf-env.sh) && ./infrastructure/terraform/scripts/ensure-pages-projects.sh",
     "tf:post-apply": "./infrastructure/terraform/scripts/post-apply.sh",
     "tf:vault:init": "cd infrastructure/terraform/vault && terraform init",
     "tf:vault:plan": "eval $(./infrastructure/terraform/vault/scripts/load-vault-provider-env.sh) && cd infrastructure/terraform/vault && terraform plan",
@@ -65,6 +66,7 @@
     "grafana:open": "open https://grafana.vigilant-broccoli.app",
     "grafana:password": "eval $(./infrastructure/terraform/scripts/load-vault-tf-env.sh) && cd infrastructure/terraform && terraform state pull | jq -r '.resources[] | select(.type == \"random_password\" and .name == \"grafana_admin_password\") | .instances[0].attributes.result' | pbcopy && echo 'Grafana admin password copied to clipboard (login user: admin).'",
     "rabbitmq:password": "eval $(./infrastructure/terraform/scripts/load-vault-tf-env.sh) && cd infrastructure/terraform && terraform state pull | jq -r '.resources[] | select(.type == \"random_password\" and .name == \"rabbitmq_password\") | .instances[0].attributes.result' | pbcopy && echo 'RabbitMQ admin password copied to clipboard (login user: admin).'",
+    "grafana:alerts:push": "./infrastructure/terraform/scripts/push-grafana-alerts.sh",
     "grafana:dashboards:push": "./infrastructure/terraform/scripts/push-grafana-dashboards.sh",
     "grafana:datasources:push": "cd projects/nx-workspace && NODE_EXTRA_CA_CERTS=./scripts/vault-ca.crt npx tsx scripts/fetch-secrets.ts --env-file ../../infrastructure/terraform/grafana-datasources.env.example --map FLY_LOG_SHIPPER_ACCESS_TOKEN:FLY_METRICS_TOKEN '../../infrastructure/terraform/scripts/push-grafana-datasources.sh'",
     "grafana:probes:push": "./infrastructure/terraform/scripts/push-grafana-probes.sh",
@@ -232,7 +234,7 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
-    "lint-staged": "^17.7.0",
+    "lint-staged": "^17.7.1",
     "prettier": "^3.10.3"
   },
   "lint-staged": {

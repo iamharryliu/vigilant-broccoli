@@ -11,7 +11,7 @@ export const PROJECT_HOSTING = {
     name: 'harryliu-dev-react',
   },
   'docs-md': { platform: 'pages', name: 'docs-md' },
-  'grind-75-react': { platform: 'pages', name: 'grind-75-react' },
+  'leetcode-react': { platform: 'pages', name: 'leetcode-react' },
   'context-md': { platform: 'pages', name: 'context-md' },
   'project-overview': { platform: 'pages', name: 'project-overview' },
   'notepad-react': { platform: 'pages', name: 'notepad-react' },

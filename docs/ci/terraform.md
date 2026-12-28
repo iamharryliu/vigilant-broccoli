@@ -5,6 +5,7 @@ Where infrastructure-as-code lives, how it is applied, where its state is stored
 ## Table of Contents
 
 - [Applying](#applying)
+- [Hostname changes](#hostname-changes)
 - [State backend](#state-backend)
 - [PR validation](#pr-validation)
 - [Drift detection](#drift-detection)
@@ -17,7 +18,18 @@ Where infrastructure-as-code lives, how it is applied, where its state is stored
 - Infrastructure-as-code lives in `infrastructure/terraform/`, driven by the `pnpm tf:*` scripts — resource inventory and operations in [repo-operations.md](../repo-operations.md). Never change Terraform-managed configuration in a provider dashboard or the GitHub UI — the next apply reverts it.
 - `pnpm tf:*` exports provider credentials through `load-vault-tf-env.sh`, which reads live Vault `kv/data/secrets` (5s timeout) and falls back to the latest Bitwarden backup with a stderr notice when Vault is unreachable. The fallback is only as fresh as the last `backup-secrets.sh` run.
 - Vault's JWT roles and `github-actions-*` policies are a separate root module, `infrastructure/terraform/vault/`, because the infrastructure root creates the VM Vault runs on and reads its own credentials from Vault. `pnpm tf:vault:plan`/`tf:vault:apply` reach Vault at `vault.vigilant-broccoli.app` with the root token and Cloudflare Access service token from GCP Secret Manager (`vault/scripts/load-vault-provider-env.sh`, no Bitwarden fallback), and `pnpm tf:apply` runs `tf:vault:apply` last, after post-apply has bootstrapped Vault. Removing a role or policy there destroys it on apply. `run-vault-post-init.sh` only bootstraps Vault (init, the `kv` and `jwt` mounts, `auth/jwt/config`), so a new VM needs `pnpm tf:vault:apply` after post-init before CI can log in.
+- Cloudflare Pages projects are created by wrangler, not Terraform, which only attaches custom domains and DNS to them. So `pnpm tf:apply` first runs `ensure-pages-projects.sh` (also `pnpm tf:ensure-pages-projects`), which reads every app's `ensure-cf-project*` targets, lists the account's projects once and creates the missing ones with the same `--production-branch`; `pnpm tf:plan` runs it with `--dry-run`, so plan only lists them. It fails on a wrangler or auth error, and uses `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from `load-vault-tf-env.sh`. `cron-terraform-drift` calls `terraform` directly, so it never runs the step.
 - The Terraform CLI version lives in `mise.toml` (`terraform = "..."`), and every workflow that runs `terraform` installs it with `jdx/mise-action` (`install_args: terraform`), so unattended runs never pick up a newly published release. Both roots pin `required_version` to the same minor (`~> 1.14.0`); bump `mise.toml` and both constraints together.
+
+## Hostname changes
+
+A PR that adds, renames or removes a public hostname is applied from its branch before merging, so the DNS exists before `.upptimerc.yml` and `deploy-release`'s `verify-staging` switch to it (a `verify-staging` FAIL line ending in `DNS not found` means this step was skipped):
+
+1. On the PR branch, run `pnpm tf:plan`, then `pnpm tf:apply`: the pre-step creates the new `staging-`/`production-`/`preview-` Pages projects, then Terraform creates their custom domains and DNS and destroys the old ones.
+2. Merge promptly, since a renamed or removed old host stops resolving with the apply while `main` still probes it; `deploy` deploys to the projects that already exist. `ci-sync-upptime` republishes `.upptimerc.yml`, but rerun `pnpm grafana:probes:push` so the blackbox probes follow ([upptime.md](../infrastructure/upptime.md)).
+3. Once the new hosts serve, delete the obsolete Pages projects with `npx wrangler pages project delete <name>`.
+
+A renamed host replaces its `cloudflare_pages_domain` and `cloudflare_dns_record`, so add no `moved` blocks; the old host is dropped with no redirect unless told otherwise.
 
 ## State backend
 
