@@ -15,6 +15,7 @@
   - AWS SDK
   - Tailwind CSS
 - Internal libs
+  - `@harry/personal`
   - `common-js`
   - `common-node`
   - `react-lib`

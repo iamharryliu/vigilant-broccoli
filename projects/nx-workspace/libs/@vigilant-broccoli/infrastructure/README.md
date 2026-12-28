@@ -10,4 +10,4 @@ Repo app, GitHub and monitoring URLs, and the public Supabase URL and publishabl
 
 - Language - TypeScript
 - Internal libs
-  - `personal`
+  - `@harry/personal`
