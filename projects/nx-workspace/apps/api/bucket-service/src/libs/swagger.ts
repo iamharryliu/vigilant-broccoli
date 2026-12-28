@@ -230,7 +230,7 @@ export const swaggerSpec = createSwaggerSpec({
     '/api/bucket/{fileName}': {
       get: {
         summary:
-          'Download a file (single path segment; use /api/bucket/file?fileName= for keys containing slashes)',
+          'Download a file (single path segment; for keys containing slashes, get a presigned URL from GET /api/bucket/download-url?fileName=)',
         parameters: [
           PROVIDER_QUERY_PARAM,
           BUCKET_NAME_QUERY_PARAM,
