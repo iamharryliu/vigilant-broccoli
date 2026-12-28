@@ -2,7 +2,7 @@
 
 One collapsible section per month, newest first. Agentic pull requests add their own bullet when they change behavior, and `cron-agentic-pr-create-changelog` folds each week's merged pull requests into the current month, tidying those bullets and covering the rest; review entries in its PR and never edit the markers. Months before 2026-07 were reconstructed from commit history, from before work landed through pull requests.
 
-<!-- changelog-through: 8aae5867f21a0e4218dcfc2e72444c6d75baeac4 -->
+<!-- changelog-through: 8a2e7ddb464bc29461f3eca7994a4a34af698ae7 -->
 <!-- changelog-entries -->
 
 <details>
@@ -11,6 +11,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### ci-pr-check
 
 - Pull requests that change Terraform are now checked before merge: a credential-free `terraform-validate` job formats, initializes and validates both Terraform roots, and a `terraform fmt` pre-commit hook rewrites unformatted `.tf`/`.tfvars` files. ([#2003](https://github.com/iamharryliu/vigilant-broccoli/pull/2003))
+- Pull requests that open SSH to the internet now fail the `no-public-ssh` pre-commit hook in `ci-pr-check`, and a daily probe checks that the Grafana and Immich VMs' port 22 stays closed, so the tunnel-only SSH cannot regress. ([#1994](https://github.com/iamharryliu/vigilant-broccoli/pull/1994))
 
 ### cron-backup
 
@@ -50,6 +51,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### test-smoke-backup-restore
 
 - The weekly Neon restore check restores into Postgres 18 with a v18 `psql`, matching the server the dump comes from. ([#1853](https://github.com/iamharryliu/vigilant-broccoli/pull/1853))
+
+### text-tools-ui
+
+- The Text Tools tab in local-manager-next's Dev Dashboard now renders on `localhost` and `127.0.0.1` (ports 1337 and 3000) as well as the internal manager host, because `frame-ancestors` allows those origins. ([#2035](https://github.com/iamharryliu/vigilant-broccoli/pull/2035))
 
 ### bookmarks-react
 
@@ -151,6 +156,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - Terraform state for both roots moves from HCP Terraform to the versioned GCS bucket `vigilant-broccoli-tf-state`, created by the new `pnpm tf:state:bootstrap` with access limited to the operator and the two CI service accounts; the HCP token, its rotation script and `secret-rotation:tf-cloud` are gone, and `pnpm tf:unlock` now takes the lock ID. ([#1921](https://github.com/iamharryliu/vigilant-broccoli/pull/1921))
 - A read-only journal viewer, reachable only by the owner through Cloudflare Access, rebuilds every 15 minutes from the journal repo, so it can be read from any device. ([#1916](https://github.com/iamharryliu/vigilant-broccoli/pull/1916))
 - `pnpm secret-rotation:tf` replaces the Terraform credentials that HCP Terraform exposed, and `secret-rotation:all` runs it first. ([#1967](https://github.com/iamharryliu/vigilant-broccoli/pull/1967))
+- The `<vm>:reset` scripts for grafana, immich, seafile and code-server rebuild every container except cloudflared, so the SSH session that runs a reset can no longer cut itself off before the containers come back up. ([#2005](https://github.com/iamharryliu/vigilant-broccoli/pull/2005))
 - `secret-rotation:flyio` no longer revokes the log shipper's Fly token: `secret-rotation:fly-log-shipper` rotates that token on its own, and `secret-rotation:verify-observability` checks Loki health afterwards. ([#1675](https://github.com/iamharryliu/vigilant-broccoli/pull/1675))
 
 ### cloud-services-next
@@ -255,6 +261,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### project-overview
 
+- Project Graph and Repo Timeline load errors now follow a language switch without refetching, and opening another GitHub repository's README rewrites its relative links for that repository. ([#2045](https://github.com/iamharryliu/vigilant-broccoli/pull/2045))
 - Selecting a project in the Project Graph shows a link to its page on the site (web application, npm package, API service or lib); a new Libs section at `/libs` gives every lib on the graph a README page, also in search. ([#1858](https://github.com/iamharryliu/vigilant-broccoli/pull/1858))
 - The Project Graph's search is a fuzzy match, its Apps and Libs filter has icons, and a selected project opens in a dialog on phones; the header search is now a field with a `/` hint, the Repo Timeline controls carry icons with the value selector overlaid on the chart, and the home title has a broccoli. ([#1847](https://github.com/iamharryliu/vigilant-broccoli/pull/1847))
 - The page header stays pinned while scrolling and content fades out beneath it, and the home page groups its cards under Repository, Monitoring, Packages & Images and Apps & Services; search matches each word in any order against a result's type, title and description (`application hearth`, `npm common`), labels every result with its type and now includes GitHub repositories; a back-to-top button appears after scrolling. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
@@ -380,6 +387,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The Grafana VM no longer accepts SSH from the internet: `pnpm grafana:ssh` and the other `grafana:*` scripts connect through its Cloudflare tunnel at `ssh-grafana.vigilant-broccoli.app` behind an owner-only Access login, using the `cloudflared` that `mise install` now provides. ([#1986](https://github.com/iamharryliu/vigilant-broccoli/pull/1986))
 - Logs from all four local PM2 apps (`cloud-services-next`, `local-services-next`, `local-manager-next` and `music-next`) reach the local Grafana's Loki, labelled by app. ([#1956](https://github.com/iamharryliu/vigilant-broccoli/pull/1956))
 - Grafana has a Fly Prometheus data source for machine and proxy metrics, and the health check flags a stopped Fly log shipper within 30 minutes through a heartbeat the shipper sends itself, instead of after six hours. ([#1953](https://github.com/iamharryliu/vigilant-broccoli/pull/1953), [#1954](https://github.com/iamharryliu/vigilant-broccoli/pull/1954))
+- Grafana alert rules now flag a failing public URL, a certificate within 14 days of expiry and a disk on track to fill within 3 days; firing rules turn the VM's `/health` 503 so Upptime raises them, with no contact point or new secret. Run `pnpm grafana:alerts:push` after editing `infrastructure/terraform/grafana-alerting/`. ([#2033](https://github.com/iamharryliu/vigilant-broccoli/pull/2033))
 
 ### web-terminal
 

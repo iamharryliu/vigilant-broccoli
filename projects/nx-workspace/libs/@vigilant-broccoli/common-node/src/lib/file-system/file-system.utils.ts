@@ -77,8 +77,7 @@ const getObjectFromFilepath = <T>(filepath: string): T => {
 
 const writeJSON = async (
   filepath: string,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  object: any,
+  object: unknown,
   isPretty = false,
 ): Promise<void> => {
   await writeFile(filepath, JSON.stringify(object, null, isPretty ? 2 : 0));

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import type { EventReceiveArg } from '@fullcalendar/interaction';
 import {
   FULL_SCREEN_ON_MOBILE_DIALOG_CLASS,
   Text,
@@ -112,8 +113,7 @@ export default function ResourcesPage() {
     fetchBookings();
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleEventReceive = (arg: any) => {
+  const handleEventReceive = (arg: EventReceiveArg) => {
     arg.revert();
     setPendingDrop({
       resourceId: arg.event.extendedProps.resourceId,

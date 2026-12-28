@@ -71,10 +71,13 @@ export default function MasterListPage() {
   const [rules, setRules] = useState<HouseholdRule[]>([]);
 
   const token = session?.access_token ?? '';
-  const auth = (extra?: Record<string, string>) => ({
-    Authorization: `Bearer ${token}`,
-    ...extra,
-  });
+  const auth = useCallback(
+    (extra?: Record<string, string>) => ({
+      Authorization: `Bearer ${token}`,
+      ...extra,
+    }),
+    [token],
+  );
 
   const fetchAll = useCallback(async () => {
     if (!homeId || !token) return;
@@ -111,7 +114,7 @@ export default function MasterListPage() {
     setResources(Array.isArray(rs) ? rs : []);
     setBookings(Array.isArray(bs) ? bs : []);
     setRules(Array.isArray(rl) ? rl : []);
-  }, [homeId, token]);
+  }, [homeId, token, auth]);
 
   useEffect(() => {
     fetchAll();

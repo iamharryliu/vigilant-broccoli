@@ -66,7 +66,6 @@ Comparison of infrastructure-as-code tools, to guide picking one for provisionin
 
 ## Notes
 
-- [DNS](./dns.md)
 - [Monorepo](./monorepo.md)
 - [Cloud Services](./cloud-services.md)
 - [Local Services](./local-services.md)

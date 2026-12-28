@@ -19,7 +19,7 @@ Keep `pm2 save` as the final successful step of start/reload: boot restore reads
 
 ### Lib-only class changes ship stale CSS from Next's build cache
 
-Next's webpack cache can miss Tailwind classes added only in workspace libs. `next.config.js` includes lib source paths, mtimes and sizes in `cache.version` to invalidate it on lib changes. If CSS remains stale, remove `dist/apps/ui/local-manager-next/.next/cache` and rebuild; this has also happened to a `hover:` class first added in an app file under `pnpm deploy:local-manager`, so grep the built `static/css/*.css` for a new class before reviewing. The dev server keeps its own cache in `.next/dev/cache`, where even a class first added in an app file can stay missing across `serve`/`serve:demo` restarts; remove that directory and restart.
+Next's webpack cache can miss Tailwind classes added only in workspace libs. `next.config.js` includes lib source paths, mtimes and sizes in `cache.version` to invalidate it on lib changes. If CSS remains stale, remove `dist/apps/ui/local-manager-next/.next/cache` and rebuild. Even a class first added in an app file can go missing under `pnpm deploy:local-manager`, so grep the built `static/css/*.css` for a new class before reviewing. The dev server keeps its own cache in `.next/dev/cache`, where even a class first added in an app file can stay missing across `serve`/`serve:demo` restarts; remove that directory and restart.
 
 ### Native server dependencies can fail under PM2's Node
 
@@ -27,7 +27,7 @@ PM2 runs the app with `NODE_INTERPRETER` (`/opt/homebrew/bin/node`), which can b
 
 ### `src/proxy.ts` must only match disallowed hosts
 
-The Host allowlist in `src/proxy.ts` is a matcher `missing` condition and the cross-origin `/api` block a `has` condition on `Sec-Fetch-Site`, so the proxy runs only for requests it rejects. Next buffers the body of every request a proxy handles and truncates it at 10MB ("Request body exceeded 10MB"), so a matcher that also caught allowed requests would break large `cms`, `knowledge-base` and `file-convert` uploads. A new way to reach the app (another port or hostname) needs adding to that regex, or every request from it returns 403 `Forbidden`. So does a page on another origin, including another `*.vigilant-broccoli.internal` host or loopback port, calling the manager's own `/api`: serve it from the manager's origin (a zone or rewrite) instead of widening the `Sec-Fetch-Site` match.
+The Host allowlist in `src/proxy.ts` is a matcher `missing` condition and the cross-origin `/api` block a `has` condition on `Sec-Fetch-Site`, so the proxy runs only for requests it rejects. Next buffers the body of every request a proxy handles and truncates it at 10MB ("Request body exceeded 10MB"), so a matcher that also caught allowed requests would break large `cms`, `knowledge-base` and `file-convert` uploads. A new way to reach the app (another port or hostname) needs adding to that regex, or every request from it returns 403 `Forbidden`; also add it to `frame-ancestors` in text-tools-ui's `public/_headers`, or the Dev Dashboard Text Tools iframe is refused. So does a page on another origin, including another `*.vigilant-broccoli.internal` host or loopback port, calling the manager's own `/api`: serve it from the manager's origin (a zone or rewrite) instead of widening the `Sec-Fetch-Site` match.
 
 ### Server routes using isomorphic-dompurify need it external
 

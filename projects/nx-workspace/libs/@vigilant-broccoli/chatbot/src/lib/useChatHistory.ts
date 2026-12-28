@@ -123,12 +123,10 @@ export function useChatHistory<M extends ChatbotMessage>(
   }, [chats, isHydrated]);
 
   useEffect(() => {
+    const keys = keysRef.current;
     return () => {
       if (pendingChats.current) {
-        localStorage.setItem(
-          keysRef.current.chats,
-          JSON.stringify(pendingChats.current),
-        );
+        localStorage.setItem(keys.chats, JSON.stringify(pendingChats.current));
       }
     };
   }, []);

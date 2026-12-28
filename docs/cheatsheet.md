@@ -104,6 +104,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   grafana:open                Open grafana.vigilant-broccoli.app
   grafana:password            Copy Grafana admin password to clipboard
   grafana:ssh                 SSH into Grafana/Loki VM via its tunnel (Access login)
+  grafana:alerts:push         Sync grafana-alerting/*.yml to the VM and reload alert rules
   grafana:dashboards:push     Sync grafana-dashboards/*.json to the VM
   grafana:datasources:push    Upsert the Fly Prometheus data source
   grafana:probes:push         Sync .upptimerc.yml URLs to Alloy's blackbox probes

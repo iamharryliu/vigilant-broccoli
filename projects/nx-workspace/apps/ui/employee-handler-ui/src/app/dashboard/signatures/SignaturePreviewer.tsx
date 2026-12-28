@@ -105,8 +105,7 @@ export const SignaturePreviewer = ({
       })
       .catch(() => toast.error(t('SIGNATURES.ERROR.LOAD_FAILED')))
       .finally(() => setLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     const active = templates.find(item => item.id === selectedId);
