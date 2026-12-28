@@ -30,6 +30,7 @@ import {
   Settings as SettingsIcon,
   Trophy,
   Type as TypeIcon,
+  Workflow,
   Wrench,
 } from 'lucide-react';
 import {
@@ -137,6 +138,7 @@ import {
   TeamAvatarDemo,
 } from './demos/ReactLibMoreDemo';
 import { CheckListDemo } from './demos/CheckListDemo';
+import { DiagramDemo } from './demos/DiagramDemo';
 import { KanbanBoardDemo } from './demos/KanbanBoardDemo';
 import { CollapsibleCardDemo } from './demos/CollapsibleCardDemo';
 import { ActionCardDemo } from './demos/ActionCardDemo';
@@ -209,6 +211,7 @@ const PACKAGE_SCOPE = `${PACKAGE_SCOPE_GROUP_ID}/`;
 const LIB = {
   REACT_LIB: 'react-lib',
   CHECKLIST: 'react-lib-checklist',
+  DIAGRAM: 'react-lib-diagram',
   HIGHER_LEVEL: 'react-lib-higher-level',
   ENTRY_DIRECTORY: 'entry-directory',
   SIDEBAR: 'sidebar',
@@ -229,6 +232,7 @@ type Lib = (typeof LIB)[keyof typeof LIB];
 const LIB_ICON = {
   [LIB.REACT_LIB]: Blocks,
   [LIB.CHECKLIST]: ListTodo,
+  [LIB.DIAGRAM]: Workflow,
   [LIB.HIGHER_LEVEL]: Layers,
   [LIB.ENTRY_DIRECTORY]: Search,
   [LIB.SIDEBAR]: PanelLeft,
@@ -427,6 +431,14 @@ const ALL_ENTRIES: SandboxEntry[] = [
       'Checkable rows with inline editing, drag reorder and a collapsible completed section, driven entirely by caller-supplied render props.',
     lib: LIB.CHECKLIST,
     content: <CheckListDemo />,
+  },
+  {
+    id: 'diagram',
+    label: 'Diagram',
+    description:
+      'Workflow chart editor: notes and directed connections drawn as curved arrows by level, horizontal or vertical, plus a Levels list. Edits persist in this browser.',
+    lib: LIB.DIAGRAM,
+    content: <DiagramDemo />,
   },
   {
     id: 'kanban-board',

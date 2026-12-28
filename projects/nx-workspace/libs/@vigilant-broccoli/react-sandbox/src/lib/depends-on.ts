@@ -119,6 +119,22 @@ export const DEPENDS_ON: Record<string, DependsOnItem[]> = {
     { name: 'Dialog', entryId: 'dialog' },
     { name: 'Input', entryId: 'input' },
   ],
+  diagram: [
+    { name: 'Button', entryId: 'buttons' },
+    { name: 'Callout', entryId: 'callout' },
+    {
+      name: 'DeleteItemConfirmationDialog',
+      entryId: 'delete-item-confirmation-dialog',
+    },
+    { name: 'Dialog', entryId: 'dialog' },
+    { name: 'DialogActions', entryId: 'dialog-actions' },
+    { name: 'Input', entryId: 'input' },
+    { name: 'SegmentedControl', entryId: 'segmented-control' },
+    { name: 'Select', entryId: 'select' },
+    { name: 'Tabs', entryId: 'tabs' },
+    { name: 'Text', entryId: 'typography' },
+    { name: 'Textarea', entryId: 'textarea' },
+  ],
   'docs-explorer': [
     { name: 'Card', entryId: 'card' },
     {

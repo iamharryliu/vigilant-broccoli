@@ -87,3 +87,4 @@ export * from './BackToTopButton';
 export * from './Breadcrumb';
 export * from './UpptimeStatusList';
 export * from './KeyboardAccessoryToolbar';
+export * from './ZoomControls';
