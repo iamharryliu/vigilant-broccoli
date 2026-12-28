@@ -92,7 +92,7 @@
 
 | Technique | Used in | Doc |
 | --- | --- | --- |
-| Automated dependency updates | Dependabot for npm and GitHub Actions; Renovate grouping and major-version approval | [code-quality-tools.md](./code-quality-tools.md) |
+| Automated dependency updates | Dependabot for root npm and GitHub Actions; `cron-dependency-update-minor` for nx-workspace minor and patch updates; Renovate grouping and major-version approval | [code-quality-tools.md](./code-quality-tools.md) |
 | Commit contract and pre-commit hooks | `pre-commit` running commitlint (`<type>(<scope>): <Capitalized subject>.`), lint-staged, Prettier, Black and file hygiene hooks locally and in `ci-pr-check` | [code-quality-tools.md](./code-quality-tools.md) |
 | Generated repo stats | `repo-stats` pre-commit hook keeps the app, service, image and package counts in the README current | [code-quality-tools.md](./code-quality-tools.md) |
 | Root scripts and cheatsheets | Root `package.json` scripts documented in `docs/cheatsheet.md` and browsed through `scripts/node/cheatsheet.mjs`; shell aliases under `setup/dotfiles` | [cheatsheet.md](./cheatsheet.md) |

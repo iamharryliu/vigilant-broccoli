@@ -20,6 +20,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   deps:align-pins             Align app/lib dependency ranges with the nx-workspace root (40-edit cap); run `pnpm -C projects/nx-workspace install --lockfile-only` after
   deps:align-pins:check       Report app/lib dependency pin drift without editing
   deps:audit-fix              Patch high/critical npm advisories with in-range lockfile bumps in every pnpm/npm target, listing what remains
+  deps:update-minor           Apply in-range minor/patch lockfile updates in the nx-workspace (nx excluded), listing available majors
   screenshot:setup            Install workspace Chromium and OS dependencies (Linux requires sudo)
   screenshot:themes <url>...  Screenshot local pages in light and dark at phone and desktop widths (gitignored output)
 
