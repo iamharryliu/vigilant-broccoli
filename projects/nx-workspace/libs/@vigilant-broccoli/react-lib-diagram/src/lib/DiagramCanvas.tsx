@@ -1,14 +1,17 @@
 'use client';
 
 import {
+  KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
+  RefObject,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
-import { cn } from '@vigilant-broccoli/react-lib';
+import { cn, ZoomControls } from '@vigilant-broccoli/react-lib';
 import {
   DIAGRAM_NODE_COLOR,
   DiagramEdge,
@@ -40,6 +43,72 @@ const EDGE_TONE_CLASS: Record<EdgeTone, string> = {
   [EDGE_TONE.DEFAULT]: 'text-[var(--gray-9)]',
   [EDGE_TONE.ACTIVE]: 'text-blue-500',
   [EDGE_TONE.CYCLE]: 'text-amber-500',
+};
+
+const ZOOM = {
+  MIN: 0.4,
+  MAX: 2,
+  STEP: 1.15,
+  DEFAULT: 1,
+} as const;
+
+const ZOOM_KEY_FACTOR: Record<string, number> = {
+  '+': ZOOM.STEP,
+  '=': ZOOM.STEP,
+  '-': 1 / ZOOM.STEP,
+};
+const ZOOM_RESET_KEY = '0';
+
+const clampZoom = (zoom: number) =>
+  Math.min(ZOOM.MAX, Math.max(ZOOM.MIN, zoom));
+
+// Zooms the scaled layer while keeping the content point at the viewport
+// center fixed. The layer is centered with auto margins while it is narrower
+// than the viewport, so that offset is removed before and re-added after.
+const useCenteredZoom = (
+  scrollRef: RefObject<HTMLDivElement | null>,
+  contentSize: { width: number; height: number },
+) => {
+  const [zoom, setZoom] = useState<number>(ZOOM.DEFAULT);
+  const anchor = useRef<{ x: number; y: number } | null>(null);
+
+  const offset = (viewport: number, size: number, scale: number) =>
+    Math.max(0, (viewport - size * scale) / 2);
+
+  const zoomTo = (next: number) => {
+    const target = clampZoom(next);
+    const element = scrollRef.current;
+    if (target === zoom || !element) return;
+    anchor.current = {
+      x:
+        (element.scrollLeft +
+          element.clientWidth / 2 -
+          offset(element.clientWidth, contentSize.width, zoom)) /
+        zoom,
+      y: (element.scrollTop + element.clientHeight / 2) / zoom,
+    };
+    setZoom(target);
+  };
+
+  useLayoutEffect(() => {
+    const element = scrollRef.current;
+    const point = anchor.current;
+    if (!element || !point) return;
+    anchor.current = null;
+    element.scrollTo({
+      left:
+        point.x * zoom +
+        offset(element.clientWidth, contentSize.width, zoom) -
+        element.clientWidth / 2,
+      top: point.y * zoom - element.clientHeight / 2,
+    });
+  }, [zoom, scrollRef, contentSize.width]);
+
+  return {
+    zoom,
+    zoomBy: (factor: number) => zoomTo(zoom * factor),
+    reset: () => zoomTo(ZOOM.DEFAULT),
+  };
 };
 
 const GRID_STYLE = {
@@ -204,6 +273,7 @@ export const DiagramCanvas = ({
     () => computeDiagramLayout(graph, leveling, orientation),
     [graph, leveling, orientation],
   );
+  const { zoom, zoomBy, reset } = useCenteredZoom(scrollRef, layout);
   // Start at level 0, scrolled to the middle of the cross axis where levels
   // are centered; only on orientation changes, so edits keep the user's scroll.
   useEffect(() => {
@@ -267,90 +337,124 @@ export const DiagramCanvas = ({
     );
   }
 
+  // Unmodified keys only, so Ctrl/⌘ +/−/0 still zooms the page.
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === ZOOM_RESET_KEY) reset();
+    else if (ZOOM_KEY_FACTOR[event.key]) zoomBy(ZOOM_KEY_FACTOR[event.key]);
+    else return;
+    event.preventDefault();
+  };
+
   return (
-    <div
-      ref={pan.ref}
-      onPointerDown={pan.onPointerDown}
-      onPointerMove={pan.onPointerMove}
-      onClick={() => {
-        if (!pan.endDrag()) onSelectNode(null);
-      }}
-      onPointerLeave={() => pan.endDrag()}
-      style={GRID_STYLE}
-      className={cn(
-        'relative max-h-[70vh] cursor-grab overflow-auto overscroll-contain rounded-xl border border-border bg-[var(--gray-2)] active:cursor-grabbing',
-        className,
-      )}
-    >
+    <div className={cn('relative', className)}>
       <div
-        className="relative"
-        style={{ width: layout.width, height: layout.height, margin: '0 auto' }}
+        ref={pan.ref}
+        tabIndex={0}
+        role="group"
+        aria-label={DIAGRAM_COPY.CANVAS}
+        onKeyDown={onKeyDown}
+        onPointerDown={pan.onPointerDown}
+        onPointerMove={pan.onPointerMove}
+        onClick={() => {
+          if (!pan.endDrag()) onSelectNode(null);
+        }}
+        onPointerLeave={() => pan.endDrag()}
+        style={GRID_STYLE}
+        className="relative max-h-[70vh] cursor-grab overflow-auto overscroll-contain rounded-xl border border-border bg-[var(--gray-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
       >
-        <svg
-          aria-hidden
-          width={layout.width}
-          height={layout.height}
-          className="pointer-events-none absolute inset-0 overflow-visible"
+        {/* Sized to the zoomed extent so scrolling covers the scaled layer. */}
+        <div
+          style={{
+            width: layout.width * zoom,
+            height: layout.height * zoom,
+            margin: '0 auto',
+          }}
         >
-          <defs>
-            {Object.values(EDGE_TONE).map(tone => (
-              <ArrowMarker
-                key={tone}
-                id={`${markerPrefix}-${tone}`}
-                tone={tone}
-              />
-            ))}
-          </defs>
-          {sortedEdges.map(({ edge, tone, geometry }) => (
-            <path
-              key={edge.id}
-              d={geometry.path}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={tone === EDGE_TONE.ACTIVE ? 2.5 : 1.75}
-              strokeLinecap="round"
-              strokeDasharray={backEdges.has(edge.id) ? '6 5' : undefined}
-              markerEnd={`url(#${markerPrefix}-${tone})`}
-              className={cn(
-                'transition-colors duration-150',
-                EDGE_TONE_CLASS[tone],
-              )}
-            />
-          ))}
-        </svg>
-        {sortedEdges
-          .filter(({ edge }) => edge.label)
-          .map(({ edge, tone, geometry }) => (
-            <span
-              key={edge.id}
-              style={{ left: geometry.mid.x, top: geometry.mid.y }}
-              className={cn(
-                'pointer-events-none absolute max-w-32 -translate-x-1/2 -translate-y-1/2 truncate rounded-full border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground shadow-sm',
-                tone === EDGE_TONE.ACTIVE && 'border-blue-500 text-foreground',
-              )}
+          <div
+            className="relative origin-top-left"
+            style={{
+              width: layout.width,
+              height: layout.height,
+              transform: `scale(${zoom})`,
+            }}
+          >
+            <svg
+              aria-hidden
+              width={layout.width}
+              height={layout.height}
+              className="pointer-events-none absolute inset-0 overflow-visible"
             >
-              {edge.label}
-            </span>
-          ))}
-        {graph.nodes.map(node => {
-          const rect = layout.rectByNodeId[node.id];
-          if (!rect) return null;
-          return (
-            <NodeCard
-              key={node.id}
-              node={node}
-              rect={rect}
-              isSelected={node.id === selectedNodeId}
-              isDimmed={Boolean(neighborIds && !neighborIds.has(node.id))}
-              onHover={setHoveredNodeId}
-              onSelect={id => {
-                if (pan.endDrag()) return;
-                onSelectNode(id === selectedNodeId ? null : id);
-              }}
-            />
-          );
-        })}
+              <defs>
+                {Object.values(EDGE_TONE).map(tone => (
+                  <ArrowMarker
+                    key={tone}
+                    id={`${markerPrefix}-${tone}`}
+                    tone={tone}
+                  />
+                ))}
+              </defs>
+              {sortedEdges.map(({ edge, tone, geometry }) => (
+                <path
+                  key={edge.id}
+                  d={geometry.path}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={tone === EDGE_TONE.ACTIVE ? 2.5 : 1.75}
+                  strokeLinecap="round"
+                  strokeDasharray={backEdges.has(edge.id) ? '6 5' : undefined}
+                  markerEnd={`url(#${markerPrefix}-${tone})`}
+                  className={cn(
+                    'transition-colors duration-150',
+                    EDGE_TONE_CLASS[tone],
+                  )}
+                />
+              ))}
+            </svg>
+            {sortedEdges
+              .filter(({ edge }) => edge.label)
+              .map(({ edge, tone, geometry }) => (
+                <span
+                  key={edge.id}
+                  style={{ left: geometry.mid.x, top: geometry.mid.y }}
+                  className={cn(
+                    'pointer-events-none absolute max-w-32 -translate-x-1/2 -translate-y-1/2 truncate rounded-full border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground shadow-sm',
+                    tone === EDGE_TONE.ACTIVE &&
+                      'border-blue-500 text-foreground',
+                  )}
+                >
+                  {edge.label}
+                </span>
+              ))}
+            {graph.nodes.map(node => {
+              const rect = layout.rectByNodeId[node.id];
+              if (!rect) return null;
+              return (
+                <NodeCard
+                  key={node.id}
+                  node={node}
+                  rect={rect}
+                  isSelected={node.id === selectedNodeId}
+                  isDimmed={Boolean(neighborIds && !neighborIds.has(node.id))}
+                  onHover={setHoveredNodeId}
+                  onSelect={id => {
+                    if (pan.endDrag()) return;
+                    onSelectNode(id === selectedNodeId ? null : id);
+                  }}
+                />
+              );
+            })}
+          </div>
+        </div>
       </div>
+      <ZoomControls
+        labels={DIAGRAM_COPY.ZOOM}
+        onZoomIn={() => zoomBy(ZOOM.STEP)}
+        onZoomOut={() => zoomBy(1 / ZOOM.STEP)}
+        onReset={reset}
+        zoomInDisabled={zoom >= ZOOM.MAX}
+        zoomOutDisabled={zoom <= ZOOM.MIN}
+      />
     </div>
   );
 };

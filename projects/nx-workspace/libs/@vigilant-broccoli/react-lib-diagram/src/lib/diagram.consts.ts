@@ -26,6 +26,8 @@ export const DIAGRAM_COPY = {
   HORIZONTAL: 'Horizontal',
   VERTICAL: 'Vertical',
   EMPTY: 'No notes yet. Add one to start the diagram.',
+  CANVAS: 'Diagram canvas. Press + or − to zoom and 0 to reset.',
+  ZOOM: { zoomIn: 'Zoom in', zoomOut: 'Zoom out', reset: 'Reset zoom' },
   NOTE_DIALOG_CREATE: 'New note',
   NOTE_DIALOG_EDIT: 'Edit note',
   NOTE_TITLE: 'Title',

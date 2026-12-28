@@ -167,7 +167,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### component-library
 
-- The Component Library has a Diagram entry to try building workflow charts: add, edit and delete notes and connections, see them as curved arrows left to right or top to bottom (phones start vertical) or grouped by level, with edits kept in this browser and a Reset sample action. ([#2010](https://github.com/iamharryliu/vigilant-broccoli/pull/2010))
+- The Component Library has a Diagram entry to try building workflow charts: add, edit and delete notes and connections, see them as curved arrows left to right or top to bottom (phones start vertical) or grouped by level, zoom in, out and reset from the canvas corner, with edits kept in this browser and a Reset sample action. ([#2010](https://github.com/iamharryliu/vigilant-broccoli/pull/2010))
 
 ### job-hunt-next
 
@@ -316,7 +316,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib-diagram
 
-- New lib: `DiagramEditor` edits notes and directed connections as a controlled component and draws them as a leveled chart with curved arrows, hover and selection highlights, a horizontal / vertical toggle and a Levels list. Each note's level is its longest path from the roots; connections closing a cycle are drawn dashed, ignored for levels and counted in a notice, and self or duplicate connections are refused. The graph model, leveling and layout are also exported React-free from `@vigilant-broccoli/react-lib-diagram/model`. ([#2010](https://github.com/iamharryliu/vigilant-broccoli/pull/2010))
+- New lib: `DiagramEditor` edits notes and directed connections as a controlled component and draws them as a leveled chart with curved arrows, hover and selection highlights, corner zoom in / out / reset controls (react-lib's new `ZoomControls`, now also behind the docs-explorer graph's buttons), a horizontal / vertical toggle and a Levels list. Each note's level is its longest path from the roots; connections closing a cycle are drawn dashed, ignored for levels and counted in a notice, and self or duplicate connections are refused. The graph model, leveling and layout are also exported React-free from `@vigilant-broccoli/react-lib-diagram/model`. ([#2010](https://github.com/iamharryliu/vigilant-broccoli/pull/2010))
 
 ### react-lib-email-signature
 
