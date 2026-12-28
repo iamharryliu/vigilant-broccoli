@@ -13,18 +13,24 @@
 // never opens a PR. Fails when a pnpm-workspace.yaml, an `overrides` block or
 // a dependency's major changes, or when the bump introduces pin drift.
 import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
-  existsSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
-import { dirname, join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+  PNPM,
+  PNPM_LOCKFILE,
+  WORKSPACE_FILE,
+  abs,
+  guardViolations,
+  isAlignClean,
+  pnpmLockVersions,
+  reportPathArg,
+  restore,
+  runJson,
+  snapshot,
+  table,
+  walkPackageJsons,
+} from './dependency-update-guards.mjs';
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
-const PNPM = 'pnpm';
 const NPM = 'npm';
 const TARGETS = [
   { dir: '.', manager: PNPM },
@@ -33,33 +39,9 @@ const TARGETS = [
   { dir: 'projects/nx-workspace', manager: PNPM },
 ];
 const SEVERITIES = new Set(['high', 'critical']);
-const WORKSPACE_FILE = 'pnpm-workspace.yaml';
-const DEP_SECTIONS = [
-  'dependencies',
-  'devDependencies',
-  'optionalDependencies',
-  'peerDependencies',
-];
-const WALK_SKIP = new Set(['node_modules', '.git', '.nx', '.next', 'dist']);
-const LOCKFILE = { [PNPM]: 'pnpm-lock.yaml', [NPM]: 'package-lock.json' };
-const ALIGN_SCRIPT = join(REPO_ROOT, 'scripts/node/align-dependency-pins.mjs');
-const ALIGN_CLEAN = 'DRIFT_CLEAN';
+const LOCKFILE = { [PNPM]: PNPM_LOCKFILE, [NPM]: 'package-lock.json' };
 
-const args = process.argv.slice(2);
-const reportIndex = args.indexOf('--report');
-const reportPath = reportIndex === -1 ? null : args[reportIndex + 1];
-
-const abs = path => join(REPO_ROOT, path);
-const readOrNull = path =>
-  existsSync(path) ? readFileSync(path, 'utf8') : null;
-
-const walkPackageJsons = dir =>
-  readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory())
-      return WALK_SKIP.has(entry.name) ? [] : walkPackageJsons(path);
-    return entry.name === 'package.json' ? [path] : [];
-  });
+const reportPath = reportPathArg(process.argv.slice(2));
 
 const isWorkspace = target => existsSync(abs(join(target.dir, WORKSPACE_FILE)));
 
@@ -72,37 +54,6 @@ const trackedFiles = target => [
     ? walkPackageJsons(abs(target.dir))
     : [abs(join(target.dir, 'package.json'))]),
 ];
-
-const snapshot = files => new Map(files.map(file => [file, readOrNull(file)]));
-
-const changedFiles = before =>
-  [...before]
-    .filter(([file, text]) => readOrNull(file) !== text)
-    .map(([f]) => f);
-
-const restore = before => {
-  for (const [file, text] of before) {
-    if (readOrNull(file) === text) continue;
-    if (text === null) rmSync(file);
-    else writeFileSync(file, text);
-  }
-};
-
-const runJson = (command, commandArgs, cwd) => {
-  // Audits exit non-zero whenever they find an advisory, so only the output counts.
-  const result = spawnSync(command, commandArgs, {
-    cwd,
-    encoding: 'utf8',
-    maxBuffer: 256 * 1024 * 1024,
-  });
-  try {
-    return JSON.parse(result.stdout);
-  } catch {
-    throw new Error(
-      `${command} ${commandArgs.join(' ')} in ${relative(REPO_ROOT, cwd) || '.'} returned no JSON (exit ${result.status}): ${(result.stderr || result.stdout).slice(0, 500)}`,
-    );
-  }
-};
 
 const advisoryId = ({ github_advisory_id, url, id }) =>
   github_advisory_id ?? url?.match(/GHSA-[\w-]+/)?.[0] ?? String(id);
@@ -168,14 +119,6 @@ const npmAdvisories = dir => {
   );
 };
 
-const pnpmLockVersions = dir => {
-  const text = readFileSync(join(dir, LOCKFILE[PNPM]), 'utf8');
-  const section = text.split(/^packages:\n/m)[1]?.split(/^\S/m)[0] ?? '';
-  return [
-    ...section.matchAll(/^ {2}'?((?:@[^/\s]+\/)?[^@\s']+)@([^('\s:]+)/gm),
-  ].map(([, name, version]) => [name, version]);
-};
-
 const lockedVersions = (target, module) => {
   const dir = abs(target.dir);
   const entries =
@@ -230,62 +173,9 @@ const auditTarget = target => [
   ).values(),
 ];
 
-const dependencyRanges = text => {
-  if (text === null) return {};
-  const manifest = JSON.parse(text);
-  return {
-    overrides: JSON.stringify([
-      manifest.overrides,
-      manifest.pnpm?.overrides,
-      manifest.resolutions,
-    ]),
-    ranges: DEP_SECTIONS.flatMap(section =>
-      Object.entries(manifest[section] ?? {}).map(([name, spec]) => [
-        `${section} ${name}`,
-        spec,
-      ]),
-    ),
-  };
-};
-
-const major = spec => spec.match(/\d+/)?.[0];
-
-const manifestViolations = (file, before) => {
-  const was = dependencyRanges(before);
-  const now = dependencyRanges(readOrNull(file));
-  const violations = [];
-  if (was.overrides !== now.overrides) violations.push('overrides changed');
-  const wasRanges = new Map(was.ranges);
-  const nowRanges = new Map(now.ranges);
-  for (const name of new Set([...wasRanges.keys(), ...nowRanges.keys()])) {
-    const from = wasRanges.get(name);
-    const to = nowRanges.get(name);
-    if (from === to) continue;
-    if (!from || !to) violations.push(`${name} ${from ? 'removed' : 'added'}`);
-    else if (major(from) !== major(to))
-      violations.push(`${name} major changed: ${from} -> ${to}`);
-  }
-  return violations.map(
-    violation => `${relative(REPO_ROOT, file)}: ${violation}`,
-  );
-};
-
-const alignDrift = () =>
-  execFileSync(process.execPath, [ALIGN_SCRIPT, '--check'], {
-    cwd: REPO_ROOT,
-    encoding: 'utf8',
-  });
-
-const cell = value => String(value || '—').replaceAll('|', '\\|');
 const link = ({ id, url }) => (url ? `[${id}](${url})` : id);
-const row = cells => `| ${cells.map(cell).join(' | ')} |`;
-const table = (headers, rows) => [
-  row(headers),
-  row(headers.map(() => '---')),
-  ...rows.map(row),
-];
 
-const initialAlign = alignDrift();
+const initialAlignClean = isAlignClean();
 const initialFiles = snapshot(TARGETS.flatMap(trackedFiles));
 const fixed = [];
 const remaining = [];
@@ -331,17 +221,7 @@ for (const target of TARGETS) {
   console.log(`high/critical advisories: ${before.length} → ${after.length}`);
 }
 
-const violations = changedFiles(initialFiles).flatMap(file => {
-  if (file.endsWith(WORKSPACE_FILE))
-    return [`${relative(REPO_ROOT, file)} was modified or created`];
-  if (file.endsWith('package.json'))
-    return manifestViolations(file, initialFiles.get(file));
-  return [];
-});
-if (initialAlign.includes(ALIGN_CLEAN) && !alignDrift().includes(ALIGN_CLEAN))
-  violations.push(
-    'the bump introduced app/lib pin drift (pnpm deps:align-pins:check)',
-  );
+const violations = guardViolations(initialFiles, initialAlignClean);
 
 const byTarget = (a, b) =>
   a.target.localeCompare(b.target) ||

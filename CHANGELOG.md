@@ -26,6 +26,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - A new weekly workflow patches high and critical npm advisories in the root, grind-75, nx-workspace and web-terminal lockfiles with in-range bumps and opens one PR listing what was fixed and what still needs a major or an upstream release, so transitive advisories stop piling up between manual sweeps. ([#2023](https://github.com/iamharryliu/vigilant-broccoli/pull/2023))
 
+### cron-dependency-update-minor
+
+- A new weekly workflow applies every in-range minor and patch update in the nx-workspace in one `pnpm update -r` (nx and `@nx/*` excluded) and opens one PR listing the bumps and the majors left for a manual migration, replacing Dependabot's nx-workspace entry, whose one-install-per-dependency runs timed out without ever opening a PR. Dependabot still covers root npm and GitHub Actions. (PR: pending)
+
 ### cron-refresh-code-server-github-token
 
 - The code-server GitHub token refresh runs every 10 minutes instead of every 30, so several delayed or dropped scheduled runs no longer let the 1-hour token expire on the VM. ([#1857](https://github.com/iamharryliu/vigilant-broccoli/pull/1857))

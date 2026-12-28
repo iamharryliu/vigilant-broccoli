@@ -1,0 +1,123 @@
+name: cron-dependency-update-minor
+
+# Weekly deterministic minor and patch update of the nx-workspace, replacing
+# Dependabot there (its per-dependency installs exceed the job time limit on
+# this workspace). No agent runs: `scripts/node/dependency-update-minor.mjs`
+# runs one `pnpm update -r --lockfile-only '!nx' '!@nx/*'` with no versions or
+# ranges, so existing semver ranges and the one-day minimumReleaseAge hold, and
+# fails on any pnpm-workspace.yaml, `overrides`, major, nx or pin-drift change.
+# Available majors are listed, never applied. The local equivalent is
+# `pnpm deps:update-minor`.
+#
+# A run that updates nothing opens no PR and still succeeds.
+
+on:
+  schedule:
+    - cron: '35 8 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+# Static group: overlapping runs would push competing branches with the same bumps.
+concurrency:
+  group: cron-dependency-update-minor
+  cancel-in-progress: false
+
+jobs:
+  update-minor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        # A persisted GITHUB_TOKEN extraheader overrides the App token in the
+        # remote URL, so the push would be denied to github-actions[bot].
+        with:
+          persist-credentials: false
+
+      - name: Setup Nx workspace
+        uses: ./.github/actions/setup-nx-workspace
+
+      - name: Apply in-range updates
+        env:
+          REPORT: ${{ runner.temp }}/update-minor-report.md
+        run: |
+          set -euo pipefail
+          status=0
+          node scripts/node/dependency-update-minor.mjs --report "$REPORT" || status=$?
+          if [ -f "$REPORT" ]; then
+            { echo "## Dependency update (minor and patch)"; echo; cat "$REPORT"; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
+
+      - name: Verify lockfile
+        id: verify
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          unexpected=$(git status --porcelain | grep -vE '^ M projects/nx-workspace/(pnpm-lock\.yaml|(.+/)?package\.json)$' || true)
+          if [ -n "$unexpected" ]; then
+            echo "::error::Only the nx-workspace lockfile and existing package.json files may change:"
+            echo "$unexpected"
+            exit 1
+          fi
+          pnpm -C projects/nx-workspace install --frozen-lockfile --ignore-scripts
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Import Secrets from Vault
+        if: ${{ steps.verify.outputs.changed == 'true' }}
+        uses: ./.github/actions/vault-secrets
+        with:
+          gcp_workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          gcp_service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          secrets: |
+            kv/data/secrets AGENT_GH_APP_ID | AGENT_GH_APP_ID ;
+            kv/data/secrets AGENT_GH_APP_PRIVATE_KEY | AGENT_GH_APP_PRIVATE_KEY ;
+
+      # The App token, not GITHUB_TOKEN, so the PR triggers `ci-pr-check`
+      # (events from GITHUB_TOKEN never start workflows).
+      - name: Open pull request
+        if: ${{ steps.verify.outputs.changed == 'true' }}
+        env:
+          AGENT_GH_APP_ID: ${{ env.AGENT_GH_APP_ID }}
+          AGENT_GH_APP_PRIVATE_KEY: ${{ env.AGENT_GH_APP_PRIVATE_KEY }}
+          REPORT: ${{ runner.temp }}/update-minor-report.md
+          BRANCH_PREFIX: chore/dependency-update-minor-
+        run: |
+          set -euo pipefail
+          GH_TOKEN=$(bash infrastructure/agent-sandbox/mint-github-app-token.sh "$AGENT_GH_APP_ID" <(printf '%s\n' "$AGENT_GH_APP_PRIVATE_KEY"))
+          export GH_TOKEN
+          OPEN=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 200 --json number,headRefName \
+            --jq "[.[] | select(.headRefName | startswith(\"$BRANCH_PREFIX\")) | \"#\(.number)\"] | join(\", \")")
+          if [ -n "$OPEN" ]; then
+            echo "Skipped opening a PR: $OPEN (\`$BRANCH_PREFIX*\`) is still open." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          BRANCH="${BRANCH_PREFIX}$(date +%s)"
+          TITLE="chore: Apply in-range minor and patch dependency updates in the nx-workspace."
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git checkout -b "$BRANCH"
+          git add -u -- projects/nx-workspace
+          git commit -m "$TITLE"
+          git push -u origin "$BRANCH"
+          {
+            echo "## Summary"
+            echo
+            echo "Weekly \`cron-dependency-update-minor\` run: one \`pnpm update -r --lockfile-only '!nx' '!@nx/*'\` in \`projects/nx-workspace\` with no versions or ranges, so every bump stays inside its existing semver range and the one-day \`minimumReleaseAge\`. nx and \`@nx/*\` are excluded (they move only through \`nx migrate\`); \`pnpm-workspace.yaml\`, \`overrides\`, majors and pin alignment were checked unchanged."
+            echo
+            echo "A large bump set, such as the first run's backlog (about 59 root bumps), deserves a manual check of build, typecheck, lint, test and Fly smoke before merging. A failing PR is picked up by \`cron-agentic-pr-update\`'s \`fix-ci\`."
+            echo
+            cat "$REPORT"
+            echo
+            echo "## Next steps"
+            echo
+            echo "- [ ] Merge once CI is green"
+          } > "$RUNNER_TEMP/pr-body.md"
+          gh pr create --title "$TITLE" --body-file "$RUNNER_TEMP/pr-body.md"
