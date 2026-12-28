@@ -1,7 +1,7 @@
 """Fail when a Terraform firewall rule opens SSH (tcp/22) to the whole internet.
 
 VMs reach SSH through their Cloudflare tunnel behind Access, GCP through IAP.
-PENDING_TUNNEL_SSH lists the VMs not yet moved (TODO 17daeb); each migration
+PENDING_TUNNEL_SSH lists the VMs not yet moved; each migration
 removes its entry, and a listed resource that no longer opens 22 fails too so
 the list cannot go stale.
 """
@@ -129,7 +129,7 @@ def main():
         if address not in PENDING_TUNNEL_SSH:
             print(
                 f"✗ {address} ({path}) opens tcp/22 to the internet. "
-                "Route SSH through the VM's Cloudflare tunnel instead (see TODO 17daeb)."
+                "Route SSH through the VM's Cloudflare tunnel instead."
             )
             failed = True
     for address in sorted(PENDING_TUNNEL_SSH - exposed.keys()):
