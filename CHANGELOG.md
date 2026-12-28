@@ -259,6 +259,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### project-overview
 
+- Project Graph and Repo Timeline load errors now follow a language switch without refetching, and opening another GitHub repository's README rewrites its relative links for that repository. ([#2045](https://github.com/iamharryliu/vigilant-broccoli/pull/2045))
 - Selecting a project in the Project Graph shows a link to its page on the site (web application, npm package, API service or lib); a new Libs section at `/libs` gives every lib on the graph a README page, also in search. ([#1858](https://github.com/iamharryliu/vigilant-broccoli/pull/1858))
 - The Project Graph's search is a fuzzy match, its Apps and Libs filter has icons, and a selected project opens in a dialog on phones; the header search is now a field with a `/` hint, the Repo Timeline controls carry icons with the value selector overlaid on the chart, and the home title has a broccoli. ([#1847](https://github.com/iamharryliu/vigilant-broccoli/pull/1847))
 - The page header stays pinned while scrolling and content fades out beneath it, and the home page groups its cards under Repository, Monitoring, Packages & Images and Apps & Services; search matches each word in any order against a result's type, title and description (`application hearth`, `npm common`), labels every result with its type and now includes GitHub repositories; a back-to-top button appears after scrolling. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
