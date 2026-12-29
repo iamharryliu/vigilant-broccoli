@@ -58,7 +58,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### vb-free-vm
 
-- The Vault and WireGuard VM runs as its own service account that can read only its three first-boot secrets and use the Vault unseal key, and Packer image builds run as a service account with no access at all, so a compromised VM can no longer read the Vault root token or every other project secret. ([#1866](https://github.com/iamharryliu/vigilant-broccoli/pull/1866))
+- The Vault and WireGuard VM runs as its own service account that can read only its three first-boot secrets and use the Vault unseal key, and Packer image builds run as a service account with no access at all, so a compromised VM can no longer read the Vault root token or every other project secret. CI can also no longer act as the default compute service account to launch a VM with project editor rights. ([#1866](https://github.com/iamharryliu/vigilant-broccoli/pull/1866))
 
 ### text-tools-ui
 

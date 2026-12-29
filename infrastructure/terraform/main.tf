@@ -310,12 +310,6 @@ resource "google_service_account_iam_member" "github_actions_workload_identity" 
   member             = "principalSet://iam.googleapis.com/projects/${data.google_project.project.number}/locations/global/workloadIdentityPools/${google_iam_workload_identity_pool.github_actions.workload_identity_pool_id}/attribute.repository/${var.github_owner}/${var.github_repo}"
 }
 
-resource "google_service_account_iam_member" "github_actions_compute_service_account" {
-  service_account_id = "projects/vigilant-broccoli/serviceAccounts/${data.google_project.project.number}-compute@developer.gserviceaccount.com"
-  role               = "roles/iam.serviceAccountUser"
-  member             = "serviceAccount:${google_service_account.github_actions.email}"
-}
-
 resource "google_project_iam_member" "github_actions_oslogin" {
   project = data.google_project.project.project_id
   role    = "roles/compute.osLogin"
