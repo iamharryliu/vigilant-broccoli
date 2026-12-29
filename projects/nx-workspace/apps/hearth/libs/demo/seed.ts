@@ -121,6 +121,7 @@ const ONE_OFF_ITEMS = [
 
 export const createSeed = (): Store => ({
   app_admins: [{ user_id: DEMO_USER.id, ...timestamps }],
+  home_creation_invites: [],
   homes: [
     {
       id: DEMO_HOME_ID,

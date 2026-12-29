@@ -12,7 +12,7 @@ import { useAuth } from '../providers/auth-provider';
 import { useTopbarSlotNode } from '../providers/topbar-slot-provider';
 import { CreateHomeDialog } from '../homes/components/CreateHomeDialog';
 import { ROUTES } from '../../lib/routes';
-import { useIsAppAdmin } from '../hooks/use-is-app-admin';
+import { useCanCreateHome, useIsAppAdmin } from '../hooks/use-is-app-admin';
 import { useTranslation } from '../i18n';
 import { getActivePageIcon } from './Sidebar';
 import {
@@ -42,13 +42,20 @@ type TopbarProps = {
 
 export default function Topbar({ onMenuClick }: TopbarProps) {
   const { t } = useTranslation();
-  const { homes, selectedHomeId, setSelectedHomeId } = useHome();
+  const { homes, homesLoaded, selectedHomeId, setSelectedHomeId } = useHome();
   const session = useAuth();
   const isAppAdmin = useIsAppAdmin();
+  const canCreateHome = useCanCreateHome();
   const setSlotNode = useTopbarSlotNode();
   const PageIcon = getActivePageIcon(usePathname());
   const [invites, setInvites] = useState<PendingInvite[]>([]);
   const [createHomeOpen, setCreateHomeOpen] = useState(false);
+
+  // An invited user with no home lands on the Create Home dialog.
+  useEffect(() => {
+    if (homesLoaded && homes.length === 0 && canCreateHome && !isAppAdmin)
+      setCreateHomeOpen(true);
+  }, [homesLoaded, homes.length, canCreateHome, isAppAdmin]);
 
   useEffect(() => {
     if (!session?.access_token) return;
@@ -162,7 +169,7 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
                 : setSelectedHomeId(home.id)
             }
             options={
-              isAppAdmin
+              canCreateHome
                 ? [...homes, { id: ADD_HOME_ID, name: t('TOPBAR.ADD_HOME') }]
                 : homes
             }
@@ -185,7 +192,7 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
           />
         )}
 
-        {isAppAdmin && (
+        {canCreateHome && (
           <CreateHomeDialog
             open={createHomeOpen}
             onOpenChange={setCreateHomeOpen}
