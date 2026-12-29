@@ -129,6 +129,7 @@ resource "google_compute_instance" "vb_free_vm" {
   # a replacement VM's first boot reads its secrets, so grant both beforehand.
   depends_on = [
     google_kms_crypto_key_iam_member.vault_unseal,
+    google_kms_crypto_key_iam_member.vault_unseal_viewer,
     google_secret_manager_secret_iam_member.vb_free_vm_secret_accessor,
   ]
 }
@@ -248,6 +249,15 @@ resource "google_kms_crypto_key" "vault_unseal" {
 resource "google_kms_crypto_key_iam_member" "vault_unseal" {
   crypto_key_id = google_kms_crypto_key.vault_unseal.id
   role          = "roles/cloudkms.cryptoKeyEncrypterDecrypter"
+  member        = "serviceAccount:${google_service_account.vb_free_vm.email}"
+}
+
+# Vault's gcpckms seal calls cryptoKeys.get at startup, which EncrypterDecrypter
+# lacks; without it vault.service exits with IAM_PERMISSION_DENIED and never
+# listens. The default compute SA only got it through project-level editor.
+resource "google_kms_crypto_key_iam_member" "vault_unseal_viewer" {
+  crypto_key_id = google_kms_crypto_key.vault_unseal.id
+  role          = "roles/cloudkms.viewer"
   member        = "serviceAccount:${google_service_account.vb_free_vm.email}"
 }
 
