@@ -5,6 +5,7 @@
 ## Exports
 
 - `CRUDItemList` — main list component
+- `CRUDItemTable` — the same create, update and delete flow rendered as a react-lib `Table`; each page picks one of the two
 - `CRUDItemFormDialog` — the create/update dialog, usable on its own; `showCloseButton` adds an X inline with the title
 - `CRUDFormProps<T>` — form component prop type: `submitHandler` saves and closes, `saveHandler` saves without closing (autosave), `registerCloseGuard` registers an async guard the dialog awaits before closing
 
@@ -34,6 +35,14 @@ Row menus use react-lib's `EllipsisCTA` (see [ellipsis-cta.md](../../../react-li
 - `createButtonVariant` / `createButtonSize` / `createButtonClassName` — style the create button the list shows beside its search field (with `createItem`, `createItemFormDefaultValues` and `createLabel`)
 - `CRUDItemFormDialog` `triggerVariant` / `triggerSize` — style its create button (default `ghost`, default size)
 - `HeaderComponent`, `FooterComponent` — optional slots
+
+## CRUDItemTable Props
+
+- `columns` — `{ key, header, cell: item => ReactNode, className? }[]`, replacing `ListItemComponent`
+- `size`, `variant` — passed to `Table.Root` (`variant` defaults to `surface`)
+- The ellipsis menu is a fixed last column; the header cell is screen-reader-only text
+- Shares these props with `CRUDItemList`: `items`, `setItems`, `FormComponent`, `createItem`, `createItemFormDefaultValues`, `updateItem`, `deleteItem`, `onItemClick`, `copy`, `showEllipsis`, `canShowEllipsis`, `itemActions`, `leadingItemActions`, `updateLabel`, `deleteConfirmation`, `showDialogCloseButton`, `dialogClassName`, `search`, `createLabel`, `createButton*`, `HeaderComponent` and `FooterComponent`
+- List-only props (`ListItemComponent`, `ExpandedComponent`, `isCards`, images, `compact`, `outlined`, `chevronAfterActions`) do not apply; narrow screens scroll the table sideways
 
 ## Behaviour
 

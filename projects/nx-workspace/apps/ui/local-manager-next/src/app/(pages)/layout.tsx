@@ -9,6 +9,12 @@ import {
   useFocusSearchShortcut,
 } from '@vigilant-broccoli/react-lib';
 import { useAuth } from '../../../libs/auth';
+import { IS_DEMO } from '../../../libs/demo/demo-mode';
+import { DemoBanner } from '../components/demo-banner.component';
+import {
+  DemoUnavailablePage,
+  findDemoUnavailableRoute,
+} from '../components/demo-unavailable.component';
 import { FloatingIslandComponent } from '../components/floating-island.component';
 import { RightSidebar } from '../components/right-sidebar.component';
 import { ShortcutsOverlay } from '../components/shortcuts-overlay.component';
@@ -78,6 +84,9 @@ export default function Layout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isStatusPage =
     pathname === SIDEBAR_ROUTE.STATUS.path || pathname === EMBED_ROUTE_PATH;
+  const demoUnavailableRoute = IS_DEMO
+    ? findDemoUnavailableRoute(pathname)
+    : undefined;
   const _session = useAuth();
   const { notifications, unreadCount, add, markAllRead, clear } =
     useNotificationHistory();
@@ -162,7 +171,11 @@ export default function Layout({ children }: { children: ReactNode }) {
             <main
               className={`flex-1 min-w-0 min-h-0 ${isStatusPage ? 'flex overflow-hidden' : 'p-4 overflow-y-auto'} print:h-auto print:overflow-visible print:p-0 print:w-full`}
             >
-              {children}
+              {demoUnavailableRoute ? (
+                <DemoUnavailablePage {...demoUnavailableRoute} />
+              ) : (
+                children
+              )}
             </main>
             <div className="print:hidden">
               <RightSidebar
@@ -176,6 +189,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             </div>
           </div>
           <ShortcutsOverlay open={shortcutsOverlayOpen} />
+          {IS_DEMO && <DemoBanner />}
           <div style={{ display: 'none' }} aria-hidden="true">
             <FloatingIslandComponent
               searchDialogOpen={searchDialogOpen}

@@ -5,11 +5,15 @@ import {
   CHAT_STATUS,
   ChatPanel,
   type ChatPayload,
+  NewspaperList,
   PreviewDeployments,
-  SecurityNewsList,
   WeatherEmbedCard,
 } from '@vigilant-broccoli/react-lib-higher-level';
-import type { SecurityNewsResponse } from '@vigilant-broccoli/security-news';
+import {
+  SECTION,
+  SUBSCRIPTION_ID,
+  type NewspaperResponse,
+} from '@vigilant-broccoli/newspaper';
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -57,23 +61,37 @@ export const PreviewDeploymentsDemo = () => (
   <PreviewDeployments loadPreviewDeployments={async () => PREVIEW_RESULT} />
 );
 
-const SECURITY_NEWS: SecurityNewsResponse = {
+const NEWSPAPER: NewspaperResponse = {
   items: [
     {
-      title: 'Sample advisory for a popular package',
-      source: 'Example Feed',
-      reason: 'Matches a dependency in this repo',
+      title: 'Sample advisory for a package this repo depends on',
+      source: 'Example Advisories',
+      section: SECTION.SECURITY,
+      reason: 'critical advisory',
       link: 'https://example.com/advisory',
       published: Date.now() - HOUR_MS,
+      stackMatch: 'example-package',
+      subscriptions: [SUBSCRIPTION_ID.OUR_STACK],
+    },
+    {
+      title: 'Sample zero-day in software outside the stack',
+      source: 'Example News',
+      section: SECTION.SECURITY,
+      reason: 'zero-day',
+      link: 'https://example.com/news',
+      published: Date.now() - 3 * HOUR_MS,
+      subscriptions: [],
     },
   ],
-  failedFeeds: [],
-  checkedFeeds: 3,
+  failedSources: [],
+  checkedSources: 3,
   fetchedAt: Date.now(),
 };
 
-export const SecurityNewsListDemo = () => (
-  <SecurityNewsList data={SECURITY_NEWS} loading={false} error={null} />
+export const NewspaperListDemo = () => (
+  <div className="h-80">
+    <NewspaperList data={NEWSPAPER} loading={false} error={null} />
+  </div>
 );
 
 export const WeatherEmbedCardDemo = () => (

@@ -14,6 +14,7 @@ Shell aliases and functions from `setup/dotfiles/`, available in any shell. Brow
   codexauto [args...]         Run Codex with workspace-write sandbox and automatic approval review
   codexotp                   Open the Codex device authentication page
   codexyolo [args...]         Run Codex with approvals and sandbox disabled
+  qwencode [model] [args...]  Run Claude Code on a local Ollama model (default qwen3-coder:30b)
 
 📁 FILES & DIRS
   la / lt / ltr               List all / by newest / by oldest
@@ -23,7 +24,6 @@ Shell aliases and functions from `setup/dotfiles/`, available in any shell. Brow
   newfile <path>              Create file (with parents) and open in VS Code
   zipDirs <dir...>            Zip each directory into <dir>.zip
   killport <port>             Kill whatever is listening on a port
-  runbackup [-n]              Pick a plugged-in drive under /Volumes (arrows or number) and rsync ~/resilio-sync/backup to <drive>/backup and backup-media to <drive>/backup-media (-n previews; never deletes)
 
 🔀 GIT
   gs                          git status
@@ -101,17 +101,20 @@ Shell aliases and functions from `setup/dotfiles/`, available in any shell. Brow
   dockercleanup               Run docker_cleanup.sh
   localcleanup                Remove all Claude worktrees instantly by renaming them to hidden `.trash-*` directories that are deleted in the background, uncommitted changes included (`--keep-dirty` skips dirty ones), and delete local branches except main and any still checked out, prune Docker images/build cache, clear npm/Yarn/Cypress/pip caches (plus the pnpm store on Linux), then print per-item reclaimed sizes and free disk before/after (confirms)
 
+💾 BACKUP
+  runbackup [-n]              Pick a plugged-in drive under /Volumes (arrows or number) and rsync ~/resilio-sync/backup to <drive>/backup and backup-media to <drive>/backup-media (-n previews; never deletes)
+  vbbackup                    Back up secrets, the repo, the Gitea repos and the Spotify library
+
 ☁️  VB INFRA
-  sshocivm [cmd]              SSH into the OCI VM (IP from terraform output)
+  sshocivm [cmd]              SSH into the OCI VM (RabbitMQ) via its tunnel (Access login)
   vbvault                     Open the Vault UI
   cpvaulttoken                Copy the Vault root token to clipboard
-  vbbackup                    Back up secrets, the repo, the Gitea repos and the Spotify library
   awsprofiles                 Open ~/.aws/credentials
   vbactions / vbnpm           Open the repo's Actions / npm packages
 
 📂 VB DIRECTORIES
   cdvb / cdprojects / cdnx    cd to repo root / projects / nx-workspace
-  cdgrind75[ts|py|go]         cd to grind-75 (optionally a language dir)
+  cdleetcode[ts|py|go]        cd to leetcode (optionally a language dir)
   cdjournal                   cd to ~/journal
 
 ⬆️  VB PUSH
@@ -126,19 +129,19 @@ Shell aliases and functions from `setup/dotfiles/`, available in any shell. Brow
   pushvbtodo / pushsnippets   Commit and push TODO.md / snippets
   pushactions / pushsetup     Commit and push workflows / setup scripts
   pushdotfiles / pushbruno    Commit and push dotfiles / bruno/
-  pushleetcode                Commit and push grind-75
+  pushleetcode                Commit and push leetcode
   pushjournal / pulljournal   Push / pull the journal repo
 
 🧪 VB PROJECTS
-  testgrind75                 Run grind-75 tests (py + ts + go)
-  testgrind75py|ts|go         Run grind-75 tests for one language
+  testleetcode                Run leetcode tests (py + ts + go)
+  testleetcodepy|ts|go        Run leetcode tests for one language
   dldjmusic                   Download DJ music from Spotify playlists
   syncbooks                   Copy Apple Books (iCloud) into Resilio media/books (rsync, never deletes)
 
 🍺 HOMEBREW & DEPS
   brewinit / brewup           Install from Brewfile / update + upgrade + cleanup
   brewsync / brewdump         Sync to Brewfile (uninstalls extras) / dump Brewfile
-  npminit / npmdump           Install from npmfile / dump npmfile
+  npminit / npmdump           Install npmfile's pinned versions / dump installed name@version pins
   npmsync                     Uninstall globals not listed in npmfile
   depsdump / pushdeps         Dump both / dump both, commit and push
   pushbrew / pushnpm          Commit and push Brewfile / npmfile

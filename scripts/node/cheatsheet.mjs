@@ -110,6 +110,14 @@ const splitEntry = text => {
   };
 };
 
+// Group titles lead with an emoji, so sort on the first letter onward.
+const sortKey = text => text.replace(/^[^\p{L}\p{N}]+/u, '').toLowerCase();
+
+const sortAlphabetically = (items, getText) =>
+  [...items].sort((a, b) =>
+    sortKey(getText(a)).localeCompare(sortKey(getText(b))),
+  );
+
 const parseGroups = lines => {
   const groups = [];
   for (const line of lines) {
@@ -128,7 +136,10 @@ const parseGroups = lines => {
     }
     group.entries.push({ ...splitEntry(line.trim()), group: group.title });
   }
-  return groups;
+  return sortAlphabetically(groups, group => group.title).map(group => ({
+    ...group,
+    entries: sortAlphabetically(group.entries, entry => entry.command),
+  }));
 };
 
 const matches = (entry, terms) => {

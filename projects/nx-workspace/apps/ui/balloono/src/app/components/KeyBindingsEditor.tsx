@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import {
   Button,
+  ColorDot,
   DialogTitle,
   DialogDescription,
 } from '@vigilant-broccoli/react-lib';
@@ -68,10 +69,7 @@ export function KeyBindingsEditor() {
               className="flex items-center gap-2 text-sm font-semibold"
               style={{ color: PLAYER_COLORS[index] }}
             >
-              <span
-                className="h-3 w-3 rounded-full bg-current"
-                aria-hidden="true"
-              />
+              <ColorDot color="currentColor" size="lg" />
               {t(KEY_PLAYER_LABEL_KEY[player])}
             </h3>
             {CONTROL_ACTIONS.map(action => (

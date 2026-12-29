@@ -1,0 +1,25 @@
+# Docker Desktop's VM cannot ARP-scan the Mac's LAN, so NetAlertX never sees real
+# devices on its own. sync-lan-devices.sh scans from the host and writes
+# leases/dnsmasq.leases, which the DHCPLSS plugin imports.
+services:
+  netalertx:
+    image: ghcr.io/netalertx/netalertx:latest
+    container_name: netalertx-local
+    restart: unless-stopped
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN, NET_RAW, NET_BIND_SERVICE]
+    environment:
+      - PORT=20211
+      - LISTEN_ADDR=0.0.0.0
+    ports:
+      - '127.0.0.1:${NETALERTX_PORT:-20211}:20211'
+    volumes:
+      - ./data:/data
+      # Directory mount: the script replaces the file atomically, and a
+      # single-file bind mount would keep pointing at the old inode.
+      # "dnsmasq" in the container path selects the plugin's dnsmasq parser.
+      - ./leases:/etc/dnsmasq:ro
+    tmpfs:
+      # Plain mode: Docker Desktop ignores the uid/gid mapping and the
+      # container's services crash-loop on "Permission denied" under /tmp.
+      - /tmp:mode=1777

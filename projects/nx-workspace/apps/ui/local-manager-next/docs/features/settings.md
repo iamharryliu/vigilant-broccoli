@@ -4,7 +4,7 @@
 
 - Accessible via the "Settings" item in the right sidebar (above Sign In when signed out)
 - Route: `/settings`
-- Sections separated by rules: Appearance (theme picker), Keyboard Shortcuts (cheatsheet) and, when signed in, Account with react-lib's `SignOutButton` (the sidebar only shows Sign In when signed out)
+- Underline-variant tabs (`TABS_VARIANT.UNDERLINE`), each with a leading icon: General (sections separated by rules: Appearance theme picker, Keyboard Shortcuts cheatsheet and, when signed in, Account with react-lib's `SignOutButton`; the sidebar only shows Sign In when signed out) and, when signed in outside the demo, Email Management (the Gmail signature manager from `src/app/components/settings/EmailManagement.tsx`, whose intro links to the next tab) and Profile Settings (the signature details form from `ProfileSettings.tsx`, which autosaves and re-pushes the selected signature to Gmail). Both are described in [email-signatures.md](./email-signatures.md)
 - The page's section header replaces the cheatsheet Markdown's own `# Keyboard Shortcuts` title (`h1` is disallowed there); the hold-`?` overlay still shows it
 
 ## Theme Picker

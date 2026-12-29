@@ -4,7 +4,7 @@ import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
-import type { DateClickArg } from '@fullcalendar/interaction';
+import type { DateClickArg, EventReceiveArg } from '@fullcalendar/interaction';
 import type {
   DateSelectArg,
   DatesSetArg,
@@ -12,8 +12,6 @@ import type {
   EventDropArg,
   EventInput,
 } from '@fullcalendar/core';
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type EventReceiveArg = any;
 import { CalendarEvent } from '../../../lib/types';
 
 interface Props {

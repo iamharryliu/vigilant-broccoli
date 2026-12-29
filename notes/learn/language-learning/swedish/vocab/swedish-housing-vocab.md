@@ -1,4 +1,5 @@
 # Swedish Housing Vocabulary
+
 - **Bostad** – General word for “home” or “residence.”
 - **Hus** – House (detached, semi-detached, or sometimes just “building”).
 - **Lägenhet** – Apartment.

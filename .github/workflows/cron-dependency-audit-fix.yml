@@ -1,0 +1,123 @@
+name: cron-dependency-audit-fix
+
+# Weekly deterministic patch of high and critical npm advisories with in-range
+# lockfile bumps. No agent runs: `scripts/node/dependency-audit-fix.mjs` audits
+# the repo root, leetcode, nx-workspace (pnpm) and the code-server web terminal
+# (npm), updates only the alerted packages inside their existing ranges, and
+# fails on any pnpm-workspace.yaml, `overrides`, major or pin-drift change.
+# Advisories needing a major or an upstream release are listed, never forced.
+# The local equivalent is `pnpm deps:audit-fix`.
+#
+# A run that fixes nothing opens no PR and still succeeds.
+
+on:
+  schedule:
+    - cron: '20 8 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+# Static group: overlapping runs would push competing branches with the same bumps.
+concurrency:
+  group: cron-dependency-audit-fix
+  cancel-in-progress: false
+
+jobs:
+  audit-fix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        # A persisted GITHUB_TOKEN extraheader overrides the App token in the
+        # remote URL, so the push would be denied to github-actions[bot].
+        with:
+          persist-credentials: false
+
+      - name: Setup Nx workspace
+        uses: ./.github/actions/setup-nx-workspace
+
+      - name: Patch advisories
+        id: fix
+        env:
+          REPORT: ${{ runner.temp }}/audit-fix-report.md
+        run: |
+          set -euo pipefail
+          status=0
+          node scripts/node/dependency-audit-fix.mjs --report "$REPORT" || status=$?
+          if [ -f "$REPORT" ]; then
+            { echo "## Dependency audit fix"; echo; cat "$REPORT"; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
+
+      - name: Verify lockfiles
+        id: verify
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          unexpected=$(git status --porcelain | grep -vE '(package\.json|pnpm-lock\.yaml|package-lock\.json)$' || true)
+          if [ -n "$unexpected" ]; then
+            echo "::error::Only lockfiles and package.json files may change:"
+            echo "$unexpected"
+            exit 1
+          fi
+          for dir in . projects/leetcode/typescript projects/nx-workspace; do
+            pnpm -C "$dir" install --frozen-lockfile --ignore-scripts
+          done
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Import Secrets from Vault
+        if: ${{ steps.verify.outputs.changed == 'true' }}
+        uses: ./.github/actions/vault-secrets
+        with:
+          gcp_workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          gcp_service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          secrets: |
+            kv/data/secrets AGENT_GH_APP_ID | AGENT_GH_APP_ID ;
+            kv/data/secrets AGENT_GH_APP_PRIVATE_KEY | AGENT_GH_APP_PRIVATE_KEY ;
+
+      # The App token, not GITHUB_TOKEN, so the PR triggers `ci-pr-check`
+      # (events from GITHUB_TOKEN never start workflows).
+      - name: Open pull request
+        if: ${{ steps.verify.outputs.changed == 'true' }}
+        env:
+          AGENT_GH_APP_ID: ${{ env.AGENT_GH_APP_ID }}
+          AGENT_GH_APP_PRIVATE_KEY: ${{ env.AGENT_GH_APP_PRIVATE_KEY }}
+          REPORT: ${{ runner.temp }}/audit-fix-report.md
+          BRANCH_PREFIX: security/dependency-audit-fix-
+        run: |
+          set -euo pipefail
+          GH_TOKEN=$(bash infrastructure/agent-sandbox/mint-github-app-token.sh "$AGENT_GH_APP_ID" <(printf '%s\n' "$AGENT_GH_APP_PRIVATE_KEY"))
+          export GH_TOKEN
+          OPEN=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 200 --json number,headRefName \
+            --jq "[.[] | select(.headRefName | startswith(\"$BRANCH_PREFIX\")) | \"#\(.number)\"] | join(\", \")")
+          if [ -n "$OPEN" ]; then
+            echo "Skipped opening a PR: $OPEN (\`$BRANCH_PREFIX*\`) is still open." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          BRANCH="${BRANCH_PREFIX}$(date +%s)"
+          TITLE="security: Patch high and critical dependency advisories with in-range lockfile bumps."
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git checkout -b "$BRANCH"
+          git add -u
+          git commit -m "$TITLE"
+          git push -u origin "$BRANCH"
+          {
+            echo "## Summary"
+            echo
+            echo "Weekly \`cron-dependency-audit-fix\` run: high and critical \`pnpm audit\`/\`npm audit\` advisories were patched with \`pnpm update --depth Infinity <alerted packages>\` (no version specifiers, so existing semver ranges and the one-day \`minimumReleaseAge\` hold) and \`npm audit fix --package-lock-only\`."
+            echo
+            cat "$REPORT"
+            echo
+            echo "## Next steps"
+            echo
+            echo "- [ ] Merge once CI is green"
+          } > "$RUNNER_TEMP/pr-body.md"
+          gh pr create --title "$TITLE" --body-file "$RUNNER_TEMP/pr-body.md"

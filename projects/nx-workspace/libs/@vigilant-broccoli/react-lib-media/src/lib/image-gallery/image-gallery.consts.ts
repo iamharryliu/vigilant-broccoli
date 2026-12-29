@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 
 export type ImageGalleryItem = {
   id: string;
@@ -9,6 +9,8 @@ export type ImageGalleryItem = {
   // so an SPA can navigate in-app), otherwise a button calling onSelect.
   href?: string;
   onSelect?: () => void;
+  // Shown under the tile by the Masonry layout; the other layouts ignore it.
+  caption?: ReactNode;
 };
 
 export const IMAGE_GALLERY_LAYOUT = {

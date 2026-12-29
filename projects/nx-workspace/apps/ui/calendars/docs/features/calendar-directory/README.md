@@ -21,7 +21,7 @@ The public, login-free `calendars` home page: three tabs (`CalendarTabs`, modell
 
 ## Embed
 
-`CalendarView` builds the iframe URL with `buildEventCalendarEmbedUrl` and `PUBLIC_BASE_CALENDAR_CONFIG` from `@harry/personal`. Hidden calendars are filtered out of the URL (colours are assigned before filtering, so the rest keep theirs). The Google calendar id comes from the `src` parameter of each public event calendar URL (`getGoogleCalendarId`), so VB Express returns no extra field. The iframe mounts once the event calendars request settles (success or failure) and the tab is force-mounted (`display: none` and `aria-hidden` when inactive) to avoid reloads. Mode is MONTH on desktop and AGENDA when `isMobileUserAgent` (`common-js`, shared with `mobile-manager-next`) matches, because the authenticated custom agenda is unavailable here.
+`CalendarView` builds the iframe URL with `buildEventCalendarEmbedUrl` and `PUBLIC_BASE_CALENDAR_CONFIG` from `@harry/personal`. Hidden calendars are filtered out of the URL (colours are assigned before filtering, so the rest keep theirs). The Google calendar id comes from the `src` parameter of each public event calendar URL (`getGoogleCalendarId`), so VB Express returns no extra field. The iframe mounts once the event calendars request settles (success or failure) and the tab is force-mounted (`display: none` and `aria-hidden` when inactive) to avoid reloads. Mode is MONTH on desktop and AGENDA when `isMobileUserAgent` (`user-agent`, shared with `mobile-manager-next`) matches, because the authenticated custom agenda is unavailable here.
 
 **Public bundle:** `PUBLIC_BASE_CALENDAR_CONFIG` uses only `PUBLIC_CALENDAR_SOURCES` (the already-linked personal calendar and Google's public calendars); the private birthdays and shared calendars in `PERSONAL_CALENDAR_SOURCES` must not be used here. The embed only exposes what each calendar's sharing settings already make public.
 
@@ -35,7 +35,7 @@ The app is a static bundle: no credential, API key or database snapshot is in it
 
 ## Link construction
 
-`https://calendar.google.com/calendar/embed?src=<encodeURIComponent(calendarId)>`, plus `&mode=AGENDA|WEEK|MONTH` for the Schedule, Week and Month links. The copy control copies the base link.
+`https://calendar.google.com/calendar/embed?src=<encodeURIComponent(calendarId)>`. Opened links (the name, Schedule, Week and Month) add `&ctz=<browser IANA zone>` (`withTimeZone`, falling back to `UTC`) so events show in the viewer's zone instead of the calendar's, and the view links add `&mode=AGENDA|WEEK|MONTH`. The copy control copies the base link without `ctz`, so each recipient gets their own zone, and `getGoogleCalendarId` reads `src` from that base link.
 
 ## Browser storage
 

@@ -95,6 +95,7 @@ export const GENERIC_DEV_LINKS: QuickLink[] = [
     CLOUDFLARE_LINK.WORKERS_DOCS,
     CLOUDFLARE_LINK.R2_STORAGE_DOCS,
     CLOUDFLARE_LINK.TURNSTILE_DOCS,
+    CLOUDFLARE_LINK.TURNSTILE_KEYS,
     { NAME: 'OpenWeather API', URL: 'https://openweathermap.org/api' },
     { NAME: 'OpenWeather Pricing', URL: 'https://openweathermap.org/price' },
     { NAME: 'OpenWeather City Search', URL: 'https://openweathermap.org/find' },
@@ -122,7 +123,6 @@ export const GENERIC_DEV_LINKS: QuickLink[] = [
     OPENWEATHER_LINK.BILLING,
     OPENWEATHER_LINK.PAYMENT_HISTORY,
     TERRAFORM_LINK.STATUS,
-    TERRAFORM_LINK.TOKENS,
     ROBOFLOW_LINK.DASHBOARD,
     DEEPSEEK_LINK.DASHBOARD,
     DEEPSEEK_LINK.BILLING,
@@ -270,16 +270,17 @@ export const VB_LINKS: QuickLink[] = [
     VB_APP_URL.JOB_HUNT_DEMO,
     VB_APP_URL.OFFICE_PRESENCE_DEMO,
     VB_APP_URL.OFFICE_PRESENCE_SERVICE_DEMO,
+    VB_APP_URL.PHOTOGRAPHY_DEMO,
     { ...VB_APP_URL.DOCS, EMBED: true },
     { ...VB_APP_URL.CONTEXT, EMBED: true },
     {
       NAME: `${VB_APP_URL.DOCS.NAME} (Staging)`,
       URL: VB_APP_URL.DOCS.STAGING_URL,
     },
-    VB_APP_URL.GRIND_75,
+    VB_APP_URL.LEETCODE,
     {
-      NAME: `${VB_APP_URL.GRIND_75.NAME} (Staging)`,
-      URL: VB_APP_URL.GRIND_75.STAGING_URL,
+      NAME: `${VB_APP_URL.LEETCODE.NAME} (Staging)`,
+      URL: VB_APP_URL.LEETCODE.STAGING_URL,
     },
     {
       NAME: `${VB_APP_URL.CONTEXT.NAME} (Staging)`,
@@ -313,6 +314,11 @@ export const VB_LINKS: QuickLink[] = [
     {
       NAME: `${VB_APP_URL.MEDIA_SERVICE.NAME} (Staging)`,
       URL: VB_APP_URL.MEDIA_SERVICE.STAGING_URL,
+    },
+    VB_APP_URL.FEEDBACK_SERVICE,
+    {
+      NAME: `${VB_APP_URL.FEEDBACK_SERVICE.NAME} (Staging)`,
+      URL: VB_APP_URL.FEEDBACK_SERVICE.STAGING_URL,
     },
     VB_MONITORING_URL.NX_CACHE,
     VB_MONITORING_URL.LOKI,

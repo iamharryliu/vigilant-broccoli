@@ -8,6 +8,7 @@ import { doc } from 'prettier';
 import { parsers, printers } from 'prettier/plugins/markdown';
 
 const { printDocToString } = doc.printer;
+const { hardline, join } = doc.builders;
 const AST_FORMAT = 'mdast-compact-tables';
 
 const DELIMITER_CELL_BY_ALIGN = {
@@ -33,7 +34,9 @@ const printCompactTable = (path, options, print) => {
   const delimiter = path.node.align.map(
     align => DELIMITER_CELL_BY_ALIGN[align] ?? '---',
   );
-  return [header, delimiter, ...body].map(renderRow).join('\n');
+  // A literal '\n' skips the enclosing list item's indentation, so a nested
+  // table's rows would toggle between indented and flush on every run.
+  return join(hardline, [header, delimiter, ...body].map(renderRow));
 };
 
 const wrapParser = parser => ({ ...parser, astFormat: AST_FORMAT });

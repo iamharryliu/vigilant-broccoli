@@ -1,7 +1,7 @@
 import {
   JOB_POSTINGS_PROGRESS_STATE,
   type JobPostingsBookmarkletProgress,
-} from '@vigilant-broccoli/common-js';
+} from '@vigilant-broccoli/job-application-bookmarklet';
 import { CAPTURE_PROGRESS_EVENT } from '../constants/saved-postings';
 
 // A bookmarklet whose tab was closed mid-scan never sends `done`, so progress

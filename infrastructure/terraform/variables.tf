@@ -114,9 +114,17 @@ variable "gitea_ssh_domain" {
   default = "ssh.git.vigilant-broccoli.app"
 }
 
+# Host SSH (port 22, the ubuntu user) to gitea-vm through its tunnel
+# (`cloudflared access ssh`); port 22 is closed on the security list. Not
+# `gitea_ssh_domain`, which is git-over-SSH on :2222.
+variable "gitea_host_ssh_domain" {
+  type    = string
+  default = "ssh-gitea.vigilant-broccoli.app"
+}
+
 variable "gitea_allowed_emails" {
   type    = list(string)
-  default = ["harryliu1995@gmail.com"]
+  default = ["iamharryliu@proton.me"]
 }
 
 variable "acme_email" {
@@ -132,6 +140,11 @@ variable "cloudflare_zone_id" {
 variable "code_server_domain" {
   type    = string
   default = "code.vigilant-broccoli.app"
+}
+
+variable "code_server_ssh_domain" {
+  type    = string
+  default = "ssh-code-server.vigilant-broccoli.app"
 }
 
 # Served by the web-terminal s6 service inside the code-server image, behind the
@@ -159,7 +172,7 @@ variable "code_server_image" {
 
 variable "code_server_allowed_emails" {
   type    = list(string)
-  default = ["harryliu1995@gmail.com"]
+  default = ["iamharryliu@proton.me"]
 }
 
 # The same `claude setup-token` OAuth token the agent sandbox uses, so Claude
@@ -176,9 +189,16 @@ variable "seafile_domain" {
   default = "drive.harryliu.dev"
 }
 
+# SSH to seafile-vm through its tunnel (`cloudflared access ssh`); port 22 is
+# closed on the security group.
+variable "seafile_ssh_domain" {
+  type    = string
+  default = "ssh-seafile.vigilant-broccoli.app"
+}
+
 variable "seafile_allowed_emails" {
   type    = list(string)
-  default = ["harryliu1995@gmail.com"]
+  default = ["iamharryliu@proton.me"]
 }
 
 variable "seafile_admin_email" {
@@ -186,14 +206,36 @@ variable "seafile_admin_email" {
   default = "harryliu1995@gmail.com"
 }
 
+variable "journal_domain" {
+  type    = string
+  default = "journal.harryliu.dev"
+}
+
+variable "journal_allowed_emails" {
+  type    = list(string)
+  default = ["iamharryliu@proton.me"]
+}
+
+variable "journal_git_url" {
+  type    = string
+  default = "ssh://git@ssh.git.vigilant-broccoli.app:2222/iamharryliu/journal.git"
+}
+
 variable "immich_domain" {
   type    = string
   default = "images.harryliu.dev"
 }
 
+# SSH to immich-vm through its tunnel (`cloudflared access ssh`); port 22 is
+# closed on the security group.
+variable "immich_ssh_domain" {
+  type    = string
+  default = "ssh-immich.vigilant-broccoli.app"
+}
+
 variable "immich_allowed_emails" {
   type    = list(string)
-  default = ["harryliu1995@gmail.com"]
+  default = ["iamharryliu@proton.me"]
 }
 
 variable "grafana_domain" {
@@ -208,6 +250,13 @@ variable "loki_domain" {
   default = "loki.vigilant-broccoli.app"
 }
 
+# SSH to grafana-vm through its tunnel (`cloudflared access ssh`); port 22 is
+# closed on the security group.
+variable "grafana_ssh_domain" {
+  type    = string
+  default = "ssh-grafana.vigilant-broccoli.app"
+}
+
 variable "loki_push_user" {
   type    = string
   default = "fly-log-shipper"
@@ -215,7 +264,7 @@ variable "loki_push_user" {
 
 variable "grafana_allowed_emails" {
   type    = list(string)
-  default = ["harryliu1995@gmail.com"]
+  default = ["iamharryliu@proton.me"]
 }
 
 # t3.small (2 GB) is the floor for Grafana + Loki + Alloy + cloudflared; a
@@ -264,16 +313,16 @@ variable "docs_pages_subdomain" {
   default = "production-docs-md.pages.dev"
 }
 
-variable "grind_75_pages_project" {
+variable "leetcode_pages_project" {
   type    = string
-  default = "production-grind-75-react"
+  default = "production-leetcode-react"
 }
 
 # Kept separate from the project name: Cloudflare appends a suffix when
 # <project>.pages.dev is taken globally.
-variable "grind_75_pages_subdomain" {
+variable "leetcode_pages_subdomain" {
   type    = string
-  default = "production-grind-75-react.pages.dev"
+  default = "production-leetcode-react.pages.dev"
 }
 
 variable "context_pages_project" {
@@ -426,7 +475,7 @@ variable "sandbox_pages_subdomain" {
 
 variable "sandbox_allowed_emails" {
   type    = list(string)
-  default = ["harryliu1995@gmail.com"]
+  default = ["iamharryliu@proton.me"]
 }
 
 variable "cloud8skate_domain" {
@@ -459,7 +508,14 @@ variable "rabbitmq_management_domain" {
   default = "queue.vigilant-broccoli.app"
 }
 
+# SSH to rabbitmq-vm through its tunnel (`cloudflared access ssh`); port 22 is
+# closed on the security list.
+variable "rabbitmq_ssh_domain" {
+  type    = string
+  default = "ssh-queue.vigilant-broccoli.app"
+}
+
 variable "rabbitmq_allowed_emails" {
   type    = list(string)
-  default = ["harryliu1995@gmail.com"]
+  default = ["iamharryliu@proton.me"]
 }

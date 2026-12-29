@@ -51,6 +51,9 @@ export const CollapsibleList = ({
         })
         .map(item => item.id),
     );
+    // Restore once after mount: callers often pass `items` inline, so depending
+    // on it would re-run this setState every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleValueChange = (values: string[]) => {

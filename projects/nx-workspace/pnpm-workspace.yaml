@@ -18,5 +18,6 @@ allowBuilds:
   unrs-resolver: true
   workerd: true
   '@scarf/scarf': false
+minimumReleaseAgeStrict: true
 minimumReleaseAgeExclude:
   - verdaccio@6.10.7

@@ -13,7 +13,7 @@ import {
   JOB_APPLICATION_BOOKMARKLET,
   isJobApplicationBookmarkletMessage,
   isJobPostingsBookmarkletMessage,
-} from '@vigilant-broccoli/common-js';
+} from '@vigilant-broccoli/job-application-bookmarklet';
 import { extractJobPosting } from '../utils/job-posting.utils';
 import { IS_DEMO } from '../constants/demo';
 import { useStartApplicationRun } from '../hooks/use-start-application-run';

@@ -6,6 +6,8 @@ URLS=(
   https://api.vigilant-broccoli.app/
   https://staging-media-service.fly.dev/
   https://production-media-service.fly.dev/
+  https://staging-feedback-service.fly.dev/
+  https://production-feedback-service.fly.dev/
 )
 MAX_ATTEMPTS=3
 REQUEST_TIMEOUT=20

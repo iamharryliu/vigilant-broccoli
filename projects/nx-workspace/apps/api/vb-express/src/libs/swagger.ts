@@ -144,6 +144,11 @@ const PUBLIC_PHOTOGRAPHY_ALBUMS_OK_RESPONSE = {
               properties: {
                 slug: { type: 'string' },
                 title: { type: 'string' },
+                updatedAt: {
+                  type: 'string',
+                  description:
+                    "Time of the album's newest upload; empty when the bucket reports none",
+                },
                 photos: {
                   type: 'array',
                   items: {

@@ -72,4 +72,4 @@ unsubscribe()
 
 ## References
 
-[React Redux Tutorial by Codevolution]()
+React Redux Tutorial by Codevolution

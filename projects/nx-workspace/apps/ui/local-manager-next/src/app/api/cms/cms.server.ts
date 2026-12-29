@@ -136,8 +136,20 @@ const listBucket = async () => {
   return (await response.json()) as BucketFileJson[];
 };
 
-export const listCmsEntries = async (folder: string) =>
-  toEntries(await listBucket(), folder);
+// A scope confines a view to one key prefix: callers and entries use paths
+// relative to it, while bucket keys keep the full prefix.
+export const scopedKey = (scope: string, path: string) =>
+  [scope, path].filter(Boolean).join(KEY_SEPARATOR);
+
+export const listCmsEntries = async (folder: string, scope = '') => {
+  const entries = toEntries(await listBucket(), scopedKey(scope, folder));
+  if (!scope) return entries;
+  const prefixLength = scope.length + KEY_SEPARATOR.length;
+  return entries.map(entry => ({
+    ...entry,
+    path: entry.path.slice(prefixLength),
+  }));
+};
 
 export const readCmsFile = async (key: string) => {
   const response = await fetch(
@@ -169,7 +181,8 @@ export const deleteCmsFile = async (key: string) => {
 
 // Its subfolders are the public albums on photography.harryliu.dev, so the
 // whole folder is never deleted in one action.
-const PROTECTED_FOLDERS = ['photography'];
+export const PHOTOGRAPHY_FOLDER = 'photography';
+const PROTECTED_FOLDERS = [PHOTOGRAPHY_FOLDER];
 
 export const isDeletableCmsFolder = (folder: string) =>
   folder !== '' &&

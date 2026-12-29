@@ -1,7 +1,9 @@
 {
   "APPS": {
+    "PRODUCTIVITY": "Productivity",
     "LEISURE": "Leisure",
     "UTILITY": "Utility",
+    "COMMUNICATION": "Communication",
     "DEVELOPMENT": "Development",
     "SEARCH": "Search apps",
     "NO_RESULTS": "No apps found. Try another name or clear your search."

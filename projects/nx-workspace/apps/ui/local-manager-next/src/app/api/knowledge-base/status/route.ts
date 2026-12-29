@@ -9,6 +9,7 @@ export async function GET() {
   try {
     return NextResponse.json({ statuses: await listIndexStatuses() });
   } catch (error) {
+    console.error('[knowledge-base] status lookup failed', error);
     return NextResponse.json(
       {
         error:

@@ -1,3 +1,7 @@
+# Standby since grafana-vm runs the same shipper (fly-log-shipper in
+# cloud-init-grafana.yaml): scaled to 0 after that cutover and kept only for
+# rollback (`flyctl scale count 1 --app vb-log-shipper`).
+#
 # Org-wide log forwarder: superfly/fly-log-shipper (Vector) subscribes to the
 # Fly NATS log stream for every app in the org and pushes to Loki on the
 # observability VM (aws-grafana.tf). One app covers staging and production;
@@ -18,6 +22,16 @@ primary_region = 'yyz'
   SUBJECT = 'logs.>'
   LOKI_URL = 'https://loki.vigilant-broccoli.app'
   LOKI_USERNAME = 'fly-log-shipper'
+
+# The heartbeat line comes back through the org log stream as this app's own
+# log, so it reaches Loki only while the shipper is subscribed and pushing.
+# observability-health.sh on grafana-vm no longer reads it (it checks the VM
+# shipper instead); while this app ships, check
+# {fly_app_name="vb-log-shipper"} |= "log-shipper-heartbeat" in Grafana Explore.
+# `exec` keeps Vector as the main process, so the machine still stops when it
+# exits.
+[processes]
+  app = "bash -c 'while true; do echo log-shipper-heartbeat; sleep 300; done & exec bash /start-fly-log-transporter.sh'"
 
 # No [[services]] block at all. The shipper only dials out (NATS in from Fly's
 # log stream, HTTPS out to Loki), so it needs no ingress; declaring a service

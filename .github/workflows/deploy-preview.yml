@@ -16,14 +16,14 @@ on:
       - '.github/scripts/deploy-preview-summary.mjs'
       - '.github/scripts/preview-deployments.mjs'
       - '.github/scripts/record-preview-deployments.mjs'
-      # Snapshot sources rendered by context-md (agent context), docs-md (notes) and grind-75-react (solutions)
+      # Snapshot sources rendered by context-md (agent context), docs-md (notes) and leetcode-react (solutions)
       - 'CONTEXT.md'
       - 'TODO.md'
       - 'docs/**'
       - 'setup/dotfiles/agent-skills/**'
       - '**/CONTEXT.md'
       - 'notes/**'
-      - 'projects/grind-75/**'
+      - 'projects/leetcode/**'
   # Re-deploy a PR's previews without pushing to it — the paths filter above
   # means an unrelated commit won't do it.
   workflow_dispatch:
@@ -76,7 +76,7 @@ jobs:
           # Snapshot sources live outside the nx workspace, so nx affected can't see them
           AGENT_CONTEXT_CHANGED=$(echo "$CHANGED_FILES" | grep -cE "^(CONTEXT\.md|TODO\.md|docs/|setup/dotfiles/agent-skills/)|/CONTEXT\.md$" || true)
           NOTES_CHANGED=$(echo "$CHANGED_FILES" | grep -c "^notes/" || true)
-          GRIND_75_CHANGED=$(echo "$CHANGED_FILES" | grep -c "^projects/grind-75/" || true)
+          LEETCODE_CHANGED=$(echo "$CHANGED_FILES" | grep -c "^projects/leetcode/" || true)
           RESUME_CHANGED=$(echo "$CHANGED_FILES" | grep -c "^notes/personal/career/resume\.json$" || true)
 
           if [[ "$WORKFLOW_CHANGED" -gt 0 ]]; then
@@ -89,8 +89,8 @@ jobs:
             if [[ "$NOTES_CHANGED" -gt 0 ]]; then
               PROJECTS_JSON=$(echo "$PROJECTS_JSON" | jq -c '. + ["docs-md"]')
             fi
-            if [[ "$GRIND_75_CHANGED" -gt 0 ]]; then
-              PROJECTS_JSON=$(echo "$PROJECTS_JSON" | jq -c '. + ["grind-75-react"]')
+            if [[ "$LEETCODE_CHANGED" -gt 0 ]]; then
+              PROJECTS_JSON=$(echo "$PROJECTS_JSON" | jq -c '. + ["leetcode-react"]')
             fi
             if [[ "$RESUME_CHANGED" -gt 0 ]]; then
               PROJECTS_JSON=$(echo "$PROJECTS_JSON" | jq -c '. + ["personal-website-react"]')

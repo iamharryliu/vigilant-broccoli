@@ -1,0 +1,4 @@
+# age recipients for cron-backup's encrypted Terraform state backups. Public
+# keys only: the private key lives in Bitwarden. A fork replaces this with its
+# own key. Setup and rotation: docs/ci/terraform.md#restoring-state-from-backup
+age1dhrx93hehygcrs704stjtq54gt90dypvspat3w2d7pjq9v35ncgqvrv6me

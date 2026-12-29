@@ -18,6 +18,7 @@ The local platform (HTTPS proxy, Grafana, Loki, Prometheus, log collection, Head
   - [The redirect loops on a non-443 test port](#the-redirect-loops-on-a-non-443-test-port)
   - [Pinning a `uid` on the provisioned datasource crash-loops Grafana](#pinning-a-uid-on-the-provisioned-datasource-crash-loops-grafana)
   - [The `k3d-vb-local-tools` container sits outside the `local-platform` group](#the-k3d-vb-local-tools-container-sits-outside-the-local-platform-group)
+  - [Every manifest names its namespace](#every-manifest-names-its-namespace)
 
 ## Layout
 
@@ -70,7 +71,7 @@ All pinned in the root `mise.toml`; run `mise install`.
   | --- | --- |
   | `docker` | Docker containers outside the cluster (Immich, agent sandbox), via the socket |
   | `kubernetes` | Every pod, through the Kubernetes API; labelled `namespace`, `pod`, `container` |
-  | `pm2` | `~/.pm2/logs/local-manager-next-*.log` |
+  | `pm2` | `~/.pm2/logs/<app>-{out,error}.log` for every PM2 app; labelled `app` |
   | `varlogs` | `/var/log/*log` on the Mac |
 
 - **Metrics:** Prometheus scrapes the apiserver, kubelet/cAdvisor (container CPU and memory), kube-state-metrics and every pod annotated `prometheus.io/scrape`, which includes k3s's bundled Traefik. Query it in Grafana Explore through the `Prometheus` datasource; it has no Ingress. Traefik's `traefik_service_*` series are labelled `service="<namespace>-<service>-<port>@kubernetes"`, e.g. `local-platform-local-manager-next-1337@kubernetes`.
@@ -114,3 +115,7 @@ Adding `uid` to the existing Loki datasource in `charts/grafana.yaml` makes prov
 ### The `k3d-vb-local-tools` container sits outside the `local-platform` group
 
 k3d starts a `noop` helper container while creating a cluster and leaves it running; runtime labels never reach it, so Docker Desktop lists it on its own. `pnpm local:k3s:up` removes it after creation. k3d starts it again when it needs it (`k3d image import`), and removing it then is safe.
+
+### Every manifest names its namespace
+
+The Kustomizations set `namespace:`, but a single file applied with `kubectl apply -f` bypasses them. Platform files once lacked their own namespace, so a file-by-file apply created duplicate Services and Ingresses in `default`, outside Argo CD's tracking. The duplicates claimed the same hosts, and Traefik logged `secret default/local-tls does not exist` continuously. Every resource now sets `metadata.namespace` (`local-platform`, or `kube-system` for `HelmChart`s); keep it on new manifests. Find leftovers with `kubectl -n default get svc,ingress` (only the `kubernetes` Service belongs there) and delete them by name.

@@ -35,6 +35,8 @@ const VB_EXPRESS_API_KEY = env('VB_EXPRESS_API_KEY', '');
 const MODEL = env('DOCS_MD_MODEL', 'gpt-4o-mini');
 const LLM_ENDPOINT = 'api/llm';
 const AI_ENABLED = Boolean(VB_EXPRESS_URL && VB_EXPRESS_API_KEY);
+// The journal container runs this same server and client over its own folder.
+const SITE_NAME = env('SITE_NAME', 'Docs (editing)');
 
 const MD_EXT = '.md';
 // The snapshot builder skips these, so a file created under one would never
@@ -457,7 +459,7 @@ const handleApi = async (req, res, pathname) => {
   const route = `${req.method} ${pathname}`;
   switch (route) {
     case 'GET /api/capabilities':
-      return sendJson(res, STATUS.OK, { ai: AI_ENABLED });
+      return sendJson(res, STATUS.OK, { ai: AI_ENABLED, siteName: SITE_NAME });
     case 'PUT /api/file': {
       const { path: notePath, content } = await readJson(req);
       if (typeof content !== 'string') {

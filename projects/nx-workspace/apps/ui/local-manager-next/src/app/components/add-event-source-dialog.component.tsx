@@ -10,10 +10,8 @@ import {
   Select,
   Text,
 } from '@vigilant-broccoli/react-lib';
-import {
-  CalendarEventBookmarkletMessage,
-  HTTP_METHOD,
-} from '@vigilant-broccoli/common-js';
+import { HTTP_METHOD } from '@vigilant-broccoli/common-js';
+import { CalendarEventBookmarkletMessage } from '@vigilant-broccoli/calendar-event-bookmarklet';
 import { authFetch } from '../../../libs/auth';
 import { API_ENDPOINTS } from '../constants/api-endpoints';
 import {

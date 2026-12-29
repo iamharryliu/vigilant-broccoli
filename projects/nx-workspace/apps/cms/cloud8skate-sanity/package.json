@@ -8,10 +8,10 @@
     "sanity"
   ],
   "dependencies": {
-    "@sanity/vision": "^5.31.2",
+    "@sanity/vision": "^6.28.2",
     "react": "19.2.7",
     "react-dom": "19.2.7",
-    "sanity": "^5.31.2",
+    "sanity": "^6.28.2",
     "styled-components": "^6.1.18"
   },
   "devDependencies": {

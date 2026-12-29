@@ -13,8 +13,10 @@ RUN curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o 
     && apt-get update && apt-get install -y --no-install-recommends gh \
     && rm -rf /var/lib/apt/lists/*
 
-# Claude Code reads the AGENTS.md context adapters directly only from 2.1.277.
-RUN npm install -g '@anthropic-ai/claude-code@>=2.1.277' @openai/codex pnpm@11.9.0
+# Exact pins, never ranges: these CLIs run with GitHub and model credentials, so
+# a rebuild must not pull a release published (or hijacked) since the last bump.
+# Claude Code needs 2.1.277 or later to read the AGENTS.md context adapters.
+RUN npm install -g @anthropic-ai/claude-code@2.1.340 @openai/codex@0.174.0 pnpm@11.9.0
 
 # mise.run resolves the pinned release from github.com; build time is outside the egress firewall.
 ARG MISE_VERSION=v2026.10.10
@@ -32,8 +34,8 @@ RUN npm exec --yes --package="playwright@$PLAYWRIGHT_VERSION" -- playwright inst
     && npm cache clean --force \
     && rm -rf /var/lib/apt/lists/*
 
-COPY init-firewall.sh entrypoint.sh solve-todo-runner.sh publish-pr.sh pr-screenshots.py commit-subject.sh no-changes.sh /usr/local/bin/
-RUN chmod 755 /usr/local/bin/init-firewall.sh /usr/local/bin/entrypoint.sh /usr/local/bin/solve-todo-runner.sh /usr/local/bin/publish-pr.sh /usr/local/bin/pr-screenshots.py /usr/local/bin/commit-subject.sh /usr/local/bin/no-changes.sh
+COPY init-firewall.sh entrypoint.sh solve-todo-runner.sh publish-pr.sh pr-screenshots.py commit-subject.sh no-changes.sh sandbox-rules.sh /usr/local/bin/
+RUN chmod 755 /usr/local/bin/init-firewall.sh /usr/local/bin/entrypoint.sh /usr/local/bin/solve-todo-runner.sh /usr/local/bin/publish-pr.sh /usr/local/bin/pr-screenshots.py /usr/local/bin/commit-subject.sh /usr/local/bin/no-changes.sh /usr/local/bin/sandbox-rules.sh
 
 WORKDIR /home/agent
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

@@ -1,6 +1,6 @@
 # React Lib CRUD List
 
-Generic create, update and delete list (`CRUDItemList`) and its form dialog (`CRUDItemFormDialog`).
+Generic create, update and delete list (`CRUDItemList`), its table variant (`CRUDItemTable`) and their form dialog (`CRUDItemFormDialog`).
 
 ## Table of Contents
 

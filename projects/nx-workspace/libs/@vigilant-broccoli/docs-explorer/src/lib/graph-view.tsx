@@ -1,7 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Maximize, ZoomIn, ZoomOut } from 'lucide-react';
+import {
+  ZoomControls,
+  type ZoomControlLabels,
+} from '@vigilant-broccoli/react-lib';
 import {
   forceCenter,
   forceCollide,
@@ -306,15 +309,7 @@ export interface GraphViewProps {
   settleBeforeDraw?: boolean;
 }
 
-export interface GraphZoomControlLabels {
-  zoomIn: string;
-  zoomOut: string;
-  reset: string;
-}
-
-const ZOOM_BUTTON_CLASS =
-  'flex h-9 w-9 items-center justify-center text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-sky-500 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-gray-100';
-const ZOOM_ICON_CLASS = 'h-4 w-4 shrink-0';
+export type GraphZoomControlLabels = ZoomControlLabels;
 
 // Arrowheads keep a fixed on-screen size so they stay legible at any zoom,
 // and sit just outside the target node so the circle does not hide them.
@@ -1103,24 +1098,6 @@ export function GraphView({
     sim.alpha(CFG.ALPHA_FORCE_UPDATE).restart();
   }, [forces.center, forces.repel, forces.link, forces.linkDistance]);
 
-  const zoomButtons = zoomControls && [
-    {
-      label: zoomControls.zoomIn,
-      Icon: ZoomIn,
-      onClick: () => zoomByRef.current?.(CFG.ZOOM_STEP),
-    },
-    {
-      label: zoomControls.zoomOut,
-      Icon: ZoomOut,
-      onClick: () => zoomByRef.current?.(1 / CFG.ZOOM_STEP),
-    },
-    {
-      label: zoomControls.reset,
-      Icon: Maximize,
-      onClick: () => refitRef.current?.(),
-    },
-  ];
-
   return (
     <div ref={containerRef} className="relative w-full h-full overflow-hidden">
       <canvas
@@ -1137,21 +1114,13 @@ export function GraphView({
           {announcement}
         </span>
       )}
-      {zoomButtons && (
-        <div className="absolute bottom-2 right-2 flex flex-col overflow-hidden rounded-md border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
-          {zoomButtons.map(({ label, Icon, onClick }) => (
-            <button
-              key={label}
-              type="button"
-              aria-label={label}
-              title={label}
-              className={ZOOM_BUTTON_CLASS}
-              onClick={onClick}
-            >
-              <Icon className={ZOOM_ICON_CLASS} />
-            </button>
-          ))}
-        </div>
+      {zoomControls && (
+        <ZoomControls
+          labels={zoomControls}
+          onZoomIn={() => zoomByRef.current?.(CFG.ZOOM_STEP)}
+          onZoomOut={() => zoomByRef.current?.(1 / CFG.ZOOM_STEP)}
+          onReset={() => refitRef.current?.()}
+        />
       )}
     </div>
   );

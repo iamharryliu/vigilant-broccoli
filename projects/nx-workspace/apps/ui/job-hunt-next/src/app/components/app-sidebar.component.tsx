@@ -24,7 +24,7 @@ import {
   JOB_APPLICATION_BOOKMARKLET,
   JOB_POSTINGS_PROGRESS_STATE,
   isJobPostingsBookmarkletMessage,
-} from '@vigilant-broccoli/common-js';
+} from '@vigilant-broccoli/job-application-bookmarklet';
 import { toast } from '@vigilant-broccoli/react-lib/toaster';
 import { Sidebar } from '@vigilant-broccoli/sidebar';
 import {

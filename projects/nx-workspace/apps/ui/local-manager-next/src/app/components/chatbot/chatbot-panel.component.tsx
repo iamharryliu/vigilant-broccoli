@@ -133,13 +133,6 @@ export const ChatbotPanel = ({
   const { parseTasks, createTasks, cancelTasks } = useTaskDrafts(setMessages);
 
   useEffect(() => {
-    if (initialPrompt && !initialPromptProcessedRef.current) {
-      initialPromptProcessedRef.current = true;
-      handleSend(initialPrompt);
-    }
-  }, [initialPrompt]);
-
-  useEffect(() => {
     const timeout = setTimeout(() => textInputRef.current?.focus(), 150);
     return () => clearTimeout(timeout);
   }, []);
@@ -257,6 +250,17 @@ export const ChatbotPanel = ({
     setUploadedImages([]);
     await runChat([...messages, userMessage]);
   };
+
+  // `handleSend` is rebuilt every render, so the effect calls the latest one
+  // through a ref and stays keyed on the prompt.
+  const handleSendRef = useRef(handleSend);
+  handleSendRef.current = handleSend;
+  useEffect(() => {
+    if (initialPrompt && !initialPromptProcessedRef.current) {
+      initialPromptProcessedRef.current = true;
+      handleSendRef.current(initialPrompt);
+    }
+  }, [initialPrompt]);
 
   const handleRegenerate = async () => {
     if (isStreaming) return;

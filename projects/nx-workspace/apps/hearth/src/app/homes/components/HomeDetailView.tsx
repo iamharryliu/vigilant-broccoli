@@ -103,7 +103,7 @@ export const HomeDetailView = ({ homeId, section }: Props) => {
         }
         setMembersLoaded(true);
       });
-  }, [homeId, session?.access_token]);
+  }, [homeId, session?.access_token, session?.user.email]);
 
   const handleNameChange = (v: string) => {
     dirtyRef.current = true;

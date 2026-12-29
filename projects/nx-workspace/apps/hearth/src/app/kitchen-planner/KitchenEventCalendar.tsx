@@ -20,8 +20,7 @@ import {
 import { MockMealList } from './MockMealList';
 import { useAuthHeader, useJsonAuthHeaders } from '../hooks/use-auth-headers';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type EventReceiveArg = any;
+import type { EventReceiveArg } from '@fullcalendar/interaction';
 
 const EVENTS_ENDPOINT = '/api/calendar/events';
 const DROP_DURATION_HOURS = 1;

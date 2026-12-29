@@ -92,6 +92,7 @@ export async function POST(request: NextRequest) {
       });
     } catch (error) {
       const stderr = (error as { stderr?: string }).stderr?.trim();
+      console.error(`[file-convert] ${command} failed`, error);
       return NextResponse.json(
         { error: stderr?.split('\n').pop() || `${command} failed` },
         { status: HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR },

@@ -2,7 +2,7 @@ import {
   CALENDAR_EVENT_BOOKMARKLET,
   CalendarEventBookmarkletIntent,
   CalendarEventBookmarkletMessage,
-} from '@vigilant-broccoli/common-js';
+} from '@vigilant-broccoli/calendar-event-bookmarklet';
 
 // Sized for the extraction prompt, which reads the text as-is.
 const BOOKMARKLET_TEXT_LIMIT = 20000;

@@ -2,13 +2,14 @@
 
 import { useMemo } from 'react';
 import Link from 'next/link';
-import { User } from 'lucide-react';
+import { MessageSquareWarning, User } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   SEARCH_PATH_SEPARATOR,
   Sidebar as SharedSidebar,
   SidebarCTA,
 } from '@vigilant-broccoli/sidebar';
+import { useOpenFeedback } from '@vigilant-broccoli/react-lib';
 import { ADMIN_LINK, IS_DEV, NAV_LINKS, NavLink } from '../app.consts';
 import { useIsAppAdmin } from '../hooks/use-is-app-admin';
 import { useTranslation } from '../i18n';
@@ -98,10 +99,23 @@ export default function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
   const whereIsEntries = useWhereIsSearchEntries();
 
   const isAppAdmin = useIsAppAdmin();
+  const openFeedback = useOpenFeedback();
 
-  const items: SidebarCTA[] = (
-    isAppAdmin ? [...NAV_LINKS, ADMIN_LINK] : NAV_LINKS
-  ).map(link => toSidebarCTA(link, pathname, t));
+  // An onClick row closes the mobile drawer before the dialog opens.
+  const items: SidebarCTA[] = [
+    ...(isAppAdmin ? [...NAV_LINKS, ADMIN_LINK] : NAV_LINKS).map(link =>
+      toSidebarCTA(link, pathname, t),
+    ),
+    ...(openFeedback
+      ? [
+          {
+            label: t('NAV.SEND_FEEDBACK'),
+            icon: MessageSquareWarning,
+            onClick: openFeedback,
+          },
+        ]
+      : []),
+  ];
 
   // Mobile folds the whiteboard in as a Home tab, so the set differs by device.
   const searchEntries = useMemo(

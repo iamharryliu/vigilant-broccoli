@@ -1,13 +1,12 @@
 # The IAM user whose long-lived access key Terraform and the aws CLI authenticate
 # with (TF_AWS_ACCESS_KEY_ID / TF_AWS_SECRET_ACCESS_KEY in Vault). The user and
 # its policy attachments are managed here; the access key deliberately is not,
-# since an aws_iam_access_key resource would put the secret in Terraform Cloud
-# state. AdministratorAccess covers iam:CreateAccessKey/DeleteAccessKey, so the
+# since an aws_iam_access_key resource would put the secret in Terraform state. AdministratorAccess covers iam:CreateAccessKey/DeleteAccessKey, so the
 # key can be rotated from the CLI without ever opening the console.
 #
 # One AWS-managed policy rather than the four that used to be attached
 # (IAMFullAccess, a custom ec2:*, a dead S3/DynamoDB backend policy from before
-# state moved to Terraform Cloud, and an inline k8s leftover). That set was
+# state moved off S3, and an inline k8s leftover). That set was
 # already equivalent to administrator -- iam:* lets the user attach
 # AdministratorAccess to itself -- while still being too narrow to manage
 # anything outside EC2 and IAM. This states the same power plainly and covers

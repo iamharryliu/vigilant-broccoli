@@ -32,6 +32,7 @@ flowchart LR
         MONGODB["MongoDB"]
         SUPABASE["Supabase"]
         NEON["Neon"]
+        TF_STATE["Terraform state"]
     end
     subgraph DUMPS["Dumps"]
         REPO_BACKUP["repo-backup-*.zip"]
@@ -39,6 +40,7 @@ flowchart LR
         MONGODB_BACKUP["mongodb-backup-*.gz"]
         SUPABASE_BACKUP["supabase-backup-*.sql.gz"]
         NEON_BACKUP["neon-backup-*.sql.gz"]
+        TF_STATE_BACKUP["terraform-state-backup-*.tar.gz.age"]
     end
     subgraph BUCKETS["vigilant-broccoli-backup (90-day expiry)"]
         GCS["GCS"]
@@ -50,6 +52,7 @@ flowchart LR
     MONGODB --> MONGODB_BACKUP
     SUPABASE --> SUPABASE_BACKUP
     NEON --> NEON_BACKUP
+    TF_STATE --> TF_STATE_BACKUP
     DUMPS --> STORAGE_SCRIPT
     STORAGE_SCRIPT --> GCS
     STORAGE_SCRIPT --> R2

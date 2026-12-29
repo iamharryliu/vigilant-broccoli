@@ -33,14 +33,8 @@ resource "oci_core_security_list" "gitea_sl" {
     protocol    = "all"
   }
 
-  ingress_security_rules {
-    protocol = "6"
-    source   = "0.0.0.0/0"
-    tcp_options {
-      min = 22
-      max = 22
-    }
-  }
+  # No tcp/22: host SSH rides cloudflare_zero_trust_tunnel_cloudflared.gitea
+  # behind Access (`cloudflared access ssh`).
 
   # 80/443 restricted to Cloudflare so Access can't be bypassed via direct IP
   dynamic "ingress_security_rules" {
@@ -130,14 +124,16 @@ resource "oci_core_instance" "gitea" {
     assign_public_ip = true
   }
 
-  # CI SSH key appended so cron-backup can SSH in to run `gitea dump`.
+  # CI SSH key appended so cron-backup can SSH in (through the tunnel) to run
+  # `gitea dump`.
   metadata = {
     ssh_authorized_keys = "${var.ssh_public_key}${tls_private_key.oci_vm_ci_ssh.public_key_openssh}"
     user_data = base64encode(templatefile("${path.module}/cloud-init-gitea.yaml", {
-      gitea_domain      = var.gitea_domain
-      gitea_ssh_domain  = var.gitea_ssh_domain
-      gitea_origin_cert = cloudflare_origin_ca_certificate.gitea.certificate
-      gitea_origin_key  = tls_private_key.gitea_origin.private_key_pem
+      gitea_domain            = var.gitea_domain
+      gitea_ssh_domain        = var.gitea_ssh_domain
+      gitea_origin_cert       = cloudflare_origin_ca_certificate.gitea.certificate
+      gitea_origin_key        = tls_private_key.gitea_origin.private_key_pem
+      gitea_cloudflared_token = data.cloudflare_zero_trust_tunnel_cloudflared_token.gitea.token
     }))
   }
 
@@ -163,4 +159,45 @@ resource "cloudflare_dns_record" "gitea_ssh" {
   type    = "A"
   ttl     = 300
   proxied = false
+}
+
+# Carries host SSH only. The web UI keeps its proxied A record (Caddy behind
+# the Cloudflare-only 80/443 rules) and git-over-SSH stays direct on :2222.
+resource "cloudflare_zero_trust_tunnel_cloudflared" "gitea" {
+  account_id = var.cloudflare_account_id
+  name       = "gitea"
+  config_src = "cloudflare"
+}
+
+data "cloudflare_zero_trust_tunnel_cloudflared_token" "gitea" {
+  account_id = var.cloudflare_account_id
+  tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.gitea.id
+}
+
+resource "cloudflare_zero_trust_tunnel_cloudflared_config" "gitea" {
+  account_id = var.cloudflare_account_id
+  tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.gitea.id
+
+  config = {
+    ingress = [
+      {
+        hostname = var.gitea_host_ssh_domain
+        # The host's sshd via `extra_hosts` host-gateway in
+        # cloud-init-gitea.yaml, as for grafana's SSH ingress.
+        service = "ssh://host.docker.internal:22"
+      },
+      {
+        service = "http_status:404"
+      }
+    ]
+  }
+}
+
+resource "cloudflare_dns_record" "gitea_host_ssh" {
+  zone_id = data.cloudflare_zones.vigilant_broccoli.result[0].id
+  name    = var.gitea_host_ssh_domain
+  content = "${cloudflare_zero_trust_tunnel_cloudflared.gitea.id}.cfargotunnel.com"
+  type    = "CNAME"
+  ttl     = 1
+  proxied = true
 }

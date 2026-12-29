@@ -49,3 +49,4 @@ Search is pinned on every page and searches all of them. **Text size** A− / A+
 | `/local-session-status` | Status of agent sessions. | On tap |
 | `/local-update-pr-claude` | Applies a change to an existing PR in a tmux worktree. | Takes prompt |
 | `/local-update-pr` | Applies a change to an existing PR. | Takes prompt |
+| `/ship-pr` | Commits, pushes and opens a PR for this session's changes. | On tap |

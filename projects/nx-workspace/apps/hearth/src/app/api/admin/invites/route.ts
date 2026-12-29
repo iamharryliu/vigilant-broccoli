@@ -6,7 +6,8 @@ import { createAdminClient } from '../../../../../libs/supabase-server';
 
 export const runtime = 'nodejs';
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Domain labels exclude `.` so the match stays linear (CodeQL polynomial ReDoS).
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
 export async function GET(request: NextRequest) {
   const { error } = await authorizeAppAdmin(request);

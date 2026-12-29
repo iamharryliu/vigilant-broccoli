@@ -14,6 +14,7 @@ import {
   DOCS_PATH,
   createDocsPlugin,
   createRateLimitPlugin,
+  requestLoggerPlugin,
 } from '@vigilant-broccoli/fastify';
 import {
   DEMO_OPERATION,
@@ -106,6 +107,7 @@ export async function buildHttpService(
   };
 
   const app = Fastify({ bodyLimit: SLACK_BODY_LIMIT_BYTES, logger: false });
+  await app.register(requestLoggerPlugin);
   await app.register(createRateLimitPlugin());
   await app.register(createDocsPlugin(swaggerSpec, SERVICE_NAME));
   app.get('/', async () => ({ service: SERVICE_NAME, docs: DOCS_PATH }));

@@ -17,5 +17,4 @@ npx expo run:android # simulator/device
 sudo pkill usbmuxd
 ```
 
-
 - EAS (Expo Application Services)

@@ -1,30 +1,42 @@
 # Fried Rice
 
+## Table of Contents
+
+- [Ingredients](#ingredients)
+- [Instructions](#instructions)
+- [Notes](#notes)
+- [References](#references)
+
 ## Ingredients
 
+- Oil for cooking
 - Day old rice
-- Soy sauce
-- Sesame oil
-- Fish sauce
-- Oyster sauce
 - Eggs
 - Vegetables (your choice)
 - Green onions
-- Oil for cooking
+- Sauce
+  - Light soy sauce
+  - Dark soy sauce
+  - Oyster sauce
+  - Fish sauce (optional)
 
 ## Instructions
 
-- High heat pan.
-- Saute whatever vegetables you intend to use and set aside.
-- Fry egg into an omelette and fold.
-- Move egg aside, add more oil and cook rice.
-- Mix rice and egg.
-- Add sauces
-- Top off with thin green onion slices at end and mix.
-- Finish off with some sesame oil.
+- Heat pan with oil.
+- Fry minced onions.
+- Fry eggs, turning them into an omelette by folding it into itself.
+- Add rice.
+- Stir fry together until most of the liquid is gone.
+- Add green aromatics such as thinly sliced green onions and mix.
 
 ## Notes
 
-- Use day old rice for best results. Break apart clumps before putting onto pan.
-- Add a bit of water to create steam that will rehydrate the rice.
-- High heat is essential for proper fried rice.
+| Topic | Note |
+| --- | --- |
+| Day old rice | Use day old rice for best results. Break apart clumps before putting onto pan. |
+| High heat | High heat is essential for proper fried rice. |
+| Meat at end | Sear neatly diced meat first until almost done and add it at the very end of cooking to prevent oily fried rice. |
+
+## References
+
+- [High-end Fried Rice - 3-Star Michelin Chef in Hong Kong shares Recipe](https://www.youtube.com/watch?v=q0uey7zsEqA)

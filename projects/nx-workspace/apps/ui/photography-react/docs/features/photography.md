@@ -1,6 +1,6 @@
 # Photography
 
-Public album gallery at photography.harryliu.dev. Albums are the subfolders of `photography/` in the default Cloudflare R2 bucket, managed in `local-manager-next`'s `/cms` ([CMS](../../../local-manager-next/docs/features/cms.md)); the site holds no photos and needs no rebuild when they change.
+Public album gallery at photography.harryliu.dev. Albums are the subfolders of `photography/` in the default Cloudflare R2 bucket, managed in `local-manager-next`'s `/photography`, which converts HEIC uploads to JPEG ([CMS](../../../local-manager-next/docs/features/cms.md#photography)); the site holds no photos and needs no rebuild when they change.
 
 ## Table of Contents
 
@@ -12,12 +12,13 @@ Public album gallery at photography.harryliu.dev. Albums are the subfolders of `
 ## Albums
 
 - Keys must be `photography/<album>/<image>`; anything shallower, deeper or not an image (`avif`, `gif`, `jpeg`, `jpg`, `png`, `webp`) is ignored
-- Routing is path-based (`usePathSlug`: `history.pushState` plus `popstate`), relying on Cloudflare Pages serving `index.html` for unknown paths because the project ships no `404.html`; adding one would break deep links. Plain left clicks navigate in-app, while modified clicks open a new tab. Old `#/<slug>` links are rewritten to `/<slug>` on load, and the query string (e.g. `?mock`) carries across navigation
+- Routing is path-based (`usePathSlug`: `history.pushState` plus `popstate`), relying on Cloudflare Pages serving `index.html` for unknown paths because the project ships no `404.html`; adding one would break deep links. Plain left clicks navigate in-app, while modified clicks open a new tab. Old `#/<slug>` links are rewritten to `/<slug>` on load, and the query string carries across navigation
 - The folder name is the album slug and URL path (`/<slug>`); its title is the slug title-cased with `-`/`_` as spaces
 - Photos sort by filename with numeric awareness, so `2.jpg` precedes `10.jpg`; the first is the album cover; albums are ordered by their newest upload
-- The album list shows only covers (the title stays in the link's accessible name). Covers and album photos render in `react-lib-media`'s `MasonryLayout` ([Image Gallery](../../../../../libs/@vigilant-broccoli/react-lib-media/docs/features/image-gallery.md)): staggered columns at natural height, no crop, order running down each column. Album tiles pass both `href` and `onSelect`, so plain clicks navigate in-app; photo tiles pass `onSelect` to open the viewer
-- In dev, `?mock` (e.g. `http://localhost:3000/?mock`) swaps the API for `photography.mock.ts`'s 14 generated albums of Picsum photos; `photoUrl` passes absolute URLs through unchanged
-- Photos render at their uploaded size with no thumbnails, so upload web-sized images (about 2000 px on the long edge)
+- The album list shows covers with the title and, below it, the date of the album's newest upload (`AlbumCaption`, via `MasonryLayout`'s optional `caption`; the date is omitted when the API sends no `updatedAt`). Covers and album photos render in `react-lib-media`'s `MasonryLayout` ([Image Gallery](../../../../../libs/@vigilant-broccoli/react-lib-media/docs/features/image-gallery.md)): staggered columns at natural height, no crop, order running down each column. Album tiles pass both `href` and `onSelect`, so plain clicks navigate in-app; photo tiles pass `onSelect` to open the viewer
+- A floating switcher (bottom right, `ViewSwitcher`) toggles between **All photos** (default; every album flattened into one masonry, one carousel across all photos) and **Albums** (covers only). The choice lives in component state and resets on reload
+- `pnpm serve:demo photography-react` (and the public `demo-photography-react.pages.dev`) swaps the API for 14 generated albums of Picsum photos; see [Demo Mode](./demo.md)
+- Photos render at their stored size with no thumbnails; uploads through `/photography` in local-manager are capped at 2000 px on the long edge
 
 ## Public endpoints
 
@@ -33,4 +34,4 @@ Clicking a photo opens `ImageCarouselDialog` from `react-lib-media`: full-screen
 
 ## Environments
 
-`src/environments/environment.ts` points at `staging-vb-express.fly.dev`; `environment.production.ts` (used by `deploy:production` through the `production-env` mode) at `api.vigilant-broccoli.app`. There is no `:preview` trio, because preview origins are not in the public CORS allowlist.
+`src/environments/environment.ts` points at `staging-vb-express.fly.dev`; `environment.production.ts` (used by `deploy:production` through the `production-env` mode) at `api.vigilant-broccoli.app`. There is no `:preview` trio, because preview origins are not in the public CORS allowlist. The demo build (`deploy:demo`) calls no API.

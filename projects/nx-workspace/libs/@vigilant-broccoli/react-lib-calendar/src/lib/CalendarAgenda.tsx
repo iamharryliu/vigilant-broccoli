@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { ColorDot } from '@vigilant-broccoli/react-lib';
 
 export interface CalendarEventPerson {
   displayName?: string;
@@ -169,13 +170,10 @@ const AgendaRowContent = ({
   colorByCalendarId: Map<string, string>;
 }) => (
   <>
-    <span
-      className="h-2.5 w-2.5 shrink-0 rounded-full"
-      style={{
-        backgroundColor:
-          colorByCalendarId.get(event.calendarId) ??
-          CALENDAR_EVENT_FALLBACK_COLOR,
-      }}
+    <ColorDot
+      color={
+        colorByCalendarId.get(event.calendarId) ?? CALENDAR_EVENT_FALLBACK_COLOR
+      }
     />
     <span className="flex min-w-0 flex-1 flex-col">
       <span className="truncate text-sm font-medium text-gray-900 dark:text-gray-100">
@@ -190,7 +188,7 @@ const AgendaRowContent = ({
 
 const NowLine = ({ ref }: { ref: Ref<HTMLLIElement> }) => (
   <li ref={ref} aria-label="Now" className="flex items-center py-0 pl-3 pr-4">
-    <span className="h-2 w-2 shrink-0 rounded-full bg-red-500" />
+    <ColorDot color="red" size="sm" />
     <span className="h-px flex-1 bg-red-500" />
   </li>
 );

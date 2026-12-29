@@ -44,12 +44,5 @@ gcloud_ssh_secrets() {
 $script"
 }
 
-# ssh_secrets "SSH_OPTS" TARGET SCRIPT [NAME VALUE]...
-ssh_secrets() {
-  local ssh_opts="$1" target="$2" script="$3"
-  shift 3
-  local prelude
-  prelude="$(_secrets_prelude "$@")"
-  _secrets_payload "$@" | ssh $ssh_opts "$target" "$prelude
-$script"
-}
+# The ssh variant, for VMs reached through their Cloudflare tunnel, is
+# tunnel_ssh_secrets in tunnel-ssh.sh.

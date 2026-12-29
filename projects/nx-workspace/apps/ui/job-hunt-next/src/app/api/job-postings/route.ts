@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
 import {
-  HTTP_STATUS_CODES,
   JOB_POSTINGS_SKIP_REASON,
   type JobPostingsBookmarkletSkip,
-} from '@vigilant-broccoli/common-js';
+} from '@vigilant-broccoli/job-application-bookmarklet';
 import {
   listPostingsWithBriefs,
   purgeExpiredSavedPostings,

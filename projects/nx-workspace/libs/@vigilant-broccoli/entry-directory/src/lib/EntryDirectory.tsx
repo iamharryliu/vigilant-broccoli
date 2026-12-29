@@ -215,6 +215,7 @@ export const EntryDirectory = ({
   defaultView = ENTRY_DIRECTORY_VIEW.ROWS,
   storageKey,
   onEntryOpen,
+  onEntryCopy,
   autoFocusSearch = false,
   emptyState,
 }: {
@@ -224,6 +225,8 @@ export const EntryDirectory = ({
   /** Persists the chosen view in localStorage under this key. */
   storageKey?: string;
   onEntryOpen?: () => void;
+  /** Called with the value after activating an entry that has no open action and is not a URL copied it. */
+  onEntryCopy?: (value: string) => void;
   autoFocusSearch?: boolean;
   /** Replaces "No entries found." when `groups` holds no entries at all; a search with no matches keeps the default message. */
   emptyState?: ReactNode;
@@ -277,7 +280,9 @@ export const EntryDirectory = ({
     } else if (isUrl(entry.value)) {
       openUrl(entry.value);
     } else {
-      void navigator.clipboard.writeText(entry.value);
+      void navigator.clipboard
+        .writeText(entry.value)
+        .then(() => onEntryCopy?.(entry.value));
     }
     onEntryOpen?.();
   };

@@ -1,8 +1,47 @@
-import { useEffect, useRef, useState } from 'react';
+import { MutableRefObject, useEffect, useRef, useState } from 'react';
 
 const DEFAULT_MIN_BPM = 40;
 const DEFAULT_MAX_BPM = 240;
 const DEFAULT_BPM = 120;
+
+type AudioContextRef = MutableRefObject<AudioContext | null>;
+
+const ensureAudioContext = (audioContextRef: AudioContextRef) => {
+  if (audioContextRef.current) {
+    return audioContextRef.current;
+  }
+
+  const AudioContextClass =
+    window.AudioContext ||
+    (window as typeof window & { webkitAudioContext: typeof AudioContext })
+      .webkitAudioContext;
+  audioContextRef.current = new AudioContextClass();
+  return audioContextRef.current;
+};
+
+const playClick = (audioContextRef: AudioContextRef, accent: boolean) => {
+  const audioContext = ensureAudioContext(audioContextRef);
+  if (audioContext.state === 'suspended') {
+    void audioContext.resume();
+  }
+
+  const oscillator = audioContext.createOscillator();
+  const gainNode = audioContext.createGain();
+
+  oscillator.type = 'square';
+  oscillator.frequency.value = accent ? 1400 : 1000;
+
+  oscillator.connect(gainNode);
+  gainNode.connect(audioContext.destination);
+
+  const now = audioContext.currentTime;
+  gainNode.gain.setValueAtTime(0.0001, now);
+  gainNode.gain.exponentialRampToValueAtTime(0.3, now + 0.005);
+  gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+
+  oscillator.start(now);
+  oscillator.stop(now + 0.06);
+};
 
 export interface MetronomeProps {
   minBpm?: number;
@@ -27,43 +66,6 @@ export const Metronome = ({
   const audioContextRef = useRef<AudioContext | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const beatIndexRef = useRef(0);
-
-  const ensureAudioContext = () => {
-    if (audioContextRef.current) {
-      return audioContextRef.current;
-    }
-
-    const AudioContextClass =
-      window.AudioContext ||
-      (window as typeof window & { webkitAudioContext: typeof AudioContext })
-        .webkitAudioContext;
-    audioContextRef.current = new AudioContextClass();
-    return audioContextRef.current;
-  };
-
-  const playClick = (accent: boolean) => {
-    const audioContext = ensureAudioContext();
-    if (audioContext.state === 'suspended') {
-      void audioContext.resume();
-    }
-
-    const oscillator = audioContext.createOscillator();
-    const gainNode = audioContext.createGain();
-
-    oscillator.type = 'square';
-    oscillator.frequency.value = accent ? 1400 : 1000;
-
-    oscillator.connect(gainNode);
-    gainNode.connect(audioContext.destination);
-
-    const now = audioContext.currentTime;
-    gainNode.gain.setValueAtTime(0.0001, now);
-    gainNode.gain.exponentialRampToValueAtTime(0.3, now + 0.005);
-    gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
-
-    oscillator.start(now);
-    oscillator.stop(now + 0.06);
-  };
 
   useEffect(() => {
     setBpmInput(String(bpm));
@@ -95,7 +97,7 @@ export const Metronome = ({
     const tick = () => {
       const beatNumber = (beatIndexRef.current % 4) + 1;
       setActiveBeat(beatNumber);
-      playClick(beatNumber === 1);
+      playClick(audioContextRef, beatNumber === 1);
       beatIndexRef.current = beatNumber % 4;
     };
 
@@ -116,8 +118,12 @@ export const Metronome = ({
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
       }
-      if (audioContextRef.current) {
-        void audioContextRef.current.close();
+      // The context is created lazily on the first click, after this effect
+      // runs, so the cleanup must read the ref's latest value.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      const audioContext = audioContextRef.current;
+      if (audioContext) {
+        void audioContext.close();
       }
     };
   }, []);

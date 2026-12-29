@@ -68,6 +68,25 @@ export const greatCircleArc = (from: LatLng, to: LatLng): LatLng[] => {
   return points;
 };
 
+const shiftLng = (arc: LatLng[], by: number): LatLng[] =>
+  arc.map(([lat, lng]) => [lat, lng + by]);
+
+// greatCircleArc unwraps longitude continuously from home, so an arc that
+// crosses the view's seam (e.g. home in the Americas to Asia over the Pacific)
+// leaves one edge of the map. A copy shifted by 360° draws the rest of it in
+// from the other edge; Leaflet clips both to the view.
+export const seamCopies = (
+  arc: LatLng[],
+  westLng: number,
+  eastLng: number,
+): LatLng[][] => {
+  const lngs = arc.map(([, lng]) => lng);
+  const copies = [arc];
+  if (Math.min(...lngs) < westLng) copies.push(shiftLng(arc, 360));
+  if (Math.max(...lngs) > eastLng) copies.push(shiftLng(arc, -360));
+  return copies;
+};
+
 export const groupByDestination = (flows: ConnectionFlow[]): Destination[] => {
   const groups = new Map<string, Destination>();
   for (const flow of flows) {

@@ -1,19 +1,5 @@
 version: 2
 updates:
-  # Workspace npm dependencies (nx-workspace) — the deployed code.
-  - package-ecosystem: 'npm'
-    directory: '/projects/nx-workspace'
-    schedule:
-      interval: 'weekly'
-    open-pull-requests-limit: 10
-    groups:
-      # Batch low-risk dev/build tooling into a single PR to cut noise.
-      dev-dependencies:
-        dependency-type: 'development'
-      next:
-        patterns:
-          - 'next'
-
   # Root npm dependencies (repo-level tooling).
   - package-ecosystem: 'npm'
     directory: '/'
@@ -30,6 +16,12 @@ updates:
     schedule:
       interval: 'weekly'
     open-pull-requests-limit: 5
+
+# NOTE: /projects/nx-workspace npm is intentionally NOT tracked here: Dependabot
+# runs a full pnpm install per updated dependency, which exceeds the job time
+# limit on this workspace, so it never opened a PR. The weekly
+# .github/workflows/cron-dependency-update-minor.yml applies its in-range minor
+# and patch updates in one `pnpm update -r` instead.
 
 # NOTE: scripts/python/dj-scripts/spotify-to-mp3/requirements.txt is a
 # local-only personal script (not deployed, not in CI) and is intentionally

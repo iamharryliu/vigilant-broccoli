@@ -19,7 +19,7 @@
 
 | Technique | Used in | Doc |
 | --- | --- | --- |
-| Agentic PR automation | `agentic-pr-create` and `agentic-pr-update` through Actions, Docker/VM sandbox and local CLI; scheduled `cron-agentic-pr-create-*` audits | [agent-support.md](./agent-support.md) |
+| Agentic PR automation | `agentic-pr-create` and `agentic-pr-update` through Actions, Docker/VM sandbox and local CLI; scheduled `cron-agentic-pr-create-*` audits; local-manager-next's owner-started Tickets "Solve with agent" ([feedback-tickets.md](../projects/nx-workspace/apps/ui/local-manager-next/docs/features/feedback-tickets.md#solve-with-agent)) | [agent-support.md](./agent-support.md) |
 | Agentic sandboxing | Docker/VM sandbox runners with isolated checkouts, tokens and egress; `test-smoke-agent-sandbox-image` builds the image; `local-docker-create-pr-*` skills | [agent-support.md](./agent-support.md) |
 
 ## Architecture
@@ -30,7 +30,7 @@
 | BFF (Backend for Frontend) / gateway | `local-manager-next` rewrites path prefixes to `cloud-services-next` and other Next.js apps |  |
 | Distributed system | Independently deployed services across Fly, Cloudflare Workers and Pages, an OCI VM and a LAN Pi, talking over HTTP, SSE and Socket.IO, with state split across Supabase Postgres, MongoDB, R2 and SQLite volumes | [repo-operations.md](./repo-operations.md) |
 | Edge proxy | `status-proxy` Cloudflare Worker fronting the project-overview build; Nx remote cache Worker |  |
-| Microservices | Fastify services on Fly: `bucket-service`, `email-service`, `email-subscription-service`, `llm-service`, `media-service`, `office-presence-service`, `vb-express` | [fly-service-pattern.md](./app-development/api/deployment/fly-service-pattern.md) |
+| Microservices | Fastify services on Fly: `bucket-service`, `email-service`, `email-subscription-service`, `feedback-service`, `llm-service`, `media-service`, `office-presence-service`, `vb-express` | [fly-service-pattern.md](./app-development/api/deployment/fly-service-pattern.md) |
 | Modular boundaries | Nx `@nx/enforce-module-boundaries` with `visibility:public` and `visibility:private` tags across apps and libs | [app-development.md](./app-development/app-development.md) |
 | Monorepo | Nx workspace under `projects/nx-workspace` holding every app and lib | [app-development.md](./app-development/app-development.md) |
 
@@ -92,12 +92,12 @@
 
 | Technique | Used in | Doc |
 | --- | --- | --- |
-| Automated dependency updates | Dependabot for npm and GitHub Actions; Renovate grouping and major-version approval | [code-quality-tools.md](./code-quality-tools.md) |
+| Automated dependency updates | Dependabot for root npm and GitHub Actions; `cron-dependency-update-minor` for nx-workspace minor and patch updates; Renovate grouping and major-version approval | [code-quality-tools.md](./code-quality-tools.md) |
 | Commit contract and pre-commit hooks | `pre-commit` running commitlint (`<type>(<scope>): <Capitalized subject>.`), lint-staged, Prettier, Black and file hygiene hooks locally and in `ci-pr-check` | [code-quality-tools.md](./code-quality-tools.md) |
 | Generated repo stats | `repo-stats` pre-commit hook keeps the app, service, image and package counts in the README current | [code-quality-tools.md](./code-quality-tools.md) |
 | Root scripts and cheatsheets | Root `package.json` scripts documented in `docs/cheatsheet.md` and browsed through `scripts/node/cheatsheet.mjs`; shell aliases under `setup/dotfiles` | [cheatsheet.md](./cheatsheet.md) |
 | Static analysis and secret scanning | ESLint (including `import/no-cycle` and `require-dark-variant`), CodeQL, Gitleaks and the deploy security gate | [code-quality-tools.md](./code-quality-tools.md) |
-| Testing | Vitest for Nx projects, Playwright end-to-end tests for `component-library` and `local-manager-next`, `unittest` for Grind 75 | [code-quality-tools.md](./code-quality-tools.md) |
+| Testing | Vitest for Nx projects, Playwright end-to-end tests for `component-library` and `local-manager-next`, `unittest` for LeetCode | [code-quality-tools.md](./code-quality-tools.md) |
 | Toolchain pinning | `mise.toml` for tool versions and `.nvmrc` for Node |  |
 
 ## Reliability

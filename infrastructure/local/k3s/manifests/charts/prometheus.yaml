@@ -4,6 +4,7 @@
 apiVersion: helm.cattle.io/v1
 kind: HelmChart
 metadata:
+  namespace: kube-system
   name: prometheus
 spec:
   repo: https://prometheus-community.github.io/helm-charts

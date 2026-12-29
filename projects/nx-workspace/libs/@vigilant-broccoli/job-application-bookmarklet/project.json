@@ -1,0 +1,22 @@
+{
+  "name": "@vigilant-broccoli/job-application-bookmarklet",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/@vigilant-broccoli/job-application-bookmarklet/src",
+  "projectType": "library",
+  "tags": ["type:util", "visibility:public"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/@vigilant-broccoli/job-application-bookmarklet",
+        "main": "libs/@vigilant-broccoli/job-application-bookmarklet/src/index.ts",
+        "tsConfig": "libs/@vigilant-broccoli/job-application-bookmarklet/tsconfig.lib.json",
+        "assets": []
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

@@ -17,6 +17,10 @@ export const ACCESS_GATED_URL = {
     NAME: 'Git',
     URL: 'https://git.vigilant-broccoli.app/',
   },
+  JOURNAL: {
+    NAME: 'Journal',
+    URL: 'https://journal.harryliu.dev/',
+  },
   MOBILE_MANAGER_NEXT: {
     NAME: 'Mobile Manager Next',
     URL: 'https://manager.harryliu.dev/login',
