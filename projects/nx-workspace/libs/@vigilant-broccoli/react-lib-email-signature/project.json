@@ -1,0 +1,12 @@
+{
+  "name": "@vigilant-broccoli/react-lib-email-signature",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/@vigilant-broccoli/react-lib-email-signature/src",
+  "projectType": "library",
+  "tags": ["type:higher-level", "visibility:public"],
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

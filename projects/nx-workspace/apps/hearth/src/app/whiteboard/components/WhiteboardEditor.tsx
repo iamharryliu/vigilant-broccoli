@@ -145,6 +145,7 @@ export function WhiteboardEditor({
             onClick={() => setAssistantOpen(true)}
           >
             <MessageSquare size={ICON_SIZE} />
+            <span className="hidden lg:inline">{AI_EDIT_LABEL}</span>
           </Button>
         }
       />

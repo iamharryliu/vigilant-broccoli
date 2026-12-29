@@ -46,15 +46,8 @@ resource "oci_core_security_list" "rabbitmq_sl" {
     protocol    = "all"
   }
 
-  ingress_security_rules {
-    protocol = "6"
-    source   = "0.0.0.0/0"
-    tcp_options {
-      min = 22
-      max = 22
-    }
-  }
-
+  # No tcp/22: SSH rides the rabbitmq tunnel behind Access (rabbitmq_ssh
+  # below). AMQPS stays public for the Fly consumers; 80/443 serve Caddy.
   ingress_security_rules {
     protocol = "6"
     source   = "0.0.0.0/0"
@@ -138,6 +131,13 @@ resource "oci_core_instance" "rabbitmq" {
   }
 }
 
+# Same purpose as grafana_vm_ip in aws-grafana.tf.
+resource "github_actions_variable" "rabbitmq_vm_ip" {
+  repository    = github_repository.vigilant_broccoli.name
+  variable_name = "RABBITMQ_VM_IP"
+  value         = oci_core_instance.rabbitmq.public_ip
+}
+
 resource "cloudflare_dns_record" "socket_server" {
   zone_id = data.cloudflare_zones.vigilant_broccoli.result[0].id
   name    = var.socket_server_domain
@@ -175,6 +175,12 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "rabbitmq" {
         }
       },
       {
+        hostname = var.rabbitmq_ssh_domain
+        # The host's sshd via `extra_hosts` host-gateway in
+        # cloud-init-rabbitmq.yaml, as for grafana's SSH ingress.
+        service = "ssh://host.docker.internal:22"
+      },
+      {
         service = "http_status:404"
       }
     ]
@@ -184,6 +190,15 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "rabbitmq" {
 resource "cloudflare_dns_record" "rabbitmq_management" {
   zone_id = data.cloudflare_zones.vigilant_broccoli.result[0].id
   name    = var.rabbitmq_management_domain
+  content = "${cloudflare_zero_trust_tunnel_cloudflared.rabbitmq.id}.cfargotunnel.com"
+  type    = "CNAME"
+  ttl     = 1
+  proxied = true
+}
+
+resource "cloudflare_dns_record" "rabbitmq_ssh" {
+  zone_id = data.cloudflare_zones.vigilant_broccoli.result[0].id
+  name    = var.rabbitmq_ssh_domain
   content = "${cloudflare_zero_trust_tunnel_cloudflared.rabbitmq.id}.cfargotunnel.com"
   type    = "CNAME"
   ttl     = 1
@@ -208,6 +223,47 @@ resource "cloudflare_zero_trust_access_application" "rabbitmq" {
     {
       id         = cloudflare_zero_trust_access_policy.rabbitmq.id
       precedence = 1
+    },
+  ]
+}
+
+# ci-rotate-secrets SSHes into this VM (sync-socket-server-token.sh and
+# rotate-rabbitmq-password.sh), so the SSH app also admits a service token,
+# synced to Vault by post-apply.sh as RABBITMQ_SSH_CF_ACCESS_CLIENT_*.
+resource "cloudflare_zero_trust_access_service_token" "rabbitmq_ssh_ci" {
+  account_id = var.cloudflare_account_id
+  name       = "rabbitmq-ssh-ci"
+
+  # Same service_token_in_use constraint as vault_ci (cloudflare-vault.tf).
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+resource "cloudflare_zero_trust_access_policy" "rabbitmq_ssh_ci" {
+  account_id = var.cloudflare_account_id
+  name       = "rabbitmq-ssh-allow-ci-service-token"
+  decision   = "non_identity"
+  include = [{
+    service_token = { token_id = cloudflare_zero_trust_access_service_token.rabbitmq_ssh_ci.id }
+  }]
+}
+
+resource "cloudflare_zero_trust_access_application" "rabbitmq_ssh" {
+  account_id       = var.cloudflare_account_id
+  name             = "rabbitmq-ssh"
+  domain           = var.rabbitmq_ssh_domain
+  type             = "self_hosted"
+  session_duration = "24h"
+
+  policies = [
+    {
+      id         = cloudflare_zero_trust_access_policy.rabbitmq.id
+      precedence = 1
+    },
+    {
+      id         = cloudflare_zero_trust_access_policy.rabbitmq_ssh_ci.id
+      precedence = 2
     },
   ]
 }

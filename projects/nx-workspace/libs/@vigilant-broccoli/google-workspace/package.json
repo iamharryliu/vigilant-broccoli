@@ -1,6 +1,7 @@
 {
   "name": "@vigilant-broccoli/google-workspace",
   "version": "0.0.47",
+  "license": "Apache-2.0",
   "dependencies": {
     "@swc/helpers": "0.5.19",
     "@vigilant-broccoli/common-node": "workspace:*",

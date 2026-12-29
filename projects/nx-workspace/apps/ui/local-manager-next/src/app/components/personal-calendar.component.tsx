@@ -5,6 +5,8 @@ import { CalendarConfig } from '@vigilant-broccoli/common-js';
 import { buildEventCalendarEmbedUrl } from '@harry/personal';
 import { BASE_CALENDAR_CONFIG } from '@harry/private';
 import { authFetch } from '../../../libs/auth';
+import { IS_DEMO } from '../../../libs/demo/demo-mode';
+import { DemoAgenda } from './demo-agenda.component';
 import { API_ENDPOINTS } from '../constants/api-endpoints';
 import { EventCalendar } from '../constants/event-calendars';
 import { useCalendarViewEventCalendars } from '../hooks/useCalendarViewEventCalendars';
@@ -24,7 +26,7 @@ type PersonalCalendarComponentProps = {
   className?: string;
 };
 
-export const PersonalCalendarComponent = ({
+const GoogleCalendarEmbed = ({
   mode,
   className,
 }: PersonalCalendarComponentProps) => {
@@ -68,3 +70,12 @@ export const PersonalCalendarComponent = ({
     </div>
   );
 };
+
+export const PersonalCalendarComponent = (
+  props: PersonalCalendarComponentProps,
+) =>
+  IS_DEMO ? (
+    <DemoAgenda className={props.className} />
+  ) : (
+    <GoogleCalendarEmbed {...props} />
+  );

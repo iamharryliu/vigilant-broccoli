@@ -71,6 +71,7 @@ export const AlarmEngine = () => {
   };
 
   useEffect(() => {
+    const alerts = alertsRef.current;
     alarmsRef.current = readStoredAlarms();
     emitAlarmState(alarmsRef.current);
 
@@ -132,8 +133,8 @@ export const AlarmEngine = () => {
     return () => {
       clearInterval(interval);
       window.removeEventListener(ALARM_COMMAND_EVENT, onUICommand);
-      alertsRef.current.forEach(a => a.stop());
-      alertsRef.current.clear();
+      alerts.forEach(a => a.stop());
+      alerts.clear();
     };
   }, []);
 

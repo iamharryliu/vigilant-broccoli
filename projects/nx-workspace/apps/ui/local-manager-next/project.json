@@ -9,7 +9,7 @@
       "executor": "nx:run-commands",
       "cache": false,
       "options": {
-        "command": "NEXT_PUBLIC_SOCKET_SERVER_URL=https://socket.vigilant-broccoli.app nx run local-manager-next:build:next"
+        "command": "NEXT_PUBLIC_SOCKET_SERVER_URL=https://socket.vigilant-broccoli.app NEXT_PUBLIC_FEEDBACK_SERVICE_URL=https://production-feedback-service.fly.dev nx run local-manager-next:build:next"
       }
     },
     "build:next": {
@@ -34,6 +34,9 @@
         },
         {
           "env": "NEXT_PUBLIC_SOCKET_SERVER_URL"
+        },
+        {
+          "env": "NEXT_PUBLIC_FEEDBACK_SERVICE_URL"
         }
       ],
       "outputs": [
@@ -55,8 +58,23 @@
       "options": {
         "command": "env -u GITHUB_TOKEN NODE_EXTRA_CA_CERTS=./scripts/vault-ca.crt node --import tsx scripts/fetch-secrets.ts --env-file apps/ui/local-manager-next/.env.local.example --env-file scripts/.env.scripts.example --map SOCKET_SERVER_URL:NEXT_PUBLIC_SOCKET_SERVER_URL 'node --import tsx scripts/migrate.ts --migrations-dir=apps/ui/local-manager-next/supabase/migrations && cd apps/ui/local-manager-next && next dev --webpack --hostname 127.0.0.1'",
         "env": {
-          "VB_EXPRESS_URL": "https://staging-vb-express.fly.dev"
+          "VB_EXPRESS_URL": "https://staging-vb-express.fly.dev",
+          "NEXT_PUBLIC_FEEDBACK_SERVICE_URL": "https://staging-feedback-service.fly.dev"
         }
+      },
+      "dependsOn": [
+        {
+          "target": "generate-agentic-workflows",
+          "projects": ["@vigilant-broccoli/manager"]
+        }
+      ]
+    },
+    "serve:demo": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/ui/local-manager-next",
+        "envFile": "apps/ui/local-manager-next/.env.demo",
+        "command": "next dev --webpack --hostname 127.0.0.1 --port 3000"
       },
       "dependsOn": [
         {

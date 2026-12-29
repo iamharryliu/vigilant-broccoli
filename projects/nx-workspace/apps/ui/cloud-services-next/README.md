@@ -1,6 +1,6 @@
 # Cloud Services Next
 
-Cloud provider status dashboard for gcloud, AWS, Terraform, Fly.io, Render, Vercel, Cloudflare Pages and GitHub Pages.
+Cloud provider status dashboard for gcloud, AWS, Terraform state access, Fly.io, Render, Vercel, Cloudflare Pages and GitHub Pages.
 
 ## Table of Contents
 
@@ -34,7 +34,6 @@ Cloud provider status dashboard for gcloud, AWS, Terraform, Fly.io, Render, Verc
   - Google Cloud
   - Render API
   - Supabase
-  - Terraform Cloud
   - Vercel
 
 ## Environment

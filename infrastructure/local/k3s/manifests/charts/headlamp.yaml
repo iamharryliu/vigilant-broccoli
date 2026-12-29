@@ -3,6 +3,7 @@
 apiVersion: helm.cattle.io/v1
 kind: HelmChart
 metadata:
+  namespace: kube-system
   name: headlamp
 spec:
   repo: https://kubernetes-sigs.github.io/headlamp/

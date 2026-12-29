@@ -14,8 +14,8 @@ Composed React components built on `react-lib`: tabbed view, notepad, markdown p
 | --- | --- |
 | Chat Panel | [View](https://components.vigilant-broccoli.app/chat-panel) |
 | Mobile Home | [View](https://components.vigilant-broccoli.app/mobile-home) |
+| Newspaper List | [View](https://components.vigilant-broccoli.app/newspaper-list) |
 | Preview Deployments | [View](https://components.vigilant-broccoli.app/preview-deployments) |
-| Security News List | [View](https://components.vigilant-broccoli.app/security-news-list) |
 | Weather Embed Card | [View](https://components.vigilant-broccoli.app/weather-embed-card) |
 
 ## Features
@@ -36,5 +36,5 @@ Composed React components built on `react-lib`: tabbed view, notepad, markdown p
   - `docs-explorer`
   - `github-workspace-js`
   - `react-lib`
+  - `newspaper`
   - `realtime`
-  - `security-news`

@@ -14,7 +14,7 @@ on:
       - 'docs/**'
       - 'setup/dotfiles/agent-skills/**'
       - '**/CONTEXT.md'
-      - 'projects/grind-75/**'
+      - 'projects/leetcode/**'
       # security-gate's high-risk paths (deploy-security-gate.sh
       # HIGH_RISK_PATTERNS), so a push touching only these is still reviewed.
       - '.github/**'
@@ -200,13 +200,13 @@ jobs:
           secrets: |
             kv/data/secrets CLAUDE_CODE_OAUTH_TOKEN | CLAUDE_CODE_OAUTH_TOKEN ;
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.collect.outputs.status == 'review'
         continue-on-error: true
         with:
           node-version-file: repo/.nvmrc
 
-      # Exact pin at or above the agent sandbox image's floor (>=2.1.277); the
+      # Exact pin, deliberately apart from the agent sandbox image's: the
       # file-tool confinement in deploy-security-gate.sh was verified on it.
       - name: Install Claude Code
         if: steps.collect.outputs.status == 'review'
@@ -424,8 +424,8 @@ jobs:
             if echo "$CHANGED_FILES" | grep -q "^notes/"; then
               AFFECTED_COMMA+=",docs-md"
             fi
-            if echo "$CHANGED_FILES" | grep -qE "^projects/grind-75/|^notes/tech/software/leetcode\.md$"; then
-              AFFECTED_COMMA+=",grind-75-react"
+            if echo "$CHANGED_FILES" | grep -qE "^projects/leetcode/|^notes/tech/software/leetcode\.md$"; then
+              AFFECTED_COMMA+=",leetcode-react"
             fi
             if echo "$CHANGED_FILES" | grep -q "^notes/personal/career/resume\.json$"; then
               AFFECTED_COMMA+=",personal-website-react"
@@ -623,7 +623,7 @@ jobs:
 
       - name: Upload artifact
         if: steps.check.outputs.has_deployments == 'true'
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: 'projects/nx-workspace/_site'
           name: github-pages-${{ github.run_attempt }}

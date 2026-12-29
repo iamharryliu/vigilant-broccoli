@@ -29,7 +29,7 @@ import {
   StackedImages,
 } from '@vigilant-broccoli/react-lib';
 
-type ListSearch = {
+export type ListSearch = {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
@@ -37,11 +37,11 @@ type ListSearch = {
 
 const FULL_WIDTH_IMAGE_CLASS = 'w-full h-48 object-cover rounded';
 
-type CRUDItem = {
+export type CRUDItem = {
   id: string | number;
 };
 
-interface ListManagementCopy {
+export interface ListManagementCopy {
   LIST: {
     TITLE: string;
     EMPTY_MESSAGE: string;
@@ -56,7 +56,7 @@ interface ListManagementCopy {
   };
 }
 
-const DEFAULT_COPY = {
+export const DEFAULT_COPY = {
   LIST: {
     TITLE: 'CRUD List Management Title',
     EMPTY_MESSAGE: 'No items.',
@@ -71,12 +71,12 @@ const DEFAULT_COPY = {
   },
 };
 
-type CreateItem<T> = (item: T) => Promise<T>;
+export type CreateItem<T> = (item: T) => Promise<T>;
 // An update may resolve with the saved item so autosaving forms can adopt server-assigned fields.
-type UpdateItem<T> = (item: T) => Promise<T | void>;
-type DeleteItem = (id: string | number) => Promise<void>;
+export type UpdateItem<T> = (item: T) => Promise<T | void>;
+export type DeleteItem = (id: string | number) => Promise<void>;
 // `label` renames the menu entry and its confirm button together.
-type DeleteConfirmation = {
+export type DeleteConfirmation = {
   title?: string;
   description?: string;
   label?: string;
@@ -97,7 +97,7 @@ export type CRUDFormProps<T> = {
   onCancel?: () => void;
 };
 type CloseGuard = () => Promise<boolean>;
-type CRUDFormComponent<T> = ComponentType<CRUDFormProps<T>>;
+export type CRUDFormComponent<T> = ComponentType<CRUDFormProps<T>>;
 
 type ListItemComponentProps<T> = ComponentType<{
   item: T;
@@ -130,6 +130,7 @@ export const CRUDItemList = <T extends CRUDItem>({
   getItemTitle,
   fullWidthImage = false,
   showDialogCloseButton,
+  dialogClassName,
   search,
   createLabel,
   createButtonVariant,
@@ -164,6 +165,8 @@ export const CRUDItemList = <T extends CRUDItem>({
   getItemTitle?: (item: T) => string;
   fullWidthImage?: boolean;
   showDialogCloseButton?: boolean;
+  // Extra classes for the create and update dialog, e.g. a wider desktop max-width.
+  dialogClassName?: string;
   search?: ListSearch;
   createLabel?: string;
   // Style the create button beside the search field.
@@ -231,6 +234,7 @@ export const CRUDItemList = <T extends CRUDItem>({
           updateLabel={updateLabel}
           deleteConfirmation={deleteConfirmation}
           showDialogCloseButton={showDialogCloseButton}
+          dialogClassName={dialogClassName}
         />
       </div>
     ) : itemActions ? (
@@ -346,6 +350,7 @@ export const CRUDItemList = <T extends CRUDItem>({
             submitHandler={submitHandler}
             copy={copy}
             showCloseButton={showDialogCloseButton}
+            dialogClassName={dialogClassName}
             createLabel={createLabel}
             triggerVariant={createButtonVariant}
             triggerSize={createButtonSize}
@@ -390,7 +395,7 @@ export const CRUDItemList = <T extends CRUDItem>({
   );
 };
 
-const EllipsisOptions = <T extends CRUDItem>({
+export const EllipsisOptions = <T extends CRUDItem>({
   item,
   FormComponent: UpdateFormComponent,
   submitHandler: formSubmitHandler,
@@ -401,6 +406,7 @@ const EllipsisOptions = <T extends CRUDItem>({
   updateLabel = DEFAULT_UPDATE_LABEL,
   deleteConfirmation,
   showDialogCloseButton,
+  dialogClassName,
 }: {
   item: T;
   FormComponent: CRUDFormComponent<T>;
@@ -412,6 +418,8 @@ const EllipsisOptions = <T extends CRUDItem>({
   updateLabel?: string;
   deleteConfirmation?: DeleteConfirmation;
   showDialogCloseButton?: boolean;
+  // Extra classes for the create and update dialog, e.g. a wider desktop max-width.
+  dialogClassName?: string;
 }) => {
   const [updateOpen, setUpdateOpen] = useState(false);
   const deleteLabel = deleteConfirmation?.label ?? DEFAULT_DELETE_LABEL;
@@ -460,6 +468,7 @@ const EllipsisOptions = <T extends CRUDItem>({
         submitHandler={formSubmitHandler}
         copy={copy}
         showCloseButton={showDialogCloseButton}
+        dialogClassName={dialogClassName}
       />
     </>
   );
@@ -479,6 +488,7 @@ export const CRUDItemFormDialog = <T,>({
   open,
   onOpenChange,
   showCloseButton = false,
+  dialogClassName,
   createLabel,
   triggerVariant = 'ghost',
   triggerSize,
@@ -492,6 +502,7 @@ export const CRUDItemFormDialog = <T,>({
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   showCloseButton?: boolean;
+  dialogClassName?: string;
   createLabel?: string;
   // Styles the uncontrolled trigger button.
   triggerVariant?: ComponentProps<typeof Button>['variant'];
@@ -553,6 +564,7 @@ export const CRUDItemFormDialog = <T,>({
         className={cn(
           'block w-[calc(100%-2rem)] max-w-[600px] max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto',
           FULL_SCREEN_ON_MOBILE_DIALOG_CLASS,
+          dialogClassName,
         )}
         onCloseAutoFocus={e => e.preventDefault()}
       >

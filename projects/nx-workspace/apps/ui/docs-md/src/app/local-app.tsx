@@ -14,7 +14,7 @@ import { HTTP_HEADERS, HTTP_METHOD } from '@vigilant-broccoli/common-js';
 // Only built into the `editable` Vite mode (see main.tsx); the deployed bundles
 // never contain it and the Cloudflare sites have no API behind them.
 const THEME_STORAGE_KEY = 'docs-md-theme';
-const SITE_NAME = 'Docs (editing)';
+const DEFAULT_SITE_NAME = 'Docs (editing)';
 const PAGE_TITLE = 'Browse';
 const API = {
   CAPABILITIES: '/api/capabilities',
@@ -100,14 +100,18 @@ const ai: DocsAi = {
 };
 
 export function LocalApp() {
-  useDocumentTitle(`${PAGE_TITLE} | ${SITE_NAME}`);
+  const [siteName, setSiteName] = useState(DEFAULT_SITE_NAME);
+  useDocumentTitle(`${PAGE_TITLE} | ${siteName}`);
   const [hasAi, setHasAi] = useState(false);
   // A new source drops the tree, graph and search caches of the old one.
   const [source, setSource] = useState(() => createDocsSnapshotSource());
 
   useEffect(() => {
-    request<{ ai: boolean }>(API.CAPABILITIES)
-      .then(capabilities => setHasAi(capabilities.ai))
+    request<{ ai: boolean; siteName: string }>(API.CAPABILITIES)
+      .then(capabilities => {
+        setHasAi(capabilities.ai);
+        setSiteName(capabilities.siteName);
+      })
       .catch(() => setHasAi(false));
   }, []);
 
@@ -117,7 +121,7 @@ export function LocalApp() {
   const viewer = useMemo(
     () => (
       <DocsViewer
-        siteName={SITE_NAME}
+        siteName={siteName}
         getStructure={fetchStructure}
         getContent={fetchContent}
         saveContent={saveContent}
@@ -132,7 +136,15 @@ export function LocalApp() {
         enableChecklist
       />
     ),
-    [fetchStructure, fetchContent, fetchGraph, searchDocs, hasAi, onChange],
+    [
+      siteName,
+      fetchStructure,
+      fetchContent,
+      fetchGraph,
+      searchDocs,
+      hasAi,
+      onChange,
+    ],
   );
 
   return (

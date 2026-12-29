@@ -36,6 +36,12 @@ const CLOUD_CREDENTIALS: CloudCredential[] = [
     detail: 'Admin password (user: admin)',
     url: 'https://queue.vigilant-broccoli.app',
   },
+  {
+    service: CLOUD_CREDENTIAL_SERVICE.CODE_SERVER,
+    label: 'code-server',
+    detail: 'Web login and sudo password',
+    url: 'https://code.vigilant-broccoli.app',
+  },
 ];
 
 const fetchCredential = async (

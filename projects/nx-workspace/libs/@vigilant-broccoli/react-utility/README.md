@@ -15,7 +15,6 @@ Everyday utility components for React apps: timers, converters, a weather clock 
 | Calculator | [View](https://components.vigilant-broccoli.app/calculator) |
 | Cooking Conversions | [View](https://components.vigilant-broccoli.app/cooking-conversions) |
 | Currency Converter | [View](https://components.vigilant-broccoli.app/currency-converter) |
-| Pomodoro | [View](https://components.vigilant-broccoli.app/pomodoro) |
 | QR Reader | [View](https://components.vigilant-broccoli.app/qr-reader) |
 | Stopwatch | [View](https://components.vigilant-broccoli.app/stopwatch) |
 | Timer | [View](https://components.vigilant-broccoli.app/timer) |

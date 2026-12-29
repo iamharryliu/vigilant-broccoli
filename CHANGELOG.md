@@ -2,23 +2,55 @@
 
 One collapsible section per month, newest first. Agentic pull requests add their own bullet when they change behavior, and `cron-agentic-pr-create-changelog` folds each week's merged pull requests into the current month, tidying those bullets and covering the rest; review entries in its PR and never edit the markers. Months before 2026-07 were reconstructed from commit history, from before work landed through pull requests.
 
-<!-- changelog-through: 558f6725949b1f9ec9918a9390c3ed36c8177c4f -->
+<!-- changelog-through: 8a2e7ddb464bc29461f3eca7994a4a34af698ae7 -->
 <!-- changelog-entries -->
 
 <details>
 <summary>December 2026</summary>
 
+### ci-pr-check
+
+- Pull requests that change Terraform are now checked before merge: a credential-free `terraform-validate` job formats, initializes and validates both Terraform roots, and a `terraform fmt` pre-commit hook rewrites unformatted `.tf`/`.tfvars` files. ([#2003](https://github.com/iamharryliu/vigilant-broccoli/pull/2003))
+- Pull requests that open SSH to the internet now fail the `no-public-ssh` pre-commit hook in `ci-pr-check`, and a daily probe checks that the Grafana and Immich VMs' port 22 stays closed, so the tunnel-only SSH cannot regress. ([#1994](https://github.com/iamharryliu/vigilant-broccoli/pull/1994))
+
 ### cron-backup
 
+- A nightly age-encrypted copy of both Terraform roots' state now goes to GCS and R2, so losing the state backend no longer loses state; the decryption key stays offline. ([#1923](https://github.com/iamharryliu/vigilant-broccoli/pull/1923))
 - The nightly Neon backup uses the Postgres 18 `pg_dump`, so it runs again now that Neon is on Postgres 18. ([#1853](https://github.com/iamharryliu/vigilant-broccoli/pull/1853))
+
+### cron-check-cloudflare-tunnels
+
+- A new daily check lists every Cloudflare tunnel's health and every Access service token's expiry through a read-only Terraform-minted token, keeping one Maintenance TODO row and a single bot PR in step with the result: a degraded tunnel or a token within 30 days of expiry adds the row at P2, a down or inactive tunnel or a token within 7 days raises it to P1, emails and fails the run, and a clean run closes the PR or removes the row, so a dead tunnel (no web app or SSH) or an expiring CI token is caught before something breaks. ([#2007](https://github.com/iamharryliu/vigilant-broccoli/pull/2007))
+
+### cron-dependency-audit-fix
+
+- A new weekly workflow patches high and critical npm advisories in the root, grind-75, nx-workspace and web-terminal lockfiles with in-range bumps and opens one PR listing what was fixed and what still needs a major or an upstream release, so transitive advisories stop piling up between manual sweeps. ([#2023](https://github.com/iamharryliu/vigilant-broccoli/pull/2023))
+
+### cron-dependency-update-minor
+
+- A new weekly workflow applies every in-range minor and patch update in the nx-workspace in one `pnpm update -r` (nx and `@nx/*` excluded) and opens one PR listing the bumps and the majors left for a manual migration, replacing Dependabot's nx-workspace entry, whose one-install-per-dependency runs timed out without ever opening a PR. Dependabot still covers root npm and GitHub Actions. ([#2053](https://github.com/iamharryliu/vigilant-broccoli/pull/2053))
 
 ### cron-refresh-code-server-github-token
 
 - The code-server GitHub token refresh runs every 10 minutes instead of every 30, so several delayed or dropped scheduled runs no longer let the 1-hour token expire on the VM. ([#1857](https://github.com/iamharryliu/vigilant-broccoli/pull/1857))
 
+### cron-terraform-drift
+
+- The daily drift plan installs the Terraform CLI version pinned in `mise.toml` instead of the latest release, and both Terraform roots require that minor (`~> 1.14.0`). ([#1922](https://github.com/iamharryliu/vigilant-broccoli/pull/1922))
+
 ### deploy
 
 - Each push to `main` now gets one Claude security review before anything deploys: a high or critical verdict stops every staging deploy (so it never reaches production) and emails the findings, while any other outcome deploys as before with a note in the run summary. It replaces the advisory per-PR `ci-pr-security-review`, and `gh workflow run deploy -f skip_security_gate=true` deploys a blocked commit after review. The review starts from the last commit the gate cleared, so a push whose run was cancelled or failed open, or a flagged commit under a later clean push, is still reviewed, and pushes touching only workflows, scripts, infrastructure or dependency manifests now run `deploy` too. ([#1864](https://github.com/iamharryliu/vigilant-broccoli/pull/1864))
+- Vercel deploys can push another Vault key under an app's env name (`secretAliases` in `deploy-vercel.ts`); when that key is not in Vault yet the deploy warns and pushes the app's usual value instead of an empty one. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
+
+### agent-sandbox
+
+- Every sandbox agent prompt now says Terraform providers, Vault, live VMs and Cloudflare Access are unreachable, so agents run only `terraform fmt` and leave validation to CI instead of discovering the limit by failing and flagging it in the PR. ([#2003](https://github.com/iamharryliu/vigilant-broccoli/pull/2003))
+
+### agent-skills
+
+- Worktrees, branches and tmux sessions of merged or closed PRs are now swept automatically, and orphaned `vb-pr-*` tmux sessions whose worktree is gone are killed too: `ship-pr`, `local-create-pr-claude`, `local-create-pr-codex` and `local-update-pr-claude` start the new `scripts/shell/prune-merged-worktrees.sh` detached, and `/local-session-cleanup` runs the same script. ([#1975](https://github.com/iamharryliu/vigilant-broccoli/pull/1975), [#1974](https://github.com/iamharryliu/vigilant-broccoli/pull/1974), [#1976](https://github.com/iamharryliu/vigilant-broccoli/pull/1976))
+- `local-session-cleanup` also stops whatever listens on port 3000, the shared local dev and demo port, unless a PM2 app or a published Docker port owns it. ([#1970](https://github.com/iamharryliu/vigilant-broccoli/pull/1970))
 
 ### test-smoke-backup-restore
 
@@ -28,15 +60,34 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The Vault and WireGuard VM runs as its own service account that can read only its three first-boot secrets and use the Vault unseal key, and Packer image builds run as a service account with no access at all, so a compromised VM can no longer read the Vault root token or every other project secret. ([#1866](https://github.com/iamharryliu/vigilant-broccoli/pull/1866))
 
+### text-tools-ui
+
+- The Text Tools tab in local-manager-next's Dev Dashboard now renders on `localhost` and `127.0.0.1` (ports 1337 and 3000) as well as the internal manager host, because `frame-ancestors` allows those origins. ([#2035](https://github.com/iamharryliu/vigilant-broccoli/pull/2035))
+
 ### bookmarks-react
 
+- The Manage page's bookmarklet link is named "Bookmarks - Add page" instead of "Add to Bookmarks", so a dragged bookmark gets a descriptive name. ([#2022](https://github.com/iamharryliu/vigilant-broccoli/pull/2022))
 - Bookmarks, Manage Bookmarks and Settings share a page header, and below tablet width the title sits in the top bar. Add bookmark moves from Manage to the right of the Bookmarks title (outline button with a bookmark-plus icon), and an empty list keeps the search and view controls above an icon, the message and an Add bookmark button. ([#1905](https://github.com/iamharryliu/vigilant-broccoli/pull/1905))
 - Manage has a Bookmarklet card with a draggable "Add to Bookmarks" link: clicking it on any page opens the app with that page's URL and title ready to add. Export, Import JSON and Clear all bookmarks are now cards, the last in the danger tone. ([#1905](https://github.com/iamharryliu/vigilant-broccoli/pull/1905))
 - Settings shows the theme as a card, as in Job Hunt. ([#1905](https://github.com/iamharryliu/vigilant-broccoli/pull/1905))
 
+### calendars
+
+- Opening an event calendar or its Schedule, Week or Month view now shows events in your browser's time zone instead of the calendar's Stockholm zone; the copied link stays zone-free. ([#2039](https://github.com/iamharryliu/vigilant-broccoli/pull/2039))
+
+### chat
+
+- Speech calls vb-express with chat's own key, limited to speech-to-text and text-to-speech, instead of the shared all-service key: deploys and `serve` put Vault's `VB_EXPRESS_API_KEY_CHAT` in the app's `VB_EXPRESS_API_KEY`. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
+- A missing or empty `VB_EXPRESS_API_KEY_CHAT` in Vault now fails the deploy and `serve` instead of silently using the all-service admin key. ([#2042](https://github.com/iamharryliu/vigilant-broccoli/pull/2042))
+
 ### chatbot
 
 - The chat history search has an × that clears it. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
+
+### common-js
+
+- Exports the feedback ticket contract (`FEEDBACK_APP`, `FEEDBACK_TYPE`, `FEEDBACK_LIMITS`, `FeedbackPayload`) and the anti-spam field names shared by react-lib's feedback dialog and feedback-service. ([#2014](https://github.com/iamharryliu/vigilant-broccoli/pull/2014))
+- The job application bookmarklet, calendar event bookmarklet and mobile user-agent helpers moved out of `common-js` into the new `@vigilant-broccoli/job-application-bookmarklet`, `@vigilant-broccoli/calendar-event-bookmarklet` and `@vigilant-broccoli/user-agent` libs, so editing one redeploys only the one to three apps that use it instead of 35; `common-js` no longer exports `JOB_APPLICATION_BOOKMARKLET`, `CALENDAR_EVENT_BOOKMARKLET`, `isMobileUserAgent`, `isPhoneUserAgent` or their related types and guards. ([#1965](https://github.com/iamharryliu/vigilant-broccoli/pull/1965))
 
 ### context-md
 
@@ -48,17 +99,36 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - Markdown views use tighter paragraph, list, heading and code block spacing at desktop width, matching what phones already had. ([#1880](https://github.com/iamharryliu/vigilant-broccoli/pull/1880))
 - `DocsViewer` shows the Checklist view mode only with the new `enableChecklist` option (off by default; `docs-md` turns it on). ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
 - The docs search and the dependency graph filter both show a search icon and an × that clears them. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
+- The Edit / Preview toggle keeps the selected option's label on narrow screens. ([#1915](https://github.com/iamharryliu/vigilant-broccoli/pull/1915))
+
+### docs-md
+
+- The editable server's AI edit uses its own LLM-only key instead of the shared all-service key: `docs-md:docker:up` and `serve-editable` put Vault's `VB_EXPRESS_API_KEY_DOCS_MD` in `VB_EXPRESS_API_KEY`. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
+- A missing or empty `VB_EXPRESS_API_KEY_DOCS_MD` in Vault now fails `docs-md:docker:up` and `serve-editable` instead of silently using the all-service admin key. ([#2042](https://github.com/iamharryliu/vigilant-broccoli/pull/2042))
 
 ### dotfiles
 
 - `runbackup` copies the backup folders to a drive you pick from a list (with `-n` to preview), and `vbbackup` also saves a Gitea repo dump. ([#1875](https://github.com/iamharryliu/vigilant-broccoli/pull/1875))
 - New `/edit-file` skill edits a `.docx` working copy and shows a live LibreOffice PDF preview in macOS Preview, refreshed after every change. ([#1835](https://github.com/iamharryliu/vigilant-broccoli/pull/1835))
 - New `/suggest-context` command reads session history for repeated instructions and suggests where to add them as context, without changing any files. ([#1876](https://github.com/iamharryliu/vigilant-broccoli/pull/1876))
+- `npmdump`, `npminit` and `npmsync` call Homebrew's npm, so running them inside the repo can no longer overwrite the global npm list with mise's empty one. ([#1968](https://github.com/iamharryliu/vigilant-broccoli/pull/1968))
+- `/serve-local` serves against staging and confirms before applying a new migration to the shared database; the new `/serve-local-mock` serves an app's demo mode with in-memory fakes. ([#1907](https://github.com/iamharryliu/vigilant-broccoli/pull/1907))
 
 ### entry-directory
 
 - The directory takes an `emptyState` shown, under the search and view controls, when it has no entries; `QuickLinksPanel` passes it through. ([#1905](https://github.com/iamharryliu/vigilant-broccoli/pull/1905))
 - The directory search shows a search icon beside its ×. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
+- A consumer can show a "Copied" message after an entry copies its value, through `onEntryCopy`. ([#1937](https://github.com/iamharryliu/vigilant-broccoli/pull/1937))
+
+### fastify
+
+- Public form endpoints get a reusable anti-spam pattern: `createMinSubmitTimePlugin` rejects submissions sent within 3 seconds of the form opening, `createTurnstilePlugin` checks a Cloudflare Turnstile token only when a secret is configured, and `sanitizeText` strips control and bidirectional-override characters, alongside the existing honeypot and rate limit. ([#2014](https://github.com/iamharryliu/vigilant-broccoli/pull/2014))
+- Fly service errors reach Loki at `level=error` as one line each: `console.error` calls (Better Auth included) become single-line JSON with `error` and `stack`, and a request that throws carries its `error` message on its request log line. ([#1961](https://github.com/iamharryliu/vigilant-broccoli/pull/1961))
+- Every Fly service request log line and `honeypot_triggered` warning now carries the client `ip` (Fly-Client-IP, shared with the rate limiter), so scanner probes and honeypot hits can be traced to a source; the Honeypot dashboard gains a Top client IPs table and Fastify services a Top client IPs by 4xx table. ([#1980](https://github.com/iamharryliu/vigilant-broccoli/pull/1980))
+
+### feedback-service
+
+- New public Fly service that stores bug, UI and idea tickets from react-lib's feedback dialog in the Supabase `feedback_tickets` table, open only to Hearth, Local Manager and Mobile Manager origins and guarded by a 5-per-minute IP rate limit, a honeypot, a minimum time-to-submit, size limits, an app allowlist, sanitizing and optional Turnstile. ([#2014](https://github.com/iamharryliu/vigilant-broccoli/pull/2014))
 
 ### file-explorer
 
@@ -66,6 +136,11 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
+- A missing or empty `VB_EXPRESS_API_KEY_HEARTH` in Vault now fails the deploy and `serve:local` instead of silently using the all-service admin key. ([#2042](https://github.com/iamharryliu/vigilant-broccoli/pull/2042))
+- Calls vb-express with its own key, limited to LLM, messaging, price tracker, storage and Where Is, instead of the shared all-service key: deploys and `serve:local` put Vault's `VB_EXPRESS_API_KEY_HEARTH` in the app's `VB_EXPRESS_API_KEY`. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
+- Storage Manager moves to `/storage-manager` (old `/where-is` links, including printed QR labels, redirect) and each storage unit's menu has an Add note option: a note with an optional Low supply or Checked out category shows as a badge with a coloured dot beside the storage area; clicking it opens the note with a Remove button. Notes are included in export and import. ([#2024](https://github.com/iamharryliu/vigilant-broccoli/pull/2024))
+- A Send feedback row at the bottom of the sidebar, translated in every language, opens a dialog to report a bug, UI problem or idea; the ticket carries the page, browser and recent console errors. Hidden in the demo. ([#2014](https://github.com/iamharryliu/vigilant-broccoli/pull/2014))
+- App administrators can email a one-time invite from a new Invites tab on `/admin`: the invitee signs in, gets the Create Home dialog and owns the home they create, after which the invite is used up (it can be revoked or re-sent). ([#1908](https://github.com/iamharryliu/vigilant-broccoli/pull/1908))
 - Kitchen Planner now sits above Storage Manager in the sidebar, and Home Settings' General tab titles its Export Data, Import Data and Delete Home rows with a Data heading. ([#1911](https://github.com/iamharryliu/vigilant-broccoli/pull/1911))
 - Home Settings no longer has a Data tab: Export Data, Import Data and Delete Home are rows of one group on the General tab. Account Settings groups Language and Theme under App Settings, lists Display Name first as a smaller input, and `/admin` shows a spinner while it loads. ([#1910](https://github.com/iamharryliu/vigilant-broccoli/pull/1910))
 - The Kitchen Planner's task search button has an outline and matches the list select's height, the top bar's "Add new home" option no longer repeats its plus sign beside the plus icon, and the whiteboard shows loading lines instead of "Shared family notes..." while it loads. ([#1903](https://github.com/iamharryliu/vigilant-broccoli/pull/1903))
@@ -85,27 +160,93 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### infrastructure
 
+- `pnpm tf:apply` now creates any missing Cloudflare Pages project before Terraform runs (`pnpm tf:plan` only lists them), so a new or renamed Pages hostname can be applied from its PR branch before merging, with no manual wrangler commands or failed deploy re-run; `verify-staging` points at a missing apply when a hostname does not resolve. ([#2041](https://github.com/iamharryliu/vigilant-broccoli/pull/2041))
 - `pnpm jellyfin:local:up` starts a local Jellyfin on port 8096 with the movies folder mounted read-only, with `down`, `logs` and `open` scripts beside it. ([#1886](https://github.com/iamharryliu/vigilant-broccoli/pull/1886))
+- Terraform state for both roots moves from HCP Terraform to the versioned GCS bucket `vigilant-broccoli-tf-state`, created by the new `pnpm tf:state:bootstrap` with access limited to the operator and the two CI service accounts; the HCP token, its rotation script and `secret-rotation:tf-cloud` are gone, and `pnpm tf:unlock` now takes the lock ID. ([#1921](https://github.com/iamharryliu/vigilant-broccoli/pull/1921))
+- A read-only journal viewer, reachable only by the owner through Cloudflare Access, rebuilds every 15 minutes from the journal repo, so it can be read from any device. ([#1916](https://github.com/iamharryliu/vigilant-broccoli/pull/1916))
+- `pnpm secret-rotation:tf` replaces the Terraform credentials that HCP Terraform exposed, and `secret-rotation:all` runs it first. ([#1967](https://github.com/iamharryliu/vigilant-broccoli/pull/1967))
+- The `<vm>:reset` scripts for grafana, immich, seafile and code-server rebuild every container except cloudflared, so the SSH session that runs a reset can no longer cut itself off before the containers come back up. ([#2005](https://github.com/iamharryliu/vigilant-broccoli/pull/2005))
+- `secret-rotation:flyio` no longer revokes the log shipper's Fly token: `secret-rotation:fly-log-shipper` rotates that token on its own, and `secret-rotation:verify-observability` checks Loki health afterwards. ([#1675](https://github.com/iamharryliu/vigilant-broccoli/pull/1675))
 
 ### cloud-services-next
 
+- The Cloud Credentials card also copies the code-server password (the web login and the VM's sudo password), read from Vault when you click copy. ([#2002](https://github.com/iamharryliu/vigilant-broccoli/pull/2002))
+- The Terraform card shows whether Application Default Credentials can reach the GCS state bucket and links to it, instead of the HCP Terraform login. ([#1921](https://github.com/iamharryliu/vigilant-broccoli/pull/1921))
 - A new Cloud Credentials card on the Cloud Services tab copies the Vault root token (moved out of GCP Management) and the RabbitMQ admin password, each fetched when you click copy, and every Cloud Services API route now answers only to the owner's account (other signed-in users get 403). ([#1900](https://github.com/iamharryliu/vigilant-broccoli/pull/1900))
+
+### component-library
+
+- The Component Library has a Diagram entry to try building workflow charts: add, edit and delete notes and connections, see them as curved arrows left to right or top to bottom (phones start vertical) or grouped by level, zoom in, out and reset from the canvas corner, with edits kept in this browser and a Reset sample action. ([#2010](https://github.com/iamharryliu/vigilant-broccoli/pull/2010))
 
 ### job-hunt-next
 
 - `/` redirects to the Workflow page and Applications moves to `/applications`. The Workflow page now shows the application and interview process diagram with a stage table linking each stage to its Job Hunt page, and Settings shows theme and language as cards. The capture banners also say how many postings a scan stored for the first time and how many of them fit the current filters. ([#1904](https://github.com/iamharryliu/vigilant-broccoli/pull/1904))
 
+### journal-md
+
+- The local k3s cluster serves an editable journal at `journal.vigilant-broccoli.internal`: the Docs MD editor over your `~/journal` clone, started with `pnpm journal:docker:up` (also part of `deploy:local`, alongside Docs MD). Edits change the working tree only, so commit and push them to Gitea; the deployed journal stays read-only. ([#1944](https://github.com/iamharryliu/vigilant-broccoli/pull/1944))
+
+### leetcode-react
+
+- Grind 75 is renamed LeetCode: the solutions browser moves to `leetcode.vigilant-broccoli.app` (staging at `staging-leetcode.vigilant-broccoli.app`) and the solutions to `projects/leetcode`; the old hosts are dropped with no redirect. ([#2038](https://github.com/iamharryliu/vigilant-broccoli/pull/2038))
+
 ### local-manager-next
 
+- Opening a tracked or untracked event calendar from the list now shows events in your browser's time zone instead of the calendar's Stockholm zone; the copied link stays zone-free. New calendars are created in UTC instead of Stockholm time. ([#2039](https://github.com/iamharryliu/vigilant-broccoli/pull/2039))
+- The API Keys tab is now a table with Name, Key, Email, Services, Last used, Created and a labelled Enabled switch, dates read like "Dec 25, 2026", the create and edit dialogs list services in three columns, and every key, including `legacy-shared`, can be edited or deleted from its row menu. ([#2036](https://github.com/iamharryliu/vigilant-broccoli/pull/2036))
+- Creating an event calendar no longer emails you an invite, and each event calendar's menu has a Share action that invites email addresses as viewers or editors and reports the result per address. ([#2018](https://github.com/iamharryliu/vigilant-broccoli/pull/2018))
+- A Photography page in the sidebar manages the public photography albums in their own file manager. Uploads there turn HEIC photos into JPEG and shrink every JPEG, PNG and WebP to at most 2000 px on the long edge, so iPhone photos show up in every browser at web size. ([#2025](https://github.com/iamharryliu/vigilant-broccoli/pull/2025))
+- The Create calendar event and Calendar - Subscribe bookmarklet links are now named "Calendar - Add event" and "Calendar - Subscribe" instead of "Bookmarklet", so a dragged bookmark needs no renaming. ([#2022](https://github.com/iamharryliu/vigilant-broccoli/pull/2022))
+- Each ticket on the Tickets page has a Solve with agent button: you pick GitHub Actions, the local Docker sandbox, the code-server VM or a local Claude tmux session (unsandboxed, behind an extra confirmation), and the server starts it with the ticket quoted as untrusted data, moves the ticket to In progress and keeps the run, with Refresh and Link PR to attach the resulting PR. Nothing starts a solve automatically, and only the owner's account can start, refresh or link one. ([#2020](https://github.com/iamharryliu/vigilant-broccoli/pull/2020))
+- A Tickets page in the sidebar lists feedback tickets with app, status and type filters, collapsed console errors and a status control that persists and rolls back on failure. ([#2017](https://github.com/iamharryliu/vigilant-broccoli/pull/2017))
+- A Send feedback row in the right sidebar, above Settings, files bug, UI and idea tickets with the page, browser and recent console errors attached. ([#2014](https://github.com/iamharryliu/vigilant-broccoli/pull/2014))
 - The quick links include Google Takeout after Google Drive. ([#1856](https://github.com/iamharryliu/vigilant-broccoli/pull/1856))
 - The GitHub organization page's repository, member and team searches have an × that clears them. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - The Language Learning page is removed (use Language in mobile-manager-next), and the sidebar has a Notepad link. ([#1885](https://github.com/iamharryliu/vigilant-broccoli/pull/1885))
+- The Event Calendars tab shows a spinner while loading and uses the Calendars icon, and the create-event button appears only on the Calendar tab. The Create Event Calendar and Create Calendar Event dialogs have a Manual / Bookmarklet switch that shows the bookmarklet as an action card, and the dialog height animates between them. ([#1915](https://github.com/iamharryliu/vigilant-broccoli/pull/1915))
+- A Hardware page (sidebar, Cpu icon) connects to a USB Arduino from Chrome or Edge over Web Serial and charts a photoresistor and a thermistor live over 20 seconds, with a Connect / Disconnect button and an error dialog when the device is lost. ([#1917](https://github.com/iamharryliu/vigilant-broccoli/pull/1917))
+- `pnpm serve:demo local-manager-next` runs the dashboard with no Vault, Supabase or Google credentials: it signs in as a fictional user, answers every API call from in-memory sample tasks, notepad, calendars, files and news, gives canned chat replies, and shows a "not available in the demo" notice on Docs, Job Hunt, Music, Hardware, Network Audit, Status, GitHub Manager and the dev-dashboard tabs that need local services. ([#1927](https://github.com/iamharryliu/vigilant-broccoli/pull/1927))
+- A Network Audit page embeds a local NetAlertX container (`pnpm network-audit:up`, at `netalertx.vigilant-broccoli.internal`) that inventories every device on the LAN and flags new ones. The Dev Dashboard splits its network cards into a Network tab (the Connection Map) and a Local Network tab, and every dashboard tab has an icon. ([#1928](https://github.com/iamharryliu/vigilant-broccoli/pull/1928))
+- Security News is now the Newspaper (`/newspaper`): your subscriptions (today "Our stack": advisories for workspace dependencies, infrastructure the repo runs and provider outages) fill the left column as cards and everything else the right. Home gets a Newspaper tab (Newspaper icon) with only the subscriptions column and a Go to Newspaper page button. ([#1930](https://github.com/iamharryliu/vigilant-broccoli/pull/1930))
+- The Dev Dashboard's Local, Network and Local Network tabs are one Local tab. ([#1931](https://github.com/iamharryliu/vigilant-broccoli/pull/1931))
+- Home has a Language tab (graduation-cap icon, `/?tab=Language`) like mobile-manager-next's: a word in each chosen language with synonyms, opposite, example sentences, speakers and autoplay, plus Review, Seen and Settings tabs, with a spinner while the first word loads; the demo shows a "not available" notice. The Newspaper cards now fill their column without padding. ([#1932](https://github.com/iamharryliu/vigilant-broccoli/pull/1932))
+- Your phone numbers from the journal are quick links that copy the number, under a Phone numbers group in Home's Quick Links tab and the search dialog, and in the mobile manager's Quick Links tab. They are read from the journal repo on Gitea with a read-only token that sees only that repo (or from `~/journal` when it is not set), when the page asks, so they never enter the repo or a bundle, and the demo shows fictional ones. The `/pastebin` page is removed. ([#1937](https://github.com/iamharryliu/vigilant-broccoli/pull/1937))
+- The `/newspaper` page and Home's Newspaper tab show a large spinner a third of the way down while the newspaper first loads, instead of "Loading…" text. ([#1941](https://github.com/iamharryliu/vigilant-broccoli/pull/1941))
+- Home's Language tab gets the same Review sentence, review order and Seen search and sort changes as mobile-manager-next. ([#1962](https://github.com/iamharryliu/vigilant-broccoli/pull/1962))
+- The notifications panel closes when the mouse leaves it and the right sidebar, and a hovered notification highlights and grows slightly over its neighbours without shifting the list. ([#1963](https://github.com/iamharryliu/vigilant-broccoli/pull/1963))
+- Web pages on other sites, and requests under a Host name the dashboard does not serve, can no longer call the dashboard's API on 127.0.0.1 from your browser, so a malicious page cannot open apps, send texts or emails, or create API keys through it; those calls now return 403. ([#1983](https://github.com/iamharryliu/vigilant-broccoli/pull/1983), [#1960](https://github.com/iamharryliu/vigilant-broccoli/pull/1960))
+- Event calendars synced from web pages and feeds keep each event at its venue's local time, so a Toronto event no longer lands six hours early. Feed links without `.ics` (like `?ical=1`) are read as feeds, and a page describing a repeating night ("every Saturday") becomes one weekly event. A calendar's menu has Clear events to empty it without deleting it, a finished sync shows a toast instead of a line that shifts the card, and syncs no longer fail with "fetch failed" on slow networks. ([#1984](https://github.com/iamharryliu/vigilant-broccoli/pull/1984))
+- Settings has an Email Management tab with a signature manager and a Profile Settings tab for your signature details: create, edit and delete signatures from a preset or custom HTML, stored per user in Supabase, and click one to make it your Gmail signature, with edits to the selected one going live straight away. Sign in with Google again once to grant the new Gmail settings permission. A details form (job title, email, phone, website, LinkedIn, GitHub, calendar, photo) fills a new Profile Card preset, and the edit dialog is wider on desktop. ([#1989](https://github.com/iamharryliu/vigilant-broccoli/pull/1989))
+- API route failures are logged, so 500s reach the local PM2 error log and Loki, and the background-task poll that runs every 10 seconds per tab is faster. ([#1959](https://github.com/iamharryliu/vigilant-broccoli/pull/1959))
+
+### local-services-next
+
+- The Connection Map opens on the whole world (the Americas left, Europe to Australia right), sized north to south; open connections glow and pulse, the direction filter is a segmented control, and its dropdowns no longer open under the map. A Network Audit card turns the 2-minute LAN sync for NetAlertX on or off and refreshes it on demand, and the Outbound Connections card becomes Local Connections, listing only LAN and loopback peers the map leaves out. ([#1928](https://github.com/iamharryliu/vigilant-broccoli/pull/1928))
+- The Local and Network pages are one page that fits the frame's height: IP, disk and speed (with icons), Local Credentials (now also copying the public SSH key and generating secrets), WireGuard, Tailscale and Network Audit in the first column, and This Machine (listening services full height, Docker and PM2 half height each), LAN and Connection Map tabs beside it. The map shows its connection list below it, every card scrolls inside itself, and `next dev` no longer fails to compile the instrumentation hook. ([#1931](https://github.com/iamharryliu/vigilant-broccoli/pull/1931))
 
 ### mobile-manager-next
 
+- A missing or empty `VB_EXPRESS_API_KEY_MOBILE_MANAGER` in Vault now fails the deploy and `serve` instead of silently using the all-service admin key. ([#2042](https://github.com/iamharryliu/vigilant-broccoli/pull/2042))
+
+- Opening an event calendar or its Schedule, Week or Month view from the Event Calendars tab now shows events in your browser's time zone instead of the calendar's Stockholm zone; the copied link stays zone-free. ([#2039](https://github.com/iamharryliu/vigilant-broccoli/pull/2039))
+- Calls vb-express with its own key, limited to calendar, LLM, speech, tasks and text-to-speech, instead of the shared all-service key: deploys and `serve` put Vault's `VB_EXPRESS_API_KEY_MOBILE_MANAGER` in the app's `VB_EXPRESS_API_KEY`. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
+- A Send feedback row in the sidebar footer, above Sign out, files bug, UI and idea tickets with the page, browser and recent console errors attached; on phones it closes the drawer first. Hidden in the demo. ([#2014](https://github.com/iamharryliu/vigilant-broccoli/pull/2014))
+- Signing in with Google also asks for the Gmail settings permission, so it no longer replaces the token local-manager-next uses to set your Gmail signature with one that lacks it. ([#1989](https://github.com/iamharryliu/vigilant-broccoli/pull/1989))
+- `/apps` opens the Ente Auth and Jellyfin (Swiftfin) iOS apps instead of their web apps, adds Reddit and Shazam under Leisure, and starts Productivity with a Chrome tile, ordered Chrome, Gmail, Proton Mail, Ente Auth. ([#1964](https://github.com/iamharryliu/vigilant-broccoli/pull/1964))
+- Language Review sentences work in up to 3 of your review words only when they fit naturally (via `gpt-5.4`), instead of forcing in random ones, and Review goes through your words in a new random order on each visit. The Seen tab has a search box and a Newest / Oldest / A–Z sort, its Clear all button lives only in Settings, and the bottom bar is taller. ([#1962](https://github.com/iamharryliu/vigilant-broccoli/pull/1962))
+- The Newspaper tab shows a large spinner a third of the way down the panel while it loads, like the Language tab, instead of "Loading…" text. ([#1940](https://github.com/iamharryliu/vigilant-broccoli/pull/1940))
+- `/apps` has an Ente Auth tile under Productivity that opens the Android app or, on iOS and desktop, `auth.ente.com`. ([#1933](https://github.com/iamharryliu/vigilant-broccoli/pull/1933))
 - The `/apps` search and the language picker have an × that clears them. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - The Language Settings tab has a Clear all card that empties the seen words, and `/apps` shows five apps per row on narrow screens. ([#1885](https://github.com/iamharryliu/vigilant-broccoli/pull/1885))
 - The right sidebar has a Search row with a `/` hint that opens the quick-links search. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
+- Phones get a bottom bar with Home, Apps and Settings tabs, and the Event Calendars tab uses the Calendars icon; the create-event button appears only on the Calendar tab and the dialog has a Manual / Bookmarklet switch. `/apps` is grouped into Productivity, Utility, Communication (Messenger, WeChat, WhatsApp), Development and Leisure (now with Jellyfin), and Settings uses a theme card and a Sign out card. ([#1915](https://github.com/iamharryliu/vigilant-broccoli/pull/1915))
+- A local demo mode (`pnpm serve:demo mobile-manager-next`) signs in as a fictional user and runs every tab, Apps and Settings on bundled sample data with no Vault, Supabase or Google account: tasks, events and the notepad can be edited until the server restarts, and AI and speech features return canned results. ([#1926](https://github.com/iamharryliu/vigilant-broccoli/pull/1926))
+- The Security tab is now Newspaper (Newspaper icon) and shows only your subscribed items as cards, now also matching advisories for the workspace's npm dependencies. ([#1930](https://github.com/iamharryliu/vigilant-broccoli/pull/1930))
+- The Language tab has a check button that marks a word as mastered, a Review tab that cycles through the seen words you have not mastered with the same view as Learn new words, mastered words marked with a check in the Seen tab, and a spinner while the first word loads. ([#1932](https://github.com/iamharryliu/vigilant-broccoli/pull/1932))
+
+### newspaper
+
+- `@vigilant-broccoli/security-news` is renamed `@vigilant-broccoli/newspaper`: sources belong to sections (security, status), each with its own screen, and subscriptions mark the items a reader follows, so new kinds of sources and filters can be added later. `getNewspaper({ manifest })` matches advisories against the given dependencies, and react-lib-higher-level's `NewspaperList` replaces `SecurityNewsList` with split and subscribed-only layouts. ([#1930](https://github.com/iamharryliu/vigilant-broccoli/pull/1930))
 
 ### office-presence-service
 
@@ -117,12 +258,23 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### personal-website-react
 
+- The static email signature page and its copy-paste source files are gone, along with the "Email Signature" quick link and the unused phone, mail and avatar images; signatures are now managed in local-manager-next's Feature Sandbox. ([#2012](https://github.com/iamharryliu/vigilant-broccoli/pull/2012))
 - `harryliu.dev/cv` serves the same resume PDF as `/resume`. ([#1869](https://github.com/iamharryliu/vigilant-broccoli/pull/1869))
 - The resume's titles and experience bullets are reworded for platform engineering roles. ([#1870](https://github.com/iamharryliu/vigilant-broccoli/pull/1870))
 - A change to the resume source now rebuilds the site instead of redeploying the cached resume PDF. ([#1873](https://github.com/iamharryliu/vigilant-broccoli/pull/1873))
 
+### photography-react
+
+- A public demo at `demo-photography-react.pages.dev`, also run locally with `pnpm serve:demo photography-react`, shows the gallery on sample albums with no backend; it replaces the dev-only `?mock` query. ([#1924](https://github.com/iamharryliu/vigilant-broccoli/pull/1924))
+- The home page opens on every photo in one grid, with a floating switcher at the bottom right to go back to album covers, which now show each album's name and last upload date; album pages replace the back link and heading with an "Albums › name" breadcrumb. ([#2030](https://github.com/iamharryliu/vigilant-broccoli/pull/2030))
+
+### pomodoro-react
+
+- Gentle focus music plays during running focus sessions from three bundled CC0 tracks, with a track choice, volume and on/off in Settings. ([#1913](https://github.com/iamharryliu/vigilant-broccoli/pull/1913))
+
 ### project-overview
 
+- Project Graph and Repo Timeline load errors now follow a language switch without refetching, and opening another GitHub repository's README rewrites its relative links for that repository. ([#2045](https://github.com/iamharryliu/vigilant-broccoli/pull/2045))
 - Selecting a project in the Project Graph shows a link to its page on the site (web application, npm package, API service or lib); a new Libs section at `/libs` gives every lib on the graph a README page, also in search. ([#1858](https://github.com/iamharryliu/vigilant-broccoli/pull/1858))
 - The Project Graph's search is a fuzzy match, its Apps and Libs filter has icons, and a selected project opens in a dialog on phones; the header search is now a field with a `/` hint, the Repo Timeline controls carry icons with the value selector overlaid on the chart, and the home title has a broccoli. ([#1847](https://github.com/iamharryliu/vigilant-broccoli/pull/1847))
 - The page header stays pinned while scrolling and content fades out beneath it, and the home page groups its cards under Repository, Monitoring, Packages & Images and Apps & Services; search matches each word in any order against a result's type, title and description (`application hearth`, `npm common`), labels every result with its type and now includes GitHub repositories; a back-to-top button appears after scrolling. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
@@ -130,6 +282,11 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib
 
+- New `ColorDot`, a small coloured circle for status and category colours, now used by the local-manager, local-services and cloud-services status dots, the network map, Whiteboard's presence list, the calendar lib and Balloono's key bindings editor. ([#2024](https://github.com/iamharryliu/vigilant-broccoli/pull/2024))
+- New `FeedbackProvider`: mounts one dialog per app, opened from the app's own entry point through `useOpenFeedback` (undefined when no service URL is set), to send a bug, UI or idea ticket to feedback-service, attaching the page, browser and recent console errors, with a honeypot, submit timing and optional Turnstile. ([#2014](https://github.com/iamharryliu/vigilant-broccoli/pull/2014))
+- `AnimatedHeight` no longer clips the bottom of its content when given padding, so the calendar create dialog's bookmarklet card and Gallery, Camera and Voice buttons show in full. ([#1987](https://github.com/iamharryliu/vigilant-broccoli/pull/1987))
+- New `Breadcrumb`, a trail of ancestor links ending in the current page, now used by the photography gallery's album page and every project-overview page header. ([#2030](https://github.com/iamharryliu/vigilant-broccoli/pull/2030))
+- `Spinner` takes `fill` to take a flex column's remaining height with the spinner a third of the way down, and a new `SPINNER_SIZE.XL` (48px). ([#1940](https://github.com/iamharryliu/vigilant-broccoli/pull/1940))
 - New `Spinner` is a rotating loading icon with a screen-reader label, sizes and a `centered` option, and `SettingsGroup` with `SettingsRow` is a bordered list of label and control rows for account and app settings; both have Component Library demos. ([#1910](https://github.com/iamharryliu/vigilant-broccoli/pull/1910))
 - New `ThemeSettingCard` is the settings row for the System, Light and Dark theme choice, with icon-only options on mobile; Job Hunt and Bookmarks use it. ([#1905](https://github.com/iamharryliu/vigilant-broccoli/pull/1905))
 - `ActionCard`'s main action is optional, so a card can hold only `extraActions`, such as a setting's control. ([#1904](https://github.com/iamharryliu/vigilant-broccoli/pull/1904))
@@ -145,6 +302,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - `IconTabList` shows every tab's label while they fit and only the selected tab's once they would overflow. ([#1843](https://github.com/iamharryliu/vigilant-broccoli/pull/1843))
 - `TeamAvatar` takes a `variant` prop (default bauhaus), and the neutral `ActionCard` is the counterpart of `DangerCard`: a heading and helper text with an outline action button. ([#1845](https://github.com/iamharryliu/vigilant-broccoli/pull/1845))
 
+### react-lib-calendar
+
+- The event details sheet closes with the standard X instead of a Close button, has no divider lines, and shows an "Open original link" button beside "Open in Google Calendar" when the description holds a link. ([#2004](https://github.com/iamharryliu/vigilant-broccoli/pull/2004))
+
 ### react-lib-checklist
 
 - Checking off a row finishes in about 330 ms instead of 800 ms: the row collapses, then fades in at its new place, and card rows no longer leave an 8 px gap that popped away. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
@@ -153,13 +314,39 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib-crud-list
 
+- `CRUDItemTable` renders the same create, update and delete flow as a table: rows are described with `columns`, and the row menu sits in a fixed last column. ([#2036](https://github.com/iamharryliu/vigilant-broccoli/pull/2036))
 - `deleteConfirmation` takes a `label` that renames the Delete menu entry and its confirm button. ([#1898](https://github.com/iamharryliu/vigilant-broccoli/pull/1898))
 - The `search` field shows a search icon beside its ×. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
 - `CRUDItemList` can draw an outline around each row (`outlined`) and style its create button (`createButtonVariant`, `createButtonSize`, `createButtonClassName`), and `CRUDItemFormDialog` takes `triggerVariant`, `triggerSize` and `triggerClassName`. ([#1863](https://github.com/iamharryliu/vigilant-broccoli/pull/1863))
 
+### employee-handler-ui
+
+- The Signatures page uses the shared email signature manager, so creating, editing and deleting a signature updates the list immediately and rolls back on failure. ([#1989](https://github.com/iamharryliu/vigilant-broccoli/pull/1989))
+
+### react-lib-diagram
+
+- New lib: `DiagramEditor` edits notes and directed connections as a controlled component and draws them as a leveled chart with curved arrows, hover and selection highlights, corner zoom in / out / reset controls (react-lib's new `ZoomControls`, now also behind the docs-explorer graph's buttons), a horizontal / vertical toggle and a Levels list. Each note's level is its longest path from the roots; connections closing a cycle are drawn dashed, ignored for levels and counted in a notice, and self or duplicate connections are refused. The graph model, leveling and layout are also exported React-free from `@vigilant-broccoli/react-lib-diagram/model`. ([#2010](https://github.com/iamharryliu/vigilant-broccoli/pull/2010))
+
+### react-lib-email-signature
+
+- New lib with the email signature `SignatureManager` (preset or custom HTML form, live preview, selected badge, optimistic create, edit and delete with rollback), `SignaturePreview`, `{{name}}`/`{{email}}` rendering and DOMPurify sanitizing, plus a React-free `/render` entry for server routes. ([#1989](https://github.com/iamharryliu/vigilant-broccoli/pull/1989))
+
+### react-lib-higher-level
+
+- `NewspaperList` shows react-lib's `fill` `Spinner` instead of "Loading…" text while `loading`, so mobile-manager-next's Newspaper tab no longer renders its own. ([#1941](https://github.com/iamharryliu/vigilant-broccoli/pull/1941))
+
+### react-lib-language-learning
+
+- New lib holding the Language view (learn, review, seen and settings tabs, mastered words, first-load spinner) and the word and sentence route handlers (`@vigilant-broccoli/react-lib-language-learning/server`) that mobile-manager-next and local-manager-next share; it replaces mobile-manager-next's own copies. ([#1932](https://github.com/iamharryliu/vigilant-broccoli/pull/1932))
+- Mastered words are per language: each language row has its own check button, Review shows a word until it is mastered in every shown language, and the Seen list flags the languages mastered so far. Example sentences use the English meaning being learned, Review sentences work in words you have seen but not mastered, the next button turns into a spinner while loading, and tapping a sentence word offers Mastered beside Learn. Mastered words turn green in a sentence as soon as you mark them, matched by spelling on your device, so no mastered words go to the model. ([#1936](https://github.com/iamharryliu/vigilant-broccoli/pull/1936))
+- Settings has a Your language choice (English by default): the word in your language heads Learn and Review above the other languages, and it is left out of the studied rows, mastery and Review. Example sentence translations are written in that language too. ([#2034](https://github.com/iamharryliu/vigilant-broccoli/pull/2034))
+- The dialog that opens when you tap a word in an example sentence shows a short English definition of the word, and Mastered reuses the lookup that produced it. ([#1938](https://github.com/iamharryliu/vigilant-broccoli/pull/1938))
+- Review has a Focus select (All or a shown language): with a language focused, a word mastered in it leaves Review whatever the other languages say. All, the default, keeps needing every shown language mastered. ([#1952](https://github.com/iamharryliu/vigilant-broccoli/pull/1952))
+
 ### react-lib-media
 
 - The image gallery's Stack layout flips images with a tap on its left or right half or a horizontal swipe, has arrow-shaped previous and next buttons, and an open button that replaces click-to-open. ([#1863](https://github.com/iamharryliu/vigilant-broccoli/pull/1863))
+- The image gallery's Masonry layout can show an optional caption under each image, used for album names and dates on the photography gallery's album list. ([#2030](https://github.com/iamharryliu/vigilant-broccoli/pull/2030))
 
 ### react-lib-tasks
 
@@ -169,9 +356,17 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - New shared `TaskListsManager` (search, sort, a dashed Create New Task List button, rename, set default, delete, and an optional per-board checkbox) used by both the board's Board Task Lists dialog and Tasks' header dialog; it replaces the board's Add Lane dialog. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
 - `KanbanBoards` moves rename, delete and the task lists dialog into each board's sidebar menu, closes its sidebar with a hide icon like the docs explorer, uses a `SearchTrigger` that `/` opens, and `GoogleTasksComponent` can save its sort order remotely through `sortModeStore`. ([#1849](https://github.com/iamharryliu/vigilant-broccoli/pull/1849))
 - The `TaskListsManager` search has an × that clears it. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
+- `GoogleTasksComponent` hides the row drag handle in the Eisenhower, commit type and date created sorts, where dragging cannot reorder; default order and kanban keep it. ([#1915](https://github.com/iamharryliu/vigilant-broccoli/pull/1915))
+- A checked task no longer pops back into the active list when a focus refresh that started before the check returns; it stays in Completed (most visible in Tasks' database storage). ([#1925](https://github.com/iamharryliu/vigilant-broccoli/pull/1925))
+
+### react-pomodoro
+
+- The Pomodoro timer (`PomodoroEngine`, `PomodoroUtilityContent`) moved out of `react-utility` into its own `@vigilant-broccoli/react-pomodoro` lib, so a Pomodoro change no longer rebuilds and redeploys every `react-utility` consumer. ([#1914](https://github.com/iamharryliu/vigilant-broccoli/pull/1914))
+- The Pomodoro timer can play focus music (`PomodoroEngine` takes `musicTracks`), auto-start breaks and/or focus sessions, mute every sound with a speaker button, show the countdown in the browser tab title, and flip the circle between time left and time passed with the full length beneath it; its settings dialog groups Timer and Music options. ([#1913](https://github.com/iamharryliu/vigilant-broccoli/pull/1913))
 
 ### react-sandbox
 
+- The Security News List entry is now Newspaper List (`/newspaper-list`), showing a subscribed item beside everything else. ([#1930](https://github.com/iamharryliu/vigilant-broccoli/pull/1930))
 - The component library has a new Action Card entry, and its overview page groups the `react-lib` components into subsections (Action Card, Alerts, Avatar, Buttons, Dashboard, Data Visualization, Images, Links, Loading, Menu, Search, Text Input, User Selection). ([#1884](https://github.com/iamharryliu/vigilant-broccoli/pull/1884))
 - The component library has new Search Trigger and Broccoli Icon entries, and Segmented Control gains a selected-label-only example. ([#1847](https://github.com/iamharryliu/vigilant-broccoli/pull/1847))
 - The component library has a new Back To Top Button entry. ([#1848](https://github.com/iamharryliu/vigilant-broccoli/pull/1848))
@@ -199,7 +394,53 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### vb-express
 
+- Seeds one API key per client app at boot (`chat`, `docs-md`, `hearth`, `mobile-manager`), each limited to the services that app calls, so a leaked app key no longer reaches every service or the API key admin routes; `legacy-shared` stays the admin key for local-manager-next. The `rotate-secrets` workflow fills the new keys in Vault; until it runs, the apps keep the admin key. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
 - Sign-in data moves from the shared Supabase project to Neon Postgres (set by `DATABASE_URL`), and the nightly Neon backup and weekly restore check cover it. ([#1636](https://github.com/iamharryliu/vigilant-broccoli/pull/1636))
+- The public photography albums list now includes each album's last upload time (`updatedAt`) so the gallery can show a date under each album. ([#2030](https://github.com/iamharryliu/vigilant-broccoli/pull/2030))
+
+### observability
+
+- The Grafana VM now runs Prometheus (15-day retention) and a Cloud overview dashboard showing up/down, latency and certificate expiry for every URL in `.upptimerc.yml` plus the VM's CPU, memory and disk; run `pnpm grafana:probes:push` after changing the monitored sites. ([#1979](https://github.com/iamharryliu/vigilant-broccoli/pull/1979))
+- The Grafana VM no longer accepts SSH from the internet: `pnpm grafana:ssh` and the other `grafana:*` scripts connect through its Cloudflare tunnel at `ssh-grafana.vigilant-broccoli.app` behind an owner-only Access login, using the `cloudflared` that `mise install` now provides. ([#1986](https://github.com/iamharryliu/vigilant-broccoli/pull/1986))
+- Logs from all four local PM2 apps (`cloud-services-next`, `local-services-next`, `local-manager-next` and `music-next`) reach the local Grafana's Loki, labelled by app. ([#1956](https://github.com/iamharryliu/vigilant-broccoli/pull/1956))
+- Grafana has a Fly Prometheus data source for machine and proxy metrics, and the health check flags a stopped Fly log shipper within 30 minutes through a heartbeat the shipper sends itself, instead of after six hours. ([#1953](https://github.com/iamharryliu/vigilant-broccoli/pull/1953), [#1954](https://github.com/iamharryliu/vigilant-broccoli/pull/1954))
+- Grafana alert rules now flag a failing public URL, a certificate within 14 days of expiry and a disk on track to fill within 3 days; firing rules turn the VM's `/health` 503 so Upptime raises them, with no contact point or new secret. Run `pnpm grafana:alerts:push` after editing `infrastructure/terraform/grafana-alerting/`. ([#2033](https://github.com/iamharryliu/vigilant-broccoli/pull/2033))
+- The Grafana VM now ships Fly app logs itself, reaching Fly's private network through an outbound WireGuard peer, so the always-awake `vb-log-shipper` Fly machine (~$2/mo) can be scaled to 0 and kept only for rollback. `pnpm grafana:log-shipper:push` writes the peer config and token to the VM, and the health check now logs in to Fly's NATS through the tunnel every 5 minutes and reads the shipper's Vector metrics, flagging NATS or Loki errors and a day with no Fly logs received. ([#2055](https://github.com/iamharryliu/vigilant-broccoli/pull/2055))
+
+### web-terminal
+
+- The Dev menu has a `/ship-pr` button that runs on tap, so a session's changes can be published from a phone without typing the command. ([#1988](https://github.com/iamharryliu/vigilant-broccoli/pull/1988))
+
+### immich
+
+- The Immich VM no longer accepts SSH from the internet: `pnpm immich:ssh` and the other `immich:*` scripts connect through its Cloudflare tunnel at `ssh-immich.vigilant-broccoli.app` behind an owner-only Access login, and its cloudflared image is pinned to `2026.11.1` instead of `latest`. ([#1996](https://github.com/iamharryliu/vigilant-broccoli/pull/1996))
+- Immich stays on v3.1.0 when its VM is rebuilt, instead of pulling whatever `release` points to; a rebuild had pulled 4.0.0, which crash-looped against the existing database and took the site down. ([#1997](https://github.com/iamharryliu/vigilant-broccoli/pull/1997))
+
+### rabbitmq
+
+- The RabbitMQ and socket-server VM no longer accepts SSH from the internet: `pnpm oci:vm:ssh`, `sshocivm`, `tf:post-apply` and the rotation scripts connect through its Cloudflare tunnel at `ssh-queue.vigilant-broccoli.app` behind Access, and its RabbitMQ, Caddy and cloudflared images are pinned instead of floating. ([#1999](https://github.com/iamharryliu/vigilant-broccoli/pull/1999))
+- A RabbitMQ password rotation now reaches the production email services as well as staging, and `tf:post-apply` rotates the password itself when a rebuilt broker no longer accepts the one in Vault, failing with the recovery command when it cannot check, so a rebuild no longer leaves the email services refused by the broker. ([#2006](https://github.com/iamharryliu/vigilant-broccoli/pull/2006))
+
+### ci-rotate-secrets
+
+- The socket-server token sync and RabbitMQ password rotation reach the VM through its Cloudflare tunnel with an Access service token, since its port 22 is closed. ([#1999](https://github.com/iamharryliu/vigilant-broccoli/pull/1999))
+
+### code-server
+
+- The code-server VM no longer accepts SSH from the internet: `pnpm code-server:ssh`, the other `code-server:*` scripts and `agentic-pr-create --vm` connect through a new Cloudflare tunnel at `ssh-code-server.vigilant-broccoli.app` behind an owner-only Access login, the 10-minute GitHub token refresh reaches it with its own Access service token, and its Caddy image is pinned to `2.11.9-alpine`. ([#1998](https://github.com/iamharryliu/vigilant-broccoli/pull/1998))
+- The code-server container no longer has a sudo password, so a leaked web login password cannot escalate to root in the container; this applies once the VM is rebuilt with `manual-replace-code-server`. ([#2032](https://github.com/iamharryliu/vigilant-broccoli/pull/2032))
+
+### gitea
+
+- The Gitea VM no longer accepts host SSH from the internet: `pnpm gitea:ssh`, the backup, restore and token rotation scripts, and the nightly `cron-backup` dump connect through a new Cloudflare tunnel at `ssh-gitea.vigilant-broccoli.app` behind Access, CI with its own service token. Gitea and Caddy are pinned to the versions running today so the VM replacement cannot jump a major version. ([#2001](https://github.com/iamharryliu/vigilant-broccoli/pull/2001))
+
+### grind-75-react
+
+- Rust solutions for the first 10 problems now show next to the other languages, with syntax highlighting ([#2015](https://github.com/iamharryliu/vigilant-broccoli/pull/2015)).
+
+### seafile
+
+- The Seafile VM no longer accepts SSH from the internet: `pnpm seafile:ssh`, the other `seafile:*` scripts, `journal:sync` and `journal:deploy` connect through a new Cloudflare tunnel at `ssh-seafile.vigilant-broccoli.app` behind an owner-only Access login, while drive and journal keep their existing web path; Caddy is pinned to `2.11.9-alpine` and the new cloudflared to `2026.11.1`. ([#2000](https://github.com/iamharryliu/vigilant-broccoli/pull/2000))
 
 </details>
 

@@ -18,6 +18,8 @@
         "{workspaceRoot}/apps/api/email-subscription-service/src/swagger.ts",
         "{workspaceRoot}/apps/api/llm-service/src/libs/swagger.ts",
         "{workspaceRoot}/apps/api/media-service/src/libs/swagger.ts",
+        "{workspaceRoot}/apps/api/feedback-service/src/libs/swagger.ts",
+        "{workspaceRoot}/apps/api/feedback-service/src/libs/feedback.schema.ts",
         "{workspaceRoot}/libs/@vigilant-broccoli/employee-handler/src/**/*.ts"
       ],
       "outputs": ["{projectRoot}/public/openapi"],

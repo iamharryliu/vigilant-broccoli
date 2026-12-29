@@ -24,6 +24,7 @@ const errorResponse = (error: unknown, fallback: string) => {
       { status: HTTP_STATUS_CODES.UNAUTHORIZED },
     );
   }
+  console.error(`[calendar-events] ${fallback}`, error);
   return NextResponse.json(
     { error: error instanceof Error ? error.message : fallback },
     { status: HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR },

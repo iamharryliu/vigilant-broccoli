@@ -2,8 +2,17 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { House, LayoutGrid, Settings } from 'lucide-react';
-import { SignOutLabel } from '@vigilant-broccoli/react-lib';
+import {
+  House,
+  LayoutGrid,
+  MessageSquareWarning,
+  Settings,
+} from 'lucide-react';
+import {
+  FEEDBACK_DIALOG_LABELS,
+  SignOutLabel,
+  useOpenFeedback,
+} from '@vigilant-broccoli/react-lib';
 import { Sidebar, SidebarCTA } from '@vigilant-broccoli/sidebar';
 import { signOut } from '../providers/auth-provider';
 import {
@@ -22,6 +31,7 @@ const FOOTER_LABEL_BASE =
 const FOOTER_LABEL_COLLAPSIBLE =
   'w-0 opacity-0 group-hover/sidebar:w-auto group-hover/sidebar:flex-1 group-hover/sidebar:opacity-100';
 const FOOTER_LABEL_VISIBLE = 'flex-1 opacity-100';
+const FOOTER_ICON_SIZE = 18;
 
 const NAV_ITEMS: Omit<SidebarCTA, 'isActive'>[] = [
   { href: APP_ROUTE.HOME, label: PAGE_TITLE.HOME, icon: House },
@@ -43,6 +53,8 @@ type AppSidebarProps = {
 export const AppSidebar = ({ mobileOpen, onMobileClose }: AppSidebarProps) => {
   const pathname = usePathname();
   const router = useRouter();
+  const openFeedback = useOpenFeedback();
+  const footerLabelClassName = `${FOOTER_LABEL_BASE} ${mobileOpen ? FOOTER_LABEL_VISIBLE : FOOTER_LABEL_COLLAPSIBLE}`;
 
   const items: SidebarCTA[] = NAV_ITEMS.map(item => ({
     ...item,
@@ -61,16 +73,37 @@ export const AppSidebar = ({ mobileOpen, onMobileClose }: AppSidebarProps) => {
         mobileOpen={mobileOpen}
         onMobileClose={onMobileClose}
         footer={
-          <button
-            type="button"
-            onClick={() => signOut()}
-            className={FOOTER_ROW}
-          >
-            <SignOutLabel
-              iconSize={18}
-              labelClassName={`${FOOTER_LABEL_BASE} ${mobileOpen ? FOOTER_LABEL_VISIBLE : FOOTER_LABEL_COLLAPSIBLE}`}
-            />
-          </button>
+          <>
+            {openFeedback && (
+              <button
+                type="button"
+                onClick={() => {
+                  // Footer rows do not close the drawer on their own.
+                  onMobileClose();
+                  openFeedback();
+                }}
+                className={FOOTER_ROW}
+              >
+                <MessageSquareWarning
+                  size={FOOTER_ICON_SIZE}
+                  className="shrink-0"
+                />
+                <span className={footerLabelClassName}>
+                  {FEEDBACK_DIALOG_LABELS.trigger}
+                </span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => signOut()}
+              className={FOOTER_ROW}
+            >
+              <SignOutLabel
+                iconSize={FOOTER_ICON_SIZE}
+                labelClassName={footerLabelClassName}
+              />
+            </button>
+          </>
         }
       />
     </>

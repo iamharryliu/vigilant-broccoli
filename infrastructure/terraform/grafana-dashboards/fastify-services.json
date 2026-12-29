@@ -658,12 +658,70 @@
       }
     },
     {
+      "type": "table",
+      "title": "Top client IPs by 4xx",
+      "description": "Fly-Client-IP (or the socket peer off Fly) from the request log's `ip` field; empty ip = a line logged before the field existed.",
+      "gridPos": {
+        "x": 0,
+        "y": 39,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "instant",
+          "format": "table",
+          "expr": "topk(10, sum by (ip) (count_over_time({fly_app_name=~\"$app\"} |= \"latency_ms\" | json | status >= 400 | status < 500 [$__range])))"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "ip": "Client IP",
+              "Value": "4xx"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "4xx",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "id": 14,
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      }
+    },
+    {
       "type": "logs",
       "title": "Errors",
       "description": "5xx request lines plus console.error output from route handlers.",
       "gridPos": {
         "x": 0,
-        "y": 39,
+        "y": 49,
         "w": 24,
         "h": 12
       },

@@ -59,10 +59,14 @@ const toSyncTask = (
 const OMIT_OUTPUT_PARAM = 'omitOutput';
 
 export async function GET(req: NextRequest) {
+  // The completion poller only needs statuses; outputs are up to 20k
+  // characters per run, and calendar names only label output lines, so the
+  // poll skips that lookup.
+  const omitOutput = req.nextUrl.searchParams.has(OMIT_OUTPUT_PARAM);
   try {
     const [runs, calendars] = await Promise.all([
       listSyncRuns(SYNC_HISTORY_LIMIT),
-      listEventCalendars(),
+      omitOutput ? [] : listEventCalendars(),
     ]);
     const calendarNames = Object.fromEntries(
       calendars.map(calendar => [calendar.id, calendar.name]),
@@ -70,14 +74,13 @@ export async function GET(req: NextRequest) {
     const tasks = runs
       .map(run => toSyncTask(run, calendarNames))
       .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
-    // The completion poller only needs statuses; outputs are up to 20k
-    // characters per run.
     return NextResponse.json({
-      tasks: req.nextUrl.searchParams.has(OMIT_OUTPUT_PARAM)
+      tasks: omitOutput
         ? tasks.map(({ output: _output, ...task }) => task)
         : tasks,
     });
   } catch (error) {
+    console.error('[background-tasks] task lookup failed', error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Unexpected error' },
       { status: HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR },

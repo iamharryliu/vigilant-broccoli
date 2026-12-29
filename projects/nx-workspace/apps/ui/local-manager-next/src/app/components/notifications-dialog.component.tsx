@@ -27,6 +27,9 @@ const EXIT_DURATION_MS = 300;
 const EXIT_STAGGER_MS = 40;
 const EXIT_STAGGER_MAX_ITEMS = 8;
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+// The negative margin cancels the extra padding, so the hovered row grows over its neighbours without shifting the list.
+const ITEM_HOVER_CLASSES =
+  'relative hover:z-10 hover:py-4 hover:-my-1 hover:shadow-md hover:bg-gray-100 dark:hover:bg-gray-800 hover:duration-150';
 const ITEM_EXIT_CLASSES =
   'opacity-0 translate-x-8 max-h-0 !py-0 overflow-hidden';
 
@@ -105,7 +108,7 @@ export function NotificationsDialog({ notifications, onClear }: Props) {
                       }
                     : undefined
                 }
-                className={`flex flex-col gap-1 px-4 py-3 text-sm max-h-96 transition-all duration-300 ease-in-out motion-reduce:transition-none ${clearing ? ITEM_EXIT_CLASSES : ''} ${!n.read ? 'bg-gray-50 dark:bg-gray-900/50' : ''}`}
+                className={`flex flex-col gap-1 px-4 py-3 text-sm max-h-96 transition-all duration-300 ease-in-out motion-reduce:transition-none ${clearing ? ITEM_EXIT_CLASSES : ITEM_HOVER_CLASSES} ${!n.read ? 'bg-gray-50 dark:bg-gray-900/50' : ''}`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span

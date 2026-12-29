@@ -1,6 +1,7 @@
 {
   "name": "@vigilant-broccoli/common-node",
   "version": "0.0.22",
+  "license": "Apache-2.0",
   "dependencies": {
     "@vigilant-broccoli/common-js": "workspace:*",
     "archiver": "^7.0.1",

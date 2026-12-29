@@ -145,9 +145,9 @@
       "TITLE": "Docs (Markdown)",
       "DESCRIPTION": "Browse markdown notes from the repo."
     },
-    "GRIND_75_REACT": {
-      "TITLE": "Grind 75",
-      "DESCRIPTION": "Browse Grind 75 solutions in Go, Python and TypeScript side by side."
+    "LEETCODE_REACT": {
+      "TITLE": "LeetCode",
+      "DESCRIPTION": "Browse LeetCode solutions in Go, Python and TypeScript side by side."
     },
     "FIND_ME": {
       "TITLE": "FindMe",
@@ -172,6 +172,10 @@
     "PHOTOGRAPHY": {
       "TITLE": "Photography",
       "DESCRIPTION": "Public photo albums with a lightbox viewer, served from the CMS photography folder."
+    },
+    "PHOTOGRAPHY_DEMO": {
+      "TITLE": "Photography Demo",
+      "DESCRIPTION": "Browse the photo gallery and viewer on sample albums, with no backend."
     },
     "WEB_TERMINAL": {
       "TITLE": "Web Terminal",
@@ -368,6 +372,9 @@
     "EMPLOYEE_HANDLER_NEXT": {
       "DESCRIPTION": "Employee lifecycle automation UI built on Next.js."
     },
+    "FEEDBACK_SERVICE": {
+      "DESCRIPTION": "Fastify service that stores bug, UI and idea tickets from the in-app feedback dialog."
+    },
     "JOB_HUNT_NEXT": {
       "DESCRIPTION": "Self-hostable Next.js app that tailors resumes and cover letters to job postings with Claude Code."
     },
@@ -434,6 +441,10 @@
     "LLM_SERVICE": {
       "TITLE": "LLM Service",
       "DESCRIPTION": "LLM proxy for Anthropic and OpenAI."
+    },
+    "FEEDBACK_SERVICE": {
+      "TITLE": "Feedback Service",
+      "DESCRIPTION": "Public bug, UI and idea ticket intake with a reusable anti-spam pattern."
     },
     "MEDIA_SERVICE": {
       "TITLE": "Media Service",

@@ -36,6 +36,8 @@ export type QuickLinksDialogProps = {
   /** Replaces the built-in embed dialog, e.g. to navigate to an app page instead. */
   onEmbedOpen?: (link: QuickLink) => void;
   onInternalOpen?: (path: string) => void;
+  /** Called with the value after a copy link was copied, for a "Copied" message. */
+  onCopy?: (value: string) => void;
   canEmbed?: () => boolean;
   enableFavorites?: boolean;
 };
@@ -47,6 +49,7 @@ export function QuickLinksDialog({
   onShellExecute,
   onEmbedOpen,
   onInternalOpen,
+  onCopy,
   canEmbed,
   enableFavorites = false,
 }: QuickLinksDialogProps) {
@@ -111,6 +114,7 @@ export function QuickLinksDialog({
                 onLinkOpen={() => onOpenChange(false)}
                 onEmbedOpen={onEmbedOpen ?? setEmbedLink}
                 onInternalOpen={onInternalOpen}
+                onCopy={onCopy}
                 canEmbed={canEmbed}
               />
             </div>

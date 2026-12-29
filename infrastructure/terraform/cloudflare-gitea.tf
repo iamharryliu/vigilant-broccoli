@@ -4,7 +4,8 @@
 # probe, rotate-gitea-token.sh's /api/v1 verification) keep working. The private
 # journal notes are read through this web UI rather than mirrored to a Pages
 # site, so they never leave the VM. Git-over-SSH on :2222 bypasses Access and
-# stays direct — humans use SSH, CI uses the HTTPS service token.
+# stays direct — humans use SSH, CI uses the HTTPS service token. Host SSH
+# (port 22) is a separate Access application on the VM's tunnel, below.
 #
 # The origin can't use ACME behind the proxy (HTTP-01 can't complete), so Caddy
 # serves a long-lived Cloudflare Origin CA cert instead — same pattern as
@@ -35,6 +36,11 @@ resource "cloudflare_origin_ca_certificate" "gitea" {
 resource "cloudflare_zero_trust_access_service_token" "gitea_ci" {
   account_id = var.cloudflare_account_id
   name       = "gitea-ci"
+
+  # Same service_token_in_use constraint as vault_ci (cloudflare-vault.tf).
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "cloudflare_zero_trust_access_policy" "gitea_owner" {
@@ -67,6 +73,47 @@ resource "cloudflare_zero_trust_access_application" "gitea" {
     },
     {
       id         = cloudflare_zero_trust_access_policy.gitea_ci.id
+      precedence = 2
+    },
+  ]
+}
+
+# Host SSH (ubuntu@, port 22) through the gitea tunnel in oci-gitea.tf. Its own
+# token rather than gitea_ci, so the HTTPS token cannot open a shell:
+# cron-backup's Gitea dump uses it via .github/actions/cloudflared-ssh.
+resource "cloudflare_zero_trust_access_service_token" "gitea_ssh_ci" {
+  account_id = var.cloudflare_account_id
+  name       = "gitea-ssh-ci"
+
+  # Same service_token_in_use constraint as vault_ci (cloudflare-vault.tf).
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+resource "cloudflare_zero_trust_access_policy" "gitea_ssh_ci" {
+  account_id = var.cloudflare_account_id
+  name       = "gitea-ssh-allow-ci-service-token"
+  decision   = "non_identity"
+  include = [{
+    service_token = { token_id = cloudflare_zero_trust_access_service_token.gitea_ssh_ci.id }
+  }]
+}
+
+resource "cloudflare_zero_trust_access_application" "gitea_ssh" {
+  account_id       = var.cloudflare_account_id
+  name             = "gitea-ssh"
+  domain           = var.gitea_host_ssh_domain
+  type             = "self_hosted"
+  session_duration = "24h"
+
+  policies = [
+    {
+      id         = cloudflare_zero_trust_access_policy.gitea_owner.id
+      precedence = 1
+    },
+    {
+      id         = cloudflare_zero_trust_access_policy.gitea_ssh_ci.id
       precedence = 2
     },
   ]

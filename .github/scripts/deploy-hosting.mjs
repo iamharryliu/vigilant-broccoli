@@ -11,7 +11,7 @@ export const PROJECT_HOSTING = {
     name: 'harryliu-dev-react',
   },
   'docs-md': { platform: 'pages', name: 'docs-md' },
-  'grind-75-react': { platform: 'pages', name: 'grind-75-react' },
+  'leetcode-react': { platform: 'pages', name: 'leetcode-react' },
   'context-md': { platform: 'pages', name: 'context-md' },
   'project-overview': { platform: 'pages', name: 'project-overview' },
   'notepad-react': { platform: 'pages', name: 'notepad-react' },
@@ -51,6 +51,7 @@ export const PROJECT_HOSTING = {
   'vb-express': { platform: 'fly', name: 'vb-express' },
   'llm-service': { platform: 'fly', name: 'llm-service' },
   'media-service': { platform: 'fly', name: 'media-service' },
+  'feedback-service': { platform: 'fly', name: 'feedback-service' },
   'email-service': { platform: 'fly', name: 'email-service' },
   'bucket-service': { platform: 'fly', name: 'bucket-service' },
   'email-subscription-service': {

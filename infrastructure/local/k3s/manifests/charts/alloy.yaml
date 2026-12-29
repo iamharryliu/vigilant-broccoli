@@ -1,6 +1,7 @@
 apiVersion: helm.cattle.io/v1
 kind: HelmChart
 metadata:
+  namespace: kube-system
   name: alloy
 spec:
   repo: https://grafana.github.io/helm-charts
@@ -60,11 +61,22 @@ spec:
           }
 
           local.file_match "pm2" {
-            path_targets = [{"__path__" = "/host/pm2-logs/local-manager-next-*.log", "job" = "pm2", "app" = "local-manager-next"}]
+            path_targets = [{"__path__" = "/host/pm2-logs/*-{out,error}.log", "job" = "pm2"}]
+          }
+
+          // PM2 names each file <app>-out.log or <app>-error.log.
+          discovery.relabel "pm2" {
+            targets = local.file_match.pm2.targets
+
+            rule {
+              source_labels = ["__path__"]
+              regex         = "/host/pm2-logs/(.+)-(?:out|error)\\.log"
+              target_label  = "app"
+            }
           }
 
           loki.source.file "pm2" {
-            targets       = local.file_match.pm2.targets
+            targets       = discovery.relabel.pm2.output
             tail_from_end = true
             forward_to    = [loki.write.local.receiver]
           }

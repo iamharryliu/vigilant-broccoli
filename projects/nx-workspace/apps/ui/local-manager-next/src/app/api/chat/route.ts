@@ -301,7 +301,10 @@ export async function POST(request: NextRequest) {
           }
         }
       } catch (error) {
-        if (!cancelled) controller.error(error);
+        if (!cancelled) {
+          console.error('[chat] stream failed', error);
+          controller.error(error);
+        }
       }
     },
     cancel() {

@@ -1,0 +1,22 @@
+{
+  "name": "@vigilant-broccoli/user-agent",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/@vigilant-broccoli/user-agent/src",
+  "projectType": "library",
+  "tags": ["type:util", "visibility:public"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/@vigilant-broccoli/user-agent",
+        "main": "libs/@vigilant-broccoli/user-agent/src/index.ts",
+        "tsConfig": "libs/@vigilant-broccoli/user-agent/tsconfig.lib.json",
+        "assets": []
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

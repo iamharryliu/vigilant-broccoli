@@ -2,7 +2,7 @@ import type {
   JobPostingsBookmarkletPosting,
   JobPostingsBookmarkletSkip,
   StoredBookmarkletPosting,
-} from '@vigilant-broccoli/common-js';
+} from '@vigilant-broccoli/job-application-bookmarklet';
 import { getJobHuntDb } from './job-application-runs.db';
 
 // The page was called Matches when these tables were created; renaming them

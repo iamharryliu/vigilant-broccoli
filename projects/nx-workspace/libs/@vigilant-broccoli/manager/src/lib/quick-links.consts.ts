@@ -8,7 +8,6 @@ import {
   LINK_GROUP_SUBGROUP,
   MAC_OS_APP,
   OPENAI_LINK,
-  PERSONAL_SITE_LINK,
   PROTON_LINK,
   UI_APP_LINKS,
   UTILITY_URL,
@@ -32,12 +31,13 @@ import {
   SANITY_ORG_LINK,
   SLACK_WORKSPACE_LINK,
   SUPABASE_PROJECT_LINK,
-  TERRAFORM_ORG_LINK,
+  TERRAFORM_STATE_LINK,
 } from '@vigilant-broccoli/private-infrastructure';
 import { ACCESS_GATED_URL } from './access-gated.consts';
 import { PERSONAL_ACCOUNT_LINK, PERSONAL_URL } from './personal-account.consts';
 import { JOURNAL_PATH, VB_REPO_PATH } from '@harry/private';
 import {
+  VB_APP_URL,
   VB_GITHUB_WORKFLOWS_URL,
   VB_LINK_PREFIX,
 } from '@vigilant-broccoli/infrastructure';
@@ -45,6 +45,25 @@ import {
   AGENTIC_PHASES,
   DISPATCHABLE_WORKFLOW_NAMES,
 } from './agentic-workflows';
+
+const PERSONAL_SITE_LINK = {
+  INDEX: {
+    NAME: 'Index',
+    URL: VB_APP_URL.PERSONAL_WEBSITE.URL,
+  },
+  LINKS: {
+    NAME: 'Links',
+    URL: 'https://harryliu.dev/links',
+  },
+  CONTACT: {
+    NAME: 'Contact',
+    URL: 'https://harryliu.dev/contact',
+  },
+  RESUME: {
+    NAME: 'Resume',
+    URL: VB_APP_URL.RESUME.URL,
+  },
+} as const;
 
 const DEV_LINKS: QuickLink[] = [
   ...toQuickLinks(LINK_GROUP_SUBGROUP.DEV, [
@@ -66,9 +85,7 @@ const DEV_LINKS: QuickLink[] = [
     CLOUDFLARE_ACCOUNT_LINK.WORKERS_AND_PAGES,
     CLOUDFLARE_ACCOUNT_LINK.R2_BUCKETS,
     GCP_PROJECT_LINK.DASHBOARD,
-    TERRAFORM_ORG_LINK.DASHBOARD,
-    TERRAFORM_ORG_LINK.BILLING,
-    TERRAFORM_ORG_LINK.USAGE,
+    TERRAFORM_STATE_LINK.BUCKET,
     ROBOFLOW_WORKSPACE_LINK.BILLING,
     ROBOFLOW_WORKSPACE_LINK.USAGE,
     SANITY_ORG_LINK.APPLICATIONS,
@@ -196,10 +213,6 @@ const PERSONAL_LINKS: QuickLink[] = [
     { NAME: 'Personal Website', URL: PERSONAL_SITE_LINK.INDEX.URL },
     PERSONAL_SITE_LINK.LINKS,
     PERSONAL_SITE_LINK.CONTACT,
-    {
-      NAME: 'Email Signature',
-      URL: `${PERSONAL_SITE_LINK.INDEX.URL}assets/email-signature/index.html`,
-    },
     EMAIL_LINK,
     SOCIAL_LINK.GITHUB,
     { ...PROJECT_LINK.SOFTWARE_PROJECTS, EMBED: true },

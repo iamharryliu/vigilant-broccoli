@@ -26,6 +26,11 @@
       "descriptionKey": "DOCKER_IMAGES_PAGE.EMPLOYEE_HANDLER_NEXT.DESCRIPTION"
     },
     {
+      "slug": "feedback-service",
+      "readmePath": "projects/nx-workspace/apps/api/feedback-service/docs/features/self-hosting.md",
+      "descriptionKey": "DOCKER_IMAGES_PAGE.FEEDBACK_SERVICE.DESCRIPTION"
+    },
+    {
       "slug": "job-hunt-next",
       "readmePath": "projects/nx-workspace/apps/ui/job-hunt-next/docs/features/self-hosting.md",
       "descriptionKey": "DOCKER_IMAGES_PAGE.JOB_HUNT_NEXT.DESCRIPTION"

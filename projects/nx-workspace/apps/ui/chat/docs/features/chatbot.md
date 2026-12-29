@@ -33,7 +33,7 @@ Private OpenAI chatbot for the owner, a trimmed port of local-manager-next's [ch
 | Variable | Source |
 | --- | --- |
 | `VB_EXPRESS_URL` | The deploy environment, set by `deploy-vercel.ts` to that environment's `vb-express` on Fly. |
-| `VB_EXPRESS_API_KEY` | Vault. |
+| `VB_EXPRESS_API_KEY` | Vault's speech-only `VB_EXPRESS_API_KEY_CHAT`, remapped by `deploy-vercel.ts` `secretAliases` and the `serve` target's `fetch-secrets.ts --map-required`; a missing scoped key fails the deploy or serve instead of using the admin `VB_EXPRESS_API_KEY`. |
 | `OPENAI_API_KEY` | Vault. |
 | `SUPABASE_SECRET_KEY` | Vault. |
 

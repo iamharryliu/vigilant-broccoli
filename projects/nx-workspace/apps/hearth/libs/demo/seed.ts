@@ -121,6 +121,7 @@ const ONE_OFF_ITEMS = [
 
 export const createSeed = (): Store => ({
   app_admins: [{ user_id: DEMO_USER.id, ...timestamps }],
+  home_creation_invites: [],
   homes: [
     {
       id: DEMO_HOME_ID,
@@ -381,6 +382,18 @@ export const createSeed = (): Store => ({
     tags: [],
     room_id: id(150 + (room as number)),
     position: index,
+    ...inHome,
+    ...timestamps,
+  })),
+  where_is_notes: [
+    [0, 'Only two bulbs left', 'low_supply'],
+    [2, 'Borrowed by the neighbours', 'checked_out'],
+  ].map(([item, text, category], index) => ({
+    id: id(170 + index),
+    item_id: id(160 + (item as number)),
+    text,
+    category,
+    user_id: DEMO_USER.id,
     ...inHome,
     ...timestamps,
   })),

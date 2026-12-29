@@ -2,7 +2,7 @@ import Fastify, { FastifyInstance, FastifyPluginAsync } from 'fastify';
 import cors, { FastifyCorsOptionsDelegate } from '@fastify/cors';
 import multipart from '@fastify/multipart';
 import { createServiceVerifier, verifyApiKey } from './auth';
-import { syncLegacySharedApiKey } from './libs/api-key-seed';
+import { syncSeededApiKeys } from './libs/api-key-seed';
 import authRoutes from './routes/auth';
 import apiKeysRoutes from './routes/api-keys';
 import tasksRoutes from './routes/tasks';
@@ -213,7 +213,7 @@ const buildApp = async () => {
 };
 
 const startServer = async () => {
-  await syncLegacySharedApiKey();
+  await syncSeededApiKeys();
   const app = await buildApp();
   await app.listen({ port: APP_PORT, host: APP_HOST });
   console.log('');

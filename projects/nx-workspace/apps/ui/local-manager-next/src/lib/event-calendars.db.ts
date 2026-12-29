@@ -121,14 +121,12 @@ const replaceSources = async (
 };
 
 export const listEventCalendars = async (): Promise<EventCalendar[]> => {
-  const rows = unwrap(
-    await supabaseAdmin.from(CALENDARS_TABLE).select('*').order('created_at'),
-  ) as EventCalendarRow[];
-  const sourceRows = unwrap(
-    await supabaseAdmin
-      .from(SOURCES_TABLE)
-      .select('calendar_id, url, source_type'),
-  ) as EventCalendarSourceRow[];
+  const [calendarsResult, sourcesResult] = await Promise.all([
+    supabaseAdmin.from(CALENDARS_TABLE).select('*').order('created_at'),
+    supabaseAdmin.from(SOURCES_TABLE).select('calendar_id, url, source_type'),
+  ]);
+  const rows = unwrap(calendarsResult) as EventCalendarRow[];
+  const sourceRows = unwrap(sourcesResult) as EventCalendarSourceRow[];
   const sourcesByCalendarId = groupSources(sourceRows);
   return rows.map(row =>
     toEventCalendar(row, sourcesByCalendarId.get(row.id) ?? []),

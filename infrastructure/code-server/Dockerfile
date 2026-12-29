@@ -68,7 +68,7 @@ RUN curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o 
 # pnpm and pre-commit (above) are what solve-todo-runner.sh needs for
 # `agentic-pr-create --vm` solves (Claude Code and Codex), matching the agent
 # sandbox image's pins.
-RUN npm install -g '@anthropic-ai/claude-code@>=2.1.277' @openai/codex pnpm@11.9.0 \
+RUN npm install -g @anthropic-ai/claude-code@2.1.340 @openai/codex@0.174.0 pnpm@11.9.0 \
   && npm cache clean --force
 
 # GitHub access reuses the agent sandbox's GitHub App (Contents + Pull requests

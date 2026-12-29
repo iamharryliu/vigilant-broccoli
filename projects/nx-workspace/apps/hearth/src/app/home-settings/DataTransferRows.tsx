@@ -18,11 +18,11 @@ import { useAuth } from '../providers/auth-provider';
 import { useTranslation } from '../i18n';
 
 // Only these have an /api/<key>/import route.
-const IMPORTABLE_KEYS: string[] = ['where-is', 'kitchen-planner'];
+const IMPORTABLE_KEYS: string[] = ['storage-manager', 'kitchen-planner'];
 
 const EXPORT_OPTIONS = [
   { key: 'kitchen-planner', label: 'Kitchen Planner' },
-  { key: 'where-is', label: 'Storage Manager' },
+  { key: 'storage-manager', label: 'Storage Manager' },
   ...HOME_DATA_EXPORT_GROUPS,
 ]
   .map(({ key, label }) => ({ key, label }))

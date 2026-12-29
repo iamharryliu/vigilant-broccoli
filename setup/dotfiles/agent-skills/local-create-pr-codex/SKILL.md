@@ -7,7 +7,7 @@ Use the current vigilant-broccoli Git root. Outside this repo, ask which checkou
 
 Run only on explicit `local-create-pr-codex` invocation; it authorizes one tmux session whose agent implements the request and publishes a PR. Make no edits in this checkout.
 
-Follow the [dispatch contract](../../../../docs/agent-support.md#dispatch-contract) (request, research, stop, ask, prompt), then `local-create-pr-claude` for the worktree, the publishing instruction appended to the prompt, the prompt file and the report, with this session command. Codex's approval mode matches the dev sandbox's `auto`. Set `<effort>` to the contract's chosen reasoning effort, and add `--model <model>` only when the user names a model:
+Follow the [dispatch contract](../../../../docs/agent-support.md#dispatch-contract) (request, research, stop, ask, prompt), then `local-create-pr-claude` for the worktree, the publishing instruction appended to the prompt, the prompt file, the detached `scripts/shell/prune-merged-worktrees.sh` sweep started before the session and the report, with this session command. Codex's approval mode matches the dev sandbox's `auto`. Set `<effort>` to the contract's chosen reasoning effort, and add `--model <model>` only when the user names a model:
 
 ```sh
 tmux new-session -d -s vb-pr-<slug> -c "$PWD/.claude/worktrees/<slug>" \

@@ -21,6 +21,12 @@ const nextConfig = {
   agentRules: false,
   redirects: async () => [
     { source: '/settings', destination: '/home-settings', permanent: true },
+    // Printed QR labels still link to the old path.
+    {
+      source: '/where-is/:path*',
+      destination: '/storage-manager/:path*',
+      permanent: true,
+    },
   ],
   transpilePackages: [
     '@fullcalendar/core',

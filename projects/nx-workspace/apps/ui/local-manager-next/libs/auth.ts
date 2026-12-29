@@ -7,9 +7,15 @@ import {
   JSON_CONTENT_TYPE,
 } from '@vigilant-broccoli/common-js';
 import { API_ENDPOINTS } from '../src/app/constants/api-endpoints';
+import { createDemoAuth } from './demo/demo-auth';
+import { IS_DEMO } from './demo/demo-mode';
 
-const GOOGLE_SCOPES =
-  'https://www.googleapis.com/auth/tasks https://www.googleapis.com/auth/calendar';
+// Adding a scope makes existing users sign in again once to grant it.
+const GOOGLE_SCOPES = [
+  'https://www.googleapis.com/auth/tasks',
+  'https://www.googleapis.com/auth/calendar',
+  'https://www.googleapis.com/auth/gmail.settings.basic',
+].join(' ');
 
 const persistGoogleRefreshToken = async ({
   refreshToken,
@@ -39,18 +45,20 @@ export const {
   getSupabaseAccessToken,
   buildAuthHeaders,
   authFetch,
-} = createSupabaseAuth({
-  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL as string,
-  supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY as string,
-  googleScopes: GOOGLE_SCOPES,
-  offlineAccess: true,
-  onProviderRefreshToken: persistGoogleRefreshToken,
-  routes: {
-    home: '/',
-    login: '/login',
-    callback: '/auth/callback',
-  },
-});
+} = IS_DEMO
+  ? createDemoAuth()
+  : createSupabaseAuth({
+      supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL as string,
+      supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY as string,
+      googleScopes: GOOGLE_SCOPES,
+      offlineAccess: true,
+      onProviderRefreshToken: persistGoogleRefreshToken,
+      routes: {
+        home: '/',
+        login: '/login',
+        callback: '/auth/callback',
+      },
+    });
 
 export const googleTasksAuth: GoogleTasksAuthAdapter = {
   authFetch,

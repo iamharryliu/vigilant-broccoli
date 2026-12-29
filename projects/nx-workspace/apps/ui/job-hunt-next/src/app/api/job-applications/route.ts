@@ -135,6 +135,7 @@ export async function GET(req: NextRequest) {
     if ((error as NodeJS.ErrnoException).code === NOT_FOUND && !relativePath) {
       return NextResponse.json({ entries: [] });
     }
+    console.error('[job-applications] folder read failed', error);
     return NextResponse.json(
       {
         error: error instanceof Error ? error.message : 'Failed to read folder',

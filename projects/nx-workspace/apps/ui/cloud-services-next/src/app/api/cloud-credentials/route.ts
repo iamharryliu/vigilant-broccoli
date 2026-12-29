@@ -13,6 +13,7 @@ export const dynamic = 'force-dynamic';
 const CACHE_CONTROL_HEADER = 'Cache-Control';
 const NO_STORE = 'no-store';
 const RABBITMQ_CONNECTION_STRING_FIELD = 'RABBITMQ_CONNECTION_STRING';
+const CODE_SERVER_PASSWORD_FIELD = 'CODE_SERVER_PASSWORD';
 // Both `next dev` and PM2 run from this app's directory.
 const VAULT_CA_CERT_PATH = path.resolve(
   process.cwd(),
@@ -33,6 +34,11 @@ const READ_CREDENTIAL: Record<CloudCredentialService, () => Promise<string>> = {
           VAULT_CA_CERT_PATH,
         ),
       ).password,
+    ),
+  [CLOUD_CREDENTIAL_SERVICE.CODE_SERVER]: () =>
+    VaultService.readSecretField(
+      CODE_SERVER_PASSWORD_FIELD,
+      VAULT_CA_CERT_PATH,
     ),
 };
 

@@ -17,6 +17,7 @@ export async function GET(req: NextRequest) {
   try {
     return NextResponse.json({ matches: await searchKnowledgeBase(query) });
   } catch (error) {
+    console.error('[knowledge-base] search failed', error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Search failed' },
       { status: HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR },

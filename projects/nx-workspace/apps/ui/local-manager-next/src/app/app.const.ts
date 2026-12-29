@@ -25,10 +25,6 @@ export const SIDEBAR_ROUTE = {
     title: 'Dev Dashboard',
     path: '/dev-dashboard',
   },
-  PASTEBIN: {
-    title: 'Pastebin',
-    path: '/pastebin',
-  },
   CHATBOT: {
     title: 'Chatbot',
     path: '/chatbot',
@@ -36,6 +32,10 @@ export const SIDEBAR_ROUTE = {
   CMS: {
     title: 'CMS',
     path: '/cms',
+  },
+  PHOTOGRAPHY: {
+    title: 'Photography',
+    path: '/photography',
   },
   KNOWLEDGE_BASE: {
     title: 'Knowledge Base',
@@ -49,6 +49,14 @@ export const SIDEBAR_ROUTE = {
     title: 'Docs',
     path: '/docs',
   },
+  HARDWARE: {
+    title: 'Hardware',
+    path: '/hardware',
+  },
+  NETWORK_AUDIT: {
+    title: 'Network Audit',
+    path: '/network-audit',
+  },
   JOB_HUNT: {
     title: 'Job Hunt',
     path: '/job-hunt',
@@ -57,13 +65,17 @@ export const SIDEBAR_ROUTE = {
     title: en.STATUS.TITLE,
     path: '/status',
   },
-  SECURITY_NEWS: {
-    title: 'Security News',
-    path: '/security-news',
+  NEWSPAPER: {
+    title: 'Newspaper',
+    path: '/newspaper',
   },
   BACKGROUND_TASKS: {
     title: 'Background Tasks',
     path: '/background-tasks',
+  },
+  TICKETS: {
+    title: 'Tickets',
+    path: '/tickets',
   },
   NOTEPAD: {
     title: 'Notepad',

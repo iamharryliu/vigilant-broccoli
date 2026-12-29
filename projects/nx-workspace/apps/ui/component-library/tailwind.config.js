@@ -67,6 +67,10 @@ module.exports = {
     ),
     join(
       __dirname,
+      '../../../libs/@vigilant-broccoli/react-lib-diagram/src/**/!(*.stories|*.spec).{tsx,ts,jsx,js,html}',
+    ),
+    join(
+      __dirname,
       '../../../libs/@vigilant-broccoli/react-lib-media/src/**/!(*.stories|*.spec).{tsx,ts,jsx,js,html}',
     ),
     join(
@@ -88,6 +92,10 @@ module.exports = {
     join(
       __dirname,
       '../../../libs/@vigilant-broccoli/react-utility/src/**/!(*.stories|*.spec).{tsx,ts,jsx,js,html}',
+    ),
+    join(
+      __dirname,
+      '../../../libs/@vigilant-broccoli/react-pomodoro/src/**/!(*.stories|*.spec).{tsx,ts,jsx,js,html}',
     ),
   ],
   theme: {

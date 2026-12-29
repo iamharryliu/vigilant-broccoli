@@ -23,7 +23,7 @@ import { DeleteHomeRow } from '../homes/components/DeleteHomeCard';
 import { HomeCreateForm } from '../homes/components/HomeCreateForm';
 import { HomeDetailSkeleton } from '../homes/components/HomeDetailSkeleton';
 import { supabase } from '../../../libs/supabase';
-import { useIsAppAdmin } from '../hooks/use-is-app-admin';
+import { useCanCreateHome } from '../hooks/use-is-app-admin';
 import { useRememberedTab } from '../hooks/use-remembered-tab';
 import { PAGE_TITLES, usePageTitle } from '../../lib/page-title';
 import { useTranslation } from '../i18n';
@@ -58,7 +58,7 @@ function HomeSettings() {
   const router = useRouter();
   const tabParam = useSearchParams().get(HOME_SETTINGS_TAB_PARAM);
   const session = useAuth();
-  const isAppAdmin = useIsAppAdmin();
+  const canCreateHome = useCanCreateHome();
   const { t } = useTranslation();
   const { homes, homesLoaded, selectedHomeId, refreshHomes } = useHome();
   const selectedHome = homes.find(h => h.id === selectedHomeId);
@@ -73,7 +73,7 @@ function HomeSettings() {
   useEffect(() => {
     if (HOME_SETTINGS_TABS.some(({ id }) => id === tabParam))
       setTab(tabParam as string);
-  }, [tabParam]);
+  }, [tabParam, setTab]);
 
   // Drop the link's param so searching for the same tab again is a URL
   // change and re-applies it.
@@ -93,7 +93,7 @@ function HomeSettings() {
       {!homesLoaded ? (
         <HomeDetailSkeleton section={HOME_SECTION.GENERAL} showTabs />
       ) : !selectedHome ? (
-        isAppAdmin ? (
+        canCreateHome ? (
           <HomeCreateForm onSubmit={handleCreateHome} />
         ) : (
           <Text size="2" color="gray">

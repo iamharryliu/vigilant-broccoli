@@ -23,6 +23,8 @@ interface StatusListCardProps {
   gap?: '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
   errorContent?: ReactNode;
   children?: ReactNode;
+  // Stretch to a height-bound slot; the list then scrolls inside the card.
+  fill?: boolean;
 }
 
 export const StatusListCard = ({
@@ -38,6 +40,7 @@ export const StatusListCard = ({
   gap,
   errorContent,
   children,
+  fill = false,
 }: StatusListCardProps) => {
   if (loading) return <CardSkeleton title={title} rows={skeletonRows} />;
 
@@ -61,9 +64,19 @@ export const StatusListCard = ({
       headerLink={headerLink}
       headerAction={headerAction}
       titleAction={legend && <StatusLegendButton entries={legend} />}
+      fill={fill}
     >
-      <StatusCardList items={items} emptyMessage={emptyMessage} />
-      {children}
+      {fill ? (
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <StatusCardList items={items} emptyMessage={emptyMessage} />
+          {children}
+        </div>
+      ) : (
+        <>
+          <StatusCardList items={items} emptyMessage={emptyMessage} />
+          {children}
+        </>
+      )}
     </CardContainer>
   );
 };

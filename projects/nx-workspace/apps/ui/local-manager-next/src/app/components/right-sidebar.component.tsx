@@ -1,5 +1,9 @@
 'use client';
 
+import {
+  FEEDBACK_DIALOG_LABELS,
+  useOpenFeedback,
+} from '@vigilant-broccoli/react-lib';
 import { Sidebar, SidebarCTA } from '@vigilant-broccoli/sidebar';
 import { signInWithGoogle, useAuth } from '../../../libs/auth';
 import { usePathname, useRouter } from 'next/navigation';
@@ -11,11 +15,15 @@ import {
   SquareKanban,
   LayoutDashboard,
   MessageSquare,
+  MessageSquareWarning,
   Cloud,
+  Camera,
   BookOpen,
   Music,
   ListChecks,
   NotebookPen,
+  Ticket,
+  Cpu,
 } from 'lucide-react';
 import { NotificationRecord } from '../hooks/useNotificationHistory';
 import { NotificationsDialog } from './notifications-dialog.component';
@@ -29,10 +37,13 @@ const SIDEBAR_ROUTE_ITEMS = [
   { route: SIDEBAR_ROUTE.DEV_DASHBOARD, icon: LayoutDashboard },
   { route: SIDEBAR_ROUTE.CHATBOT, icon: MessageSquare },
   { route: SIDEBAR_ROUTE.CMS, icon: Cloud },
+  { route: SIDEBAR_ROUTE.PHOTOGRAPHY, icon: Camera },
   { route: SIDEBAR_ROUTE.KNOWLEDGE_BASE, icon: BookOpen },
   { route: SIDEBAR_ROUTE.MUSIC, icon: Music },
   { route: SIDEBAR_ROUTE.BACKGROUND_TASKS, icon: ListChecks },
   { route: SIDEBAR_ROUTE.NOTEPAD, icon: NotebookPen },
+  { route: SIDEBAR_ROUTE.TICKETS, icon: Ticket },
+  { route: SIDEBAR_ROUTE.HARDWARE, icon: Cpu },
 ];
 
 const UNREAD_MAX = 9;
@@ -78,6 +89,7 @@ export const RightSidebar = ({
   const session = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const openFeedback = useOpenFeedback();
   const BellIcon = () => <BellIconWithBadge unreadCount={unreadCount} />;
 
   const items: SidebarCTA[] = [
@@ -96,6 +108,16 @@ export const RightSidebar = ({
       onClick: () => router.push(route.path),
       isActive: pathname === route.path,
     })),
+    ...(openFeedback
+      ? [
+          {
+            label: FEEDBACK_DIALOG_LABELS.trigger,
+            icon: MessageSquareWarning,
+            title: FEEDBACK_DIALOG_LABELS.trigger,
+            onClick: openFeedback,
+          },
+        ]
+      : []),
     {
       label: 'Settings',
       icon: Settings,
@@ -116,7 +138,10 @@ export const RightSidebar = ({
   ];
 
   return (
-    <div className="flex h-full">
+    <div
+      className="flex h-full"
+      onMouseLeave={() => notificationsOpen && setNotificationsOpen(false)}
+    >
       <div
         className={`${PANEL_BASE_CLASSES} ${notificationsOpen ? PANEL_OPEN_CLASSES : PANEL_CLOSED_CLASSES}`}
         aria-hidden={!notificationsOpen}

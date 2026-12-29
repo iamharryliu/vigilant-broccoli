@@ -12,12 +12,15 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   cheatsheet:tmux-nvim        Print the tmux/nvim keybinding cheatsheet
   serve:demo <project>        Serve an app's demo mode from its .env.demo (bundled sample data, no Vault), the same flags its deploy:demo uses
   worktree:prep               Install dependencies and build generated files in a fresh git worktree
+  worktree:prune-merged  Remove .claude/worktrees/ worktrees, branches and tmux sessions of merged or closed PRs and kill orphaned vb-pr-* sessions, keeping open, dirty or unpushed ones (takes minutes)
   cheatsheet:aliases          Print the shell alias cheatsheet
   dockerhub:descriptions      Push every Docker Hub repo's description and overview from the project-overview image registry (Vault DOCKERHUB_TOKEN)
   repo-stats                  Regenerate the managed repo-stats line in README.md and about.md
   repo-stats:check            Fail if a managed repo-stats copy (README, about, resume) is stale
   deps:align-pins             Align app/lib dependency ranges with the nx-workspace root (40-edit cap); run `pnpm -C projects/nx-workspace install --lockfile-only` after
   deps:align-pins:check       Report app/lib dependency pin drift without editing
+  deps:audit-fix              Patch high/critical npm advisories with in-range lockfile bumps in every pnpm/npm target, listing what remains
+  deps:update-minor           Apply in-range minor/patch lockfile updates in the nx-workspace (nx excluded), listing available majors
   screenshot:setup            Install workspace Chromium and OS dependencies (Linux requires sudo)
   screenshot:themes <url>...  Screenshot local pages in light and dark at phone and desktop widths (gitignored output)
 
@@ -41,21 +44,23 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
 
 🏗️  TERRAFORM
   tf:init                     Run terraform init in infrastructure/terraform
-  tf:plan                     Load vault env and run terraform plan
+  tf:plan                     Load vault env, list missing Pages projects (dry run), run terraform plan
   tf:import                   Load vault env and run terraform import <address> <id>
-  tf:apply                    Load vault env, apply terraform, run post-apply, then tf:vault:apply
+  tf:apply                    Load vault env, create missing Pages projects, apply terraform, run post-apply, then tf:vault:apply
+  tf:ensure-pages-projects    Load vault env and create Pages projects missing from the ensure-cf-project targets
   tf:post-apply               Run post-apply script
   tf:vault:init               Init the Vault roles/policies workspace (infrastructure/terraform/vault)
   tf:vault:plan               Load Vault provider env and plan Vault's JWT roles and policies
   tf:vault:apply              Load Vault provider env and apply Vault's JWT roles and policies
   oci:config:sync-local       Refresh ~/.oci/config + key from Vault (after a rotation)
   tf:output                   Show terraform outputs
-  tf:unlock                   Load vault env and force-unlock the HCP Terraform workspace
+  tf:unlock                   Force-unlock infrastructure state: tf:unlock <lock-id from the error>
+  tf:state:bootstrap          Create or reconcile the GCS Terraform state bucket and its IAM
 
 ☁️  OCI
-  oci:vm:ssh                  SSH into OCI VM (RabbitMQ)
+  oci:vm:ssh                  SSH into OCI VM (RabbitMQ) via its tunnel (Access login)
   oci:vm:sync-socket-token    Sync socket-server SENDER_TOKEN with Vault (run after rotation)
-  gitea:ssh                   SSH into Gitea VM
+  gitea:ssh                   SSH into Gitea VM (through its tunnel)
   gitea:backup:local          Dump Gitea to a local zip
   gitea:backup:cloud          Dump Gitea straight to GCS (timestamped)
   gitea:restore [zip|gs://]   Restore Gitea from a local dump zip or GCS (default: latest GCS backup)
@@ -63,39 +68,53 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
 💻 CODE SERVER
   code-server:open            Open code.vigilant-broccoli.app
   code-server:password        Copy code-server password to clipboard
-  code-server:ssh             SSH into code-server VM
+  code-server:ssh             SSH into code-server VM via its tunnel (Access login)
   code-server:logs            Follow code-server container logs
   code-server:logs:cloud-init  Follow VM provisioning log
-  code-server:reset           Rebuild containers + volumes (fresh environment)
+  code-server:reset           Rebuild containers + volumes (fresh environment), keeping cloudflared up
   code-server:replace         Replace the VM via terraform (fresh host)
 
 📁 SEAFILE
   seafile:open                Open drive.harryliu.dev
   seafile:password            Copy Seafile admin password to clipboard
-  seafile:ssh                 SSH into Seafile VM
+  seafile:ssh                 SSH into Seafile VM via its tunnel (Access login)
   seafile:logs                Follow Seafile container logs
   seafile:logs:cloud-init     Follow VM provisioning log
   seafile:gc                  Run Seafile garbage collection now, then show its log and disk use
-  seafile:reset               Rebuild containers + volumes (fresh environment)
+  seafile:reset               Rebuild containers + volumes (fresh environment), keeping cloudflared up
   seafile:replace             Replace the VM via terraform (fresh host)
+
+📓 JOURNAL
+  journal:open                Open journal.harryliu.dev
+  journal:deploy              Build journal-md, ship it and the snapshot script to the VM, then sync
+  journal:sync                Pull the journal repo and rebuild its snapshot now
+  journal:docker:up           Build the editable viewer and start its container on 127.0.0.1:4401 (journal.vigilant-broccoli.internal) with ~/journal mounted read-write
+  journal:docker:down         Stop the editable journal container
+  journal:docker:logs         Tail the editable journal container logs
+  journal:deploy-key          Print the read-only deploy key to add on the Gitea journal repo
 
 🖼️  IMMICH
   immich:open                 Open images.harryliu.dev
-  immich:ssh                  SSH into Immich VM
+  immich:ssh                  SSH into Immich VM via its tunnel (Access login)
   immich:logs                 Follow Immich server container logs
   immich:logs:cloud-init      Follow VM provisioning log
-  immich:reset                Rebuild containers + volumes (fresh environment)
+  immich:reset                Rebuild containers + volumes (fresh environment), keeping cloudflared up
   immich:replace              Replace the VM via terraform (fresh host)
 
 📈 GRAFANA (observability VM)
   grafana:open                Open grafana.vigilant-broccoli.app
   grafana:password            Copy Grafana admin password to clipboard
-  grafana:ssh                 SSH into Grafana/Loki VM
+  grafana:ssh                 SSH into Grafana/Loki VM via its tunnel (Access login)
+  grafana:alerts:push         Sync grafana-alerting/*.yml to the VM and reload alert rules
   grafana:dashboards:push     Sync grafana-dashboards/*.json to the VM
+  grafana:datasources:push    Upsert the Fly Prometheus data source
+  grafana:log-shipper:push    Write the Fly WireGuard config + log shipper token to the VM, recreate fly-6pn and fly-log-shipper
+  grafana:probes:push         Sync .upptimerc.yml URLs to Alloy's blackbox probes
   grafana:logs                Follow Grafana container logs
   grafana:logs:loki           Follow Loki container logs
+  grafana:logs:shipper        Follow the VM's fly-log-shipper (Vector) container logs
   grafana:logs:cloud-init     Follow VM provisioning log
-  grafana:reset               Rebuild containers + volumes (fresh environment)
+  grafana:reset               Rebuild containers + volumes (fresh environment), keeping cloudflared up
   grafana:replace             Replace the VM via terraform (fresh host)
 
 🎬 JELLYFIN (homelab Pi)
@@ -113,7 +132,7 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   jellyfin:local:logs         Follow the laptop Jellyfin logs
   jellyfin:local:open         Open the laptop Jellyfin web UI
 
-🚚 LOG SHIPPER (fly -> loki)
+🚚 LOG SHIPPER (fly -> loki; rollback path, grafana-vm ships by default)
   logs:shipper:deploy         Create/update the vb-log-shipper fly app (secrets from Vault)
   logs:shipper:status         Show the vb-log-shipper app status
   logs:shipper:logs           Follow the vb-log-shipper app logs
@@ -136,15 +155,18 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   gcp:vm:vault:set-secrets    Set secrets in Vault
 
 🔑 SECRETS
-  secret-rotation:all         Run the local rotations, dispatch ci-rotate-secrets, rotate the OCI key, then back up Vault to Bitwarden
-  secret-rotation:flyio       Rotate Fly.io token
+  secret-rotation:all         Run the local rotations (incl. the log shipper token), dispatch ci-rotate-secrets, rotate the OCI key, verify Loki health, then back up Vault to Bitwarden
+  secret-rotation:flyio       Rotate Fly.io deploy token (revokes only vb-deploy-token), then the log shipper's
+  secret-rotation:fly-log-shipper  Rotate the log shippers' read-only Fly token, push it to grafana-vm, redeploy vb-log-shipper unless scaled to 0
+  secret-rotation:verify-observability  Fail unless loki.vigilant-broccoli.app/health is 200 (polls up to ~7 min)
   secret-rotation:gitea       Rotate Gitea CI token (scoped read:repository)
+  secret-rotation:gitea-journal  Rotate the journal-only read token for journal-reader
   secret-rotation:profile-deploy-key  Rotate profile repo deploy key, store in Vault
-  secret-rotation:tf-cloud    Rotate HCP Terraform token (self-succession)
   secret-rotation:resend      Rotate Resend API key (single-key swap, pushes to fly app)
   secret-rotation:rabbitmq    Rotate RabbitMQ password, push connection string to fly consumers
   secret-rotation:twilio      Rotate Twilio auth token (two-phase secondary-token promotion)
   secret-rotation:oci         Rotate the OCI API key (local-only); refreshes ~/.oci, ~5min propagation wait
+  secret-rotation:tf          Replace the Terraform-made credentials no VM reads (Access tokens, SA keys, nx cache, backup R2), sync Vault, reload local-manager-next, then deploy staging and production
   secret-rotation:calendar-sa  Replace the Google Calendar service-account key, sync it to Vault, reload local-manager-next
   rabbitmq:password           Copy RabbitMQ admin password to clipboard (login user: admin)
 
@@ -180,9 +202,12 @@ Useful infra-level CLI commands, runnable via `pnpm run <script>`. `pnpm cheatsh
   docs-md:docker:down  Stop the editable Docs MD container
   docs-md:docker:logs  Tail the editable Docs MD container logs
   docs-md:serve-editable  Build and serve Docs MD at localhost:3000 with create, edit, delete and AI edit writing straight to notes/, the gateway key coming from Vault
+  network-audit:up  Scan the LAN, then start NetAlertX on 127.0.0.1:20211 (netalertx.vigilant-broccoli.internal, embedded by local-manager-next)
+  network-audit:sync  Rescan the LAN and rewrite the lease file NetAlertX imports
+  network-audit:down  Stop the NetAlertX container
   local-manager-next:start       Start local-manager-next via PM2 and save the process list
   event-calendars:sync        Sync every event calendar with sources from Facebook to Google Calendar (exits non-zero on failure, 3 when Facebook login is required; logs to ~/.vb-manager/event-calendars-sync.log)
-  deploy:local                Pull latest (ff-only), install nx-workspace deps, then reload cloud-services-next, local-services-next, music-next and local-manager-next via PM2 and save the process list, then rebuild the job-hunt-next container (starting Docker first if needed)
+  deploy:local                Pull latest (ff-only), install nx-workspace deps, then reload cloud-services-next, local-services-next, music-next and local-manager-next via PM2 and save the process list, then rebuild the job-hunt-next, docs-md and journal-md containers (starting Docker first if needed)
   deploy:job-hunt             Pull latest (ff-only), install nx-workspace deps, then rebuild the job-hunt-next container (starting Docker first if needed)
   deploy:local-manager        Pull latest (ff-only), install nx-workspace deps, then reload local-manager-next via PM2 and save the process list
   cloud-services-next:logs    Tail cloud-services-next PM2 logs

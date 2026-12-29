@@ -18,6 +18,7 @@ export async function GET() {
     const content = await readFile(TODO_FILE_PATH, 'utf-8');
     return NextResponse.json({ rows: parseTodoMarkdown(content) });
   } catch (error) {
+    console.error('[todo] read failed', error);
     return NextResponse.json(
       { error: errorMessage(error, READ_ERROR) },
       { status: HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR },

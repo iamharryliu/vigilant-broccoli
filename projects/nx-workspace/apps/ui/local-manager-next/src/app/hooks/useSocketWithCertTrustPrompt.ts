@@ -46,7 +46,7 @@ export function useSocketWithCertTrustPrompt(
       s.close();
       setSocket(null);
     };
-  }, [url]);
+  }, [url, options]);
 
   return socket;
 }

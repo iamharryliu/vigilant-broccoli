@@ -1,5 +1,17 @@
 # Travel Packlist
 
+# PACKLISTS
+
+- day to day
+- work
+- day trip
+- city
+- hiking
+- camping
+- travel
+  - train/bus
+  - flight
+
 ## Table of Contents
 
 - [Tips](#tips)

@@ -1,5 +1,5 @@
 import { createHash } from 'crypto';
-import type { StoredBookmarkletPosting } from '@vigilant-broccoli/common-js';
+import type { StoredBookmarkletPosting } from '@vigilant-broccoli/job-application-bookmarklet';
 import type {
   PostingBrief,
   PostingBriefState,

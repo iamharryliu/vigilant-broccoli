@@ -10,6 +10,7 @@ Shared Bash helpers sourced by the infrastructure scripts.
 
 - Language - Bash
 - Tooling
+  - cloudflared
   - gcloud
   - SSH
 - Cloud providers

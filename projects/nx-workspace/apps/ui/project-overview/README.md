@@ -16,6 +16,7 @@
   - React Router
   - Tailwind CSS
 - Internal libs
+  - `@harry/personal`
   - `docs-explorer`
   - `github-workspace-js`
   - `react-lib`
