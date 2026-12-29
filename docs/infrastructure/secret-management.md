@@ -261,7 +261,7 @@ Rotate `NX_CACHE_WRITE_TOKEN`/`NX_CACHE_READ_TOKEN` by tainting both `random_pas
 
 ### Tier 0 — GCP Secret Manager (root of trust)
 
-Set-once, rotate only deliberately. `VB_VM_VAULT_UNSEAL_KEYS` (Vault rekey required), `VB_VM_VAULT_ROOT_TOKEN`, WireGuard keys, `VB_VM_CLOUDFLARED_TUNNEL_TOKEN` (Terraform-managed — rotate by tainting `cloudflare_zero_trust_tunnel_cloudflared.vault`):
+Set-once, rotate only deliberately. `VB_VM_VAULT_UNSEAL_KEYS` (Vault rekey required), `VB_VM_VAULT_ROOT_TOKEN` (`pnpm secret-rotation:vault-root`: mints an orphan root token, adds it as a new version, verifies it, then revokes the old token and disables its version; kept out of `secret-rotation:all`), WireGuard keys, `VB_VM_CLOUDFLARED_TUNNEL_TOKEN` (Terraform-managed — rotate by tainting `cloudflare_zero_trust_tunnel_cloudflared.vault`):
 
 ```bash
 gcloud secrets versions add <SECRET_NAME> --data-file=-
