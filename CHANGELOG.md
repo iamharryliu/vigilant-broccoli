@@ -193,7 +193,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### local-manager-next
 
-- The Event calendars tab, Home's Newspaper tab and the `/newspaper` page list their rows in one card with dividers instead of a separate card per row, so more fit on screen. (PR: pending)
+- The Event calendars tab, Home's Newspaper tab and the `/newspaper` page list their rows in one card with dividers instead of a separate card per row, so more fit on screen. ([#2063](https://github.com/iamharryliu/vigilant-broccoli/pull/2063))
 - Opening a tracked or untracked event calendar from the list now shows events in your browser's time zone instead of the calendar's Stockholm zone; the copied link stays zone-free. New calendars are created in UTC instead of Stockholm time. ([#2039](https://github.com/iamharryliu/vigilant-broccoli/pull/2039))
 - The API Keys tab is now a table with Name, Key, Email, Services, Last used, Created and a labelled Enabled switch, dates read like "Dec 25, 2026", the create and edit dialogs list services in three columns, and every key, including `legacy-shared`, can be edited or deleted from its row menu. ([#2036](https://github.com/iamharryliu/vigilant-broccoli/pull/2036))
 - Creating an event calendar no longer emails you an invite, and each event calendar's menu has a Share action that invites email addresses as viewers or editors and reports the result per address. ([#2018](https://github.com/iamharryliu/vigilant-broccoli/pull/2018))
@@ -228,7 +228,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### mobile-manager-next
 
-- The Newspaper tab lists its items in one card with dividers instead of a separate card per item. (PR: pending)
+- The Newspaper tab lists its items in one card with dividers instead of a separate card per item. ([#2063](https://github.com/iamharryliu/vigilant-broccoli/pull/2063))
 - A missing or empty `VB_EXPRESS_API_KEY_MOBILE_MANAGER` in Vault now fails the deploy and `serve` instead of silently using the all-service admin key. ([#2042](https://github.com/iamharryliu/vigilant-broccoli/pull/2042))
 
 - Opening an event calendar or its Schedule, Week or Month view from the Event Calendars tab now shows events in your browser's time zone instead of the calendar's Stockholm zone; the copied link stays zone-free. ([#2039](https://github.com/iamharryliu/vigilant-broccoli/pull/2039))
@@ -317,7 +317,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib-crud-list
 
-- `CRUDItemList` takes `grouped`, which renders every row inside one `Card` separated by dividers with no gap between rows, for dense management lists. (PR: pending)
+- `CRUDItemList` takes `grouped`, which renders every row inside one `Card` separated by dividers with no gap between rows, for dense management lists. ([#2063](https://github.com/iamharryliu/vigilant-broccoli/pull/2063))
 - `CRUDItemTable` renders the same create, update and delete flow as a table: rows are described with `columns`, and the row menu sits in a fixed last column. ([#2036](https://github.com/iamharryliu/vigilant-broccoli/pull/2036))
 - `deleteConfirmation` takes a `label` that renames the Delete menu entry and its confirm button. ([#1898](https://github.com/iamharryliu/vigilant-broccoli/pull/1898))
 - The `search` field shows a search icon beside its ×. ([#1862](https://github.com/iamharryliu/vigilant-broccoli/pull/1862))
@@ -337,7 +337,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib-higher-level
 
-- `NewspaperList` renders each column's items as rows in one grouped `Card` with dividers instead of one card per item. (PR: pending)
+- `NewspaperList` renders each column's items as rows in one grouped `Card` with dividers instead of one card per item. ([#2063](https://github.com/iamharryliu/vigilant-broccoli/pull/2063))
 - `NewspaperList` shows react-lib's `fill` `Spinner` instead of "Loading…" text while `loading`, so mobile-manager-next's Newspaper tab no longer renders its own. ([#1941](https://github.com/iamharryliu/vigilant-broccoli/pull/1941))
 
 ### react-lib-language-learning
