@@ -29,6 +29,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 ### cron-dependency-update-minor
 
 - A new weekly workflow applies every in-range minor and patch update in the nx-workspace in one `pnpm update -r` (nx and `@nx/*` excluded) and opens one PR listing the bumps and the majors left for a manual migration, replacing Dependabot's nx-workspace entry, whose one-install-per-dependency runs timed out without ever opening a PR. Dependabot still covers root npm and GitHub Actions. ([#2053](https://github.com/iamharryliu/vigilant-broccoli/pull/2053))
+- Exactly pinned dependencies such as `next`, `react` and `eslint` plugins now also get the newest same-major release at least two days old each week, staying exact across the root and the app/lib manifests that mirror them; deliberate holds such as `verdaccio` are listed with their reasons in the PR. ([#2057](https://github.com/iamharryliu/vigilant-broccoli/pull/2057))
 
 ### cron-refresh-code-server-github-token
 
