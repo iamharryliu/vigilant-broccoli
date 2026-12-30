@@ -133,6 +133,37 @@ const JobPostingCard = ({
 }) => {
   const { t } = useTranslation();
   const badge = LEVEL_BADGE[match.level];
+  const skills = (match.matched.length > 0 || match.gaps.length > 0) && (
+    <div className="flex flex-col gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className={SECTION_HEADING_CLASS}>
+          {t('JOB_POSTINGS.SKILLS')}
+        </span>
+        <div className="flex gap-3 text-xs text-muted-foreground">
+          <span className="flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-green-500" />
+            {t('JOB_POSTINGS.SKILL_OWNED')}
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-red-500" />
+            {t('JOB_POSTINGS.SKILL_MISSING')}
+          </span>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-1">
+        {match.matched.map(skill => (
+          <Badge key={skill} color="green" variant="soft" size="1">
+            {skill}
+          </Badge>
+        ))}
+        {match.gaps.map(skill => (
+          <Badge key={skill} color="red" variant="soft" size="1">
+            {skill}
+          </Badge>
+        ))}
+      </div>
+    </div>
+  );
   return (
     // Collapsing the grid row animates the height; the inner wrapper clips.
     <div
@@ -269,45 +300,11 @@ const JobPostingCard = ({
             brief={match.brief}
             generating={generating}
             onGenerate={onGenerateBrief}
-          />
-          {(match.matched.length > 0 || match.gaps.length > 0) && (
-            <div
-              className={`grid gap-2 ${match.matched.length > 0 && match.gaps.length > 0 ? 'sm:grid-cols-2' : ''}`}
-            >
-              {match.matched.length > 0 && (
-                <div className={`flex flex-col gap-1 ${BLOCK_CLASS}`}>
-                  <span className={SECTION_HEADING_CLASS}>
-                    {t('JOB_POSTINGS.MATCHED')}
-                  </span>
-                  <div className="flex flex-wrap items-center gap-1">
-                    {match.matched.map(skill => (
-                      <Badge key={skill} color="green" variant="soft" size="1">
-                        {skill}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {match.gaps.length > 0 && (
-                <div className={`flex flex-col gap-1 ${BLOCK_CLASS}`}>
-                  <span className={SECTION_HEADING_CLASS}>
-                    {t('JOB_POSTINGS.GAPS')}
-                  </span>
-                  <div className="flex flex-wrap items-center gap-1">
-                    {match.gaps.map(skill => (
-                      <Badge
-                        key={skill}
-                        color="orange"
-                        variant="outline"
-                        size="1"
-                      >
-                        {skill}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+          >
+            {skills}
+          </PostingBriefSummary>
+          {!match.brief && skills && (
+            <div className={BLOCK_CLASS}>{skills}</div>
           )}
           <PostingBriefDetails brief={match.brief} />
         </Card>
