@@ -353,7 +353,8 @@
     "BRIEF_LANGUAGE": "Svenska",
     "SWEDISH_REQUIRED": "Svenska krävs",
     "SWEDISH_PREFERRED": "Svenska meriterande",
-    "MATCHED": "Matchade kompetenser",
-    "GAPS": "Luckor"
+    "SKILLS": "Kompetenser",
+    "SKILL_OWNED": "Har",
+    "SKILL_MISSING": "Saknas"
   }
 }
