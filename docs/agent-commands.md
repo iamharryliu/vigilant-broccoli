@@ -18,6 +18,7 @@ Custom agent commands from `setup/dotfiles/agent-skills/<name>/SKILL.md`, invoke
 | `local-create-pr-context-audit` | Maintain | Slim agent guidance by removing duplicated rules and incident narrative without losing any rule, workaround, recovery step or error. |
 | `local-create-pr-free-tier-audit` | Maintain | Verify every cloud service has a Free Tier section and a free-tier-infrastructure.md row, correcting entries only from verifiable sources. |
 | `local-create-pr-inventory-audit` | Maintain | Find missing or stale rows in the fork identity and secret inventories and fix them without touching secret values. |
+| `local-create-pr-notes-typo-audit` | Maintain | Fix clear spelling typos in `notes/` in place, leaving foreign-language text, names, quoted titles and links alone. |
 | `local-create-pr-prune` | Maintain | Find dead code, unused dependencies and stale or broken documentation, and remove only what has verifiably zero references. |
 | `local-create-pr-todo` | Plan | Refine a request using repo research into an actionable task prompt and add one well-cited row to `TODO.md`. |
 | `local-create-pr-todo-audit` | Maintain | Verify every `TODO.md` row against the tree, remove resolved entries and correct drifted references without adding tasks. |
