@@ -728,7 +728,7 @@ export const EventCalendarsComponent = () => {
           },
         ]}
         copy={LIST_COPY}
-        isCards
+        grouped
       />
       {!untrackedAvailable && (
         <Text size="1" color="gray">

@@ -32,6 +32,7 @@ Row menus use react-lib's `EllipsisCTA` (see [ellipsis-cta.md](../../../react-li
 - `createLabel` — text beside the create button's `+` icon (icon only by default)
 - `compact` — tightens the gap between rows (`space-y-1` instead of `space-y-4`)
 - `outlined` — draws a border around each row
+- `grouped` — renders all rows inside one `Card` separated by dividers, with no gap between rows (overrides `isCards` and `compact`); use it for dense management lists
 - `createButtonVariant` / `createButtonSize` / `createButtonClassName` — style the create button the list shows beside its search field (with `createItem`, `createItemFormDefaultValues` and `createLabel`)
 - `CRUDItemFormDialog` `triggerVariant` / `triggerSize` — style its create button (default `ghost`, default size)
 - `HeaderComponent`, `FooterComponent` — optional slots
@@ -42,7 +43,7 @@ Row menus use react-lib's `EllipsisCTA` (see [ellipsis-cta.md](../../../react-li
 - `size`, `variant` — passed to `Table.Root` (`variant` defaults to `surface`)
 - The ellipsis menu is a fixed last column; the header cell is screen-reader-only text
 - Shares these props with `CRUDItemList`: `items`, `setItems`, `FormComponent`, `createItem`, `createItemFormDefaultValues`, `updateItem`, `deleteItem`, `onItemClick`, `copy`, `showEllipsis`, `canShowEllipsis`, `itemActions`, `leadingItemActions`, `updateLabel`, `deleteConfirmation`, `showDialogCloseButton`, `dialogClassName`, `search`, `createLabel`, `createButton*`, `HeaderComponent` and `FooterComponent`
-- List-only props (`ListItemComponent`, `ExpandedComponent`, `isCards`, images, `compact`, `outlined`, `chevronAfterActions`) do not apply; narrow screens scroll the table sideways
+- List-only props (`ListItemComponent`, `ExpandedComponent`, `isCards`, images, `compact`, `outlined`, `grouped`, `chevronAfterActions`) do not apply; narrow screens scroll the table sideways
 
 ## Behaviour
 
