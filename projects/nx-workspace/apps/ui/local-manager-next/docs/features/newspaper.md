@@ -3,7 +3,7 @@
 ## Overview
 
 - Route: `/newspaper`; reachable from Home quick links and Search (no right-sidebar entry). Home's tab panel has a Newspaper tab (Newspaper icon) that shows only the subscriptions column, with an outline "Go to Newspaper page" button at the top. mobile-manager-next shows the same subscriptions column in its Newspaper tab and has no standalone page.
-- Splits items into two unlabelled scroll columns: the reader's subscriptions on the left (the main place to read updates), everything else on the right, each with its own empty state; every item is a card. A blue badge names what tied an item to the stack.
+- Splits items into two unlabelled scroll columns: the reader's subscriptions on the left (the main place to read updates), everything else on the right, each with its own empty state; each column's items are rows in one grouped card, separated by dividers. A blue badge names what tied an item to the stack.
 - Lists items from the last 7 days that pass their section's screen; routine releases and general tech news are dropped.
 
 ## Sources, sections and subscriptions

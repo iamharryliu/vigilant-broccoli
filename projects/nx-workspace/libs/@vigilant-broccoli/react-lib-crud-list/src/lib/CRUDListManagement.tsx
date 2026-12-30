@@ -138,6 +138,7 @@ export const CRUDItemList = <T extends CRUDItem>({
   createButtonClassName,
   compact,
   outlined,
+  grouped,
   chevronAfterActions = false,
 }: {
   items: T[];
@@ -176,6 +177,8 @@ export const CRUDItemList = <T extends CRUDItem>({
   compact?: boolean;
   // Draws a border around each row.
   outlined?: boolean;
+  // Renders every row inside one card, separated by dividers; overrides isCards.
+  grouped?: boolean;
   // Puts the expand chevron at the far right, after the ellipsis menu.
   chevronAfterActions?: boolean;
 }) => {
@@ -272,7 +275,8 @@ export const CRUDItemList = <T extends CRUDItem>({
     );
 
     const rowClass = cn(
-      'rounded-lg hover:bg-muted transition-colors',
+      'hover:bg-muted transition-colors',
+      !grouped && 'rounded-lg',
       outlined && 'border',
     );
 
@@ -361,19 +365,9 @@ export const CRUDItemList = <T extends CRUDItem>({
       {items.length ? (
         <>
           {HeaderComponent}
-          <div className={compact ? 'space-y-1' : 'space-y-4'}>
-            {items.map(item =>
-              isCards ? (
-                <Card
-                  key={item.id}
-                  onClick={() => handleItemClick(item)}
-                  className={
-                    onItemClick || ExpandedComponent ? 'cursor-pointer' : ''
-                  }
-                >
-                  {renderItem(item)}
-                </Card>
-              ) : (
+          {grouped ? (
+            <Card className="divide-y divide-border">
+              {items.map(item => (
                 <div
                   key={item.id}
                   className={
@@ -383,9 +377,35 @@ export const CRUDItemList = <T extends CRUDItem>({
                 >
                   {renderItem(item)}
                 </div>
-              ),
-            )}
-          </div>
+              ))}
+            </Card>
+          ) : (
+            <div className={compact ? 'space-y-1' : 'space-y-4'}>
+              {items.map(item =>
+                isCards ? (
+                  <Card
+                    key={item.id}
+                    onClick={() => handleItemClick(item)}
+                    className={
+                      onItemClick || ExpandedComponent ? 'cursor-pointer' : ''
+                    }
+                  >
+                    {renderItem(item)}
+                  </Card>
+                ) : (
+                  <div
+                    key={item.id}
+                    className={
+                      onItemClick || ExpandedComponent ? 'cursor-pointer' : ''
+                    }
+                    onClick={() => handleItemClick(item)}
+                  >
+                    {renderItem(item)}
+                  </div>
+                ),
+              )}
+            </div>
+          )}
           {FooterComponent}
         </>
       ) : (

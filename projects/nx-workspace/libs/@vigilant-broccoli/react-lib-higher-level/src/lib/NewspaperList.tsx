@@ -27,7 +27,7 @@ interface NewspaperListProps {
 }
 
 const NewspaperRow = ({ item }: { item: NewspaperItem }) => (
-  <Card className="flex shrink-0 flex-col gap-1 p-3">
+  <div className="flex flex-col gap-1 p-3">
     <a
       href={item.link}
       target="_blank"
@@ -49,7 +49,7 @@ const NewspaperRow = ({ item }: { item: NewspaperItem }) => (
         {item.source} · {new Date(item.published).toLocaleDateString()}
       </Text>
     </div>
-  </Card>
+  </div>
 );
 
 const NewspaperColumn = ({
@@ -59,13 +59,17 @@ const NewspaperColumn = ({
   items: NewspaperItem[];
   emptyText: string;
 }) => (
-  <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto">
+  <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
     {items.length === 0 ? (
       <Text size="2" color="gray">
         {emptyText}
       </Text>
     ) : (
-      items.map(item => <NewspaperRow key={item.link} item={item} />)
+      <Card className="divide-y divide-border">
+        {items.map(item => (
+          <NewspaperRow key={item.link} item={item} />
+        ))}
+      </Card>
     )}
   </div>
 );
