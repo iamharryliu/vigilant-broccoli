@@ -30,6 +30,7 @@ Personal monorepo, supporting **34 applications**, **8 API services**, **16 Dock
     - [Cloud and Terraform](#cloud-and-terraform)
   - [Agentic](#agentic)
   - [CI Actions](#ci-actions)
+    - [Weekly Schedule](#weekly-schedule)
 - [Stack](#stack)
   - [Toolchain](#toolchain)
 - [Infrastructure](#infrastructure)
@@ -364,6 +365,58 @@ _Command notation: `/name` for Claude; `$name` for Codex._
 | Maintain | `test-smoke-email-service` | Smoke tests for the email service. | weekly schedule, manual | [![test-smoke-email-service](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/test-smoke-email-service.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/test-smoke-email-service.yml) | [![test-smoke-email-service successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Ftest-smoke-email-service.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/test-smoke-email-service.yml?query=is%3Asuccess) |
 | Maintain | `test-smoke-machine-setup` | Runs the Linux setup script end to end and resolves every Brewfile entry. | push to `main` (`setup/` paths), weekly schedule, manual | [![test-smoke-machine-setup](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/test-smoke-machine-setup.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/test-smoke-machine-setup.yml) | [![test-smoke-machine-setup successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Ftest-smoke-machine-setup.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/test-smoke-machine-setup.yml?query=is%3Asuccess) |
 | Maintain | `test-smoke-vault-service` | Smoke tests for the Vault service. | daily schedule, manual | [![test-smoke-vault-service](https://img.shields.io/github/actions/workflow/status/iamharryliu/vigilant-broccoli/test-smoke-vault-service.yml?label=&style=for-the-badge)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/test-smoke-vault-service.yml) | [![test-smoke-vault-service successful runs](https://img.shields.io/badge/dynamic/json?label=&style=for-the-badge&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fiamharryliu%2Fvigilant-broccoli%2Factions%2Fworkflows%2Ftest-smoke-vault-service.yml%2Fruns%3Fstatus%3Dsuccess%26per_page%3D1&query=%24.total_count)](https://github.com/iamharryliu/vigilant-broccoli/actions/workflows/test-smoke-vault-service.yml?query=is%3Asuccess) |
+
+#### Weekly Schedule
+
+```mermaid
+gantt
+    title Sunday jobs (UTC): bar = scheduled start to timeout limit
+    dateFormat HH:mm
+    axisFormat %H:%M
+    tickInterval 30minute
+
+    section Agentic audits
+    todo-audit               :t1, 04:50, 65m
+    prune                    :t2, 05:05, 65m
+    notes-typo-audit         :t3, 05:25, 65m
+    context-audit            :t4, 05:55, 65m
+    comment-audit            :t5, 06:10, 65m
+    readmes                  :t6, 06:25, 65m
+    docs-audit               :t7, 06:40, 65m
+    changelog                :t8, 06:40, 35m
+    url-audit                :t9, 06:55, 65m
+    inventory-audit          :t10, 07:25, 65m
+    free-tier-audit          :t11, 07:40, 65m
+
+    section Agentic triage
+    codeql                   :t12, 07:55, 25m
+    pins                     :t13, 08:05, 25m
+
+    section Dependencies
+    pin-drift                :t14, 07:10, 30m
+    audit-fix                :t15, 08:20, 30m
+    minor                    :t16, 08:35, 30m
+```
+
+| Start (UTC) | Label | Workflow |
+| --- | --- | --- |
+| 04:50 | `todo-audit` | `cron-agentic-pr-create-todo-audit` |
+| 05:05 | `prune` | `cron-agentic-pr-create-prune` |
+| 05:25 | `notes-typo-audit` | `cron-agentic-pr-create-notes-typo-audit` |
+| 05:55 | `context-audit` | `cron-agentic-pr-create-context-audit` |
+| 06:10 | `comment-audit` | `cron-agentic-pr-create-comment-audit` |
+| 06:25 | `readmes` | `cron-agentic-pr-create-readmes` |
+| 06:40 | `docs-audit` | `cron-agentic-pr-create-audit` |
+| 06:40 | `changelog` | `cron-agentic-pr-create-changelog` |
+| 06:55 | `url-audit` | `cron-agentic-pr-create-url-audit` |
+| 07:10 | `pin-drift` | `cron-dependency-pin-drift` |
+| 07:25 | `inventory-audit` | `cron-agentic-pr-create-inventory-audit` |
+| 07:40 | `free-tier-audit` | `cron-agentic-pr-create-free-tier-audit` |
+| 07:55 | `codeql` | `cron-agentic-pr-create-codeql-alerts` |
+| 08:05 | `pins` | `cron-agentic-pr-create-unpinned-installs` |
+| 08:20 | `audit-fix` | `cron-dependency-audit-fix` |
+| 08:35 | `minor` | `cron-dependency-update-minor` |
+| 17:27 | Not charted (keeps the axis readable) | `cron-seed-office-presence-demo` |
 
 ## Stack
 
