@@ -56,7 +56,7 @@ const PROMPT_NOTE =
 const STARTED = (agentRunId: string | null) =>
   agentRunId
     ? `Agent solve started (${agentRunId})`
-    : 'Agent solve dispatched; the run was not listed yet, so use Link PR once it opens one';
+    : 'Agent solve dispatched; the run was not listed yet, so find it and its PR in GitHub Actions';
 
 const DEMO_AVAILABILITY: AgentSolveAvailability[] = AGENT_SOLVE_OPTIONS.map(
   option => ({ option, available: false, reason: DEMO_DISABLED_MESSAGE }),

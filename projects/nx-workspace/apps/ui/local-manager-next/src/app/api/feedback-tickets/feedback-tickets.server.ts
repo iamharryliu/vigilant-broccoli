@@ -97,6 +97,16 @@ export const loadFeedbackTicket = async (id: string) =>
       .maybeSingle(),
   );
 
+export const deleteFeedbackTicket = async (id: string) =>
+  toTicketResult(
+    await supabaseAdmin
+      .from(FEEDBACK_TICKETS_TABLE)
+      .delete()
+      .eq('id', id)
+      .select(FEEDBACK_TICKET_COLUMNS)
+      .maybeSingle(),
+  );
+
 export const updateFeedbackTicket = async (
   id: string,
   fields: Partial<

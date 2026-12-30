@@ -193,6 +193,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### local-manager-next
 
+- Each ticket on the Tickets page has a row menu at the far right with Solve with agent and a confirmed Delete, a labelled Status select, and a card tinted by status (open blue, triaged amber, in progress purple, closed green) with a legend above the filters. The manual Link PR input is gone; the PR is found from the agent run. (PR: pending)
 - The Event calendars tab, Home's Newspaper tab and the `/newspaper` page list their rows in one card with dividers instead of a separate card per row, so more fit on screen. ([#2063](https://github.com/iamharryliu/vigilant-broccoli/pull/2063))
 - Opening a tracked or untracked event calendar from the list now shows events in your browser's time zone instead of the calendar's Stockholm zone; the copied link stays zone-free. New calendars are created in UTC instead of Stockholm time. ([#2039](https://github.com/iamharryliu/vigilant-broccoli/pull/2039))
 - The API Keys tab is now a table with Name, Key, Email, Services, Last used, Created and a labelled Enabled switch, dates read like "Dec 25, 2026", the create and edit dialogs list services in three columns, and every key, including `legacy-shared`, can be edited or deleted from its row menu. ([#2036](https://github.com/iamharryliu/vigilant-broccoli/pull/2036))

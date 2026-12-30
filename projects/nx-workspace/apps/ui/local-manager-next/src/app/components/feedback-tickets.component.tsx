@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Bot, ExternalLink, Link2, Loader2, RefreshCw } from 'lucide-react';
+import { Bot, ExternalLink, Loader2, RefreshCw, Trash2 } from 'lucide-react';
 import {
   CONTENT_TYPE_HEADER,
   FEEDBACK_STATUS,
@@ -9,7 +9,12 @@ import {
   HTTP_METHOD,
   JSON_CONTENT_TYPE,
 } from '@vigilant-broccoli/common-js';
-import { Badge, Button, Input, Select } from '@vigilant-broccoli/react-lib';
+import {
+  Badge,
+  Button,
+  EllipsisCTA,
+  Select,
+} from '@vigilant-broccoli/react-lib';
 import { VB_GITHUB_REPO_URL } from '@vigilant-broccoli/infrastructure';
 import { toast } from '@vigilant-broccoli/react-lib/toaster';
 import { authFetch } from '../../../libs/auth';
@@ -39,6 +44,41 @@ const TYPE_COLORS = {
   [FEEDBACK_TYPE.IDEA]: 'blue',
 } as const;
 
+// Full class strings so Tailwind keeps them; `card` tints the ticket card and
+// `dot` draws its legend swatch. Unknown statuses fall back to gray.
+const STATUS_COLOR_CLASS: Record<string, { card: string; dot: string }> = {
+  [FEEDBACK_STATUS.OPEN]: {
+    card: 'border-l-blue-500 bg-blue-50/60 dark:bg-blue-950/30',
+    dot: 'bg-blue-500',
+  },
+  [FEEDBACK_STATUS.TRIAGED]: {
+    card: 'border-l-amber-500 bg-amber-50/60 dark:bg-amber-950/30',
+    dot: 'bg-amber-500',
+  },
+  [FEEDBACK_STATUS.IN_PROGRESS]: {
+    card: 'border-l-purple-500 bg-purple-50/60 dark:bg-purple-950/30',
+    dot: 'bg-purple-500',
+  },
+  [FEEDBACK_STATUS.CLOSED]: {
+    card: 'border-l-green-500 bg-green-50/60 dark:bg-green-950/30',
+    dot: 'bg-green-500',
+  },
+};
+const UNKNOWN_STATUS_CARD_CLASS = 'border-l-gray-400';
+
+const StatusLegend = () => (
+  <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+    {TICKET_STATUS_OPTIONS.map(status => (
+      <span key={status} className="flex items-center gap-1">
+        <span
+          className={`h-2 w-2 rounded-full ${STATUS_COLOR_CLASS[status].dot}`}
+        />
+        {FEEDBACK_STATUS_LABELS[status]}
+      </span>
+    ))}
+  </div>
+);
+
 const PR_STATE_COLORS: Record<string, 'green' | 'purple' | 'gray'> = {
   OPEN: 'green',
   MERGED: 'purple',
@@ -50,20 +90,22 @@ const ACTIONS_RUN_URL = (runId: string) =>
 
 const LABEL = {
   SOLVE: 'Solve with agent',
+  STATUS: 'Status',
+  DELETE: 'Delete',
+  DELETE_TITLE: 'Delete this ticket?',
+  DELETE_DESCRIPTION:
+    'This permanently removes the ticket. Any agent run or PR it started is not affected.',
   REFRESH: 'Refresh',
-  LINK_PR: 'Link PR',
   PR: 'PR',
   RUN: 'Run',
-  PR_URL_PLACEHOLDER: 'https://github.com/<owner>/<repo>/pull/<number>',
 };
 
 const MESSAGE = {
   REFRESH_ERROR: 'Failed to refresh the agent run',
   PR_FOUND: 'PR linked to the ticket',
   NO_PR_YET: 'No PR yet; refresh again once the run opens one',
-  LINK_ERROR: 'Failed to link the PR',
-  INVALID_PR_URL: 'Enter a https://github.com/<owner>/<repo>/pull/<number> URL',
   STATUS_ERROR: 'Failed to update ticket status',
+  DELETE_ERROR: 'Failed to delete the ticket',
 };
 
 const buildQuery = (filters: Record<string, string>) => {
@@ -85,8 +127,8 @@ const patchTicket = async (id: string, body: Record<string, string>) => {
   return data.ticket as FeedbackTicket;
 };
 
-// agent_run_id and pr_url are written only by the owner's own runs and the
-// Link PR input (validated server-side), never by visitors.
+// agent_run_id and pr_url are written only by the owner's own runs and
+// Refresh, never by visitors.
 const AgentRunDetails = ({
   ticket,
   prState,
@@ -99,12 +141,8 @@ const AgentRunDetails = ({
   onPrState: (id: string, state: string | null) => void;
 }) => {
   const [refreshing, setRefreshing] = useState(false);
-  const [prInput, setPrInput] = useState('');
-  const [linking, setLinking] = useState(false);
   const { agentRunId, prUrl } = ticket;
-  const showLinkPr =
-    !prUrl && (agentRunId || ticket.status === FEEDBACK_STATUS.IN_PROGRESS);
-  if (!agentRunId && !prUrl && !showLinkPr) return null;
+  if (!agentRunId && !prUrl) return null;
 
   const refresh = async () => {
     setRefreshing(true);
@@ -125,24 +163,6 @@ const AgentRunDetails = ({
       toast.error(err instanceof Error ? err.message : MESSAGE.REFRESH_ERROR);
     } finally {
       setRefreshing(false);
-    }
-  };
-
-  const linkPr = async () => {
-    const value = prInput.trim();
-    if (!isGithubPrUrl(value)) {
-      toast.error(MESSAGE.INVALID_PR_URL);
-      return;
-    }
-    setLinking(true);
-    try {
-      onTicketChange(await patchTicket(ticket.id, { prUrl: value }));
-      setPrInput('');
-      toast.success(MESSAGE.PR_FOUND);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : MESSAGE.LINK_ERROR);
-    } finally {
-      setLinking(false);
     }
   };
 
@@ -185,39 +205,16 @@ const AgentRunDetails = ({
           {prState.toLowerCase()}
         </Badge>
       )}
-      {(agentRunId || prUrl) && (
-        <Button
-          size="xs"
-          variant="ghost"
-          className="gap-1"
-          onClick={refresh}
-          disabled={refreshing}
-        >
-          <RefreshCw size={12} className={refreshing ? 'animate-spin' : ''} />
-          {LABEL.REFRESH}
-        </Button>
-      )}
-      {showLinkPr && (
-        <span className="flex items-center gap-1">
-          <Input
-            aria-label="Pull request URL"
-            className="h-6 w-72 text-xs"
-            placeholder={LABEL.PR_URL_PLACEHOLDER}
-            value={prInput}
-            onChange={event => setPrInput(event.target.value)}
-          />
-          <Button
-            size="xs"
-            variant="outline"
-            className="gap-1"
-            onClick={linkPr}
-            disabled={!prInput.trim() || linking}
-          >
-            <Link2 size={12} />
-            {LABEL.LINK_PR}
-          </Button>
-        </span>
-      )}
+      <Button
+        size="xs"
+        variant="ghost"
+        className="gap-1"
+        onClick={refresh}
+        disabled={refreshing}
+      >
+        <RefreshCw size={12} className={refreshing ? 'animate-spin' : ''} />
+        {LABEL.REFRESH}
+      </Button>
     </div>
   );
 };
@@ -229,6 +226,7 @@ const TicketCard = ({
   prState,
   onStatusChange,
   onSolve,
+  onDelete,
   onTicketChange,
   onPrState,
 }: {
@@ -236,6 +234,7 @@ const TicketCard = ({
   prState: string | undefined;
   onStatusChange: (ticket: FeedbackTicket, status: string) => void;
   onSolve: (ticket: FeedbackTicket) => void;
+  onDelete: (ticket: FeedbackTicket) => Promise<void>;
   onTicketChange: (ticket: FeedbackTicket) => void;
   onPrState: (id: string, state: string | null) => void;
 }) => {
@@ -243,7 +242,9 @@ const TicketCard = ({
     ? TICKET_STATUS_OPTIONS
     : [...TICKET_STATUS_OPTIONS, ticket.status];
   return (
-    <div className="rounded-md border border-gray-200 p-3 dark:border-gray-800">
+    <div
+      className={`rounded-md border border-l-4 border-gray-200 p-3 dark:border-gray-800 ${STATUS_COLOR_CLASS[ticket.status]?.card ?? UNKNOWN_STATUS_CARD_CLASS}`}
+    >
       <div className="flex flex-wrap items-center gap-2">
         <Badge
           size="1"
@@ -259,22 +260,40 @@ const TicketCard = ({
           {new Date(ticket.createdAt).toLocaleString()}
         </span>
         <div className="ml-auto flex items-center gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            className="gap-2"
-            onClick={() => onSolve(ticket)}
+          <label
+            htmlFor={`ticket-status-${ticket.id}`}
+            className="text-xs text-gray-500 dark:text-gray-400"
           >
-            <Bot size={16} />
-            {LABEL.SOLVE}
-          </Button>
+            {LABEL.STATUS}
+          </label>
           <Select
-            aria-label="Ticket status"
+            id={`ticket-status-${ticket.id}`}
             value={ticket.status}
             onValueChange={status => onStatusChange(ticket, status)}
             options={statusOptions}
             displayMapper={FEEDBACK_STATUS_LABELS}
             triggerClassName="h-8 w-32"
+          />
+          <EllipsisCTA
+            actions={[
+              {
+                label: LABEL.SOLVE,
+                icon: <Bot size={16} />,
+                onSelect: () => onSolve(ticket),
+              },
+              {
+                label: LABEL.DELETE,
+                icon: <Trash2 size={16} />,
+                color: 'red',
+                separatorBefore: true,
+                onSelect: () => onDelete(ticket),
+                confirm: {
+                  title: LABEL.DELETE_TITLE,
+                  description: LABEL.DELETE_DESCRIPTION,
+                  confirmLabel: LABEL.DELETE,
+                },
+              },
+            ]}
           />
         </div>
       </div>
@@ -358,6 +377,24 @@ export const FeedbackTicketsComponent = () => {
       return next;
     });
 
+  // The confirmation dialog awaits this, so the row leaves only once the
+  // server has deleted it; a failure keeps it with an error toast.
+  const deleteTicket = async (ticket: FeedbackTicket) => {
+    try {
+      const response = await authFetch(
+        API_ENDPOINTS.feedbackTicket(ticket.id),
+        {
+          method: HTTP_METHOD.DELETE,
+        },
+      );
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      setTickets(current => current.filter(item => item.id !== ticket.id));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : MESSAGE.DELETE_ERROR);
+    }
+  };
+
   const changeStatus = async (ticket: FeedbackTicket, nextStatus: string) => {
     if (nextStatus === ticket.status) return;
     const setTicketStatus = (value: string) =>
@@ -377,6 +414,7 @@ export const FeedbackTicketsComponent = () => {
 
   return (
     <div className="flex flex-col gap-3 overflow-y-auto">
+      <StatusLegend />
       <div className="flex flex-wrap gap-2">
         <Select
           aria-label="Filter by app"
@@ -424,6 +462,7 @@ export const FeedbackTicketsComponent = () => {
             prState={prStates[ticket.id]}
             onStatusChange={changeStatus}
             onSolve={setSolveTicket}
+            onDelete={deleteTicket}
             onTicketChange={replaceTicket}
             onPrState={setPrState}
           />

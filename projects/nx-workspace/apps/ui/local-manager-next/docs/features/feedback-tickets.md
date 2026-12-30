@@ -19,16 +19,18 @@ The `/tickets` page (sidebar entry `SIDEBAR_ROUTE.TICKETS` with a `Ticket` icon)
 | `GET /api/feedback-tickets` | `{ tickets }` newest first, optionally filtered by `app`, `status` and `type` query params. |
 | `GET /api/feedback-tickets/solve-options` | `{ options }`: each [solve option](#options) with `available` and, when not, a `reason`. |
 | `PATCH /api/feedback-tickets/[id]` | Body `{ status }` (`open`, `triaged`, `in_progress` or `closed`) or `{ prUrl }` (a `https://github.com/<owner>/<repo>/pull/<n>` URL), else 400. Returns `{ ticket }`; unknown or non-uuid id: 404. |
+| `DELETE /api/feedback-tickets/[id]` | Deletes the ticket and returns it as `{ ticket }`; unknown or non-uuid id: 404. Any agent run or PR it started is left alone. |
 | `POST /api/feedback-tickets/[id]/refresh` | Looks up the PR of the ticket's `agent_run_id` and stores it as `pr_url`. Returns `{ ticket, prState }` (`OPEN`, `MERGED`, `CLOSED` or `null`). |
 | `POST /api/feedback-tickets/[id]/solve` | Body `{ option, model?, vmAgent?, acknowledgeUnsandboxed? }`. Starts the run, sets `status` to `in_progress` and stores `solve_option` and `agent_run_id`. Returns `{ ticket, agentRunId }`; an unavailable option: 403. |
 
 - All of them read and write through `supabaseAdmin` behind the same signed-in check as the [email signature routes](./email-signatures.md#storage) (`getUserEmail` in `libs/server-auth.ts`; missing or invalid session: 401). The table keeps RLS on with no policies, so the browser key can never read it.
-- `solve-options`, `PATCH`, `refresh` and `solve` start or steer local processes, so they also require an owner email: `isOwnerEmail` in `libs/auth-policy.ts` compares the session email case-insensitively with `OWNER_EMAILS` (built from `EMAIL_ADDRESS` in `@harry/personal`; add another address there), and any other signed-in user gets 403 `Forbidden`. The dialog then shows the error toast and every option as unavailable. Listing tickets needs only a session; tickets have no per-user column.
+- `solve-options`, `PATCH`, `DELETE`, `refresh` and `solve` start, steer or remove owner data, so they also require an owner email: `isOwnerEmail` in `libs/auth-policy.ts` compares the session email case-insensitively with `OWNER_EMAILS` (built from `EMAIL_ADDRESS` in `@harry/personal`; add another address there), and any other signed-in user gets 403 `Forbidden`. The dialog then shows the error toast and every option as unavailable. Listing tickets needs only a session; tickets have no per-user column.
 
 ## Page
 
 - Select filters for app, status and type (values from `FEEDBACK_APP`, `FEEDBACK_STATUS` and `FEEDBACK_TYPE` in `@vigilant-broccoli/common-js`) refetch the list; there is no text search.
-- Each card shows type and app badges, created time, message, page url, user agent, a Solve with agent button and a status `Select`. `status` is free text in the table, so an unknown value is shown as-is and added to that row's options.
+- Each card is tinted with a left accent by status (`STATUS_COLOR_CLASS`: open blue, triaged amber, in progress purple, closed green, unknown gray), explained by a legend row above the filters.
+- Each card shows type and app badges, created time, message, page url, user agent, a labelled Status `Select` and, at the far right of the header row, a react-lib `EllipsisCTA` menu holding Solve with agent and a confirmed red Delete; the row disappears once the server has deleted it, and a failure keeps it with an error toast. `status` is free text in the table, so an unknown value is shown as-is and added to that row's options.
 - Changing the status updates the card at once and rolls back with an error toast when the request fails.
 - Console errors sit in a collapsed "Show console errors (n)" section.
 - The page is not part of the demo: the demo API answers 403 for it, and `IS_DEMO` also disables every solve option.
@@ -64,7 +66,7 @@ The dialog (`feedback-ticket-solve-dialog.component.tsx`) lists the options as r
 
 ### Run and PR tracking
 
-- Each card with an `agent_run_id` shows it (an Actions run id links to its run), a Refresh button and, until `pr_url` is set, a Link PR input that stores a pasted PR URL. Once `pr_url` is set the card links "PR #n" and Refresh shows its GitHub state badge.
+- Each card with an `agent_run_id` shows it (an Actions run id links to its run, where the PR can be found) and a Refresh button; there is no manual PR input. Once `pr_url` is set the card links "PR #n" and Refresh shows its GitHub state badge.
 - Refresh picks the runner from the ticket's stored `solve_option` (null for tickets started before the column existed, which fall back to inferring it from the `agent_run_id` format with `agentSolveOptionOf`) and finds the PR per option: the `PR_URL::` line in the Actions run log (`gh run view --log`, served once the run finishes) or the Docker log, the VM's `run.log` read over `scripts/shell/oci-ssh.sh`, or `gh pr list --head` for both possible tmux branches.
 - `solve_option`, `pr_url` and `agent_run_id` are written only by these routes, never by feedback-service, and only GitHub pull request URLs are stored or rendered as links.
 

@@ -7,6 +7,7 @@ import { isOwnerEmail } from '../../../../../libs/auth-policy';
 import { getUserEmail } from '../../../../../libs/server-auth';
 import { isGithubPrUrl } from '../../../constants/agent-solve';
 import {
+  deleteFeedbackTicket,
   forbidden,
   jsonError,
   unauthorized,
@@ -19,7 +20,8 @@ type RouteContext = { params: Promise<{ id: string }> };
 
 const STATUSES = Object.values(FEEDBACK_STATUS) as string[];
 
-// Body `{ status }` or `{ prUrl }` (the manual Link PR fallback).
+// Body `{ status }` or `{ prUrl }` (no longer sent by the page; Refresh stores
+// the PR).
 export async function PATCH(request: NextRequest, { params }: RouteContext) {
   const userEmail = await getUserEmail(request);
   if (!userEmail) return unauthorized();
@@ -48,5 +50,15 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     );
 
   const { ticket, response } = await updateFeedbackTicket(id, { status });
+  return response ?? Response.json({ ticket });
+}
+
+export async function DELETE(request: NextRequest, { params }: RouteContext) {
+  const userEmail = await getUserEmail(request);
+  if (!userEmail) return unauthorized();
+  if (!isOwnerEmail(userEmail)) return forbidden();
+  const { id } = await params;
+
+  const { ticket, response } = await deleteFeedbackTicket(id);
   return response ?? Response.json({ ticket });
 }
