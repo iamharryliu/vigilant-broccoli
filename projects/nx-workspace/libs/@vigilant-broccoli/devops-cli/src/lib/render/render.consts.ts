@@ -16,6 +16,7 @@ export const RENDER_AUTH_ERROR_STRINGS = [
   'unauthorized',
   'authentication required',
   'no cli token',
+  'token is expired',
 ] as const;
 
 export const RENDER_LOGIN_FAILURE = {

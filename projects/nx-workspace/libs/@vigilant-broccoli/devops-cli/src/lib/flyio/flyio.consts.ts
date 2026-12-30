@@ -11,6 +11,7 @@ export const FlyioCommand = {
 export const FLYIO_AUTH_ERROR_STRINGS = [
   'no access token',
   'not logged in',
+  'session has expired',
   'unauthorized',
 ] as const;
 
