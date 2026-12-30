@@ -181,7 +181,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### job-hunt-next
 
-- Each job posting shows its skills in one Skills section inside the summary card, green for skills you have and red for ones you're missing, with a Have / Missing legend on its title row, instead of separate Matched skills and Gaps blocks side by side. (PR: pending)
+- Each job posting shows its skills in one Skills section inside the summary card, green for skills you have and red for ones you're missing, with a Have / Missing legend on its title row, instead of separate Matched skills and Gaps blocks side by side. ([#2065](https://github.com/iamharryliu/vigilant-broccoli/pull/2065))
 - `/` redirects to the Workflow page and Applications moves to `/applications`. The Workflow page now shows the application and interview process diagram with a stage table linking each stage to its Job Hunt page, and Settings shows theme and language as cards. The capture banners also say how many postings a scan stored for the first time and how many of them fit the current filters. ([#1904](https://github.com/iamharryliu/vigilant-broccoli/pull/1904))
 
 ### journal-md
