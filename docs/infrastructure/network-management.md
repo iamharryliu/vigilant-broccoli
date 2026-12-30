@@ -27,12 +27,12 @@ harryliu.dev                              Cloudflare zone (Terraform: infrastruc
 ├── www.harryliu.dev                      301 redirect to apex (Cloudflare ruleset)
 ├── projects.harryliu.dev                 301 redirect to projects.vigilant-broccoli.app, path and query preserved (proxied CNAME + `projects_to_vigilant_broccoli` rule in the zone's redirect ruleset, `cloudflare-harryliu-dev.tf`; hash routes survive because browsers carry the fragment across redirects)
 ├── findme.vigilant-broccoli.app          FindMe — Cloudflare Pages `production-findme` (domain + CNAME in the `vigilant-broccoli.app` zone: Terraform `cloudflare-collaboration-apps.tf`)
+├── hearth.vigilant-broccoli.app          Hearth — Vercel `production-hearth` (CNAME to cname.vercel-dns.com in the `vigilant-broccoli.app` zone, DNS-only: Terraform `cloudflare-vercel-apps.tf`; domain also added on the Vercel project; public, sign-in via Supabase; no redirect from the old `harryliu.dev` host)
 ├── tasks.vigilant-broccoli.app           Tasks — Vercel `production-tasks-next` (CNAME to cname.vercel-dns.com in the `vigilant-broccoli.app` zone, DNS-only: Terraform `cloudflare-vercel-apps.tf`; domain also added on the Vercel project; `frame-ancestors` limited to the manager apps; no redirect from the old `harryliu.dev` host)
 ├── balloono.vigilant-broccoli.app        Balloono — Vercel `production-balloono` (CNAME to cname.vercel-dns.com in the `vigilant-broccoli.app` zone, DNS-only: Terraform `cloudflare-vercel-apps.tf`; domain also added on the Vercel project; online rooms run over public Supabase Realtime channels, no backend of its own)
 ├── manager.harryliu.dev                  Mobile Manager Next — Vercel `production-vb-manager-next-mobile` (CNAME to cname.vercel-dns.com, DNS-only: Terraform, infrastructure/terraform/; domain also added on the Vercel project; gated by Vercel Authentication)
 ├── chat.harryliu.dev                     Chat — Vercel `production-chat` (CNAME to cname.vercel-dns.com, DNS-only: Terraform, infrastructure/terraform/; domain also added on the Vercel project; gated by Vercel Authentication)
 ├── staging-chat.harryliu.dev             Chat (staging) — same as `chat.harryliu.dev` on `staging-chat`
-├── hearth.harryliu.dev                   Hearth — Vercel `production-hearth` (CNAME to cname.vercel-dns.com, DNS-only: Terraform, infrastructure/terraform/; domain also added on the Vercel project; public, sign-in via Supabase)
 ├── bookmarks.vigilant-broccoli.app       Bookmarks — Cloudflare Pages `production-bookmarks-react` (domain + CNAME in the `vigilant-broccoli.app` zone, looked up by name: Terraform `cloudflare-bookmarks.tf`; browser-local data, no backend or auth; no redirect from the old `bookmarks.harryliu.dev`)
 ├── photography.harryliu.dev              Photography — Cloudflare Pages `production-photography-react` (domain + CNAME: Terraform `cloudflare-photography.tf`; public, no Access gating; albums and photo bytes come from VB Express `GET /api/public/photography/*` at `api.vigilant-broccoli.app` (staging Pages → `staging-vb-express.fly.dev`), allowed by the same narrowly scoped public-prefix CORS rule as Calendars; content is the `photography/` folder of the default R2 bucket, managed in local-manager `/cms`)
 ├── pomodoro.vigilant-broccoli.app                 Pomodoro — Cloudflare Pages `production-pomodoro-react` (domain + CNAME: Terraform `cloudflare-pomodoro.tf`; browser-local settings, no backend or auth)
@@ -132,7 +132,7 @@ github.io                                 GitHub Pages (custom domain projects.v
 | findme.vigilant-broccoli.app | staging-findme.vigilant-broccoli.app | `staging-findme` | Pages |
 | gravity-guy.vigilant-broccoli.app | staging-gravity-guy.vigilant-broccoli.app | `staging-gravity-guy` | Vercel |
 | harryliu.dev | staging.harryliu.dev | `staging-harryliu-dev-react` | Pages |
-| hearth.harryliu.dev | staging-hearth.harryliu.dev | `staging-hearth` | Vercel |
+| hearth.vigilant-broccoli.app | staging-hearth.vigilant-broccoli.app | `staging-hearth` | Vercel |
 | leetcode.vigilant-broccoli.app | staging-leetcode.vigilant-broccoli.app | `staging-leetcode-react` | Pages |
 | manager.harryliu.dev | staging-manager.harryliu.dev | `staging-vb-manager-next-mobile` | Vercel |
 | photography.harryliu.dev | staging-photography.harryliu.dev | `staging-photography-react` | Pages |

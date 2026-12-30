@@ -80,7 +80,7 @@ const STAGING_HOSTS = {
   whiteboard: `staging-whiteboard.${VB_APP_DOMAIN}`,
   'mobile-manager-next': 'staging-manager.harryliu.dev',
   findme: `staging-findme.${VB_APP_DOMAIN}`,
-  hearth: 'staging-hearth.harryliu.dev',
+  hearth: 'staging-hearth.vigilant-broccoli.app',
   chat: 'staging-chat.harryliu.dev',
   'component-library': `staging-components.${VB_APP_DOMAIN}`,
 };
