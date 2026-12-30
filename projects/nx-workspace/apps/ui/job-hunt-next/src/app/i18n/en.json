@@ -353,7 +353,8 @@
     "BRIEF_LANGUAGE": "Swedish",
     "SWEDISH_REQUIRED": "Swedish required",
     "SWEDISH_PREFERRED": "Swedish preferred",
-    "MATCHED": "Matched skills",
-    "GAPS": "Gaps"
+    "SKILLS": "Skills",
+    "SKILL_OWNED": "Have",
+    "SKILL_MISSING": "Missing"
   }
 }

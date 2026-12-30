@@ -1,6 +1,7 @@
 'use client';
 
 import { FileText, Info } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Badge, Button, CollapsibleCard } from '@vigilant-broccoli/react-lib';
 import {
   SWEDISH_REQUIREMENT,
@@ -79,6 +80,8 @@ type PostingBriefProps = {
   generating: boolean;
   // Absent when briefs cannot be generated (the demo build).
   onGenerate?: () => void;
+  // Rendered after the label/value rows, only when there is a brief.
+  children?: ReactNode;
 };
 
 // The one-line summary and chips stay on the card; the rest opens on demand in
@@ -87,6 +90,7 @@ export const PostingBriefSummary = ({
   brief,
   generating,
   onGenerate,
+  children,
 }: PostingBriefProps) => {
   const { t } = useTranslation();
 
@@ -140,11 +144,12 @@ export const PostingBriefSummary = ({
           {t(swedish.key)}
         </Badge>
       )}
+      {children}
     </div>
   );
 };
 
-// Rendered at the bottom of the card, below the matched and gap skills.
+// Rendered at the bottom of the card, below the summary and its skills.
 export const PostingBriefDetails = ({
   brief,
 }: Pick<PostingBriefProps, 'brief'>) => {
