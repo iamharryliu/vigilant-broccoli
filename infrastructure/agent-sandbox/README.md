@@ -14,6 +14,7 @@ Dockerised Node.js sandbox that runs an autonomous Claude Code or Codex agent be
 - [Ending without changes](#ending-without-changes)
 - [Auditing the backlog](#auditing-the-backlog)
 - [Auditing code comments](#auditing-code-comments)
+- [Auditing notes for typos](#auditing-notes-for-typos)
 - [Pruning dead code and stale docs](#pruning-dead-code-and-stale-docs)
 - [Refreshing READMEs](#refreshing-readmes)
 - [Auditing the inventories](#auditing-the-inventories)
@@ -210,6 +211,20 @@ directives. `cron-agentic-pr-create-comment-audit` runs the same script weekly (
 - The runner refuses to commit if `TODO.md`, a `migrations/` directory or Terraform state changed, if any file was added,
   deleted or renamed, or if more than 30 files changed. The skill asks for about 20, so skipped candidates become the
   next week's run.
+
+## Auditing notes for typos
+
+`pnpm agentic-pr-create-notes-typo-audit` runs `notes-typo-audit.sh`, which fixes clear spelling typos in `notes/` with
+minimal in-place edits, using the image's `codespell` and `/usr/share/dict/words` to find candidates. Foreign-language
+text, names, quoted titles and link targets stay as written. `cron-agentic-pr-create-notes-typo-audit` runs the same
+script weekly (`25 5 * * 0`).
+
+- Dispatch: `gh workflow run cron-agentic-pr-create-notes-typo-audit.yml` (optional `-f model=`, `-f firewall=off`).
+- A clean run opens no PR — `notes-typo-audit-runner.sh` prints `NOTES_TYPO_CLEAN` and exits 0 rather than raising an
+  empty PR.
+- The runner refuses to commit if anything outside `notes/**/*.md` changed, if any file was added, deleted or renamed, if
+  any `](target)` link target changed, or if more than 30 files changed. The skill asks for about 25, so skipped
+  candidates become the next week's run.
 
 ## Pruning dead code and stale docs
 
