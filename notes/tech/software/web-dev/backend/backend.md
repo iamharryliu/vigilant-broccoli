@@ -56,7 +56,7 @@
 
 - stored for duration of page session, cleared when user closes the tab or browser
 - accessible from all pages within stored domain
-- userd for storing temporary data that should be cleared when the user leaves the page
+- used for storing temporary data that should be cleared when the user leaves the page
 - vulnerable to [XSS](../networking/network-security/network-security.md#types-of-attacks)
 
 ### Session Cookies

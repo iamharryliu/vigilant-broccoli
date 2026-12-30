@@ -21,7 +21,7 @@
 - Hybrid Businesses
   - Cobbler/Coffee shop
 - Seasonal business model
-  - Solo Botique Inline only in the city for the summer.
+  - Solo Boutique Inline only in the city for the summer.
 - Subtle Rebranding, ie CP Company
 
 ## Restaurant

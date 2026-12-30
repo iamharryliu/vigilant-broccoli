@@ -40,7 +40,7 @@ registry=https://YOUR_REGISTRY/
 
 ### Scope
 
-NPM packages can be published under the scope of the the username or organization name.
+NPM packages can be published under the scope of the username or organization name.
 
 ```
 npm publish @USERNAME/PACKAGE_NAME

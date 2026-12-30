@@ -75,7 +75,7 @@ Comparison of self-hosted/local solutions by category — software you run and o
 | Name | Usage | Free Tier | When to Use |
 | --- | --- | --- | --- |
 | Gitea | Self-hosted Git service (source-of-truth mirror) | Free (self-hosted, open source) | Git hosting independent of GitHub, gated behind Cloudflare Access |
-| Forejo | Self-hosted Git service, community fork of Gitea | Free (self-hosted, open source) | Alternative to Gitea if community governance matters more than upstream feature velocity; not currently used |
+| Forgejo | Self-hosted Git service, community fork of Gitea | Free (self-hosted, open source) | Alternative to Gitea if community governance matters more than upstream feature velocity; not currently used |
 | code-server | VS Code in the browser, self-hosted | Free (self-hosted, open source) | Remote dev environment on a VM, gated behind Cloudflare Access |
 | Immich | Self-hosted photo/video backup | Free (self-hosted, open source) | Private media backup without a third-party cloud photo service |
 | Jellyfin | Self-hosted media server (movies, shows, music) | Free (self-hosted, open source) | Streaming an owned media library to native clients, with no per-seat cost and no account with a vendor |

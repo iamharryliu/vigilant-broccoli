@@ -147,5 +147,5 @@
 
 ## Fun Facts
 
-- [Louisa Ulrika of Prussia, the mother of first Afican man in Sweden](https://en.wikipedia.org/wiki/Louisa_Ulrika_of_Prussia)
+- [Louisa Ulrika of Prussia, the mother of the first African man in Sweden](https://en.wikipedia.org/wiki/Louisa_Ulrika_of_Prussia)
 - [Gustav Badin, the first African man in Sweden](https://en.wikipedia.org/wiki/Gustav_Badin)

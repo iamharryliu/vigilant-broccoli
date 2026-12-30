@@ -23,7 +23,7 @@
   - [GAM Directory Commands](https://github.com/GAM-team/GAM/wiki/GAM3DirectoryCommands)
   - GAM Drive Handling
     - [GAM Drive Transfer](https://github.com/GAM-team/GAM/wiki/Data-Transfers#request-a-data-transfer)
-    - [Driv File Querying](https://developers.google.com/drive/api/guides/search-files)
+    - [Drive File Querying](https://developers.google.com/drive/api/guides/search-files)
   - [Admin Handling](https://github.com/GAM-team/GAM/wiki/Managing-Admins)
   - [GAM Discussion](https://groups.google.com/g/google-apps-manager)
 

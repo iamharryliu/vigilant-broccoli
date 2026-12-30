@@ -87,6 +87,12 @@
 - [No Frills](https://www.nofrills.ca/)
 - [Sobeys](https://www.sobeys.com/)
 
+| Food | Brands |
+| --- | --- |
+| Asian Snacks | Want Want Senbei Rice Crackers |
+| Ice Cream | Chapman's Premium Plus, Kawartha Dairy |
+| Japanese Candies | Hi-Chew, UHA Kororo, Kasugai Gummy |
+
 ### Home
 
 | Store | Description |

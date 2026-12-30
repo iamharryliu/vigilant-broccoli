@@ -12,7 +12,7 @@
   - [Cheese](./cheese.md)
   - [Milk](./milk.md)
 - **Pantry Staples**
-  - [Crutons](./crutons.md)
+  - [Croutons](./croutons.md)
   - [Flour](./flour.md)
   - [Kidney Beans](./kidney-beans.md)
   - [Lentils](./lentils.md)

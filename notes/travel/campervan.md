@@ -2,7 +2,7 @@
 
 ## Sleeping
 
-- Leave driver and passenger setup for for quick escapes.
+- Leave driver and passenger setup for quick escapes.
 - Sleeping covers.
 - Self defense items such as a pocket knife and pepper spray gel.
 

@@ -2,7 +2,7 @@
 
 ## Ingredients
 
-- cononut milk
+- coconut milk
 - curry paste
 - tofu/chicken
 - palm sugar

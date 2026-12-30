@@ -1,4 +1,4 @@
-e# Spiced Pickled Vegetables
+# Spiced Pickled Vegetables
 
 ## Table of Contents
 

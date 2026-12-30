@@ -30,3 +30,5 @@
 | from | från |  |
 | to | mot |  |
 | around | runt |  |
+| with | med | avec |
+| without | utan | sans |

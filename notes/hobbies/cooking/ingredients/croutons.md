@@ -1,4 +1,4 @@
-# Crutons
+# Croutons
 
 ## Ingredients
 

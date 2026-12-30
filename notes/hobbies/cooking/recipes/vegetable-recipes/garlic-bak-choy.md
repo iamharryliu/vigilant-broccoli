@@ -8,8 +8,8 @@
   - 1 tsp chicken bouillon powder
   - 1 tsp sesame oil
   - 1 tsp corn starch
-  - ¼ cup water Water
-- 8 cloves minches garlic
+  - ¼ cup water
+- 8 cloves minced garlic
 
 ## Instructions
 

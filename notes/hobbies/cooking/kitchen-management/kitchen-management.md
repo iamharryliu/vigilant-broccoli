@@ -23,8 +23,8 @@
   - Broth
 - Oils and Vinegars
   - Olive Oil
-  - Vegeetable Oil
-  - Sessame Oil
+  - Vegetable Oil
+  - Sesame Oil
   - Vinegar
 - Honey
 

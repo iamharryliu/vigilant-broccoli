@@ -7,3 +7,5 @@
 | or | eller | ou | o |  |  |
 | for | för | pour | para |  |  |
 | so | så | donc | así |  |  |
+| neither ... nor | varken ... eller | ni ... ni | ni ... ni |  |  |
+| either ... or | antingen ... eller | soit ... soit | o ... o |  |  |

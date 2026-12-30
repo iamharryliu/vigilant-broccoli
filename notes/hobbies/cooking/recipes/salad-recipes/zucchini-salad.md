@@ -5,8 +5,8 @@
 - Lemon zest + juice
 - Fresh basil/mint
 - Flaky sea salt
-- Roasted pistacchio/nuts
-- Feta cheeese
+- Roasted pistachio/nuts
+- Feta cheese
 
 ## Reference
 

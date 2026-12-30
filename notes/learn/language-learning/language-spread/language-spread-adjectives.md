@@ -2,54 +2,23 @@
 
 | English | Swedish | French | Spanish |
 | :-- | :-- | :-- | :-- |
-| this | den här | ceci - ce/cette/c' | esto |
-| that | den där | celà - ce/cette/c' | eso |
-| never | aldrig | jamais | nunca |
-| seldom | sällan | rarement | raramente |
-| sometimes | ibland | quelquefois | a veces |
-| often | ofta | souvent | a menudo |
-| always | alltid | toujours | siempre |
-| both | båda |  |  |
-| there is | det finns | il y a | hay |
 | good | bra | bon/bonne | bueno/buena |
-| bad | dålig | mal | malo/mala |
-| big | stor | grande | grande |
-| small | liten/små(plural) | petit | pequeno |
-| about | cirka | environ | aproximadamente |
-| more | mer/fler(numerical) | plus | mas |
-| less | mindre | moins | menos |
-| very | mycket | tres | muy |
-| quite | ganske | assez | bastante |
-| furthermore | dessutom | de plus | además |
-| a lot | mycket | beaucoup | mucho |
-| too much | för mycket | trop | demasiado |
-| a bit | lite |  | un poco |
-| all | alla |  |  |
-| every | varje | tous | todos |
-| for me | för mig | pour moi |  |
-| for you | för dig | pour toi |  |
-| again | igen |  |  |
-| another | en till |  |  |
-| with | med | avec | con |
-| without | utan | sans | sin |
-| neither | varken |  |  |
-| either | antigen |  |  |
-| hot | varme | chaud | caliente |
-| cold | kall | froid | frío |
-| strong | stark | fort | fuerte |
-| weak | svag |  |  |
-| cold | svag | faible | débil |
-| rich | rik | riche | rico |
+| bad | dålig | mauvais/mauvaise | malo/mala |
+| big | stor | grand/grande | grande |
+| small | liten/små (plural) | petit/petite | pequeño/pequeña |
+| hot | varm | chaud/chaude | caliente |
+| cold | kall | froid/froide | frío/fría |
+| strong | stark | fort/forte | fuerte |
+| weak | svag | faible | débil |
+| rich | rik | riche | rico/rica |
 | poor | fattig | pauvre | pobre |
-| together | tilsammans |  |  |
 | alone | ensam |  |  |
-| ledig | free |  |  |
+| free (available) | ledig |  |  |
 | nice | trevlig |  |  |
-| only | bara | seulement |  |
-| full | mätt |  |  |
+| full (after eating) | mätt |  |  |
 | hungry | hungrig |  |  |
 | thirsty | törstig |  |  |
-| heavy | tungt |  |  |
+| heavy | tung |  |  |
 | light | lätt (!= tung) |  |  |
 | easy | lätt (!= svår) |  |  |
 | difficult | svår |  |  |
@@ -57,21 +26,19 @@
 | closed | stängd |  |  |
 | first | första |  |  |
 | last | sista |  |  |
-| new | nya |  |  |
-| old | gamla |  |  |
-| fördel | advantage |  |  |
-| nackdel | disadvantage |  |  |
+| new | ny |  |  |
+| old | gammal |  |  |
 | right | rätt |  |  |
 | wrong | fel |  |  |
-| necessary | nödigt |  |  |
-| unnecessary | onödigt |  |  |
+| necessary | nödvändig |  |  |
+| unnecessary | onödig |  |  |
 | popular | populär / omtyckt |  |  |
 | unpopular | impopulär / illa omtyckt |  |  |
 | early |  |  |  |
 | common |  |  |  |
-| cozy | mysigt |  |  |
-| cheap | billigt |  |  |
-| expensive | dyrt |  |  |
-| possible | möjligt | possible | posible |
+| cozy | mysig |  |  |
+| cheap | billig |  |  |
+| expensive | dyr |  |  |
+| possible | möjlig | possible | posible |
 | impossible | omöjlig | impossible | imposible |
 | secret | hemlig | secret | secreto |

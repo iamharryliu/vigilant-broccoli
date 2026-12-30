@@ -1,4 +1,4 @@
-# Social Medias
+# Social Media
 
 ## Post Aspect Ratios
 

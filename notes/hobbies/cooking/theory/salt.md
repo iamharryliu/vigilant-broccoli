@@ -17,7 +17,7 @@
 
 - Given enough time salt will distribute itself evenly to season food from within.
 - Salt brings out the flavour of anything that it penetrates
-- Salt reduces bitterness and enhancles sweetness
+- Salt reduces bitterness and enhances sweetness
 - Helps meat proteins retain moisture when salted early.
 
 ### Types of Salt
@@ -31,7 +31,7 @@
 #### 2 Kinds of Salt to Have
 
 - Bulk bought kosher or sea salt for everyday cooking.
-- Maldon salt of fleur de sel for garnishing at the last moment.
+- Maldon salt or fleur de sel for garnishing at the last moment.
 
 ## Salt Diffusion
 
@@ -55,12 +55,12 @@
 
 ## How to Salt
 
-Your hand is a good measuring tool for how much salt you are adding into your food. Use an open container of salt that you can dip your hang into to take out appropriate amounts.
+Your hand is a good measuring tool for how much salt you are adding into your food. Use an open container of salt that you can dip your hand into to take out appropriate amounts.
 
 ### Salting Techniques
 
 - Taking it by the palmful.
-- Using a wriast wag.
+- Using a wrist wag.
 - Pinching salt
 
 ## Sources of Salt

@@ -39,7 +39,7 @@ The basic interactions that govern how everything in the universe behaves, from 
 - `Modern physics` deals with the study of matter and energy at very high speeds or on very large or small scales.
 - **Issues**:
   - The instantaneous transmission of gravity defies the speed of light.
-- Difference between Newtonian and Eistein physics differs negligibly under regular circumstances.
+- Newtonian and Einsteinian physics differ negligibly under regular circumstances.
 
 # Modern Classical Physics
 

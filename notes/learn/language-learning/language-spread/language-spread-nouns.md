@@ -18,6 +18,8 @@
 | thing | sak | chose | cosa |
 | subscription | abonnemang |  |  |
 | citizen | medborgare |  |  |
+| advantage | fördel |  |  |
+| disadvantage | nackdel |  |  |
 
 ## People
 

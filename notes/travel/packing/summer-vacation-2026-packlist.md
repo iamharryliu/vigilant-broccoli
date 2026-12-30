@@ -161,7 +161,7 @@
 
 ## Food Utility
 
-- Collapsable wash buckets
+- Collapsible wash buckets
 - Sponges
 - Dishwasher soap
 - Water tank

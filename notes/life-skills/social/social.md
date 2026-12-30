@@ -2,7 +2,7 @@
 
 - [Gift Giving](./gift-giving.md)
 - [Party Planning](./party-planning.md)
-- [Social Medias](./social-medias.md)
+- [Social Media](./social-medias.md)
 - Love Languages
   - Acts of service
   - Words of affirmation
@@ -20,7 +20,7 @@
 
 ## Good Social Behaviors
 
-- Emotioanlly open - Allowing yourself to honestly express and share your inner feelings.
+- Emotionally open - Allowing yourself to honestly express and share your inner feelings.
   - It's okay to feel however it is how you feel.
   - Don't harbour feelings, let them out.
 

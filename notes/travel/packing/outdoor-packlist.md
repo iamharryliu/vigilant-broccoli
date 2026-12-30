@@ -107,7 +107,7 @@
 - Campsite
   - cooler
   - dishwasher soap
-  - collapsable wash buckets
+  - collapsible wash buckets
   - water tank
   - sponges
   - kitchen towels

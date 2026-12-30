@@ -88,4 +88,4 @@
 
 ## References
 
-- [Begineer to Chess Master](https://www.youtube.com/playlist?list=PLQsLDm9Rq9bHKEBnElquF8GuWkI1EJ8Zp)
+- [Beginner to Chess Master](https://www.youtube.com/playlist?list=PLQsLDm9Rq9bHKEBnElquF8GuWkI1EJ8Zp)

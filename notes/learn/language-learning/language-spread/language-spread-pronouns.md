@@ -5,6 +5,7 @@
 - [Personal Pronouns](#personal-pronouns)
   - [Subjective](#subjective)
   - [Objective](#objective)
+  - [Prepositional](#prepositional)
 - [Possessive Pronouns](#possessive-pronouns)
   - [Reflexive Possessives](#reflexive-possessives)
 - [Reflexive Pronouns](#reflexive-pronouns)
@@ -27,12 +28,24 @@
 
 | English | Swedish | French | Spanish |
 | :-- | :-- | :-- | :-- |
-| me | mig | moi | mi |
-| you | dig | toi/vous | tú/usted |
-| him/her | honom/henne | lui/elle | él/ella |
-| it | den/det | ça/il/elle | ello |
-| us | oss | nous | nosotros/nosotras |
-| them | dem | eux/elles | ellos/ellas |
+| me | mig | moi | me |
+| you | dig | toi/vous | te |
+| him/her | honom/henne | lui/elle | lo/la |
+| it | den/det | ça/il/elle | lo/la |
+| us | oss | nous | nos |
+| them | dem | eux/elles | los/las |
+
+### Prepositional
+
+After a preposition, Spanish uses _mí_/_ti_ (never _yo_/_tú_), and _con_ fuses with them into _conmigo_/_contigo_. French uses its stressed pronouns (_moi_, _toi_).
+
+| English | Swedish | French | Spanish |
+| :-- | :-- | :-- | :-- |
+| for me | för mig | pour moi | para mí |
+| for you | för dig | pour toi | para ti |
+| for him/her | för honom/henne | pour lui/elle | para él/ella |
+| with me | med mig | avec moi | conmigo |
+| with you | med dig | avec toi | contigo |
 
 ## Possessive Pronouns
 

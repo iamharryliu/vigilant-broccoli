@@ -27,6 +27,7 @@
     - [Adverbs](./language-spread/language-spread-adverbs.md)
     - [Numbers](./language-spread/language-spread-numbers.md)
   - [Nouns](./language-spread/language-spread-nouns.md)
+    - [Determiners](./language-spread/language-spread-determiners.md)
     - [Food](./language-spread/language-spread-food.md)
     - [Pronouns](./language-spread/language-spread-pronouns.md)
   - [Vocabulary](./language-spread/language-spread-vocabulary.md)

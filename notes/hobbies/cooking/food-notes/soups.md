@@ -1,6 +1,6 @@
 # Soups
 
-- Important to extract as much flavour at the beginning of making a soup (before adding in liquids) through sweating down vegetables and caremelization.
+- Important to extract as much flavour at the beginning of making a soup (before adding in liquids) through sweating down vegetables and caramelization.
 - Cut veggies to small pieces to cook properly.
 - Add oil to pan and sweat down onion plus other veggies like carrots or celery.
 - Add in other vegetables.
@@ -25,7 +25,7 @@ Ingredients:
 
 Instructions:
 
-1. Melt the 1/4 cup butter and sautee the onions in the butter until soft. Sprinkle the flour over the mixture. Cook and stir over medium heat for 1-2 minutes.
+1. Melt the 1/4 cup butter and sauté the onions in the butter until soft. Sprinkle the flour over the mixture. Cook and stir over medium heat for 1-2 minutes.
 2. Whisk in the half & half and chicken stock. Bring to a boil then reduce heat to medium.
 3. Add the broccoli and carrots. Cook over medium-low heat for 20-25 minutes or until the broccoli and carrots are tender.
 4. Add salt and pepper. You can leave the soup chunky or blend about 1 cup of the soup and stir it in for a smoother soup (that's what I do). Return to low heat and add the cheese. If your heat is too high your soup can get grainy. Stir in the nutmeg if desired.
