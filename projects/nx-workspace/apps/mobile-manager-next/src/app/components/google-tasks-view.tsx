@@ -60,9 +60,7 @@ const DemoTasksView = () => (
 
 // The frame borrows this app's session (`?session=parent`), so signing in here
 // signs the Tasks tab in too; its sign-in and Reconnect Google buttons run
-// this app's Google sign-in, which already requests the Tasks scope. The embed
-// is chrome-less, so the border lives here to match the calendar frame in
-// home-view.tsx.
+// this app's Google sign-in, which already requests the Tasks scope.
 const TasksFrame = ({
   storage = EMBED_STORAGE.GOOGLE,
   storageSelect = false,
@@ -84,7 +82,7 @@ const TasksFrame = ({
   });
 
   return (
-    <div className="h-full w-full overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
+    <div className="h-full w-full overflow-hidden">
       <iframe
         ref={frameRef}
         src={tasksEmbedUrl.toString()}

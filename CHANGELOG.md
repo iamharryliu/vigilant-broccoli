@@ -230,6 +230,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### mobile-manager-next
 
+- The Tasks tab no longer draws a border around the task list, so it sits flush with the rest of the page in light and dark mode. ([#2068](https://github.com/iamharryliu/vigilant-broccoli/pull/2068))
 - The Newspaper tab lists its items in one card with dividers instead of a separate card per item. ([#2063](https://github.com/iamharryliu/vigilant-broccoli/pull/2063))
 - A missing or empty `VB_EXPRESS_API_KEY_MOBILE_MANAGER` in Vault now fails the deploy and `serve` instead of silently using the all-service admin key. ([#2042](https://github.com/iamharryliu/vigilant-broccoli/pull/2042))
 
