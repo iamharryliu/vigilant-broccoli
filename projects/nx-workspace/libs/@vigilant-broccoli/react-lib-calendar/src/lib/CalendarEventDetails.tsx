@@ -22,6 +22,7 @@ import {
   type CalendarEventAttendee,
   type CalendarEventPerson,
 } from './CalendarAgenda';
+import { parseEventDate } from './date.utils';
 
 const ALL_DAY_LABEL = 'All day';
 const REPEATING_LABEL = 'Repeating event';
@@ -49,18 +50,10 @@ const RESPONSE_STATUS_LABEL: Record<string, string> = {
 const SHEET_CLASS =
   'flex max-h-[85dvh] flex-col gap-0 overflow-hidden p-0 max-sm:!bottom-0 max-sm:!top-auto max-sm:!max-w-none max-sm:!translate-y-0 max-sm:rounded-t-2xl max-sm:motion-safe:data-[state=open]:animate-sheet-in max-sm:motion-safe:data-[state=closed]:animate-sheet-out sm:w-[calc(100%-2rem)] sm:max-w-[480px]';
 
-const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const URL_PATTERN = /(https?:\/\/[^\s<>"()]+[^\s<>"().,;:!?\]'])/g;
 const NON_TEXT_SELECTOR = 'script, style';
 const LINE_BREAK_SELECTOR = 'br, p, div, li, h1, h2, h3, h4, h5, h6';
 const EXTRA_BLANK_LINES_PATTERN = /\n{3,}/g;
-
-// All-day events carry a bare date, which Date would parse as UTC midnight.
-const parseEventDate = (value: string) => {
-  if (!DATE_ONLY_PATTERN.test(value)) return new Date(value);
-  const [year, month, day] = value.split('-').map(Number);
-  return new Date(year, month - 1, day);
-};
 
 const isSameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
 
