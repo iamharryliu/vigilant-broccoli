@@ -14,7 +14,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
-- Managing a home's members no longer fails silently: accepting an invite from the topbar bell adds the home to the switcher and opens it, a just-invited member can be removed or re-roled straight away, invalid or duplicate invites, failed role changes, removals, renames and home creation show an error instead of looking saved, a renamed home updates the switcher at once, and an invite whose email fails to send says so. (PR: pending)
+- Managing a home's members no longer fails silently: accepting an invite from the topbar bell adds the home to the switcher and opens it, a just-invited member can be removed or re-roled straight away, invalid or duplicate invites, failed role changes, removals, renames and home creation show an error instead of looking saved, a renamed home updates the switcher at once, and an invite whose email fails to send says so. ([#2074](https://github.com/iamharryliu/vigilant-broccoli/pull/2074))
 
 ### mobile-manager-next
 
@@ -23,7 +23,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib
 
-- `DeleteItemConfirmationDialog` closes when the delete fails instead of staying open with an unhandled error, so the caller's error message is visible. (PR: pending)
+- `DeleteItemConfirmationDialog` closes when the delete fails instead of staying open with an unhandled error, so the caller's error message is visible. ([#2074](https://github.com/iamharryliu/vigilant-broccoli/pull/2074))
 
 </details>
 
