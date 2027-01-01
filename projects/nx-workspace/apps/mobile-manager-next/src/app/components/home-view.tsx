@@ -80,6 +80,11 @@ const NOTEPAD_HEIGHT =
 // so panels that need the default scrolling and safe-area padding wrap in this.
 const SCROLL_PANEL =
   'min-h-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]';
+// The borderless tasks frame spans the page gutter (-mx-4 undoes the page's
+// px-4) because its own p-4 already insets the list to the other tabs' edge,
+// and rows' hover bands bleed into that padding; inside the gutter they were
+// clipped at the frame's edge.
+const FULL_BLEED_PANEL = `${SCROLL_PANEL} -mx-4`;
 
 // Non-force-mounted panels are block boxes, so `flex-1` children (loading
 // spinners) only fill the remaining height inside this flex column.
@@ -261,7 +266,7 @@ export const HomeView = () => {
       // Force-mounted so the tasks frame loads with the page.
       forceMount: true,
       content: (
-        <div className={SCROLL_PANEL}>
+        <div className={FULL_BLEED_PANEL}>
           <GoogleTasksView storage={EMBED_STORAGE.DATABASE} storageSelect />
         </div>
       ),
