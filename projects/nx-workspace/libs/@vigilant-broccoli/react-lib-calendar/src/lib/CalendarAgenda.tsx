@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react';
 import { ColorDot } from '@vigilant-broccoli/react-lib';
+import { parseEventDate } from './date.utils';
 
 export interface CalendarEventPerson {
   displayName?: string;
@@ -42,6 +43,11 @@ export interface CalendarEvent {
 // A per-day row; source is the event it was split from, which clicks report.
 interface AgendaEntry extends CalendarEvent {
   source: CalendarEvent;
+  // Set on the last day of a timed multi-day event, which shows its end time.
+  until?: string;
+  // Set on the first day of a timed multi-day event, which shows only its
+  // start because the end falls on a later day.
+  continues?: boolean;
 }
 
 interface EventDayGroup {
@@ -52,6 +58,7 @@ interface EventDayGroup {
 
 const EMPTY_MESSAGE = 'No upcoming events.';
 const ALL_DAY_LABEL = 'All day';
+const UNTIL_LABEL = 'Until';
 const TODAY_LABEL = 'Today';
 export const CALENDAR_EVENT_FALLBACK_COLOR = '#9ca3af';
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -71,22 +78,40 @@ const dateOnly = (date: Date) =>
 const isSameDay = (a: Date, b: Date) =>
   dateOnly(a).getTime() === dateOnly(b).getTime();
 
+// All-day ends are exclusive dates; timed ends are instants, so one ending
+// exactly at midnight does not reach into the next day.
 const daySpan = (event: CalendarEvent) => {
-  const startDay = dateOnly(new Date(event.start));
-  const endDay = dateOnly(new Date(event.end));
-  const days = Math.round((endDay.getTime() - startDay.getTime()) / MS_PER_DAY);
-  return event.allDay ? days : days + 1;
+  const startDay = dateOnly(parseEventDate(event.start));
+  const end = parseEventDate(event.end);
+  if (event.allDay) {
+    return Math.round((end.getTime() - startDay.getTime()) / MS_PER_DAY);
+  }
+  const endDay = dateOnly(new Date(end.getTime() - 1));
+  return Math.round((endDay.getTime() - startDay.getTime()) / MS_PER_DAY) + 1;
 };
 
+const formatTime = (value: string) =>
+  new Date(value).toLocaleTimeString(undefined, {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+
+const formatTimeRange = (start: string, end: string) =>
+  `${formatTime(start)} – ${formatTime(end)}`;
+
+// Timed events keep their start time on the first day and end time on the
+// last, as Google's agenda does; only the days between read as all day.
 const expandMultiDayEvent = (event: CalendarEvent): AgendaEntry[] => {
   const span = daySpan(event);
   if (span <= 1) return [{ ...event, source: event }];
 
-  const startDay = dateOnly(new Date(event.start));
+  const startDay = dateOnly(parseEventDate(event.start));
   return Array.from({ length: span }, (_, index) => {
     const occurrenceDate = new Date(startDay);
     occurrenceDate.setDate(occurrenceDate.getDate() + index);
-    return {
+    const isFirst = index === 0;
+    const isLast = index === span - 1;
+    const entry: AgendaEntry = {
       ...event,
       id: `${event.id}-day${index + 1}`,
       summary: `${event.summary} (Day ${index + 1}/${span})`,
@@ -94,15 +119,40 @@ const expandMultiDayEvent = (event: CalendarEvent): AgendaEntry[] => {
       allDay: true,
       source: event,
     };
+    if (event.allDay) return entry;
+    if (isFirst) {
+      return { ...entry, start: event.start, allDay: false, continues: true };
+    }
+    if (isLast) return { ...entry, allDay: false, until: event.end };
+    return entry;
   });
 };
 
-const formatEventTime = (event: CalendarEvent) => {
+// Within a day: events carried over from yesterday ("Until …"), then all-day
+// events, then timed events by start.
+const entryRank = (entry: AgendaEntry) => {
+  if (entry.until) return 0;
+  if (entry.allDay) return 1;
+  return 2;
+};
+
+// Starts mix bare dates, offset timestamps and UTC ISO strings, so compare
+// instants rather than strings.
+const compareEntries = (a: AgendaEntry, b: AgendaEntry) => {
+  const aStart = parseEventDate(a.start);
+  const bStart = parseEventDate(b.start);
+  return (
+    dateOnly(aStart).getTime() - dateOnly(bStart).getTime() ||
+    entryRank(a) - entryRank(b) ||
+    aStart.getTime() - bStart.getTime()
+  );
+};
+
+const formatEventTime = (event: AgendaEntry) => {
   if (event.allDay) return ALL_DAY_LABEL;
-  return new Date(event.start).toLocaleTimeString(undefined, {
-    hour: 'numeric',
-    minute: '2-digit',
-  });
+  if (event.until) return `${UNTIL_LABEL} ${formatTime(event.until)}`;
+  if (event.continues) return formatTime(event.start);
+  return formatTimeRange(event.start, event.end);
 };
 
 const formatDateHeading = (date: Date) => {
@@ -117,7 +167,7 @@ const formatDateHeading = (date: Date) => {
 const groupEventsByDay = (events: AgendaEntry[]): EventDayGroup[] => {
   const groups = new Map<string, AgendaEntry[]>();
   events.forEach(event => {
-    const key = dateOnly(new Date(event.start)).toISOString();
+    const key = dateOnly(parseEventDate(event.start)).toISOString();
     const group = groups.get(key);
     if (group) group.push(event);
     else groups.set(key, [event]);
@@ -239,6 +289,11 @@ export const CalendarAgenda = ({
   const todayHeadingRef = useRef<HTMLParagraphElement>(null);
   const hasAutoScrolledRef = useRef(false);
 
+  // Changes once a day, so the minute tick doesn't regroup the list.
+  const todayMs = dateOnly(now).getTime();
+
+  // Events that began on an earlier day still overlap today; like Google's
+  // agenda, start at today and drop their rows for past days.
   const agendaGroups = useMemo(
     () =>
       events &&
@@ -246,9 +301,12 @@ export const CalendarAgenda = ({
         events
           .filter(event => !hiddenIds.has(event.calendarId))
           .flatMap(expandMultiDayEvent)
-          .sort((a, b) => a.start.localeCompare(b.start)),
+          .filter(
+            entry => dateOnly(parseEventDate(entry.start)).getTime() >= todayMs,
+          )
+          .sort(compareEntries),
       ),
-    [events, hiddenIds],
+    [events, hiddenIds, todayMs],
   );
 
   // Scrolls once, when events first render with layout. Later renders (the

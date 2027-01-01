@@ -112,6 +112,7 @@ import {
   WeatherEmbedCardDemo,
 } from './demos/HigherLevelExtrasDemo';
 import {
+  CalendarAgendaDemo,
   CalendarEventDetailsDemo,
   CreateCalendarEventDialogDemo,
 } from './demos/CalendarExtrasDemo';
@@ -1044,6 +1045,14 @@ const ALL_ENTRIES: SandboxEntry[] = [
     description: 'Card that embeds the weather app.',
     lib: LIB.HIGHER_LEVEL,
     content: <WeatherEmbedCardDemo />,
+  },
+  {
+    id: 'calendar-agenda',
+    label: 'Calendar Agenda',
+    description:
+      'Phone agenda that stands in for Google Calendar\'s embed: events grouped by day with a now line, overnight events split into a start row and an "Until" row.',
+    lib: LIB.CALENDAR,
+    content: <CalendarAgendaDemo />,
   },
   {
     id: 'calendar-event-details',

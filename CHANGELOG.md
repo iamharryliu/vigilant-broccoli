@@ -6,6 +6,19 @@ One collapsible section per month, newest first. Agentic pull requests add their
 <!-- changelog-entries -->
 
 <details>
+<summary>January 2027</summary>
+
+### component-library
+
+- A new Calendar Agenda entry under `react-lib-calendar` shows the phone agenda with sample events covering overnight, multi-day and all-day cases. ([#2070](https://github.com/iamharryliu/vigilant-broccoli/pull/2070))
+
+### mobile-manager-next
+
+- The phone agenda now matches Google Calendar's agenda: all-day events no longer land a day early west of UTC, an event running past midnight shows its start time and then "Until <end>" the next day instead of two all-day rows, today's finished events stay listed, past days of ongoing events are hidden, and timed rows show start–end. ([#2070](https://github.com/iamharryliu/vigilant-broccoli/pull/2070))
+
+</details>
+
+<details>
 <summary>December 2026</summary>
 
 ### ci-pr-check

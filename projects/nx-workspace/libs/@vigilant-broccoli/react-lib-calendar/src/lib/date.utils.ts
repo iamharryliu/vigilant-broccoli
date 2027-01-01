@@ -19,6 +19,16 @@ const TIME_FORMAT: Intl.DateTimeFormatOptions = {
 export const toDate = (value: string | Date | null | undefined): Date =>
   value instanceof Date ? value : new Date(value ?? '');
 
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+// All-day events carry a bare date, which Date would parse as UTC midnight
+// and so place on the previous day west of UTC.
+export const parseEventDate = (value: string): Date => {
+  if (!DATE_ONLY_PATTERN.test(value)) return new Date(value);
+  const [year, month, day] = value.split('-').map(Number);
+  return new Date(year, month - 1, day);
+};
+
 export const startOfMonth = (d: Date): Date =>
   new Date(d.getFullYear(), d.getMonth(), 1);
 

@@ -17,9 +17,17 @@ export async function GET(req: NextRequest) {
   if (auth instanceof NextResponse) return auth;
 
   const calendarIds = req.nextUrl.searchParams.getAll('calendarId');
-  const now = new Date();
-  const timeMin = now.toISOString();
-  const timeMax = new Date(now.getTime() + AGENDA_WINDOW_MS).toISOString();
+  // The client sends the start of its local today, which the server can't
+  // derive without its time zone, so events that already ended today still
+  // show; fall back to now.
+  const requestedStart = new Date(
+    req.nextUrl.searchParams.get('timeMin') ?? '',
+  );
+  const start = Number.isNaN(requestedStart.getTime())
+    ? new Date()
+    : requestedStart;
+  const timeMin = start.toISOString();
+  const timeMax = new Date(start.getTime() + AGENDA_WINDOW_MS).toISOString();
 
   const results = await Promise.allSettled(
     calendarIds.map(calendarId =>
