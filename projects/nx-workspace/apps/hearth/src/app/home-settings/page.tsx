@@ -82,10 +82,12 @@ function HomeSettings() {
     if (tabParam) router.replace(ROUTES.HOME_SETTINGS);
   };
   const handleCreateHome = async (name: string, description: string) => {
-    await supabase
+    const { error } = await supabase
       .from('homes')
       .insert({ name, description, user_id: session?.user.id });
+    if (error) return false;
     await refreshHomes();
+    return true;
   };
 
   return (

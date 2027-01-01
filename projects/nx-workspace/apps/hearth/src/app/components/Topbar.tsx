@@ -42,13 +42,21 @@ type TopbarProps = {
 
 export default function Topbar({ onMenuClick }: TopbarProps) {
   const { t } = useTranslation();
-  const { homes, homesLoaded, selectedHomeId, setSelectedHomeId } = useHome();
+  const {
+    homes,
+    homesLoaded,
+    selectedHomeId,
+    setSelectedHomeId,
+    refreshHomes,
+  } = useHome();
   const session = useAuth();
   const isAppAdmin = useIsAppAdmin();
   const canCreateHome = useCanCreateHome();
   const setSlotNode = useTopbarSlotNode();
   const PageIcon = getActivePageIcon(usePathname());
   const [invites, setInvites] = useState<PendingInvite[]>([]);
+  const [acceptingId, setAcceptingId] = useState<string | null>(null);
+  const [acceptFailedId, setAcceptFailedId] = useState<string | null>(null);
   const [createHomeOpen, setCreateHomeOpen] = useState(false);
 
   // An invited user with no home lands on the Create Home dialog.
@@ -72,15 +80,25 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
   const email = session.user.email;
 
   const acceptInvite = async (invite: PendingInvite) => {
-    await fetch(ACCEPT_INVITES_ENDPOINT, {
+    setAcceptingId(invite.id);
+    setAcceptFailedId(null);
+    const res = await fetch(ACCEPT_INVITES_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         homeId: invite.home_id,
         accessToken: session.access_token,
       }),
-    });
+    }).catch(() => null);
+    setAcceptingId(null);
+    if (!res?.ok) {
+      setAcceptFailedId(invite.id);
+      return;
+    }
     setInvites(prev => prev.filter(i => i.id !== invite.id));
+    // The picker only lists homes the provider has loaded.
+    await refreshHomes();
+    setSelectedHomeId(invite.home_id);
   };
 
   return (
@@ -137,23 +155,33 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
                 {invites.map(invite => (
                   <div
                     key={invite.id}
-                    className="flex items-center justify-between gap-2 rounded border border-gray-200 px-3 py-2 dark:border-gray-800"
+                    className="rounded border border-gray-200 px-3 py-2 dark:border-gray-800"
                   >
-                    <Text size="2" className="truncate">
-                      {t('TOPBAR.INVITED_BY', {
-                        email:
-                          invite.invited_by_email ??
-                          t('TOPBAR.UNKNOWN_INVITER'),
-                      })}
-                    </Text>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      className="cursor-pointer shrink-0"
-                      onClick={() => acceptInvite(invite)}
-                    >
-                      {t('TOPBAR.ACCEPT')}
-                    </Button>
+                    <div className="flex items-center justify-between gap-2">
+                      <Text size="2" className="truncate">
+                        {t('TOPBAR.INVITED_BY', {
+                          email:
+                            invite.invited_by_email ??
+                            t('TOPBAR.UNKNOWN_INVITER'),
+                        })}
+                      </Text>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        className="cursor-pointer shrink-0"
+                        onClick={() => acceptInvite(invite)}
+                        disabled={acceptingId === invite.id}
+                      >
+                        {acceptingId === invite.id
+                          ? t('TOPBAR.ACCEPTING')
+                          : t('TOPBAR.ACCEPT')}
+                      </Button>
+                    </div>
+                    {acceptFailedId === invite.id && (
+                      <Text size="1" color="red" as="p" mt="1" role="alert">
+                        {t('TOPBAR.ACCEPT_FAILED')}
+                      </Text>
+                    )}
                   </div>
                 ))}
               </div>

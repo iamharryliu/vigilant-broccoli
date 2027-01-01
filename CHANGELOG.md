@@ -12,10 +12,18 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - A new Calendar Agenda entry under `react-lib-calendar` shows the phone agenda with sample events covering overnight, multi-day and all-day cases. ([#2070](https://github.com/iamharryliu/vigilant-broccoli/pull/2070))
 
+### hearth
+
+- Managing a home's members no longer fails silently: accepting an invite from the topbar bell adds the home to the switcher and opens it, a just-invited member can be removed or re-roled straight away, invalid or duplicate invites, failed role changes, removals, renames and home creation show an error instead of looking saved, a renamed home updates the switcher at once, and an invite whose email fails to send says so. (PR: pending)
+
 ### mobile-manager-next
 
 - The phone agenda now matches Google Calendar's agenda: all-day events no longer land a day early west of UTC, an event running past midnight shows its start time and then "Until <end>" the next day instead of two all-day rows, today's finished events stay listed, past days of ongoing events are hidden, and timed rows show start–end. ([#2070](https://github.com/iamharryliu/vigilant-broccoli/pull/2070))
 - The borderless Tasks tab spans the screen width so its list lines up with the other tabs and each row's highlight is no longer cut off at the left edge. ([#2072](https://github.com/iamharryliu/vigilant-broccoli/pull/2072))
+
+### react-lib
+
+- `DeleteItemConfirmationDialog` closes when the delete fails instead of staying open with an unhandled error, so the caller's error message is visible. (PR: pending)
 
 </details>
 

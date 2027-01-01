@@ -222,7 +222,13 @@
     "APPROVE": "Approuver",
     "REJECT": "Refuser",
     "RESOLVING": "En cours…",
-    "RESOLVE_FAILED": "Impossible de mettre à jour la demande. Réessayez."
+    "RESOLVE_FAILED": "Impossible de mettre à jour la demande. Réessayez.",
+    "INVITE_INVALID_EMAIL": "Saisissez une adresse e-mail valide.",
+    "INVITE_ALREADY_MEMBER": "Cette personne est déjà membre de ce foyer.",
+    "INVITE_FAILED": "Impossible d'envoyer l'invitation. Réessayez.",
+    "INVITE_EMAIL_FAILED": "Invitation enregistrée pour {email}, mais l'e-mail n'a pas été envoyé. Partagez plutôt un lien d'invitation.",
+    "UPDATE_FAILED": "Impossible de modifier le rôle. Réessayez.",
+    "REMOVE_FAILED": "Impossible de retirer le membre. Réessayez."
   },
   "NAV": {
     "HOME": "Accueil",
@@ -281,8 +287,10 @@
       "NAME_PLACEHOLDER": "Nom du foyer",
       "DESCRIPTION_PLACEHOLDER": "Description",
       "SAVING": "Enregistrement…",
-      "SAVED": "Enregistré"
+      "SAVED": "Enregistré",
+      "SAVE_FAILED": "Échec de l'enregistrement"
     },
+    "CREATE_FAILED": "Impossible de créer le foyer. Réessayez.",
     "LOADING_HOME": "Chargement du foyer",
     "LOADING_MEMBERS": "Chargement des membres"
   },
@@ -294,6 +302,8 @@
     "INVITED_BY": "Invité par {email}",
     "UNKNOWN_INVITER": "inconnu",
     "ACCEPT": "Accepter",
+    "ACCEPTING": "Acceptation…",
+    "ACCEPT_FAILED": "Impossible d'accepter l'invitation. Elle a peut-être été annulée.",
     "ADD_HOME": "Ajouter un foyer",
     "ACCOUNT": "Compte",
     "SIGN_OUT": "Se déconnecter"

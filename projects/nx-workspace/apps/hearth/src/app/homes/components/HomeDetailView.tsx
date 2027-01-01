@@ -3,7 +3,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { supabase } from '../../../../libs/supabase';
 import { useAuth } from '../../providers/auth-provider';
-import { HTTP_METHOD } from '@vigilant-broccoli/common-js';
+import { useHome } from '../../providers/home-provider';
+import { HTTP_METHOD, HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
+import { Text } from '@vigilant-broccoli/react-lib';
+import { EMAIL_PATTERN, normalizeEmail } from '../../../lib/email';
+import { useTranslation } from '../../i18n';
 import {
   HOME_ROLE,
   HomeMember,
@@ -32,9 +36,34 @@ type Props = {
 const SAVE_DEBOUNCE_MS = 700;
 const SAVED_VISIBLE_MS = 1500;
 
+type MemberRow = {
+  id: string;
+  email: string;
+  status?: string;
+  origin?: string;
+  role?: string;
+  created_at?: string;
+};
+
+const toHomeMember = (m: MemberRow): HomeMember => ({
+  id: m.id,
+  email: m.email,
+  status: (m.status ?? MEMBER_STATUS.ACCEPTED) as MemberStatus,
+  origin: m.origin as MemberOrigin | undefined,
+  role: (m.role ?? HOME_ROLE.MEMBER) as HomeRole,
+  createdAt: m.created_at ?? '',
+});
+
+const isJoined = (m: HomeMember) =>
+  m.role === HOME_ROLE.OWNER || m.status === MEMBER_STATUS.ACCEPTED;
+
 export const HomeDetailView = ({ homeId, section }: Props) => {
   const session = useAuth();
+  const { t } = useTranslation();
+  const { refreshHomes } = useHome();
   const jsonHeaders = useJsonAuthHeaders();
+  // Outcomes with no row or dialog left to show them, e.g. a failed removal.
+  const [notice, setNotice] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [status, setStatus] = useState<SaveStatus>('idle');
@@ -64,7 +93,7 @@ export const HomeDetailView = ({ homeId, section }: Props) => {
     if (!loaded || !dirtyRef.current || !name.trim()) return;
     setStatus('saving');
     const timer = setTimeout(async () => {
-      await fetch(`/api/homes/${homeId}`, {
+      const res = await fetch(`/api/homes/${homeId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -72,12 +101,19 @@ export const HomeDetailView = ({ homeId, section }: Props) => {
           description,
           accessToken: session?.access_token,
         }),
-      });
+      }).catch(() => null);
+      // Stays dirty, so the next keystroke retries the save.
+      if (!res?.ok) {
+        setStatus('error');
+        return;
+      }
       setStatus('saved');
+      // The topbar home picker shows the name from the provider.
+      refreshHomes();
       setTimeout(() => setStatus('idle'), SAVED_VISIBLE_MS);
     }, SAVE_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [name, description, loaded, homeId, session?.access_token]);
+  }, [name, description, loaded, homeId, session?.access_token, refreshHomes]);
 
   useEffect(() => {
     if (!session?.access_token) return;
@@ -87,14 +123,7 @@ export const HomeDetailView = ({ homeId, section }: Props) => {
       .then(r => r.json())
       .then((data: unknown) => {
         if (Array.isArray(data)) {
-          const mapped = data.map((m: Record<string, string>) => ({
-            id: m.id,
-            email: m.email,
-            status: (m.status ?? MEMBER_STATUS.ACCEPTED) as MemberStatus,
-            origin: m.origin as MemberOrigin | undefined,
-            role: (m.role ?? HOME_ROLE.MEMBER) as HomeRole,
-            createdAt: m.created_at ?? '',
-          }));
+          const mapped = data.map(toHomeMember);
           setMembers(mapped);
           const currentMember = mapped.find(
             m => m.email === session?.user.email,
@@ -115,22 +144,34 @@ export const HomeDetailView = ({ homeId, section }: Props) => {
     setDescription(v);
   };
 
+  // Throws a message for the invite form to show; the dialog stays open.
   const inviteMember = async (member: HomeMember): Promise<HomeMember> => {
-    await fetch(`/api/homes/${homeId}/members`, {
+    setNotice(null);
+    const email = normalizeEmail(member.email);
+    if (!EMAIL_PATTERN.test(email)) {
+      throw new Error(t('MEMBERS.INVITE_INVALID_EMAIL'));
+    }
+    if (members.some(m => m.email.toLowerCase() === email && isJoined(m))) {
+      throw new Error(t('MEMBERS.INVITE_ALREADY_MEMBER'));
+    }
+    const res = await fetch(`/api/homes/${homeId}/members`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email: member.email,
-        accessToken: session?.access_token,
-      }),
-    });
-    return {
-      id: crypto.randomUUID(),
-      email: member.email,
-      status: MEMBER_STATUS.PENDING,
-      role: HOME_ROLE.MEMBER,
-      createdAt: new Date().toISOString(),
+      body: JSON.stringify({ email, accessToken: session?.access_token }),
+    }).catch(() => null);
+    if (res?.status === HTTP_STATUS_CODES.CONFLICT) {
+      throw new Error(t('MEMBERS.INVITE_ALREADY_MEMBER'));
+    }
+    if (!res?.ok) throw new Error(t('MEMBERS.INVITE_FAILED'));
+    const { member: row, emailSent } = (await res.json()) as {
+      member: MemberRow;
+      emailSent: boolean;
     };
+    if (!emailSent) setNotice(t('MEMBERS.INVITE_EMAIL_FAILED', { email }));
+    // Re-inviting a pending address or a requester upserts the same row, which
+    // the list then appends, so drop the old copy first.
+    setMembers(prev => prev.filter(m => m.id !== row.id));
+    return toHomeMember(row);
   };
 
   const resolveJoinRequest = async (
@@ -163,8 +204,10 @@ export const HomeDetailView = ({ homeId, section }: Props) => {
     return ok;
   };
 
+  // Both throw on failure: the role form rolls back and the list keeps the row.
   const updateMemberRole = async (memberId: string, role: HomeRole) => {
-    await fetch(`/api/homes/${homeId}/members`, {
+    setNotice(null);
+    const res = await fetch(`/api/homes/${homeId}/members`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -172,16 +215,25 @@ export const HomeDetailView = ({ homeId, section }: Props) => {
         role,
         accessToken: session?.access_token,
       }),
-    });
+    }).catch(() => null);
+    if (!res?.ok) {
+      setNotice(t('MEMBERS.UPDATE_FAILED'));
+      throw new Error(t('MEMBERS.UPDATE_FAILED'));
+    }
     setMembers(prev => prev.map(m => (m.id === memberId ? { ...m, role } : m)));
   };
 
   const deleteMember = async (memberId: string | number) => {
-    await fetch(`/api/homes/${homeId}/members`, {
+    setNotice(null);
+    const res = await fetch(`/api/homes/${homeId}/members`, {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ memberId, accessToken: session?.access_token }),
-    });
+    }).catch(() => null);
+    if (!res?.ok) {
+      setNotice(t('MEMBERS.REMOVE_FAILED'));
+      throw new Error(t('MEMBERS.REMOVE_FAILED'));
+    }
   };
 
   if (!loaded) return <HomeDetailSkeleton section={section} />;
@@ -217,6 +269,11 @@ export const HomeDetailView = ({ homeId, section }: Props) => {
             onApproveRequest={approveRequest}
             onRejectRequest={rejectRequest}
           />
+          {notice && (
+            <Text size="2" color="red" as="p" role="alert">
+              {notice}
+            </Text>
+          )}
           {membersLoaded && (isOwner || isAdmin) && (
             <InviteLinkControls homeId={homeId} />
           )}

@@ -3,11 +3,9 @@ import { HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
 import { authorizeAppAdmin } from '../../../../../libs/app-admin';
 import { sendEmail } from '../../../../../libs/send-email';
 import { createAdminClient } from '../../../../../libs/supabase-server';
+import { EMAIL_PATTERN, normalizeEmail } from '../../../../lib/email';
 
 export const runtime = 'nodejs';
-
-// Domain labels exclude `.` so the match stays linear (CodeQL polynomial ReDoS).
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
 export async function GET(request: NextRequest) {
   const { error } = await authorizeAppAdmin(request);
@@ -25,9 +23,7 @@ export async function POST(request: NextRequest) {
   if (error) return error;
 
   const { email } = await request.json();
-  const normalizedEmail = String(email ?? '')
-    .trim()
-    .toLowerCase();
+  const normalizedEmail = normalizeEmail(email);
   if (!EMAIL_PATTERN.test(normalizedEmail)) {
     return Response.json(
       { error: 'A valid email is required' },

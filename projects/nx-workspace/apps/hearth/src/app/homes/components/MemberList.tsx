@@ -73,6 +73,7 @@ const MemberFormComponent = ({
   const [email, setEmail] = useState(initialFormValues.email);
   const [role, setRole] = useState<HomeRole>(initialFormValues.role);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const [confirmingAdmin, setConfirmingAdmin] = useState(false);
 
@@ -98,9 +99,14 @@ const MemberFormComponent = ({
   };
 
   const handleSubmit = async () => {
-    if (!email.trim()) return;
+    if (!email.trim() || submitting) return;
     setSubmitting(true);
-    await submitHandler({ ...initialFormValues, email, role }, formType);
+    setSubmitError(null);
+    try {
+      await submitHandler({ ...initialFormValues, email, role }, formType);
+    } catch (e) {
+      setSubmitError((e as Error).message);
+    }
     setSubmitting(false);
   };
 
@@ -112,10 +118,23 @@ const MemberFormComponent = ({
         </Text>
         <Input
           placeholder="member@example.com"
+          type="email"
           value={email}
-          onChange={e => setEmail(e.target.value)}
+          onChange={e => {
+            setEmail(e.target.value);
+            setSubmitError(null);
+          }}
+          onKeyDown={e => {
+            if (e.key === 'Enter' && formType === FORM_TYPE.CREATE)
+              handleSubmit();
+          }}
           disabled={formType === FORM_TYPE.UPDATE}
         />
+        {submitError && (
+          <Text size="1" color="red" as="p" mt="1" role="alert">
+            {submitError}
+          </Text>
+        )}
       </div>
       {formType === FORM_TYPE.UPDATE && (
         <div>

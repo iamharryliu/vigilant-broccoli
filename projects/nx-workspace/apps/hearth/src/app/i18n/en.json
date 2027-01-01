@@ -222,7 +222,13 @@
     "APPROVE": "Approve",
     "REJECT": "Reject",
     "RESOLVING": "Working…",
-    "RESOLVE_FAILED": "Couldn't update the request. Try again."
+    "RESOLVE_FAILED": "Couldn't update the request. Try again.",
+    "INVITE_INVALID_EMAIL": "Enter a valid email address.",
+    "INVITE_ALREADY_MEMBER": "That person is already a member of this home.",
+    "INVITE_FAILED": "Couldn't send the invite. Try again.",
+    "INVITE_EMAIL_FAILED": "Invite saved for {email}, but the email didn't send. Share an invite link instead.",
+    "UPDATE_FAILED": "Couldn't change the role. Try again.",
+    "REMOVE_FAILED": "Couldn't remove the member. Try again."
   },
   "NAV": {
     "HOME": "Home",
@@ -281,8 +287,10 @@
       "NAME_PLACEHOLDER": "Home name",
       "DESCRIPTION_PLACEHOLDER": "Description",
       "SAVING": "Saving…",
-      "SAVED": "Saved"
+      "SAVED": "Saved",
+      "SAVE_FAILED": "Couldn't save"
     },
+    "CREATE_FAILED": "Couldn't create the home. Try again.",
     "LOADING_HOME": "Loading home",
     "LOADING_MEMBERS": "Loading members"
   },
@@ -294,6 +302,8 @@
     "INVITED_BY": "Invited by {email}",
     "UNKNOWN_INVITER": "unknown",
     "ACCEPT": "Accept",
+    "ACCEPTING": "Accepting…",
+    "ACCEPT_FAILED": "Couldn't accept the invite. It may have been cancelled.",
     "ADD_HOME": "Add new home",
     "ACCOUNT": "Account",
     "SIGN_OUT": "Sign out"

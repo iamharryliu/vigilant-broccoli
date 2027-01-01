@@ -35,9 +35,10 @@ See [Role Management](./role-management.md) for role definitions and permissions
 
 ## Invite flow
 
-1. Owner/admin invites by email → `home_members` row inserted + `inviteUserByEmail` (admin client)
-2. Invitee sees pending invites on `/` → clicks Accept
-3. Accept calls `POST /api/auth/accept-invites` → sets `user_id` + `status = accepted`
+1. Owner/admin invites by email → `POST /api/homes/[id]/members` checks the address against `EMAIL_PATTERN` (`src/lib/email.ts`, 400), refuses an already accepted member (409), upserts the `home_members` row and emails the invitee. It returns `{ member, emailSent }`: the list shows the real row, and a failed email is reported as a notice instead of failing the invite, since the row already exists. Re-inviting a pending address reuses its row.
+2. Invitee sees pending invites in the topbar bell → clicks Accept
+3. Accept calls `POST /api/auth/accept-invites` → sets `user_id` + `status = accepted` (404 when no pending invite matched), then the topbar refreshes the home list and switches to the joined home
+4. Role changes and removals (`PATCH`/`DELETE /members`) return 404 when RLS matched no row; the client rolls back and shows an error notice under the list
 
 ## Invite link flow
 
