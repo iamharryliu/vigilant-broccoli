@@ -11,8 +11,8 @@ resource "google_service_account" "vb_free_vm" {
 }
 
 # Read once on first boot by wg-init.sh and cloudflared-init.sh (packer/scripts).
-# VB_VM_WG_SERVER_PUBLIC_KEY, VB_VM_VAULT_ROOT_TOKEN and VB_VM_VAULT_UNSEAL_KEYS
-# are only read by operators' gcloud, never on the VM.
+# VB_VM_VAULT_ROOT_TOKEN and VB_VM_VAULT_UNSEAL_KEYS are only read by
+# operators' gcloud, never on the VM.
 resource "google_secret_manager_secret_iam_member" "vb_free_vm_secret_accessor" {
   for_each = {
     wg_server_private_key      = google_secret_manager_secret.wg_server_private_key.id
