@@ -32,3 +32,15 @@ resource "google_service_account" "vb_vm_packer_build" {
   display_name = "vb-vm Packer build VM"
   description  = "Attached to transient Packer build VMs (packer/vb-vm.pkr.hcl); no roles, no secret or KMS access."
 }
+
+# No workload runs as the default compute SA any more, but it kept the
+# automatic project-level roles/editor grant, which Terraform does not manage.
+# Deleted, it can be undeleted for 30 days only; re-enabling the Compute API
+# does not recreate it, so give every future GCP workload (including services
+# that default to it, such as Cloud Run or Cloud Build) its own SA. NONE keeps
+# removing this block from resurrecting an editor-holding identity.
+resource "google_project_default_service_accounts" "this" {
+  project        = data.google_project.project.project_id
+  action         = "DELETE"
+  restore_policy = "NONE"
+}
