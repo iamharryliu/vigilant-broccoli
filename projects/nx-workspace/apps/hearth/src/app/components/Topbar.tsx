@@ -178,7 +178,13 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
                       </Button>
                     </div>
                     {acceptFailedId === invite.id && (
-                      <Text size="1" color="red" as="p" mt="1" role="alert">
+                      <Text
+                        size="1"
+                        color="red"
+                        as="p"
+                        className="mt-1"
+                        role="alert"
+                      >
                         {t('TOPBAR.ACCEPT_FAILED')}
                       </Text>
                     )}

@@ -131,7 +131,7 @@ const MemberFormComponent = ({
           disabled={formType === FORM_TYPE.UPDATE}
         />
         {submitError && (
-          <Text size="1" color="red" as="p" mt="1" role="alert">
+          <Text size="1" color="red" as="p" className="mt-1" role="alert">
             {submitError}
           </Text>
         )}

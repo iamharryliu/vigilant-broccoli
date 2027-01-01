@@ -74,7 +74,7 @@ export const CreateHomeDialog = ({ open, onOpenChange }: Props) => {
             saving={saving}
           />
           {failed && (
-            <Text size="2" color="red" as="p" mt="2" role="alert">
+            <Text size="2" color="red" as="p" className="mt-2" role="alert">
               {t('HOME_SETTINGS.CREATE_FAILED')}
             </Text>
           )}

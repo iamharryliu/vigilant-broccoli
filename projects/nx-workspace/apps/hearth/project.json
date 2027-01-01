@@ -75,7 +75,18 @@
       }
     },
     "typecheck": {
-      "dependsOn": ["generate-in-season-produce"]
+      "executor": "nx:run-commands",
+      "cache": true,
+      "dependsOn": ["generate-in-season-produce"],
+      "inputs": [
+        "default",
+        "^default",
+        { "externalDependencies": ["typescript"] }
+      ],
+      "options": {
+        "cwd": "apps/hearth",
+        "command": "tsc --noEmit -p tsconfig.json"
+      }
     },
     "lint": {
       "executor": "@nx/eslint:lint",
