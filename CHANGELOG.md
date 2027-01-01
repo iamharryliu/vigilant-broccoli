@@ -17,6 +17,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 - The phone agenda now matches Google Calendar's agenda: all-day events no longer land a day early west of UTC, an event running past midnight shows its start time and then "Until <end>" the next day instead of two all-day rows, today's finished events stay listed, past days of ongoing events are hidden, and timed rows show start–end. ([#2070](https://github.com/iamharryliu/vigilant-broccoli/pull/2070))
 - The borderless Tasks tab spans the screen width so its list lines up with the other tabs and each row's highlight is no longer cut off at the left edge. ([#2072](https://github.com/iamharryliu/vigilant-broccoli/pull/2072))
 
+### react-lib-language-learning
+
+- Language Settings in mobile-manager-next and local-manager-next can export seen and mastered words and settings to a JSON file and import one on another device, replacing that device's progress after a confirmation. (PR: pending)
+
 </details>
 
 <details>
