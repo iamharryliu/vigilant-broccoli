@@ -16,6 +16,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - The owner's Job Hunt container has a Send feedback row at the bottom of the sidebar that files a bug, UI or idea ticket to feedback-service, shown on local-manager-next's Tickets page as Job Hunt; the public Docker image and the demo leave it out. ([#2077](https://github.com/iamharryliu/vigilant-broccoli/pull/2077))
 
+### local-manager-next
+
+- The Tickets page's status selects show each status's color dot beside the option and the selected value, and the App, Status and Type filters have visible labels. ([#2078](https://github.com/iamharryliu/vigilant-broccoli/pull/2078))
+
 ### mobile-manager-next
 
 - The phone agenda now matches Google Calendar's agenda: all-day events no longer land a day early west of UTC, an event running past midnight shows its start time and then "Until <end>" the next day instead of two all-day rows, today's finished events stay listed, past days of ongoing events are hidden, and timed rows show start–end. ([#2070](https://github.com/iamharryliu/vigilant-broccoli/pull/2070))

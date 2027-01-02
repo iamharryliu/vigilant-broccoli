@@ -28,8 +28,8 @@ The `/tickets` page (sidebar entry `SIDEBAR_ROUTE.TICKETS` with a `Ticket` icon)
 
 ## Page
 
-- Select filters for app, status and type (values from `FEEDBACK_APP`, `FEEDBACK_STATUS` and `FEEDBACK_TYPE` in `@vigilant-broccoli/common-js`) refetch the list; there is no text search.
-- Each card is tinted with a left accent by status (`STATUS_COLOR_CLASS`: open blue, triaged amber, in progress purple, closed green, unknown gray), explained by a legend row above the filters.
+- Labelled App, Status and Type select filters (values from `FEEDBACK_APP`, `FEEDBACK_STATUS` and `FEEDBACK_TYPE` in `@vigilant-broccoli/common-js`) refetch the list; there is no text search.
+- Each card is tinted with a left accent by status (`STATUS_COLOR_CLASS`: open blue, triaged amber, in progress purple, closed green, unknown gray), explained by a legend row above the filters. The same colors show as a dot beside each status in the legend, in the Status filter and in each card's Status `Select` (options and selected value).
 - Each card shows type and app badges, created time, message, page url, user agent, a labelled Status `Select` and, at the far right of the header row, a react-lib `EllipsisCTA` menu holding Solve with agent and a confirmed red Delete; the row disappears once the server has deleted it, and a failure keeps it with an error toast. `status` is free text in the table, so an unknown value is shown as-is and added to that row's options.
 - Changing the status updates the card at once and rolls back with an error toast when the request fails.
 - Console errors sit in a collapsed "Show console errors (n)" section.

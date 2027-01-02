@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useState } from 'react';
 import { Bot, ExternalLink, Loader2, RefreshCw, Trash2 } from 'lucide-react';
 import {
   CONTENT_TYPE_HEADER,
@@ -65,17 +65,43 @@ const STATUS_COLOR_CLASS: Record<string, { card: string; dot: string }> = {
   },
 };
 const UNKNOWN_STATUS_CARD_CLASS = 'border-l-gray-400';
+const UNKNOWN_STATUS_DOT_CLASS = 'bg-gray-400';
+
+// Radix mirrors the item text into the trigger, so the dot shows on the
+// selected value too; the "All statuses" filter option gets none.
+const StatusOption = ({ status }: { status: string }) => (
+  <span className="flex items-center gap-1.5">
+    {status !== ALL_FILTER && (
+      <span
+        className={`h-2 w-2 shrink-0 rounded-full ${STATUS_COLOR_CLASS[status]?.dot ?? UNKNOWN_STATUS_DOT_CLASS}`}
+      />
+    )}
+    {FEEDBACK_STATUS_LABELS[status] ?? status}
+  </span>
+);
 
 const StatusLegend = () => (
   <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
     {TICKET_STATUS_OPTIONS.map(status => (
-      <span key={status} className="flex items-center gap-1">
-        <span
-          className={`h-2 w-2 rounded-full ${STATUS_COLOR_CLASS[status].dot}`}
-        />
-        {FEEDBACK_STATUS_LABELS[status]}
-      </span>
+      <StatusOption key={status} status={status} />
     ))}
+  </div>
+);
+
+const FilterField = ({
+  id,
+  label,
+  children,
+}: {
+  id: string;
+  label: string;
+  children: ReactNode;
+}) => (
+  <div className="flex flex-col gap-1">
+    <label htmlFor={id} className="text-xs text-gray-500 dark:text-gray-400">
+      {label}
+    </label>
+    {children}
   </div>
 );
 
@@ -90,7 +116,9 @@ const ACTIONS_RUN_URL = (runId: string) =>
 
 const LABEL = {
   SOLVE: 'Solve with agent',
+  APP: 'App',
   STATUS: 'Status',
+  TYPE: 'Type',
   DELETE: 'Delete',
   DELETE_TITLE: 'Delete this ticket?',
   DELETE_DESCRIPTION:
@@ -98,6 +126,12 @@ const LABEL = {
   REFRESH: 'Refresh',
   PR: 'PR',
   RUN: 'Run',
+};
+
+const FILTER_ID = {
+  APP: 'ticket-filter-app',
+  STATUS: 'ticket-filter-status',
+  TYPE: 'ticket-filter-type',
 };
 
 const MESSAGE = {
@@ -271,8 +305,8 @@ const TicketCard = ({
             value={ticket.status}
             onValueChange={status => onStatusChange(ticket, status)}
             options={statusOptions}
-            displayMapper={FEEDBACK_STATUS_LABELS}
-            triggerClassName="h-8 w-32"
+            renderItem={option => <StatusOption status={option} />}
+            triggerClassName="h-8 w-36"
           />
           <EllipsisCTA
             actions={[
@@ -416,30 +450,36 @@ export const FeedbackTicketsComponent = () => {
     <div className="flex flex-col gap-3 overflow-y-auto">
       <StatusLegend />
       <div className="flex flex-wrap gap-2">
-        <Select
-          aria-label="Filter by app"
-          value={app}
-          onValueChange={setApp}
-          options={FEEDBACK_APP_OPTIONS}
-          displayMapper={FEEDBACK_APP_LABELS}
-          triggerClassName="h-8 w-44"
-        />
-        <Select
-          aria-label="Filter by status"
-          value={status}
-          onValueChange={setStatus}
-          options={FEEDBACK_STATUS_OPTIONS}
-          displayMapper={FEEDBACK_STATUS_LABELS}
-          triggerClassName="h-8 w-40"
-        />
-        <Select
-          aria-label="Filter by type"
-          value={type}
-          onValueChange={setType}
-          options={FEEDBACK_TYPE_OPTIONS}
-          displayMapper={FEEDBACK_TYPE_LABELS}
-          triggerClassName="h-8 w-40"
-        />
+        <FilterField id={FILTER_ID.APP} label={LABEL.APP}>
+          <Select
+            id={FILTER_ID.APP}
+            value={app}
+            onValueChange={setApp}
+            options={FEEDBACK_APP_OPTIONS}
+            displayMapper={FEEDBACK_APP_LABELS}
+            triggerClassName="h-8 w-44"
+          />
+        </FilterField>
+        <FilterField id={FILTER_ID.STATUS} label={LABEL.STATUS}>
+          <Select
+            id={FILTER_ID.STATUS}
+            value={status}
+            onValueChange={setStatus}
+            options={FEEDBACK_STATUS_OPTIONS}
+            renderItem={option => <StatusOption status={option} />}
+            triggerClassName="h-8 w-40"
+          />
+        </FilterField>
+        <FilterField id={FILTER_ID.TYPE} label={LABEL.TYPE}>
+          <Select
+            id={FILTER_ID.TYPE}
+            value={type}
+            onValueChange={setType}
+            options={FEEDBACK_TYPE_OPTIONS}
+            displayMapper={FEEDBACK_TYPE_LABELS}
+            triggerClassName="h-8 w-40"
+          />
+        </FilterField>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       {!loaded && (
