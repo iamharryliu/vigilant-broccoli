@@ -18,6 +18,7 @@ import { FileConverterDemo } from '../demos/FileConverterDemo';
 import { LiveLocationsDemo } from '../demos/LiveLocationsDemo';
 import { NotepadEditorDemo } from '../demos/NotepadEditorDemo';
 import { VoiceTranscriberDemo } from '../demos/VoiceTranscriberDemo';
+import { GoogleMapsListExportDemo } from '../demos/GoogleMapsListExportDemo';
 import {
   CollapsibleList,
   CollapsibleListItemConfig,
@@ -30,6 +31,11 @@ const FEATURE_SECTIONS: CollapsibleListItemConfig[] = [
     id: 'live-locations',
     title: 'Live User Locations',
     content: <LiveLocationsDemo />,
+  },
+  {
+    id: 'google-maps-list-export',
+    title: 'Google Maps List Export (Bookmarklet)',
+    content: <GoogleMapsListExportDemo />,
   },
   {
     id: 'notepad-editor',
