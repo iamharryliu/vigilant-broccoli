@@ -70,3 +70,4 @@ The run's `--add-dir` covers the directories of both paths.
 
 - No personal data is baked in: the build replaces the owner's `notes/personal/career/resume.json` with `templates/resume.json` in both bundles and excludes it from file tracing, and the Dockerfile copies only build output and `templates/`. The user's files arrive through the mounts.
 - The app has no login; publish the port on `127.0.0.1` or put an authenticating proxy in front of it.
+- The sidebar's Send feedback row appears only when `NEXT_PUBLIC_FEEDBACK_SERVICE_URL` is set at build time. Next.js inlines it into the client bundle, so `deploy-container` must build without it, or the public image would post to this repo's feedback-service. Only this repo's launcher (`pnpm job-hunt:docker:up`) sets it, to production, whose CORS allowlist covers the container's origins.

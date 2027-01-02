@@ -22,6 +22,9 @@
         {
           "env": "NEXT_PUBLIC_JOB_HUNT_DEMO"
         },
+        {
+          "env": "NEXT_PUBLIC_FEEDBACK_SERVICE_URL"
+        },
         "{workspaceRoot}/notes/personal/job-hunt-workflow.md"
       ],
       "outputs": [

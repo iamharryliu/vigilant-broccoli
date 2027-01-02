@@ -13,6 +13,7 @@
 | App | Entry point |
 | --- | --- |
 | `hearth` | Last nav item in `Sidebar.tsx`, labelled by `NAV.SEND_FEEDBACK` in every locale; Hearth's sidebar only mounts once signed in. |
+| `job-hunt-next` | Last nav item in `app-sidebar.component.tsx`, labelled by `NAV.SEND_FEEDBACK`; only the owner's container sets the URL (`scripts/shell/job-hunt-docker-up.sh`), so the public image and demo hide it. |
 | `local-manager-next` | Item before Settings in `right-sidebar.component.tsx`, the app's only sidebar. |
 | `mobile-manager-next` | Footer row above sign out in `sidebar.tsx`; it closes the mobile drawer before opening the dialog. |
 

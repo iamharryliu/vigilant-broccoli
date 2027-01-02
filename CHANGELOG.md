@@ -12,6 +12,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - A new Calendar Agenda entry under `react-lib-calendar` shows the phone agenda with sample events covering overnight, multi-day and all-day cases. ([#2070](https://github.com/iamharryliu/vigilant-broccoli/pull/2070))
 
+### job-hunt-next
+
+- The owner's Job Hunt container has a Send feedback row at the bottom of the sidebar that files a bug, UI or idea ticket to feedback-service, shown on local-manager-next's Tickets page as Job Hunt; the public Docker image and the demo leave it out. (PR: pending)
+
 ### mobile-manager-next
 
 - The phone agenda now matches Google Calendar's agenda: all-day events no longer land a day early west of UTC, an event running past midnight shows its start time and then "Until <end>" the next day instead of two all-day rows, today's finished events stay listed, past days of ongoing events are hidden, and timed rows show start–end. ([#2070](https://github.com/iamharryliu/vigilant-broccoli/pull/2070))

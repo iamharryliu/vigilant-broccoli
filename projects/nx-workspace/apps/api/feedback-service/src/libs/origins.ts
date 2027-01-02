@@ -24,6 +24,10 @@ const ORIGINS_BY_ENVIRONMENT: Record<string, string[]> = {
     // local-manager-next runs under PM2 on the owner's machine.
     'https://manager.vigilant-broccoli.internal',
     'http://127.0.0.1:1337',
+    // job-hunt-next's container, direct and behind the local cluster's proxy.
+    'https://job-hunt.vigilant-broccoli.internal',
+    'http://localhost:4300',
+    'http://127.0.0.1:4300',
   ],
 };
 

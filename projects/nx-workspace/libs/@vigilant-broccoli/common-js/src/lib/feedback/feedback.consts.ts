@@ -20,6 +20,7 @@ export type FeedbackType = (typeof FEEDBACK_TYPE)[keyof typeof FEEDBACK_TYPE];
 // The app allowlist: feedback-service rejects any other `app` value.
 export const FEEDBACK_APP = {
   HEARTH: 'hearth',
+  JOB_HUNT: 'job-hunt-next',
   LOCAL_MANAGER: 'local-manager-next',
   MOBILE_MANAGER: 'mobile-manager-next',
 } as const;

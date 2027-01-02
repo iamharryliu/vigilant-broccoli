@@ -11,6 +11,7 @@ import {
   FileUser,
   LayoutGrid,
   ListChecks,
+  MessageSquareWarning,
   Network,
   Target,
   NotebookPen,
@@ -25,6 +26,7 @@ import {
   JOB_POSTINGS_PROGRESS_STATE,
   isJobPostingsBookmarkletMessage,
 } from '@vigilant-broccoli/job-application-bookmarklet';
+import { useOpenFeedback } from '@vigilant-broccoli/react-lib';
 import { toast } from '@vigilant-broccoli/react-lib/toaster';
 import { Sidebar } from '@vigilant-broccoli/sidebar';
 import {
@@ -113,6 +115,7 @@ export const AppSidebar = ({ mobileOpen, onMobileClose }: AppSidebarProps) => {
   const [helpOpen, setHelpOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const router = useRouter();
+  const openFeedback = useOpenFeedback();
 
   // Captures the embedding page's `?bookmarklet=` before the first in-app
   // link drops it.
@@ -176,6 +179,16 @@ export const AppSidebar = ({ mobileOpen, onMobileClose }: AppSidebarProps) => {
           })),
           toItem(APP_TAB.SKILLS_GLOSSARY),
           toItem(APP_TAB.SETTINGS),
+          ...(openFeedback
+            ? [
+                {
+                  id: 'send-feedback',
+                  label: t('NAV.SEND_FEEDBACK'),
+                  icon: MessageSquareWarning,
+                  onClick: openFeedback,
+                },
+              ]
+            : []),
         ]}
       />
       <JobApplicationHelpDialog
