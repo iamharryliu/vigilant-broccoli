@@ -18,4 +18,4 @@
 - Do not use `Button`'s automatic async loading alone to delay dismissal: the action primitive closes on click unless default is prevented.
 - The component gallery includes a harmless confirmation counter under Alert Dialog.
 - Existing CRUD list deletion and the manager's confirmation dialog use this shared component.
-- `DeleteItemConfirmationDialog` accepts `cancelLabel`, stays open during async deletion, and closes after success in both controlled and uncontrolled modes.
+- `DeleteItemConfirmationDialog` accepts `cancelLabel`, stays open during async deletion, and closes once it settles in both controlled and uncontrolled modes. A rejected `deleteItem` is swallowed so the caller's own error report is not hidden behind the dialog; CRUD lists keep the row because their removal only runs after success.

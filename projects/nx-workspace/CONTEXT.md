@@ -12,6 +12,7 @@
   - [Zone apps depend on `local-manager-next` for prefix, sign-in and deploy order](#zone-apps-depend-on-local-manager-next-for-prefix-sign-in-and-deploy-order)
   - [Next.js `typecheck` fails with TS6053 when run beside its own `build`](#nextjs-typecheck-fails-with-ts6053-when-run-beside-its-own-build)
   - [`ERR_PNPM_NO_MATURE_MATCHING_VERSION` means the requested release is under a day old](#err_pnpm_no_mature_matching_version-means-the-requested-release-is-under-a-day-old)
+  - [A `typecheck` target with only `dependsOn` is a silent no-op](#a-typecheck-target-with-only-dependson-is-a-silent-no-op)
 
 ## Nuances
 
@@ -61,3 +62,7 @@ A Next app whose `tsconfig.json` includes `dist/apps/<app>/.next/types/**/*.ts` 
 ### `ERR_PNPM_NO_MATURE_MATCHING_VERSION` means the requested release is under a day old
 
 pnpm 11 refuses releases younger than its one-day `minimumReleaseAge`. Without `minimumReleaseAgeStrict: true` in `pnpm-workspace.yaml`, `pnpm add`/`pnpm update` given a version or range only a too-new release satisfies (`pkg@1.2.3`, `pkg@^1.2.3`) appends it and its too-new dependencies to `minimumReleaseAgeExclude`, printing one log line and exiting 0; strict mode prompts on a TTY and fails non-interactively with this error. Keep strict on: lower the specifier to a release older than a day, or run `pnpm update <pkg>` without a version to get the newest mature one. Add an exclude only by hand with a reason, as for `verdaccio`.
+
+### A `typecheck` target with only `dependsOn` is a silent no-op
+
+When no plugin infers `typecheck` for a project, a `project.json` entry holding only `dependsOn` resolves to `nx:noop`: it runs the dependencies and reports success without type-checking. Hearth's did, so a bad prop passed `hearth:typecheck` locally and failed only in CI's `hearth:build` (`next build` type-checks). Give such a target `nx:run-commands` with `tsc --noEmit -p tsconfig.json`, as `mobile-manager-next` and Hearth do, and confirm with `pnpm nx show project <app> --json` that its executor is not `nx:noop`.

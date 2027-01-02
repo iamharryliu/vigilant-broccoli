@@ -68,7 +68,10 @@ export const DeleteItemConfirmationDialog = ({
               variant="destructive"
               onClick={async event => {
                 event.preventDefault();
-                await deleteItem();
+                // A rejection means the delete failed and the caller reports
+                // it; closing keeps that report visible instead of behind
+                // the dialog.
+                await deleteItem().catch(() => undefined);
                 setOpen(false);
               }}
             >

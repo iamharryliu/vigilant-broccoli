@@ -8,6 +8,12 @@ import {
 import { HTTP_STATUS_CODES } from '@vigilant-broccoli/common-js';
 import { sendEmail } from '../../../../../../libs/send-email';
 import { MEMBER_ORIGIN } from '../../../../../lib/types';
+import { EMAIL_PATTERN, normalizeEmail } from '../../../../../lib/email';
+
+const MEMBER_COLUMNS = 'id, email, status, origin, role, created_at, user_id';
+
+const jsonError = (error: string, status: number) =>
+  Response.json({ error }, { status });
 
 async function isHomeAdmin(homeId: string, userId: string): Promise<boolean> {
   const admin = createAdminClient();
@@ -117,7 +123,7 @@ export async function GET(
       .maybeSingle(),
     supabase
       .from('home_members')
-      .select('id, email, status, origin, role, created_at, user_id')
+      .select(MEMBER_COLUMNS)
       .eq('home_id', id)
       .order('created_at', { ascending: true }),
   ]);
@@ -152,46 +158,64 @@ export async function POST(
     data: { user },
   } = await supabase.auth.getUser();
 
-  const normalizedEmail = email.trim().toLowerCase();
+  const normalizedEmail = normalizeEmail(email);
+  if (!EMAIL_PATTERN.test(normalizedEmail)) {
+    return jsonError(
+      'A valid email is required',
+      HTTP_STATUS_CODES.BAD_REQUEST,
+    );
+  }
 
   const canManage = user && (await isHomeAdmin(id, user.id));
   const writeClient = canManage ? createAdminClient() : supabase;
 
-  const { error: insertError } = await writeClient.from('home_members').upsert(
-    {
-      home_id: Number(id),
-      email: normalizedEmail,
-      // An explicit invite supersedes a pending join request from the same email.
-      origin: MEMBER_ORIGIN.INVITED,
-      invited_by: user?.id,
-      invited_by_email: user?.email,
-    },
-    { onConflict: 'home_id,email' },
-  );
+  // The upsert would keep an accepted row as is yet still email an invite.
+  const { data: existing } = await writeClient
+    .from('home_members')
+    .select('status')
+    .eq('home_id', id)
+    .eq('email', normalizedEmail)
+    .maybeSingle();
+  if (existing?.status === ACCEPTED_STATUS) {
+    return jsonError('Already a member', HTTP_STATUS_CODES.CONFLICT);
+  }
+
+  const { data: member, error: insertError } = await writeClient
+    .from('home_members')
+    .upsert(
+      {
+        home_id: Number(id),
+        email: normalizedEmail,
+        // An explicit invite supersedes a pending join request from the same email.
+        origin: MEMBER_ORIGIN.INVITED,
+        invited_by: user?.id,
+        invited_by_email: user?.email,
+      },
+      { onConflict: 'home_id,email' },
+    )
+    .select(MEMBER_COLUMNS)
+    .single();
 
   if (insertError) {
-    return Response.json(
-      { error: insertError.message },
-      { status: HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR },
+    return jsonError(
+      insertError.message,
+      HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR,
     );
   }
 
-  try {
-    await sendEmail(
-      normalizedEmail,
-      `You've been invited to a home`,
-      `<p>Hi,</p>
+  // The row stands either way, so a failed email is reported, not an error.
+  const emailSent = await sendEmail(
+    normalizedEmail,
+    `You've been invited to a home`,
+    `<p>Hi,</p>
 <p>You've been invited to join a home by ${user?.email}.</p>
 <p><a href="${request.nextUrl.origin}/auth/callback">Click here to accept the invite</a></p>`,
-    );
-  } catch (e) {
-    return Response.json(
-      { error: (e as Error).message },
-      { status: HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR },
-    );
-  }
+  ).then(
+    () => true,
+    () => false,
+  );
 
-  return Response.json({ success: true });
+  return Response.json({ member, emailSent });
 }
 
 export async function PATCH(
@@ -207,17 +231,19 @@ export async function PATCH(
   const canManage = user && (await isHomeAdmin(id, user.id));
   const client = canManage ? createAdminClient() : userClient;
 
-  const { error } = await client
+  const { data, error } = await client
     .from('home_members')
     .update({ role })
     .eq('id', memberId)
-    .eq('home_id', id);
+    .eq('home_id', id)
+    .select('id');
 
   if (error) {
-    return Response.json(
-      { error: error.message },
-      { status: HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR },
-    );
+    return jsonError(error.message, HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR);
+  }
+  // RLS filters rows the caller cannot manage without raising an error.
+  if (!data?.length) {
+    return jsonError('Member not found', HTTP_STATUS_CODES.INVALID_PATH);
   }
 
   return Response.json({ success: true });
@@ -236,17 +262,18 @@ export async function DELETE(
   const canManage = user && (await isHomeAdmin(id, user.id));
   const client = canManage ? createAdminClient() : userClient;
 
-  const { error } = await client
+  const { data, error } = await client
     .from('home_members')
     .delete()
     .eq('id', memberId)
-    .eq('home_id', id);
+    .eq('home_id', id)
+    .select('id');
 
   if (error) {
-    return Response.json(
-      { error: error.message },
-      { status: HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR },
-    );
+    return jsonError(error.message, HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR);
+  }
+  if (!data?.length) {
+    return jsonError('Member not found', HTTP_STATUS_CODES.INVALID_PATH);
   }
 
   return Response.json({ success: true });

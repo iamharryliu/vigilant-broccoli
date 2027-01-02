@@ -222,7 +222,13 @@
     "APPROVE": "Aprobar",
     "REJECT": "Rechazar",
     "RESOLVING": "Procesando…",
-    "RESOLVE_FAILED": "No se pudo actualizar la solicitud. Inténtalo de nuevo."
+    "RESOLVE_FAILED": "No se pudo actualizar la solicitud. Inténtalo de nuevo.",
+    "INVITE_INVALID_EMAIL": "Introduce una dirección de correo válida.",
+    "INVITE_ALREADY_MEMBER": "Esa persona ya es miembro de este hogar.",
+    "INVITE_FAILED": "No se pudo enviar la invitación. Inténtalo de nuevo.",
+    "INVITE_EMAIL_FAILED": "Invitación guardada para {email}, pero el correo no se envió. Comparte un enlace de invitación en su lugar.",
+    "UPDATE_FAILED": "No se pudo cambiar el rol. Inténtalo de nuevo.",
+    "REMOVE_FAILED": "No se pudo eliminar al miembro. Inténtalo de nuevo."
   },
   "NAV": {
     "HOME": "Inicio",
@@ -281,8 +287,10 @@
       "NAME_PLACEHOLDER": "Nombre del hogar",
       "DESCRIPTION_PLACEHOLDER": "Descripción",
       "SAVING": "Guardando…",
-      "SAVED": "Guardado"
+      "SAVED": "Guardado",
+      "SAVE_FAILED": "No se pudo guardar"
     },
+    "CREATE_FAILED": "No se pudo crear el hogar. Inténtalo de nuevo.",
     "LOADING_HOME": "Cargando hogar",
     "LOADING_MEMBERS": "Cargando miembros"
   },
@@ -294,6 +302,8 @@
     "INVITED_BY": "Invitado por {email}",
     "UNKNOWN_INVITER": "desconocido",
     "ACCEPT": "Aceptar",
+    "ACCEPTING": "Aceptando…",
+    "ACCEPT_FAILED": "No se pudo aceptar la invitación. Puede que se haya cancelado.",
     "ADD_HOME": "Añadir hogar nuevo",
     "ACCOUNT": "Cuenta",
     "SIGN_OUT": "Cerrar sesión"

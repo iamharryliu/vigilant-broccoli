@@ -222,7 +222,13 @@
     "APPROVE": "批准",
     "REJECT": "拒绝",
     "RESOLVING": "处理中…",
-    "RESOLVE_FAILED": "无法更新申请，请重试。"
+    "RESOLVE_FAILED": "无法更新申请，请重试。",
+    "INVITE_INVALID_EMAIL": "请输入有效的电子邮件地址。",
+    "INVITE_ALREADY_MEMBER": "此人已是该家庭的成员。",
+    "INVITE_FAILED": "无法发送邀请，请重试。",
+    "INVITE_EMAIL_FAILED": "已为 {email} 保存邀请，但邮件未能发送。请改为分享邀请链接。",
+    "UPDATE_FAILED": "无法更改角色，请重试。",
+    "REMOVE_FAILED": "无法移除成员，请重试。"
   },
   "NAV": {
     "HOME": "首页",
@@ -281,8 +287,10 @@
       "NAME_PLACEHOLDER": "家庭名称",
       "DESCRIPTION_PLACEHOLDER": "描述",
       "SAVING": "正在保存…",
-      "SAVED": "已保存"
+      "SAVED": "已保存",
+      "SAVE_FAILED": "保存失败"
     },
+    "CREATE_FAILED": "无法创建家庭，请重试。",
     "LOADING_HOME": "正在加载家庭",
     "LOADING_MEMBERS": "正在加载成员"
   },
@@ -294,6 +302,8 @@
     "INVITED_BY": "由 {email} 邀请",
     "UNKNOWN_INVITER": "未知",
     "ACCEPT": "接受",
+    "ACCEPTING": "正在接受…",
+    "ACCEPT_FAILED": "无法接受邀请，该邀请可能已被取消。",
     "ADD_HOME": "添加新家庭",
     "ACCOUNT": "账户",
     "SIGN_OUT": "退出登录"

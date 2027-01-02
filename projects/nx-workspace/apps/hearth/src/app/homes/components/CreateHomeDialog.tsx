@@ -6,8 +6,10 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
+  Text,
 } from '@vigilant-broccoli/react-lib';
 import { supabase } from '../../../../libs/supabase';
+import { useTranslation } from '../../i18n';
 import { useAuth } from '../../providers/auth-provider';
 import { useHome } from '../../providers/home-provider';
 import { HomeForm } from './HomeForm';
@@ -19,15 +21,18 @@ type Props = {
 
 export const CreateHomeDialog = ({ open, onOpenChange }: Props) => {
   const session = useAuth();
+  const { t } = useTranslation();
   const { refreshHomes, setSelectedHomeId } = useHome();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const handleCreate = async () => {
     if (!name.trim() || !session?.user.id) return;
     setSaving(true);
-    const { data } = await supabase
+    setFailed(false);
+    const { data, error } = await supabase
       .from('homes')
       .insert({
         name: name.trim(),
@@ -36,9 +41,14 @@ export const CreateHomeDialog = ({ open, onOpenChange }: Props) => {
       })
       .select('id')
       .single();
-    await refreshHomes();
-    if (data?.id) setSelectedHomeId(data.id);
     setSaving(false);
+    // An RLS refusal (e.g. a spent creation invite) keeps the dialog open.
+    if (error || !data) {
+      setFailed(true);
+      return;
+    }
+    await refreshHomes();
+    setSelectedHomeId(data.id);
     setName('');
     setDescription('');
     onOpenChange(false);
@@ -63,6 +73,11 @@ export const CreateHomeDialog = ({ open, onOpenChange }: Props) => {
             saveLabel="Create"
             saving={saving}
           />
+          {failed && (
+            <Text size="2" color="red" as="p" className="mt-2" role="alert">
+              {t('HOME_SETTINGS.CREATE_FAILED')}
+            </Text>
+          )}
         </div>
       </DialogContent>
     </Dialog>

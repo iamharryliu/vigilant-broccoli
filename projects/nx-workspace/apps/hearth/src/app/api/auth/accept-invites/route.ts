@@ -38,18 +38,26 @@ export async function POST(request: NextRequest) {
       { status: HTTP_STATUS_CODES.UNAUTHORIZED },
     );
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('home_members')
     .update({ user_id: user.id, status: 'accepted' })
     .eq('home_id', homeId)
     .eq('email', user.email)
     .eq('status', 'pending')
-    .eq('origin', MEMBER_ORIGIN.INVITED);
+    .eq('origin', MEMBER_ORIGIN.INVITED)
+    .select('id');
 
   if (error) {
     return Response.json(
       { error: error.message },
       { status: HTTP_STATUS_CODES.INTERNAL_SERVER_ERROR },
+    );
+  }
+  // A cancelled or already-accepted invite matches no row and raises no error.
+  if (!data?.length) {
+    return Response.json(
+      { error: 'Invite not found' },
+      { status: HTTP_STATUS_CODES.INVALID_PATH },
     );
   }
 

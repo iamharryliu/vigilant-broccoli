@@ -3,7 +3,7 @@
 import { Button, Input, Text } from '@vigilant-broccoli/react-lib';
 import { useTranslation } from '../../i18n';
 
-export type SaveStatus = 'idle' | 'saving' | 'saved';
+export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 type Props = {
   name: string;
@@ -33,6 +33,7 @@ export const HomeForm = ({
     idle: '',
     saving: t('HOME_SETTINGS.FORM.SAVING'),
     saved: t('HOME_SETTINGS.FORM.SAVED'),
+    error: t('HOME_SETTINGS.FORM.SAVE_FAILED'),
   };
 
   return (
@@ -45,7 +46,7 @@ export const HomeForm = ({
           {!disabled && status && (
             <Text
               size="1"
-              color="gray"
+              color={status === 'error' ? 'red' : 'gray'}
               className={`transition-opacity duration-300 ${
                 status === 'idle' ? 'opacity-0' : 'opacity-100'
               }`}

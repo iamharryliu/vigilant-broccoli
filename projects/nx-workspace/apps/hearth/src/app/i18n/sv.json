@@ -222,7 +222,13 @@
     "APPROVE": "Godkänn",
     "REJECT": "Avvisa",
     "RESOLVING": "Arbetar…",
-    "RESOLVE_FAILED": "Kunde inte uppdatera begäran. Försök igen."
+    "RESOLVE_FAILED": "Kunde inte uppdatera begäran. Försök igen.",
+    "INVITE_INVALID_EMAIL": "Ange en giltig e-postadress.",
+    "INVITE_ALREADY_MEMBER": "Den personen är redan medlem i det här hemmet.",
+    "INVITE_FAILED": "Kunde inte skicka inbjudan. Försök igen.",
+    "INVITE_EMAIL_FAILED": "Inbjudan sparad för {email}, men e-postmeddelandet skickades inte. Dela en inbjudningslänk i stället.",
+    "UPDATE_FAILED": "Kunde inte ändra rollen. Försök igen.",
+    "REMOVE_FAILED": "Kunde inte ta bort medlemmen. Försök igen."
   },
   "NAV": {
     "HOME": "Hem",
@@ -281,8 +287,10 @@
       "NAME_PLACEHOLDER": "Hemmets namn",
       "DESCRIPTION_PLACEHOLDER": "Beskrivning",
       "SAVING": "Sparar…",
-      "SAVED": "Sparat"
+      "SAVED": "Sparat",
+      "SAVE_FAILED": "Kunde inte spara"
     },
+    "CREATE_FAILED": "Kunde inte skapa hemmet. Försök igen.",
     "LOADING_HOME": "Laddar hem",
     "LOADING_MEMBERS": "Laddar medlemmar"
   },
@@ -294,6 +302,8 @@
     "INVITED_BY": "Inbjuden av {email}",
     "UNKNOWN_INVITER": "okänd",
     "ACCEPT": "Acceptera",
+    "ACCEPTING": "Accepterar…",
+    "ACCEPT_FAILED": "Kunde inte acceptera inbjudan. Den kan ha återkallats.",
     "ADD_HOME": "Lägg till nytt hem",
     "ACCOUNT": "Konto",
     "SIGN_OUT": "Logga ut"
