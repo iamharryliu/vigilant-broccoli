@@ -36,8 +36,8 @@ How `POST /feedback` accepts, filters and stores tickets from react-lib's `Feedb
 
 ## Allowed Apps and Origins
 
-- Only `hearth`, `local-manager-next` and `mobile-manager-next` mount the widget; any other `app` value is rejected.
-- CORS follows `DEPLOY_ENVIRONMENT`, set in each Fly config (`src/libs/origins.ts`): staging accepts the staging Hearth and Mobile Manager hosts plus the `nx serve` loopback origins, production accepts the production hosts plus local-manager-next's PM2 origins. Unset (local `nx serve`) accepts loopback only. A blocked origin gets 500 from the shared `createCorsOptions` helper before the route runs.
+- Only `hearth`, `job-hunt-next`, `local-manager-next` and `mobile-manager-next` mount the widget; any other `app` value is rejected.
+- CORS follows `DEPLOY_ENVIRONMENT`, set in each Fly config (`src/libs/origins.ts`): staging accepts the staging Hearth and Mobile Manager hosts plus the `nx serve` loopback origins, production accepts the production hosts plus local-manager-next's PM2 origins and the owner's job-hunt-next container (`job-hunt.vigilant-broccoli.internal` and port 4300 on loopback). Unset (local `nx serve`) accepts loopback only. A blocked origin gets 500 from the shared `createCorsOptions` helper before the route runs.
 - Add an app by extending `FEEDBACK_APP`, its origins in `origins.ts` and its `NEXT_PUBLIC_FEEDBACK_SERVICE_URL` wiring.
 
 ## Free Tier

@@ -17,7 +17,8 @@
     "GROUP_JOB_SEARCH": "Job search",
     "GROUP_CAREER_PROFILE": "Career profile",
     "GROUP_WORKSPACE": "Workspace",
-    "OPEN_MENU": "Open menu"
+    "OPEN_MENU": "Open menu",
+    "SEND_FEEDBACK": "Send feedback"
   },
   "APPLICATIONS": {
     "EMPTY": "No job applications yet.",

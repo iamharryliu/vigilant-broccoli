@@ -8,6 +8,7 @@ import { Toaster } from '@vigilant-broccoli/react-lib/toaster';
 import { SIDEBAR_TOGGLE_PROPS } from '@vigilant-broccoli/sidebar';
 import { DemoNotice } from './components/demo-notice.component';
 import { AppSidebar } from './components/app-sidebar.component';
+import { FeedbackProvider } from './components/feedback-provider.component';
 import { RunNotifications } from './components/run-notifications.component';
 import { I18nProvider, useI18n, useTranslation } from './i18n';
 import en from './i18n/en.json';
@@ -70,7 +71,9 @@ export default function RootLayout({
         <ThemeProvider storageKey={THEME_STORAGE_KEY}>
           <I18nProvider>
             <DocumentLanguage />
-            <AppShell>{children}</AppShell>
+            <FeedbackProvider>
+              <AppShell>{children}</AppShell>
+            </FeedbackProvider>
             <RunNotifications />
             <Toaster richColors closeButton position="bottom-right" />
           </I18nProvider>

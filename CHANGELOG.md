@@ -12,6 +12,10 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 - A new Calendar Agenda entry under `react-lib-calendar` shows the phone agenda with sample events covering overnight, multi-day and all-day cases. ([#2070](https://github.com/iamharryliu/vigilant-broccoli/pull/2070))
 
+### job-hunt-next
+
+- The owner's Job Hunt container has a Send feedback row at the bottom of the sidebar that files a bug, UI or idea ticket to feedback-service, shown on local-manager-next's Tickets page as Job Hunt; the public Docker image and the demo leave it out. ([#2077](https://github.com/iamharryliu/vigilant-broccoli/pull/2077))
+
 ### local-manager-next
 
 - The Tickets page's status selects show each status's color dot beside the option and the selected value, and the App, Status and Type filters have visible labels. ([#2078](https://github.com/iamharryliu/vigilant-broccoli/pull/2078))

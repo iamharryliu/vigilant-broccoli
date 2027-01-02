@@ -10,6 +10,9 @@ cd "$(dirname "$0")/../.."
 
 export CAREER_DIR="$PWD/notes/personal/career"
 export JOB_HUNT_FRAME_ANCESTORS="'self' https://manager.vigilant-broccoli.internal"
+# Inlined at build time, so only this container gets the Send feedback row; the
+# public image built by `deploy-container` leaves it unset.
+export NEXT_PUBLIC_FEEDBACK_SERVICE_URL=https://production-feedback-service.fly.dev
 
 cd projects/nx-workspace
 exec nx run job-hunt-next:docker:up

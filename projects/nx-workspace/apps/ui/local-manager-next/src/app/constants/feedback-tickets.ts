@@ -38,6 +38,7 @@ export const FEEDBACK_STATUS_LABELS: Record<string, string> = {
 export const FEEDBACK_APP_LABELS: Record<string, string> = {
   [ALL_FILTER]: 'All apps',
   [FEEDBACK_APP.HEARTH]: 'Hearth',
+  [FEEDBACK_APP.JOB_HUNT]: 'Job Hunt',
   [FEEDBACK_APP.LOCAL_MANAGER]: 'Local Manager',
   [FEEDBACK_APP.MOBILE_MANAGER]: 'Mobile Manager',
 };
