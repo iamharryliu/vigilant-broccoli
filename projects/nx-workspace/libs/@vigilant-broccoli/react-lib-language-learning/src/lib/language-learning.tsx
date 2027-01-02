@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSeenWords } from './use-seen-words';
+import { useCloudSync } from './use-cloud-sync';
 import { SEEN_SORT_OPTIONS, sortSeen, useSeenSort } from './use-seen-sort';
 import { useAutoplayLanguages } from './use-autoplay-languages';
 import { SPEECH_SPEEDS, useSpeechSpeed } from './use-speech-speed';
@@ -87,6 +88,7 @@ const ENDPOINT = {
   WORD: '/api/language-learning/word',
   SENTENCE: '/api/language-learning/sentence',
   TEXT_TO_SPEECH: '/api/text-to-speech',
+  STATE: '/api/language-learning/state',
 } as const;
 
 export type AuthFetch = (
@@ -326,8 +328,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     [add, authFetch, seenRef, userLanguageRef, visibleRef],
   );
 
-  // Hydrate before the first load so the stored list reaches the LLM.
-  useEffect(() => {
+  const rehydrate = useCallback(() => {
     hydrate();
     hydrateMastered();
     hydrateLanguages();
@@ -335,7 +336,6 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     hydrateReviewFocus();
     hydrateAutoplay();
     hydrateSpeed();
-    loadWord(TYPE_ALL, undefined, undefined, STUDY_MODE.LEARN);
   }, [
     hydrate,
     hydrateMastered,
@@ -344,11 +344,39 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     hydrateReviewFocus,
     hydrateAutoplay,
     hydrateSpeed,
-    loadWord,
   ]);
+
+  // Hydrate before the first load so the stored list reaches the LLM.
+  useEffect(() => {
+    rehydrate();
+    loadWord(TYPE_ALL, undefined, undefined, STUDY_MODE.LEARN);
+  }, [rehydrate, loadWord]);
 
   const { view, changeView } = useListView();
   const { sort: seenSort, changeSort: changeSeenSort } = useSeenSort();
+
+  const { requestSync } = useCloudSync({
+    authFetch,
+    endpoint: ENDPOINT.STATE,
+    onRemoteChange: rehydrate,
+  });
+  // The values are unused: any change to what the hooks store queues a sync.
+  useEffect(
+    () => requestSync(),
+    [
+      requestSync,
+      seen,
+      mastered,
+      masteredForms,
+      visibleLanguages,
+      userLanguage,
+      reviewFocus,
+      speed,
+      autoplay,
+      view,
+      seenSort,
+    ],
+  );
 
   // Shows the next seen word not yet mastered in the focus language (every shown
   // one for All), or the empty message when there is none.
@@ -478,13 +506,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
   const importData = async () => {
     if (!pendingImport) return;
     restoreSnapshot(pendingImport);
-    hydrate();
-    hydrateMastered();
-    hydrateLanguages();
-    hydrateUserLanguage();
-    hydrateReviewFocus();
-    hydrateAutoplay();
-    hydrateSpeed();
+    rehydrate();
     reviewOrder.current = [];
     reviewCurrent.current = undefined;
     setResults(current => ({ ...current, [STUDY_MODE.REVIEW]: null }));

@@ -1,6 +1,9 @@
 // Every hook in this lib stores under this prefix, so a new one is carried
 // without listing it here.
 const STORAGE_PREFIX = 'language-learning-';
+// What this device last synced with the cloud: device bookkeeping, so it is
+// never exported, imported or synced itself.
+export const SYNC_BASE_STORAGE_KEY = `${STORAGE_PREFIX}sync-base`;
 const FORMAT = 'vigilant-broccoli-language-learning';
 const VERSION = 1;
 const FILENAME_PREFIX = 'language-learning';
@@ -17,7 +20,11 @@ export type LanguageLearningSnapshot = {
 const storedKeys = () =>
   Array.from({ length: localStorage.length }, (_, index) =>
     localStorage.key(index),
-  ).filter((key): key is string => key?.startsWith(STORAGE_PREFIX) ?? false);
+  ).filter(
+    (key): key is string =>
+      (key?.startsWith(STORAGE_PREFIX) ?? false) &&
+      key !== SYNC_BASE_STORAGE_KEY,
+  );
 
 export const createSnapshot = (): LanguageLearningSnapshot => ({
   format: FORMAT,
@@ -49,7 +56,9 @@ export const parseSnapshot = (
       data: Object.fromEntries(
         Object.entries(parsed.data).filter(
           (entry): entry is [string, string] =>
-            entry[0].startsWith(STORAGE_PREFIX) && typeof entry[1] === 'string',
+            entry[0].startsWith(STORAGE_PREFIX) &&
+            entry[0] !== SYNC_BASE_STORAGE_KEY &&
+            typeof entry[1] === 'string',
         ),
       ),
     };
@@ -60,9 +69,12 @@ export const parseSnapshot = (
 
 // Replaces, not merges: keys absent from the file are removed so the device
 // ends up matching the exporting one.
-export const restoreSnapshot = (snapshot: LanguageLearningSnapshot) => {
+export const restoreData = (data: Record<string, string>) => {
   storedKeys().forEach(key => localStorage.removeItem(key));
-  Object.entries(snapshot.data).forEach(([key, value]) =>
+  Object.entries(data).forEach(([key, value]) =>
     localStorage.setItem(key, value),
   );
 };
+
+export const restoreSnapshot = (snapshot: LanguageLearningSnapshot) =>
+  restoreData(snapshot.data);

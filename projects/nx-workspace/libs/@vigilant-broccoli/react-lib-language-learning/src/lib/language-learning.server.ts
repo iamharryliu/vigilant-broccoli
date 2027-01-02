@@ -11,6 +11,11 @@ import {
   type WordType,
 } from './language-learning-words';
 
+export {
+  handleStateRequest,
+  type LanguageLearningStateStore,
+} from './language-learning-state.server';
+
 // Each app's own VB Express proxy: posts the body and answers the upstream
 // JSON, or an error response when the call fails. Kept out of this lib because
 // it reads the app's environment.

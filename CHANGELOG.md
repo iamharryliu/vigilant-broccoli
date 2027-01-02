@@ -19,7 +19,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### react-lib-language-learning
 
-- Language Settings in mobile-manager-next and local-manager-next can export seen and mastered words and settings to a JSON file and import one on another device, replacing that device's progress after a confirmation. ([#2076](https://github.com/iamharryliu/vigilant-broccoli/pull/2076))
+- Language Settings in mobile-manager-next and local-manager-next can export seen and mastered words and settings to a JSON file and import one on another device, replacing that device's progress after a confirmation. Progress also syncs through the cloud: words learned and mastered on either app show up on the other, and removals and unmarking carry over too. ([#2076](https://github.com/iamharryliu/vigilant-broccoli/pull/2076))
 
 </details>
 
