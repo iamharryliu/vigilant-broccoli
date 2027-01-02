@@ -11,6 +11,8 @@
 - [Pickling Recipes](./pickling-recipes/pickling-recipes.md)
 - [Porridge Recipes](./porridge-recipes/porridge-recipes.md)
 - [Potato Recipes](./potato-recipes/potato-recipes.md)
+- [Recipe Tags](./recipe-tags.md)
+- [Recipes by Tag](./by-tag.md)
 - [Rice Dishes](./rice-dishes/rice-dishes.md)
 - [Salad Recipes](./salad-recipes/salad-recipes.md)
 - [Sandwich Recipes](./sandwich-recipes/sandwich-recipes.md)
