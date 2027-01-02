@@ -14,7 +14,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### local-manager-next
 
-- The Tickets page's status selects show each status's color dot beside the option and the selected value, and the App, Status and Type filters have visible labels. (PR: pending)
+- The Tickets page's status selects show each status's color dot beside the option and the selected value, and the App, Status and Type filters have visible labels. ([#2078](https://github.com/iamharryliu/vigilant-broccoli/pull/2078))
 
 ### mobile-manager-next
 
