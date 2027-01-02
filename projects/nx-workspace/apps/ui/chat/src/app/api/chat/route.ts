@@ -4,6 +4,8 @@ import { HTTP_STATUS_CODES, type LLMModel } from '@vigilant-broccoli/common-js';
 import { getEnvironmentVariable } from '@vigilant-broccoli/common-node';
 import { CHAT_MODELS, DEFAULT_CHAT_MODEL } from '../../app.const';
 import type { ChatbotMessage } from '@vigilant-broccoli/chatbot';
+import { runTaskTool, TASK_TOOLS, TASKS_PROMPT } from '../../../lib/task-tools';
+import { getTasksOwnerEmail } from '../../../lib/tasks';
 import {
   KNOWLEDGE_BASE_PREFIX,
   searchKnowledgeBase,
@@ -26,6 +28,9 @@ const TIME_OPTIONS: Intl.DateTimeFormatOptions = {
 };
 const SYSTEM_PROMPT =
   'You are a helpful assistant. When providing day or week plans, keep them short and concise. Use bullet points and avoid lengthy explanations.';
+
+// Tool rounds before the model must answer in text.
+const MAX_TOOL_ROUNDS = 3;
 
 // text-embedding-3-small scores related text around 0.4-0.7 and unrelated text
 // below 0.25, so weaker matches are left out of the prompt.
@@ -117,40 +122,75 @@ export async function POST(request: NextRequest) {
   const openai = new OpenAI({
     apiKey: getEnvironmentVariable('OPENAI_API_KEY'),
   });
-  const completion = await openai.chat.completions.create(
-    {
-      model: model || DEFAULT_CHAT_MODEL,
-      messages: buildOpenAIMessages(messages, systemPrompt),
-      stream: true,
-    },
-    { signal: request.signal },
+  const tasksOwner = getTasksOwnerEmail();
+  const openaiMessages = buildOpenAIMessages(
+    messages,
+    tasksOwner ? `${systemPrompt}${TASKS_PROMPT}` : systemPrompt,
   );
-  const iterator = completion[Symbol.asyncIterator]();
+  const abort = new AbortController();
+  request.signal.addEventListener('abort', () => abort.abort());
   const encoder = new TextEncoder();
   let cancelled = false;
   const bodyStream = new ReadableStream<Uint8Array>({
-    async pull(controller) {
+    async start(controller) {
       try {
-        while (!cancelled) {
-          const { done, value } = await iterator.next();
-          if (cancelled) return;
-          if (done) {
-            controller.close();
-            return;
+        for (let round = 0; round <= MAX_TOOL_ROUNDS && !cancelled; round++) {
+          const completion = await openai.chat.completions.create(
+            {
+              model: model || DEFAULT_CHAT_MODEL,
+              messages: openaiMessages,
+              stream: true,
+              ...(tasksOwner &&
+                round < MAX_TOOL_ROUNDS && { tools: TASK_TOOLS }),
+            },
+            { signal: abort.signal },
+          );
+          const calls: Record<
+            number,
+            { id: string; name: string; args: string }
+          > = {};
+          for await (const chunk of completion) {
+            if (cancelled) return;
+            const delta = chunk.choices[0]?.delta;
+            if (delta?.content)
+              controller.enqueue(encoder.encode(delta.content));
+            for (const call of delta?.tool_calls ?? []) {
+              const entry = (calls[call.index] ??= {
+                id: '',
+                name: '',
+                args: '',
+              });
+              entry.id += call.id ?? '';
+              entry.name += call.function?.name ?? '';
+              entry.args += call.function?.arguments ?? '';
+            }
           }
-          const content = value.choices[0]?.delta.content;
-          if (content) {
-            controller.enqueue(encoder.encode(content));
-            return;
+          const toolCalls = Object.values(calls);
+          if (toolCalls.length === 0) break;
+          openaiMessages.push({
+            role: 'assistant',
+            tool_calls: toolCalls.map(call => ({
+              id: call.id,
+              type: 'function',
+              function: { name: call.name, arguments: call.args },
+            })),
+          });
+          for (const call of toolCalls) {
+            openaiMessages.push({
+              role: 'tool',
+              tool_call_id: call.id,
+              content: await runTaskTool(tasksOwner as string, call),
+            });
           }
         }
+        controller.close();
       } catch (error) {
         if (!cancelled) controller.error(error);
       }
     },
     cancel() {
       cancelled = true;
-      completion.controller.abort();
+      abort.abort();
     },
   });
 
