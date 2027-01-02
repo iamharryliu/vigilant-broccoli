@@ -190,16 +190,11 @@ async function vercelEnvAdd(
   value: string,
   environment: string,
 ): Promise<boolean> {
+  // --force overwrites in place. The CLI (v69+) refuses `env rm --yes` when it
+  // detects an agent, so a remove-then-add silently left the old variable and
+  // the add failed with "already exists".
   try {
-    execSync(`npx vercel env rm ${key} ${environment} --yes`, {
-      stdio: 'pipe',
-      env: vercelEnv,
-    });
-  } catch {
-    // variable does not exist yet
-  }
-  try {
-    execSync(`npx vercel env add ${key} ${environment}`, {
+    execSync(`npx vercel env add ${key} --environment ${environment} --force`, {
       input: value,
       stdio: ['pipe', 'inherit', 'inherit'],
       env: vercelEnv,
@@ -240,10 +235,21 @@ async function vercelEnvRemove(
     // execFileSync (no shell) since key comes from the Vercel API rather
     // than local trusted config — avoids building a shell command string
     // out of a value from an external response.
-    execFileSync('npx', ['vercel', 'env', 'rm', key, environment, '--yes'], {
-      stdio: 'pipe',
-      env: vercelEnv,
-    });
+    // --confirm-name, not --yes, which the CLI (v69+) rejects from agents.
+    execFileSync(
+      'npx',
+      [
+        'vercel',
+        'env',
+        'rm',
+        key,
+        '--environment',
+        environment,
+        '--confirm-name',
+        key,
+      ],
+      { stdio: 'pipe', env: vercelEnv },
+    );
     console.log(`✓ removed stale ${key}`);
     return true;
   } catch (e) {
