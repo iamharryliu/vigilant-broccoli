@@ -14,7 +14,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### job-hunt-next
 
-- The owner's Job Hunt container has a Send feedback row at the bottom of the sidebar that files a bug, UI or idea ticket to feedback-service, shown on local-manager-next's Tickets page as Job Hunt; the public Docker image and the demo leave it out. (PR: pending)
+- The owner's Job Hunt container has a Send feedback row at the bottom of the sidebar that files a bug, UI or idea ticket to feedback-service, shown on local-manager-next's Tickets page as Job Hunt; the public Docker image and the demo leave it out. ([#2077](https://github.com/iamharryliu/vigilant-broccoli/pull/2077))
 
 ### mobile-manager-next
 
