@@ -81,11 +81,11 @@
     },
     {
       "id": "hearth",
-      "href": "https://hearth.harryliu.dev/",
+      "href": "https://hearth.vigilant-broccoli.app/",
       "titleKey": "WEB_APPLICATIONS_PAGE.HEARTH.TITLE",
       "descriptionKey": "WEB_APPLICATIONS_PAGE.HEARTH.DESCRIPTION",
       "readmePath": "projects/nx-workspace/apps/hearth/README.md",
-      "stagingHref": "https://staging-hearth.harryliu.dev/"
+      "stagingHref": "https://staging-hearth.vigilant-broccoli.app/"
     },
     {
       "id": "harry-liu",

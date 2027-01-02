@@ -115,8 +115,8 @@ export const VB_APP_URL = {
   },
   HEARTH: {
     NAME: 'Hearth',
-    URL: `https://hearth.${HARRYLIU_DOMAIN}/login`,
-    STAGING_URL: `https://staging-hearth.${HARRYLIU_DOMAIN}/login`,
+    URL: `https://hearth.${VB_APP_DOMAIN}/login`,
+    STAGING_URL: `https://staging-hearth.${VB_APP_DOMAIN}/login`,
   },
   SERVICE_MANAGER: {
     NAME: 'Service Manager API',

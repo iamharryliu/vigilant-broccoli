@@ -10,14 +10,14 @@ export const DEPLOY_ENVIRONMENT = {
 
 const ORIGINS_BY_ENVIRONMENT: Record<string, string[]> = {
   [DEPLOY_ENVIRONMENT.STAGING]: [
-    'https://staging-hearth.harryliu.dev',
+    'https://staging-hearth.vigilant-broccoli.app',
     'https://staging-hearth.vercel.app',
     'https://staging-manager.harryliu.dev',
     'https://staging-vb-manager-next-mobile.vercel.app',
     ...LOOPBACK_ORIGINS,
   ],
   [DEPLOY_ENVIRONMENT.PRODUCTION]: [
-    'https://hearth.harryliu.dev',
+    'https://hearth.vigilant-broccoli.app',
     'https://production-hearth.vercel.app',
     'https://manager.harryliu.dev',
     'https://production-vb-manager-next-mobile.vercel.app',

@@ -159,6 +159,7 @@ One collapsible section per month, newest first. Agentic pull requests add their
 
 ### hearth
 
+- Hearth moved to hearth.vigilant-broccoli.app (staging at staging-hearth.vigilant-broccoli.app); the old harryliu.dev hostnames no longer resolve and do not redirect, so invite links shared on them stop working ([#2064](https://github.com/iamharryliu/vigilant-broccoli/pull/2064)).
 - A missing or empty `VB_EXPRESS_API_KEY_HEARTH` in Vault now fails the deploy and `serve:local` instead of silently using the all-service admin key. ([#2042](https://github.com/iamharryliu/vigilant-broccoli/pull/2042))
 - Calls vb-express with its own key, limited to LLM, messaging, price tracker, storage and Where Is, instead of the shared all-service key: deploys and `serve:local` put Vault's `VB_EXPRESS_API_KEY_HEARTH` in the app's `VB_EXPRESS_API_KEY`. ([#2037](https://github.com/iamharryliu/vigilant-broccoli/pull/2037))
 - Storage Manager moves to `/storage-manager` (old `/where-is` links, including printed QR labels, redirect) and each storage unit's menu has an Add note option: a note with an optional Low supply or Checked out category shows as a badge with a coloured dot beside the storage area; clicking it opens the note with a Remove button. Notes are included in export and import. ([#2024](https://github.com/iamharryliu/vigilant-broccoli/pull/2024))
