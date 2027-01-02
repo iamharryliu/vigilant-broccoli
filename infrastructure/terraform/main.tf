@@ -355,16 +355,6 @@ resource "google_secret_manager_secret" "wg_server_private_key" {
   depends_on = [google_project_service.secretmanager]
 }
 
-resource "google_secret_manager_secret" "wg_server_public_key" {
-  secret_id = "VB_VM_WG_SERVER_PUBLIC_KEY"
-
-  replication {
-    auto {}
-  }
-
-  depends_on = [google_project_service.secretmanager]
-}
-
 resource "google_secret_manager_secret" "wg_personal_mbp_public_key" {
   secret_id = "VB_VM_WG_PERSONAL_MBP_PUBLIC_KEY"
 

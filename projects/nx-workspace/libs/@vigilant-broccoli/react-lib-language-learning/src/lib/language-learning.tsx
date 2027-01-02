@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSeenWords } from './use-seen-words';
+import { useCloudSync } from './use-cloud-sync';
 import { SEEN_SORT_OPTIONS, sortSeen, useSeenSort } from './use-seen-sort';
 import { useAutoplayLanguages } from './use-autoplay-languages';
 import { SPEECH_SPEEDS, useSpeechSpeed } from './use-speech-speed';
@@ -27,9 +28,12 @@ import {
 import { HTTP_METHOD } from '@vigilant-broccoli/common-js';
 import { AudioButton } from '@vigilant-broccoli/react-lib-media';
 import {
+  ActionCard,
   badgeVariants,
+  Button,
   DangerCard,
   DeleteItemConfirmationDialog,
+  downloadJson,
   SegmentedControl,
   Select,
   IconTabList,
@@ -44,6 +48,7 @@ import {
   ArrowLeftRight,
   ArrowUpDown,
   CircleCheck,
+  Download,
   Eye,
   Loader2,
   type LucideIcon,
@@ -53,6 +58,7 @@ import {
   Settings,
   SkipForward,
   Sparkles,
+  Upload,
 } from 'lucide-react';
 import {
   LANGUAGE,
@@ -68,6 +74,13 @@ import { EntryList, ListViewToggle, useListView } from './entry-list';
 import { LanguagePicker } from './language-picker';
 import { LearnWordDialog } from './learn-word-dialog';
 import { SentenceText } from './sentence-text';
+import {
+  createSnapshot,
+  type LanguageLearningSnapshot,
+  parseSnapshot,
+  restoreSnapshot,
+  snapshotFilename,
+} from './data-transfer';
 
 // Both apps serve these routes: the first two from `handleWordRequest` and
 // `handleSentenceRequest` (language-learning.server.ts), the last as a speech proxy.
@@ -75,6 +88,7 @@ const ENDPOINT = {
   WORD: '/api/language-learning/word',
   SENTENCE: '/api/language-learning/sentence',
   TEXT_TO_SPEECH: '/api/text-to-speech',
+  STATE: '/api/language-learning/state',
 } as const;
 
 export type AuthFetch = (
@@ -94,6 +108,14 @@ const CLEAR_ALL_LABEL = 'Clear all';
 const CLEAR_SEEN_TITLE = 'Clear seen words';
 const CLEAR_CONFIRM = 'Clear all seen words? They can come up again.';
 const CLEAR_DESCRIPTION = 'Removes every word from the Seen list.';
+const BACKUP_TITLE = 'Back up progress';
+const BACKUP_DESCRIPTION =
+  'Seen and mastered words and these settings, as a file to import on another device.';
+const EXPORT_LABEL = 'Export';
+const IMPORT_LABEL = 'Import';
+const IMPORT_CONFIRM =
+  "Replace this device's seen words, mastered words and settings with the file's?";
+const IMPORT_ERROR = 'That file is not a language learning export.';
 const ANTONYM_LABEL = 'Opposite';
 const COPY_LABEL = 'Copy';
 const COPIED_LABEL = 'Copied';
@@ -186,6 +208,10 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
   const [hasError, setHasError] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [isClearing, setIsClearing] = useState(false);
+  const [pendingImport, setPendingImport] =
+    useState<LanguageLearningSnapshot | null>(null);
+  const [hasImportError, setHasImportError] = useState(false);
+  const importInputRef = useRef<HTMLInputElement>(null);
   const [seenQuery, setSeenQuery] = useState('');
   const [pendingWord, setPendingWord] = useState<{
     language: Language;
@@ -302,8 +328,7 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     [add, authFetch, seenRef, userLanguageRef, visibleRef],
   );
 
-  // Hydrate before the first load so the stored list reaches the LLM.
-  useEffect(() => {
+  const rehydrate = useCallback(() => {
     hydrate();
     hydrateMastered();
     hydrateLanguages();
@@ -311,7 +336,6 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     hydrateReviewFocus();
     hydrateAutoplay();
     hydrateSpeed();
-    loadWord(TYPE_ALL, undefined, undefined, STUDY_MODE.LEARN);
   }, [
     hydrate,
     hydrateMastered,
@@ -320,11 +344,39 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     hydrateReviewFocus,
     hydrateAutoplay,
     hydrateSpeed,
-    loadWord,
   ]);
+
+  // Hydrate before the first load so the stored list reaches the LLM.
+  useEffect(() => {
+    rehydrate();
+    loadWord(TYPE_ALL, undefined, undefined, STUDY_MODE.LEARN);
+  }, [rehydrate, loadWord]);
 
   const { view, changeView } = useListView();
   const { sort: seenSort, changeSort: changeSeenSort } = useSeenSort();
+
+  const { requestSync } = useCloudSync({
+    authFetch,
+    endpoint: ENDPOINT.STATE,
+    onRemoteChange: rehydrate,
+  });
+  // The values are unused: any change to what the hooks store queues a sync.
+  useEffect(
+    () => requestSync(),
+    [
+      requestSync,
+      seen,
+      mastered,
+      masteredForms,
+      visibleLanguages,
+      userLanguage,
+      reviewFocus,
+      speed,
+      autoplay,
+      view,
+      seenSort,
+    ],
+  );
 
   // Shows the next seen word not yet mastered in the focus language (every shown
   // one for All), or the empty message when there is none.
@@ -435,6 +487,30 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
     setSentences({});
     if (result && hasMissingLanguage(result, visibleLanguages, next))
       loadWord(wordTab, result.entry[LANGUAGE.ENGLISH].word);
+  };
+
+  const exportData = () => {
+    const snapshot = createSnapshot();
+    downloadJson(snapshot, snapshotFilename(snapshot));
+  };
+
+  const readImportFile = async (file: File | undefined) => {
+    if (!file) return;
+    const snapshot = parseSnapshot(await file.text());
+    setHasImportError(!snapshot);
+    setPendingImport(snapshot);
+  };
+
+  // The current words were loaded for the old languages, so Learn loads a new
+  // one and Review starts over from the imported seen list when next opened.
+  const importData = async () => {
+    if (!pendingImport) return;
+    restoreSnapshot(pendingImport);
+    rehydrate();
+    reviewOrder.current = [];
+    reviewCurrent.current = undefined;
+    setResults(current => ({ ...current, [STUDY_MODE.REVIEW]: null }));
+    loadWord(TYPE_ALL, undefined, undefined, STUDY_MODE.LEARN);
   };
 
   const loadNextWord = () =>
@@ -954,6 +1030,40 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
             }))}
             onChange={next => updateSpeed(Number(next))}
           />
+          <ActionCard
+            title={BACKUP_TITLE}
+            description={
+              hasImportError ? (
+                <span role="alert">{IMPORT_ERROR}</span>
+              ) : (
+                BACKUP_DESCRIPTION
+              )
+            }
+            actionLabel={EXPORT_LABEL}
+            actionIcon={<Download size={16} />}
+            onAction={exportData}
+            extraActions={
+              <Button
+                variant="outline"
+                onClick={() => importInputRef.current?.click()}
+              >
+                <Upload size={16} />
+                {IMPORT_LABEL}
+              </Button>
+            }
+          >
+            <input
+              ref={importInputRef}
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              onChange={event => {
+                readImportFile(event.target.files?.[0]);
+                // Lets the same file be picked again after a cancelled import.
+                event.target.value = '';
+              }}
+            />
+          </ActionCard>
           <DangerCard
             title={CLEAR_SEEN_TITLE}
             description={CLEAR_DESCRIPTION}
@@ -1034,6 +1144,16 @@ export const LanguageLearning = ({ authFetch }: { authFetch: AuthFetch }) => {
         description={CLEAR_CONFIRM}
         confirmLabel={CLEAR_ALL_LABEL}
         deleteItem={async () => clear()}
+      />
+      <DeleteItemConfirmationDialog
+        open={pendingImport !== null}
+        onOpenChange={open => {
+          if (!open) setPendingImport(null);
+        }}
+        title={IMPORT_LABEL}
+        description={IMPORT_CONFIRM}
+        confirmLabel={IMPORT_LABEL}
+        deleteItem={importData}
       />
     </div>
   );
